@@ -1,0 +1,272 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_colors.dart';
+
+enum SabbathDay {
+  sunday('Sun'),
+  monday('Mon'),
+  tuesday('Tue'),
+  wednesday('Wed'),
+  thursday('Thu'),
+  friday('Fri'),
+  saturday('Sat');
+
+  const SabbathDay(this.label);
+
+  final String label;
+}
+
+class SabbathOnboardingScreen extends StatefulWidget {
+  const SabbathOnboardingScreen({super.key});
+
+  @override
+  State<SabbathOnboardingScreen> createState() =>
+      _SabbathOnboardingScreenState();
+}
+
+class _SabbathOnboardingScreenState extends State<SabbathOnboardingScreen> {
+  SabbathDay _selectedDay = SabbathDay.sunday;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Scaffold(
+      backgroundColor: AppColors.parchment,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+          child: Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 16),
+                      const _StepIndicator(currentStep: 3, totalSteps: 3),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Step 3 of 3',
+                        style: textTheme.labelSmall?.copyWith(
+                          color: AppColors.textSecondary,
+                          letterSpacing: 2,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 32),
+                      const _IllustrationPlaceholder(),
+                      const SizedBox(height: 32),
+                      Text(
+                        'Take a rest day.',
+                        textAlign: TextAlign.center,
+                        style: textTheme.headlineLarge?.copyWith(
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.bold,
+                          height: 1.2,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Choose one day a week where your streak pauses '
+                        'automatically. No penalty. The story will be here '
+                        'tomorrow.',
+                        textAlign: TextAlign.center,
+                        style: textTheme.bodyLarge?.copyWith(
+                          color: AppColors.textSecondary,
+                          height: 1.5,
+                        ),
+                      ),
+                      const SizedBox(height: 40),
+                      _DaySelectorRow(
+                        selectedDay: _selectedDay,
+                        onDaySelected: (day) {
+                          setState(() => _selectedDay = day);
+                        },
+                      ),
+                      const SizedBox(height: 32),
+                      TextButton(
+                        onPressed: () {},
+                        child: Text(
+                          'No thanks',
+                          style: textTheme.labelSmall?.copyWith(
+                            color: AppColors.textSecondary,
+                            letterSpacing: 1.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              FilledButton(
+                onPressed: () {},
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.amber,
+                  foregroundColor: AppColors.surfaceLight,
+                  minimumSize: const Size.fromHeight(56),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      'Get Started',
+                      style: textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 2,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Icon(Icons.local_fire_department, size: 20),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StepIndicator extends StatelessWidget {
+  const _StepIndicator({required this.currentStep, required this.totalSteps});
+
+  final int currentStep;
+  final int totalSteps;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: List.generate(totalSteps, (index) {
+        final isActive = index == currentStep - 1;
+        return Padding(
+          padding: EdgeInsets.only(right: index < totalSteps - 1 ? 12 : 0),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            width: 10,
+            height: 10,
+            decoration: BoxDecoration(
+              color: isActive ? AppColors.streakOrange : AppColors.cardLight,
+              shape: BoxShape.circle,
+            ),
+          ),
+        );
+      }),
+    );
+  }
+}
+
+class _IllustrationPlaceholder extends StatelessWidget {
+  const _IllustrationPlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    return AspectRatio(
+      aspectRatio: 4 / 3,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxHeight: 300),
+        child: Center(
+          child: Container(
+            width: 160,
+            height: 160,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                colors: [
+                  AppColors.sabbathGold.withValues(alpha: 0.55),
+                  AppColors.xpGold.withValues(alpha: 0.2),
+                  AppColors.parchment.withValues(alpha: 0),
+                ],
+              ),
+            ),
+            child: const Icon(
+              Icons.spa_outlined,
+              size: 56,
+              color: AppColors.amber,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DaySelectorRow extends StatelessWidget {
+  const _DaySelectorRow({
+    required this.selectedDay,
+    required this.onDaySelected,
+  });
+
+  final SabbathDay selectedDay;
+  final ValueChanged<SabbathDay> onDaySelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: SabbathDay.values.map((day) {
+        final isSelected = day == selectedDay;
+        return Expanded(
+          child: Padding(
+            padding: EdgeInsets.only(
+              right: day != SabbathDay.saturday ? 8 : 0,
+            ),
+            child: _DayChip(
+              label: day.label,
+              isSelected: isSelected,
+              onTap: () => onDaySelected(day),
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+}
+
+class _DayChip extends StatelessWidget {
+  const _DayChip({
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return AspectRatio(
+      aspectRatio: 1,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          decoration: BoxDecoration(
+            color: isSelected ? AppColors.streakOrange : AppColors.cardLight,
+            shape: BoxShape.circle,
+            border: isSelected
+                ? null
+                : Border.all(color: AppColors.cardLight, width: 2),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            style: textTheme.labelSmall?.copyWith(
+              color: isSelected
+                  ? AppColors.surfaceLight
+                  : AppColors.textSecondary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

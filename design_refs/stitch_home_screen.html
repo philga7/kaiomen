@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=Noto+Serif:wght@400;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-background": "#1f1b15",
+                    "tertiary-container": "#177f9b",
+                    "primary-fixed-dim": "#f59e0b",
+                    "on-tertiary-fixed-variant": "#004e61",
+                    "primary-container": "#b45309",
+                    "on-error": "#ffffff",
+                    "surface": "#FFFDF5",
+                    "surface-container-high": "#F5F0E1",
+                    "on-secondary-fixed-variant": "#78350f",
+                    "on-tertiary-container": "#fafdff",
+                    "tertiary": "#00647c",
+                    "surface-bright": "#FFFDF5",
+                    "outline-variant": "#E8D9C5",
+                    "secondary": "#d97706",
+                    "background": "#FDFCF0",
+                    "secondary-fixed": "#fef3c7",
+                    "surface-container": "#F9F4E8",
+                    "inverse-primary": "#fbbf24",
+                    "on-secondary-fixed": "#451a03",
+                    "on-primary-fixed-variant": "#92400e",
+                    "inverse-surface": "#343029",
+                    "tertiary-fixed": "#b7eaff",
+                    "on-primary-container": "#fffbff",
+                    "on-secondary-container": "#78350f",
+                    "on-primary": "#ffffff",
+                    "outline": "#857467",
+                    "tertiary-fixed-dim": "#7dd2f1",
+                    "surface-variant": "#F2E8D5",
+                    "on-surface-variant": "#524439",
+                    "on-tertiary": "#ffffff",
+                    "surface-tint": "#b45309",
+                    "inverse-on-surface": "#f8efe5",
+                    "primary-fixed": "#fde68a",
+                    "surface-container-lowest": "#ffffff",
+                    "on-surface": "#1f1b15",
+                    "on-primary-fixed": "#451a03",
+                    "surface-container-highest": "#EADFCA",
+                    "on-error-container": "#93000a",
+                    "secondary-fixed-dim": "#f59e0b",
+                    "surface-container-low": "#FAF7ED",
+                    "error": "#ba1a1a",
+                    "primary": "#b45309",
+                    "surface-dim": "#E5DCC9",
+                    "error-container": "#ffdad6",
+                    "secondary-container": "#f59e0b",
+                    "on-tertiary-fixed": "#001f28",
+                    "on-secondary": "#ffffff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "stack-gap": "16px",
+                    "component-padding-y": "12px",
+                    "unit": "8px",
+                    "component-padding-x": "20px",
+                    "container-padding": "24px"
+            },
+            "fontFamily": {
+                    "scripture-body": ["Noto Serif"],
+                    "h2": ["Inter"],
+                    "scripture-sub": ["Noto Serif"],
+                    "h1": ["Inter"],
+                    "ui-body": ["Inter"],
+                    "button": ["Inter"],
+                    "label-sm": ["Inter"]
+            },
+            "fontSize": {
+                    "scripture-body": ["20px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "h2": ["24px", {"lineHeight": "1.3", "fontWeight": "700"}],
+                    "scripture-sub": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                    "h1": ["32px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "ui-body": ["16px", {"lineHeight": "1.5", "fontWeight": "500"}],
+                    "button": ["16px", {"lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                    "label-sm": ["12px", {"lineHeight": "1", "letterSpacing": "0.02em", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .filled-icon {
+            font-variation-settings: 'FILL' 1;
+        }
+        body {
+            background-color: #FDFCF0;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="font-ui-body text-on-surface antialiased min-h-screen">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-6 h-16 bg-[#FDFCF0] dark:bg-stone-950 border-b-2 border-[#EADFCA] dark:border-stone-800">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#B45309] filled-icon" data-icon="local_fire_department" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+<span class="text-2xl font-black text-[#92400E] dark:text-[#D97706] italic font-h1">Kindling</span>
+</div>
+<div class="flex items-center gap-2 bg-[#F2E8D5] dark:bg-stone-800 px-3 py-1 rounded-full active:translate-y-[2px] transition-all cursor-pointer">
+<span class="material-symbols-outlined text-[#B45309]" data-icon="military_tech">military_tech</span>
+<span class="font-bold text-label-sm uppercase tracking-wider text-[#92400E]">Lvl 14</span>
+</div>
+</header>
+<main class="pt-20 pb-32 px-6 max-w-[600px] mx-auto space-y-6">
+<!-- Reduced Streak Section -->
+<section class="flex items-center justify-center gap-4 py-2">
+<div class="relative">
+<span class="material-symbols-outlined text-[48px] text-secondary filled-icon" data-icon="local_fire_department" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+<div class="absolute -bottom-1 left-1/2 -translate-x-1/2 bg-on-background text-background px-2 py-0 rounded-full text-[8px] font-bold uppercase tracking-widest">Active</div>
+</div>
+<div>
+<h1 class="font-h1 text-[32px] text-on-surface leading-none">47 days</h1>
+<p class="font-label-sm text-outline uppercase tracking-widest text-[10px] mt-1">Sabbath: Sunday</p>
+</div>
+</section>
+<!-- Reduced XP Progress Bar -->
+<section class="bg-surface-container p-3 rounded-xl border-b-2 border-outline-variant">
+<div class="flex justify-between items-center mb-2">
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-outline uppercase text-[10px]">Rank:</span>
+<span class="font-bold text-primary">Sojourner</span>
+</div>
+<span class="font-label-sm text-outline uppercase text-[10px]">Next: 240 XP</span>
+</div>
+<div class="w-full h-2 bg-[#F2E8D5] rounded-full overflow-hidden">
+<div class="h-full bg-[#B45309] w-[65%] rounded-full shadow-[inset_0_-1px_0_rgba(0,0,0,0.1)]"></div>
+</div>
+</section>
+<!-- Card 1: The Big Story (Focus) -->
+<article class="bg-surface border-2 border-[#EADFCA] rounded-xl overflow-hidden group shadow-md">
+<div class="relative h-44 w-full">
+<div class="absolute inset-0 bg-gradient-to-t from-[#1f1b15]/60 to-transparent z-10"></div>
+<img class="w-full h-full object-cover" data-alt="warm ancient parchment scroll with soft morning light illuminating the textured paper and classical desk setting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC83mUEmgfSEKpzyG3dsSuy6Z0SxSOWQ5l-of25RsNSoTDeHhGjxMHTs490iLQcfattLBpPHxir3rBMNCsRk0YufKSIXuD8sANneRdBn-L-mL-KEz0R8taQGGB5Fao0-4fDzv3CjHnM1DbaPvnCPQLc6qGVG4CB_gGLdl5yKFN9PINnrpEKyO4_KOsY2Dvr7AV-iits3bSd2dNVubICQ5fw5OJ591iKO-LJD805uUultUJ_o5LAC7-T5WQ6Tel3jVhQUjw3RoIfjlLz"/>
+<div class="absolute bottom-4 left-4 z-20">
+<span class="bg-[#B45309] text-white px-2 py-0.5 rounded text-[10px] font-bold uppercase">Chronological</span>
+</div>
+</div>
+<div class="p-6 space-y-5">
+<div>
+<h2 class="font-h1 text-2xl text-on-surface">The Big Story</h2>
+<p class="text-on-surface-variant font-ui-body">Story 12 of 50</p>
+</div>
+<div class="w-full h-2.5 bg-surface-container-high rounded-full">
+<div class="h-full bg-primary w-[24%] rounded-full"></div>
+</div>
+<button class="w-full bg-[#B45309] text-white font-button uppercase py-4 rounded-xl border-b-4 border-[#92400E] active:border-b-0 active:translate-y-1 transition-all text-lg shadow-sm">
+                    Continue
+                </button>
+</div>
+</article>
+<!-- Card 2: The Discipline (Focus) -->
+<article class="bg-surface border-2 border-[#EADFCA] rounded-xl p-6 space-y-6 shadow-md">
+<div class="flex justify-between items-start">
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-base filled-icon" data-icon="auto_stories" style="font-variation-settings: 'FILL' 1;">auto_stories</span>
+<h2 class="font-h1 text-2xl text-on-surface">The Discipline</h2>
+</div>
+<p class="font-scripture-body text-3xl text-primary-container italic font-bold">Mark 5</p>
+</div>
+<div class="flex items-center gap-1 bg-surface-container-low px-3 py-1 rounded-full border border-outline-variant">
+<span class="material-symbols-outlined text-xs" data-icon="schedule">schedule</span>
+<span class="font-label-sm">6 min</span>
+</div>
+</div>
+<div class="bg-[#FAF7ED] p-5 rounded-lg border-l-4 border-primary italic text-on-surface-variant font-scripture-sub text-lg leading-relaxed">
+                "Daughter, your faith has healed you. Go in peace and be freed from your suffering."
+            </div>
+<button class="w-full bg-transparent text-[#92400E] border-2 border-[#92400E] font-button uppercase py-4 rounded-xl border-b-4 hover:bg-[#FAF7ED] active:border-b-2 active:translate-y-0.5 transition-all text-lg">
+                Begin Reading
+            </button>
+</article>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pt-2 pb-6 bg-[#FDFCF0] dark:bg-stone-900 border-t-4 border-[#EADFCA] dark:border-stone-800 shadow-[0_-4px_0_0_rgba(232,217,197,0.3)] rounded-t-xl">
+<!-- Tab 1: Big Story -->
+<a class="flex flex-col items-center justify-center text-stone-400 dark:text-stone-500 py-1 px-4 hover:text-[#B45309] transition-all active:translate-y-[4px] duration-100" href="#">
+<span class="material-symbols-outlined" data-icon="menu_book">menu_book</span>
+<span class="text-xs font-bold uppercase Inter mt-1">Big Story</span>
+</a>
+<!-- Tab 2: The Discipline (Active) -->
+<a class="flex flex-col items-center justify-center text-[#92400E] dark:text-[#D97706] bg-[#F9F4E8] dark:bg-stone-800 rounded-lg py-1 px-4 border-b-4 border-[#92400E] relative active:translate-y-[4px] transition-all duration-100" href="#">
+<div class="relative">
+<span class="material-symbols-outlined filled-icon" data-icon="local_fire_department" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+<span class="absolute -top-1 -right-3 bg-secondary text-white text-[9px] w-4 h-4 flex items-center justify-center rounded-full font-black border border-[#F9F4E8]">47</span>
+</div>
+<span class="text-xs font-bold uppercase Inter mt-1">Discipline</span>
+</a>
+<!-- Tab 3: Profile -->
+<a class="flex flex-col items-center justify-center text-stone-400 dark:text-stone-500 py-1 px-4 hover:text-[#B45309] transition-all active:translate-y-[4px] duration-100" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="text-xs font-bold uppercase Inter mt-1">Profile</span>
+</a>
+</nav>
+</body></html>

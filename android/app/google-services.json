@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "8133713019",
+    "project_id": "kindling-prod-7eded",
+    "storage_bucket": "kindling-prod-7eded.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:8133713019:android:4358873483cc0a933616de",
+        "android_client_info": {
+          "package_name": "com.sandiebeach.kindling"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "8133713019-hsq7q8lhtd2lh9i8bvib5ied927ecv68.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDcz3ZAc3FU5F5F2HYSsWLzzolB0fPtn00"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "8133713019-hsq7q8lhtd2lh9i8bvib5ied927ecv68.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "8133713019-48i3ak2khi5ucfk6fsugrv337dhr1fc1.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.sandiebeach.kindling"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

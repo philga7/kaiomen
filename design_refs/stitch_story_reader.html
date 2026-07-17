@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=Noto+Serif:ital,wght@0,400;0,700;1,400&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "primary-fixed-dim": "#ffb778",
+                      "on-primary-container": "#fffbff",
+                      "inverse-surface": "#343029",
+                      "inverse-on-surface": "#f8efe5",
+                      "outline-variant": "#d7c3b4",
+                      "surface-container-low": "#fbf2e8",
+                      "on-secondary-fixed-variant": "#842500",
+                      "surface-variant": "#eae1d7",
+                      "surface-dim": "#e1d9cf",
+                      "on-secondary-fixed": "#3a0b00",
+                      "surface-container-high": "#f0e7dd",
+                      "surface-container-lowest": "#ffffff",
+                      "primary-container": "#a56627",
+                      "error-container": "#ffdad6",
+                      "surface": "#fff8f3",
+                      "on-error": "#ffffff",
+                      "tertiary-fixed-dim": "#7dd2f1",
+                      "on-secondary": "#ffffff",
+                      "secondary-fixed-dim": "#ffb59e",
+                      "on-tertiary-fixed": "#001f28",
+                      "primary": "#884e0f",
+                      "tertiary": "#00647c",
+                      "surface-container-highest": "#eae1d7",
+                      "on-primary": "#ffffff",
+                      "on-tertiary-fixed-variant": "#004e61",
+                      "tertiary-container": "#177f9b",
+                      "on-primary-fixed-variant": "#6c3a00",
+                      "on-secondary-container": "#621900",
+                      "on-error-container": "#93000a",
+                      "background": "#fff8f3",
+                      "on-background": "#1f1b15",
+                      "on-surface": "#1f1b15",
+                      "tertiary-fixed": "#b7eaff",
+                      "secondary": "#ac3403",
+                      "on-surface-variant": "#524439",
+                      "secondary-fixed": "#ffdbd0",
+                      "primary-fixed": "#ffdcc1",
+                      "on-tertiary": "#ffffff",
+                      "surface-bright": "#fff8f3",
+                      "error": "#ba1a1a",
+                      "surface-tint": "#8a5011",
+                      "surface-container": "#f6ece3",
+                      "on-tertiary-container": "#fafdff",
+                      "inverse-primary": "#ffb778",
+                      "outline": "#857467"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "container-padding": "24px",
+                      "component-padding-x": "20px",
+                      "stack-gap": "16px",
+                      "unit": "8px",
+                      "component-padding-y": "12px"
+              },
+              "fontFamily": {
+                      "button": ["Inter"],
+                      "h2": ["Inter"],
+                      "h1": ["Inter"],
+                      "scripture-sub": ["Noto Serif"],
+                      "scripture-body": ["Noto Serif"],
+                      "label-sm": ["Inter"],
+                      "ui-body": ["Inter"]
+              },
+              "fontSize": {
+                      "button": ["16px", {"lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                      "h2": ["24px", {"lineHeight": "1.3", "fontWeight": "700"}],
+                      "h1": ["32px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                      "scripture-sub": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                      "scripture-body": ["20px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                      "label-sm": ["12px", {"lineHeight": "1", "letterSpacing": "0.02em", "fontWeight": "600"}],
+                      "ui-body": ["16px", {"lineHeight": "1.5", "fontWeight": "500"}]
+              }
+            },
+          },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .hard-shadow {
+            box-shadow: 0 4px 0 0 #A1652E;
+        }
+        .hard-shadow:active {
+            box-shadow: 0 0px 0 0 #A1652E;
+            transform: translateY(4px);
+        }
+        .parchment-bg {
+            background-color: #F7F6F2;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="parchment-bg text-on-surface selection:bg-primary-fixed min-h-screen">
+<!-- Top Navigation Bar -->
+<header class="bg-[#F7F6F2] dark:bg-stone-900 border-b-2 border-[#E5E2D9] dark:border-stone-800 sticky top-0 z-50">
+<div class="flex justify-between items-center w-full px-6 py-4 max-w-[600px] mx-auto">
+<div class="flex items-center gap-4">
+<button class="hover:bg-[#E5E2D9] dark:hover:bg-stone-800 transition-colors p-2 rounded-full active:translate-y-[2px] duration-100">
+<span class="material-symbols-outlined text-[#C17D3C] dark:text-amber-500">arrow_back</span>
+</button>
+<div class="flex flex-col">
+<h1 class="font-inter font-bold uppercase tracking-wider text-[#C17D3C] dark:text-amber-500 text-sm">The Arrival</h1>
+<span class="font-ui-body text-label-sm text-stone-500 dark:text-stone-400">Story 1 of 50 · Part 1: The Protagonist</span>
+</div>
+</div>
+<button class="hover:bg-[#E5E2D9] dark:hover:bg-stone-800 transition-colors p-2 rounded-full active:translate-y-[2px] duration-100">
+<span class="material-symbols-outlined text-[#C17D3C] dark:text-amber-500">settings</span>
+</button>
+</div>
+</header>
+<main class="max-w-[600px] mx-auto px-6 pt-8 pb-32">
+<!-- Context Card -->
+<section class="mb-12">
+<div class="bg-surface-container-low border-l-4 border-primary p-6 rounded-xl relative overflow-hidden">
+<div class="absolute top-0 right-0 p-4 opacity-10">
+<span class="material-symbols-outlined text-primary scale-[3]">auto_stories</span>
+</div>
+<p class="font-ui-body text-ui-body text-on-surface relative z-10 leading-relaxed italic">
+                    "In the quiet moments before the storm, a message of hope begins to take root. This is where the story of redemption truly starts."
+                </p>
+<div class="mt-4 flex items-center gap-2 text-primary">
+<span class="material-symbols-outlined text-sm">keyboard_double_arrow_down</span>
+<span class="font-label-sm uppercase tracking-widest text-[10px]">Swipe to read</span>
+</div>
+</div>
+</section>
+<!-- Scripture Area -->
+<article class="space-y-8">
+<div class="relative">
+<span class="absolute -left-4 top-2 w-1 h-8 bg-primary/20 rounded-full"></span>
+<p class="font-scripture-body text-scripture-body text-on-surface leading-[1.8]">
+<span class="font-bold text-primary mr-1">1</span>The beginning of the Good News of Jesus Christ, the Son of God. 
+                </p>
+</div>
+<p class="font-scripture-body text-scripture-body text-on-surface leading-[1.8]">
+<span class="font-bold text-primary mr-1">2</span>As it is written in Isaiah the prophet: “Behold, I send my messenger before your face, who will prepare your way, 
+            </p>
+<p class="font-scripture-body text-scripture-body text-on-surface leading-[1.8]">
+<span class="font-bold text-primary mr-1">3</span>the voice of one crying in the wilderness: ‘Prepare the way of the Lord, make his paths straight,’” 
+            </p>
+<p class="font-scripture-body text-scripture-body text-on-surface leading-[1.8]">
+<span class="font-bold text-primary mr-1">4</span>John appeared, baptizing in the wilderness and proclaiming a baptism of repentance for the forgiveness of sins. 
+            </p>
+<p class="font-scripture-body text-scripture-body text-on-surface leading-[1.8]">
+<span class="font-bold text-primary mr-1">5</span>And all the country of Judea and all Jerusalem were going out to him and were being baptized by him in the river Jordan, confessing their sins.
+            </p>
+<div class="py-12 flex flex-col items-center justify-center text-stone-400">
+<span class="material-symbols-outlined text-4xl mb-2" style="font-variation-settings: 'FILL' 0;">local_fire_department</span>
+<div class="h-[1px] w-24 bg-[#E5E2D9]"></div>
+</div>
+<!-- Conclusion Button -->
+<div class="pt-8 pb-12 flex flex-col items-center">
+<button class="bg-primary text-on-primary font-button text-button w-full py-5 rounded-xl hard-shadow transition-all uppercase tracking-widest flex items-center justify-center gap-3">
+                    Continue to Summary
+                    <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+<p class="mt-6 font-label-sm text-stone-500 uppercase tracking-widest">End of Part 1</p>
+</div>
+</article>
+</main>
+<!-- Footer Progress Shell -->
+<footer class="fixed bottom-0 w-full z-50 bg-[#F7F6F2]/90 backdrop-blur-sm border-t-2 border-[#E5E2D9] h-16 flex items-center justify-between px-8">
+<div class="flex flex-col w-full max-w-[600px] mx-auto gap-1">
+<div class="flex justify-between items-end mb-1">
+<span class="font-inter text-xs font-bold uppercase text-[#C17D3C]">Chapter Progress</span>
+<span class="font-inter text-xs font-bold text-[#C17D3C]">85%</span>
+</div>
+<!-- Progress Indicator -->
+<div class="w-full bg-surface-container h-3 rounded-full overflow-hidden border border-[#E5E2D9]">
+<div class="bg-primary h-full rounded-full transition-all duration-500" style="width: 85%"></div>
+</div>
+</div>
+</footer>
+<!-- Decorative elements to enhance "tending the fire" atmosphere -->
+<div class="fixed top-0 left-0 w-full h-full pointer-events-none opacity-[0.03] z-[100] mix-blend-multiply" data-alt="subtle organic paper texture with fine grain and natural fiber patterns" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuA8vPtm6_sDDcI6PG7Pq19BX7FgILytAouZqqVZRWXQ_joWpv6Bif2qZfSO4sOuHrEDDCiJc08rFMCUUv96Zsy0SkYC8yVfQ96SOiLaHlDdgUqnxT1evn4s1IJLUr85gLWMQb9SsMBsD_pqG8bVi_U2oVHz-R7px4MFHeicEADK2FUBWMAnpJCmVKWU5RTcpx0yJvicw2MRBB7OGQdK6E7yrX7p1XoAsVndxL7CfOeezhZ9ycFcSUkH4PZvYtW6HNX3SFnrFfX0lEx2');">
+</div>
+</body></html>

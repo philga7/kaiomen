@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Daily Bread - Story Complete</title>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Noto+Serif:wght@400;700&amp;family=Lora:ital,wght@0,400..700;1,400..700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "inverse-on-surface": "#f8efe5",
+                "surface-container-highest": "#eae1d7",
+                "secondary-fixed-dim": "#ffb59e",
+                "background": "#fff8f3",
+                "surface": "#fff8f3",
+                "inverse-surface": "#343029",
+                "surface-bright": "#fff8f3",
+                "primary": "#884e0f",
+                "on-error-container": "#93000a",
+                "secondary-fixed": "#ffdbd0",
+                "inverse-primary": "#ffb778",
+                "surface-dim": "#e1d9cf",
+                "primary-fixed": "#ffdcc1",
+                "on-tertiary-container": "#fafdff",
+                "on-background": "#1f1b15",
+                "on-primary-fixed-variant": "#6c3a00",
+                "surface-container-high": "#f0e7dd",
+                "on-surface": "#1f1b15",
+                "error": "#ba1a1a",
+                "on-tertiary": "#ffffff",
+                "on-secondary": "#ffffff",
+                "surface-tint": "#8a5011",
+                "on-secondary-container": "#621900",
+                "primary-fixed-dim": "#ffb778",
+                "on-surface-variant": "#524439",
+                "on-error": "#ffffff",
+                "tertiary-fixed": "#b7eaff",
+                "on-tertiary-fixed": "#001f28",
+                "on-primary": "#ffffff",
+                "outline": "#857467",
+                "surface-container-lowest": "#ffffff",
+                "primary-container": "#a56627",
+                "error-container": "#ffdad6",
+                "secondary-container": "#fe6f3e",
+                "secondary": "#ac3403",
+                "on-primary-fixed": "#2e1500",
+                "on-tertiary-fixed-variant": "#004e61",
+                "surface-container-low": "#fbf2e8",
+                "tertiary-fixed-dim": "#7dd2f1",
+                "on-secondary-fixed": "#3a0b00",
+                "surface-variant": "#eae1d7",
+                "on-primary-container": "#fffbff",
+                "tertiary": "#00647c",
+                "surface-container": "#f6ece3",
+                "outline-variant": "#d7c3b4",
+                "tertiary-container": "#177f9b",
+                "on-secondary-fixed-variant": "#842500"
+            },
+            "borderRadius": {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+            },
+            "spacing": {
+                "component-padding-y": "12px",
+                "unit": "8px",
+                "component-padding-x": "20px",
+                "stack-gap": "16px",
+                "container-padding": "24px"
+            },
+            "fontFamily": {
+                "label-sm": ["Inter"],
+                "button": ["Inter"],
+                "h2": ["Inter"],
+                "ui-body": ["Inter"],
+                "scripture-body": ["Noto Serif"],
+                "h1": ["Inter"],
+                "scripture-sub": ["Noto Serif"],
+                "lora": ["Lora", "serif"]
+            },
+            "fontSize": {
+                "label-sm": ["12px", {"lineHeight": "1", "letterSpacing": "0.02em", "fontWeight": "600"}],
+                "button": ["16px", {"lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                "h2": ["24px", {"lineHeight": "1.3", "fontWeight": "700"}],
+                "ui-body": ["16px", {"lineHeight": "1.5", "fontWeight": "500"}],
+                "scripture-body": ["20px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                "h1": ["32px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                "scripture-sub": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .press-effect {
+            box-shadow: 0 4px 0 0 #A1652E;
+            transition: all 0.1s ease;
+        }
+        .press-effect:active {
+            transform: translateY(4px);
+            box-shadow: 0 0px 0 0 #A1652E;
+        }
+        .card-border {
+            border: 1px solid #E5E2D9;
+        }
+        .flame-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.1); }
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-surface-container-low min-h-screen flex flex-col font-ui-body text-on-surface selection:bg-primary-fixed antialiased overflow-hidden">
+<!-- Top AppBar (from JSON schema, contextually placed) -->
+<header class="w-full top-0 sticky bg-surface dark:bg-surface-dim text-primary dark:text-primary-fixed border-b border-outline-variant dark:border-outline flex justify-between items-center px-container-padding py-component-padding-y w-full z-10">
+<button class="material-symbols-outlined hover:bg-surface-container-high transition-colors p-2 rounded-full active:translate-y-[4px] transition-all">menu</button>
+<h2 class="font-h1 text-h1 text-primary dark:text-primary-fixed">Daily Bread</h2>
+<button class="material-symbols-outlined hover:bg-surface-container-high transition-colors p-2 rounded-full active:translate-y-[4px] transition-all">local_fire_department</button>
+</header>
+<!-- Content Canvas -->
+<main class="flex-1 relative flex flex-col items-center justify-center px-container-padding pb-24 overflow-y-auto">
+<!-- Shader Overlay (Top Third) -->
+<div class="absolute top-0 left-0 w-full h-1/3 pointer-events-none opacity-60">
+<!-- STITCH_SHADER_START:ANIMATION_11 class="absolute inset-0 w-full h-full" -->
+<div class="absolute inset-0 w-full h-full" style="display:block;">
+<canvas id="shader-canvas-ANIMATION_11" style="display:block;width:100%;height:100%"></canvas>
+<script>
+(function() {
+  const canvas = document.getElementById('shader-canvas-ANIMATION_11');
+
+  // Sync the WebGL drawing-buffer size with the CSS-driven layout size.
+  // This fires on initial layout and whenever the element is resized.
+  function syncSize() {
+    const w = canvas.clientWidth  || 1280;
+    const h = canvas.clientHeight || 720;
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width  = w;
+      canvas.height = h;
+    }
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncSize).observe(canvas);
+  }
+  syncSize();
+
+  const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  if (!gl) return;
+  const vs = `attribute vec2 a_position;
+varying vec2 v_texCoord;
+void main() {
+  v_texCoord = a_position * 0.5 + 0.5;
+  gl_Position = vec4(a_position, 0.0, 1.0);
+}`;
+  const fs = `precision highp float;
+varying vec2 v_texCoord;
+uniform float u_time;
+uniform vec2 u_resolution;
+
+void main() {
+    vec2 uv = (gl_FragCoord.xy - 0.5 * u_resolution.xy) / min(u_resolution.y, u_resolution.x);
+    
+    // Shift up slightly to center on the top third
+    uv.y -= 0.3;
+    
+    float dist = length(uv);
+    
+    // Core glow colors
+    vec3 gold = vec3(0.757, 0.490, 0.235); // #C17D3C
+    vec3 lightGold = vec3(0.95, 0.85, 0.6);
+    
+    // Procedural light rays
+    float rays = 0.0;
+    float angle = atan(uv.y, uv.x);
+    for(float i = 0.0; i < 8.0; i++) {
+        rays += 0.05 * sin(angle * (4.0 + i) + u_time * 0.5);
+    }
+    
+    // Radial gradient
+    float glow = 0.15 / (dist + 0.4);
+    glow *= smoothstep(0.8, 0.0, dist);
+    
+    // Combine rays and glow
+    vec3 finalColor = mix(gold, lightGold, glow + rays);
+    float alpha = glow * 0.6;
+    
+    gl_FragColor = vec4(finalColor, alpha);
+}`;
+  function cs(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, cs(gl.VERTEX_SHADER, vs));
+  gl.attachShader(prog, cs(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const pos = gl.getAttribLocation(prog, 'a_position');
+  gl.enableVertexAttribArray(pos);
+  gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+  const uTime = gl.getUniformLocation(prog, 'u_time');
+  const uRes = gl.getUniformLocation(prog, 'u_resolution');
+  const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+
+  // u_mouse is in pixel coordinates matching u_resolution (ShaderToy convention).
+  // Shaders that need normalized coords should use: u_mouse / u_resolution.
+  let mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+  window.addEventListener('mousemove', (event) => {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width && rect.height) {
+      const nx = (event.clientX - rect.left) / rect.width;
+      const ny = 1.0 - (event.clientY - rect.top) / rect.height;
+      mouse.x = nx * canvas.width;
+      mouse.y = ny * canvas.height;
+    }
+  });
+
+  function render(t) {
+    if (typeof ResizeObserver === 'undefined') syncSize();
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    if (uTime) gl.uniform1f(uTime, t * 0.001);
+    if (uRes) gl.uniform2f(uRes, canvas.width, canvas.height);
+    if (uMouse) gl.uniform2f(uMouse, mouse.x, mouse.y);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    requestAnimationFrame(render);
+  }
+  render(0);
+})();
+</script>
+</div>
+<!-- STITCH_SHADER_END:ANIMATION_11 -->
+</div>
+<!-- Completion Content Stack -->
+<div class="relative z-20 w-full max-w-[400px] flex flex-col items-center gap-stack-gap text-center">
+<!-- Icon/Visual Element -->
+<div class="w-24 h-24 bg-primary-fixed rounded-full flex items-center justify-center mb-4">
+<span class="material-symbols-outlined text-primary text-[48px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<!-- Headline Section -->
+<div class="space-y-2">
+<h1 class="font-lora text-[40px] font-bold text-primary leading-tight">Story Complete!</h1>
+<p class="font-ui-body text-on-surface-variant text-label-sm tracking-wide opacity-80">The Arrival · Mark 1:1–20</p>
+</div>
+<!-- XP Card (ROUND_EIGHT equivalent) -->
+<div class="w-full bg-surface-container-lowest rounded-xl p-6 card-border flex flex-col items-center justify-center gap-1 shadow-sm mt-4">
+<span class="font-h1 text-[42px] text-primary-container leading-none">+50 XP</span>
+<span class="font-label-sm text-on-surface-variant italic opacity-70">+25 bonus for perfect score</span>
+<!-- Progress Indicator (Growing Flame) -->
+<div class="w-full h-3 bg-surface-container-high rounded-full mt-6 relative overflow-hidden">
+<div class="absolute left-0 top-0 h-full bg-secondary-container w-3/4 rounded-full"></div>
+</div>
+<div class="flex justify-between w-full mt-2">
+<span class="font-label-sm text-on-surface-variant">Daily Goal</span>
+<span class="font-label-sm text-primary font-bold">75%</span>
+</div>
+</div>
+<!-- Streak Indicator -->
+<div class="flex items-center gap-2 bg-secondary-fixed px-4 py-2 rounded-full mt-2">
+<span class="material-symbols-outlined text-secondary flame-pulse" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+<span class="font-button text-on-secondary-fixed">47-day streak</span>
+</div>
+</div>
+<!-- Fixed Bottom Buttons -->
+<div class="fixed bottom-0 left-0 w-full p-container-padding bg-surface-container-low/80 backdrop-blur-md flex flex-col gap-3 max-w-[500px] mx-auto left-0 right-0">
+<button class="w-full bg-primary text-on-primary font-button py-4 rounded-xl press-effect flex items-center justify-center gap-2">
+                Continue to Story 2
+                <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+</button>
+<button class="w-full bg-transparent text-primary font-button py-3 rounded-xl hover:bg-surface-container-high transition-colors active:translate-y-[2px]">
+                Return Home
+            </button>
+</div>
+</main>
+<!-- Bottom Navigation (from JSON schema, suppressed for focused task but included as per instructions if top-level) -->
+<!-- Suppressed due to task-focused intent as per "Semantic Shell Mandate" -->
+<script>
+        // Micro-interaction for the XP card
+        document.addEventListener('DOMContentLoaded', () => {
+            const xpText = document.querySelector('.font-h1.text-primary-container');
+            if(xpText) {
+                let count = 0;
+                const target = 50;
+                const duration = 1500;
+                const step = (target / duration) * 10;
+                
+                const timer = setInterval(() => {
+                    count += step;
+                    if(count >= target) {
+                        xpText.textContent = `+${target} XP`;
+                        clearInterval(timer);
+                    } else {
+                        xpText.textContent = `+${Math.floor(count)} XP`;
+                    }
+                }, 10);
+            }
+        });
+    </script>
+</body></html>

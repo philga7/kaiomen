@@ -1,0 +1,422 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/theme/app_colors.dart';
+
+/// Placeholder quiz data until Riverpod providers are wired in a later pass.
+abstract final class _QuizPlaceholder {
+  static const int currentQuestion = 1;
+  static const int totalQuestions = 2;
+
+  static const _SampleQuestion question = _SampleQuestion(
+    text: 'What came down on Jesus when he was baptized?',
+    reference: 'Matthew 3:16',
+    options: [
+      _QuizOption(label: 'A', text: 'A dove'),
+      _QuizOption(label: 'B', text: 'Fire'),
+      _QuizOption(label: 'C', text: 'A cloud'),
+      _QuizOption(label: 'D', text: 'An angel'),
+    ],
+    correctIndex: 0,
+    explanation: '"The Holy Spirit descended like a dove."',
+    wrongMessage: 'Not quite — that\'s okay! Every answer is a chance to learn.',
+  );
+}
+
+class _SampleQuestion {
+  const _SampleQuestion({
+    required this.text,
+    required this.reference,
+    required this.options,
+    required this.correctIndex,
+    required this.explanation,
+    required this.wrongMessage,
+  });
+
+  final String text;
+  final String reference;
+  final List<_QuizOption> options;
+  final int correctIndex;
+  final String explanation;
+  final String wrongMessage;
+}
+
+class _QuizOption {
+  const _QuizOption({required this.label, required this.text});
+
+  final String label;
+  final String text;
+}
+
+enum _OptionVisualState { normal, selected, correct, wrong }
+
+class QuizScreen extends StatefulWidget {
+  const QuizScreen({super.key});
+
+  @override
+  State<QuizScreen> createState() => _QuizScreenState();
+}
+
+class _QuizScreenState extends State<QuizScreen> {
+  int? _selectedIndex;
+  int? _pressedIndex;
+  bool _hasAnswered = false;
+
+  _SampleQuestion get _question => _QuizPlaceholder.question;
+
+  void _onOptionTap(int index) {
+    if (_hasAnswered) return;
+    setState(() {
+      _selectedIndex = index;
+      _pressedIndex = null;
+      _hasAnswered = true;
+    });
+  }
+
+  void _onNextQuestion() {
+    // Single sample question for now — advance to completion.
+    // Multi-question flow will replace this in a later pass.
+    final storyId = GoRouterState.of(context).pathParameters['id'] ?? '1';
+    context.go('/completion/$storyId');
+  }
+
+  _OptionVisualState _optionState(int index) {
+    if (!_hasAnswered) {
+      if (_pressedIndex == index || _selectedIndex == index) {
+        return _OptionVisualState.selected;
+      }
+      return _OptionVisualState.normal;
+    }
+
+    if (index == _question.correctIndex) {
+      return _OptionVisualState.correct;
+    }
+    if (index == _selectedIndex) {
+      return _OptionVisualState.wrong;
+    }
+    return _OptionVisualState.normal;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Scaffold(
+      backgroundColor: AppColors.parchment,
+      appBar: AppBar(
+        backgroundColor: AppColors.parchment,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.close, color: AppColors.amber),
+          onPressed: () => Navigator.maybePop(context),
+        ),
+        title: Text(
+          'Daily Quiz',
+          style: textTheme.titleMedium?.copyWith(
+            color: AppColors.amber,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 1.5,
+          ),
+        ),
+        centerTitle: true,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(2),
+          child: Container(height: 2, color: AppColors.cardLight),
+        ),
+      ),
+      body: Column(
+        children: [
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
+              children: [
+                _ProgressSection(
+                  current: _QuizPlaceholder.currentQuestion,
+                  total: _QuizPlaceholder.totalQuestions,
+                ),
+                const SizedBox(height: 40),
+                Text(
+                  _question.text,
+                  style: textTheme.headlineSmall?.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  _question.reference,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: AppColors.textSecondary,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+                const SizedBox(height: 32),
+                ...List.generate(_question.options.length, (index) {
+                  final option = _question.options[index];
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: _AnswerOptionCard(
+                      option: option,
+                      state: _optionState(index),
+                      explanation: index == _question.correctIndex
+                          ? _question.explanation
+                          : null,
+                      wrongMessage: index == _selectedIndex &&
+                              _hasAnswered &&
+                              index != _question.correctIndex
+                          ? _question.wrongMessage
+                          : null,
+                      onTapDown: _hasAnswered
+                          ? null
+                          : () => setState(() => _pressedIndex = index),
+                      onTapCancel: _hasAnswered
+                          ? null
+                          : () => setState(() => _pressedIndex = null),
+                      onTap: _hasAnswered ? null : () => _onOptionTap(index),
+                    ),
+                  );
+                }),
+              ],
+            ),
+          ),
+          if (_hasAnswered) _NextQuestionBar(onPressed: _onNextQuestion),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProgressSection extends StatelessWidget {
+  const _ProgressSection({required this.current, required this.total});
+
+  final int current;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Question $current of $total',
+              style: textTheme.labelSmall?.copyWith(
+                color: AppColors.textSecondary,
+                letterSpacing: 2,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const Icon(
+              Icons.local_fire_department,
+              color: AppColors.streakOrange,
+              size: 24,
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: List.generate(total, (index) {
+            final isActive = index < current;
+            final isCurrent = index == current - 1;
+            return Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(right: index < total - 1 ? 8 : 0),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  height: 12,
+                  decoration: BoxDecoration(
+                    color: isActive || isCurrent
+                        ? AppColors.streakOrange
+                        : AppColors.cardLight,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+              ),
+            );
+          }),
+        ),
+      ],
+    );
+  }
+}
+
+class _AnswerOptionCard extends StatelessWidget {
+  const _AnswerOptionCard({
+    required this.option,
+    required this.state,
+    this.explanation,
+    this.wrongMessage,
+    this.onTap,
+    this.onTapDown,
+    this.onTapCancel,
+  });
+
+  final _QuizOption option;
+  final _OptionVisualState state;
+  final String? explanation;
+  final String? wrongMessage;
+  final VoidCallback? onTap;
+  final VoidCallback? onTapDown;
+  final VoidCallback? onTapCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    final borderColor = switch (state) {
+      _OptionVisualState.selected => AppColors.amber,
+      _OptionVisualState.correct => AppColors.correctGreen,
+      _OptionVisualState.wrong => AppColors.wrongRose,
+      _OptionVisualState.normal => AppColors.cardLight,
+    };
+
+    final backgroundColor = switch (state) {
+      _OptionVisualState.selected => AppColors.amber.withValues(alpha: 0.08),
+      _OptionVisualState.correct =>
+        AppColors.correctGreen.withValues(alpha: 0.08),
+      _OptionVisualState.wrong => AppColors.wrongRose.withValues(alpha: 0.25),
+      _OptionVisualState.normal => AppColors.surfaceLight,
+    };
+
+    final labelColor = switch (state) {
+      _OptionVisualState.selected => AppColors.amber,
+      _OptionVisualState.correct => AppColors.correctGreen,
+      _OptionVisualState.wrong => AppColors.textPrimary,
+      _OptionVisualState.normal => AppColors.textSecondary,
+    };
+
+    final textColor = switch (state) {
+      _OptionVisualState.correct => AppColors.correctGreen,
+      _ => AppColors.textPrimary,
+    };
+
+    return GestureDetector(
+      onTapDown: onTapDown == null ? null : (_) => onTapDown!(),
+      onTapUp: onTapDown == null ? null : (_) => onTapCancel?.call(),
+      onTapCancel: onTapCancel,
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: backgroundColor,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: borderColor, width: 2),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text(
+                  option.label,
+                  style: textTheme.labelLarge?.copyWith(
+                    color: labelColor,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    option.text,
+                    style: textTheme.bodyLarge?.copyWith(
+                      color: textColor,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                if (state == _OptionVisualState.correct)
+                  const Icon(
+                    Icons.check_circle,
+                    color: AppColors.correctGreen,
+                    size: 24,
+                  ),
+              ],
+            ),
+            if (explanation != null && state == _OptionVisualState.correct) ...[
+              const SizedBox(height: 8),
+              Padding(
+                padding: const EdgeInsets.only(left: 28),
+                child: Text(
+                  explanation!,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: AppColors.correctGreen,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ),
+            ],
+            if (wrongMessage != null) ...[
+              const SizedBox(height: 8),
+              Padding(
+                padding: const EdgeInsets.only(left: 28),
+                child: Text(
+                  wrongMessage!,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: AppColors.textSecondary,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NextQuestionBar extends StatelessWidget {
+  const _NextQuestionBar({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.parchment,
+        border: Border(
+          top: BorderSide(color: AppColors.cardLight, width: 2),
+        ),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
+          child: FilledButton(
+            onPressed: onPressed,
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.amber,
+              foregroundColor: AppColors.surfaceLight,
+              minimumSize: const Size.fromHeight(52),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'Next Question',
+                  style: textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 2,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                const Icon(Icons.arrow_forward, size: 20),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

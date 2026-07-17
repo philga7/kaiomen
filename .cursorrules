@@ -1,0 +1,33 @@
+# Kindling - Bible Reading App — Cursor Rules
+
+## Project
+Flutter (Dart) gamified Bible reading app. Two tracks: "The Big Story" (50 curated stories)
+and "The Discipline" (daily chapter reading). Target user: unchurched Gen Z.
+
+## Architecture
+- Feature-first folder structure: lib/features/{feature}/screens|providers|models
+- State management: Riverpod (flutter_riverpod ^2.5.1) with riverpod_annotation
+- Navigation: GoRouter
+- Local storage: Hive (offline-first, sync to Firestore async)
+- Never use setState except for ephemeral UI animation state
+- Always use AsyncNotifierProvider for Firebase operations
+- Never access Firebase directly from widgets — always via service classes in lib/core/services/
+
+## Code Style
+- Dart: follow flutter/dart official style guide
+- All files snake_case, all classes PascalCase
+- Prefer const constructors everywhere possible
+- All colors from AppColors class — never hardcode hex values in widgets
+- All user-facing strings in a constants file (l10n-ready)
+
+## Firebase
+- Firestore path pattern: users/{uid}/stats, users/{uid}/settings, etc.
+
+## Content
+- WEB Bible text bundled as local JSON assets — never fetch from network in MVP
+- 50 Big Story units in assets/content/big_story/story_NNN_*.json
+
+## Do Not
+- Do not add leaderboards, hearts/lives, or social features (v2)
+- Do not make Firestore reads block the UI — always show Hive data first
+- Do not send notifications on the user's Sabbath day (check settings.sabbath_day)
