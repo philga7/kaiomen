@@ -27,6 +27,12 @@ and "The Discipline" (daily chapter reading). Target user: unchurched Gen Z.
 - WEB Bible text bundled as local JSON assets — never fetch from network in MVP
 - 50 Big Story units in assets/content/big_story/story_NNN_*.json
 
+## Atlassian
+- Site: informedcrew.atlassian.net
+- Jira project key: KIN (Kindling)
+- Confluence space key: KIN
+- Prefer KIN Jira issues and KIN Confluence pages for planning and next actions
+
 ## Do Not
 - Do not add leaderboards, hearts/lives, or social features (v2)
 - Do not make Firestore reads block the UI — always show Hive data first
