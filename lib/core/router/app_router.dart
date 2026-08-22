@@ -4,6 +4,7 @@ import '../../features/big_story/screens/completion_screen.dart';
 import '../../features/big_story/screens/quiz_screen.dart';
 import '../../features/big_story/screens/story_reader_screen.dart';
 import '../../features/gamification/screens/home_screen.dart';
+import '../../features/gamification/screens/profile_screen.dart';
 import '../../features/onboarding/screens/sabbath_onboarding_screen.dart';
 
 /// Navigation flow (Big Story):
@@ -18,6 +19,10 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/home',
       builder: (context, state) => const HomeScreen(),
+    ),
+    GoRoute(
+      path: '/profile',
+      builder: (context, state) => const ProfileScreen(),
     ),
     GoRoute(
       path: '/story/:id',
