@@ -29,9 +29,11 @@ and "The Discipline" (daily chapter reading). Target user: unchurched Gen Z.
 
 ## Atlassian
 - Site: informedcrew.atlassian.net
+- cloudId: ebcd227d-1f6d-4a54-a6d7-cfe70e377a50
 - Jira project key: KIN (Kindling)
 - Confluence space key: KIN
 - Prefer KIN Jira issues and KIN Confluence pages for planning and next actions
+- MCP: Atlassian-MCP-Server in `.cursor/mcp.json`; defaults in `.cursor/rules/jira-kin.mdc`
 
 ## Do Not
 - Do not add leaderboards, hearts/lives, or social features (v2)

@@ -1,0 +1,35 @@
+---
+description: Jira MCP defaults for the Kindling (KIN) project
+alwaysApply: true
+---
+
+# Jira — KIN project
+
+When creating, searching, updating, or commenting on Jira work for this repo, use the **KIN** project only (unless the user explicitly names another project).
+
+## Connection
+
+- **MCP server**: `Atlassian-MCP-Server` (project) / `user-Atlassian-MCP-Server` (user-level)
+- **Site**: https://informedcrew.atlassian.net
+- **cloudId**: `ebcd227d-1f6d-4a54-a6d7-cfe70e377a50`
+- **Project key**: `KIN`
+- **Project name**: Kindling
+- **Project id**: `10036`
+
+## Issue types (team-managed)
+
+| Name | id |
+|------|-----|
+| Epic | 10057 |
+| Story | 10059 |
+| Task | 10058 |
+| Feature | 10060 |
+| Bug | 10061 |
+| Subtask | 10056 |
+
+## Conventions
+
+- Prefer JQL scoped with `project = KIN`.
+- Pass `cloudId` on every Atlassian MCP call.
+- Do not use NEWS, HARN, TASK, or SCRUM for Kindling work.
+- After editing `.cursor/mcp.json`, reload MCP / re-auth if tools show `needsAuth`.
