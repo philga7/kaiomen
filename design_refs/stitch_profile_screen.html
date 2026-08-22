@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Profile - Kindling</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-tertiary": "#ffffff",
+                      "secondary-fixed-dim": "#ffb59e",
+                      "surface-tint": "#8a5011",
+                      "primary-container": "#a56627",
+                      "secondary-fixed": "#ffdbd0",
+                      "on-secondary-fixed": "#3a0b00",
+                      "on-error": "#ffffff",
+                      "on-secondary-fixed-variant": "#842500",
+                      "tertiary": "#00647c",
+                      "on-secondary": "#ffffff",
+                      "background": "#F7F6F2",
+                      "error-container": "#ffdad6",
+                      "surface-container-low": "#FEFEFC",
+                      "surface-dim": "#e1d9cf",
+                      "on-tertiary-fixed-variant": "#004e61",
+                      "tertiary-container": "#177f9b",
+                      "surface": "#F7F6F2",
+                      "on-primary": "#ffffff",
+                      "on-tertiary-container": "#fafdff",
+                      "on-primary-fixed": "#2e1500",
+                      "secondary": "#ac3403",
+                      "on-surface": "#1f1b15",
+                      "inverse-primary": "#ffb778",
+                      "on-surface-variant": "#524439",
+                      "surface-variant": "#eae1d7",
+                      "surface-container-lowest": "#ffffff",
+                      "on-secondary-container": "#621900",
+                      "inverse-on-surface": "#f8efe5",
+                      "outline-variant": "#E5E2D9",
+                      "on-error-container": "#93000a",
+                      "primary-fixed-dim": "#ffb778",
+                      "tertiary-fixed": "#b7eaff",
+                      "on-tertiary-fixed": "#001f28",
+                      "surface-container": "#f6ece3",
+                      "error": "#ba1a1a",
+                      "primary-fixed": "#ffdcc1",
+                      "surface-container-highest": "#eae1d7",
+                      "outline": "#857467",
+                      "primary": "#C17D3C",
+                      "surface-container-high": "#f0e7dd",
+                      "on-primary-fixed-variant": "#6c3a00",
+                      "on-background": "#1f1b15",
+                      "secondary-container": "#fe6f3e",
+                      "tertiary-fixed-dim": "#7dd2f1",
+                      "inverse-surface": "#343029",
+                      "on-primary-container": "#fffbff",
+                      "surface-bright": "#fff8f3"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "container-padding": "24px",
+                      "component-padding-x": "20px",
+                      "stack-gap": "16px",
+                      "unit": "8px",
+                      "component-padding-y": "12px"
+              },
+              "fontFamily": {
+                      "button": ["Inter"],
+                      "h2": ["Lora"],
+                      "h1": ["Lora"],
+                      "label-sm": ["Inter"],
+                      "ui-body": ["Inter"],
+                      "scripture-body": ["Lora"],
+                      "scripture-sub": ["Lora"]
+              },
+              "fontSize": {
+                      "button": ["16px", {"lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                      "h2": ["24px", {"lineHeight": "1.3", "fontWeight": "700"}],
+                      "h1": ["32px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                      "label-sm": ["12px", {"lineHeight": "1", "letterSpacing": "0.02em", "fontWeight": "600"}],
+                      "ui-body": ["16px", {"lineHeight": "1.5", "fontWeight": "500"}],
+                      "scripture-body": ["20px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                      "scripture-sub": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}]
+              }
+            }
+          }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-family: 'Material Symbols Outlined';
+            font-weight: normal;
+            font-style: normal;
+            font-size: 24px;
+            line-height: 1;
+            letter-spacing: normal;
+            text-transform: none;
+            display: inline-block;
+            white-space: nowrap;
+            word-wrap: normal;
+            direction: ltr;
+            -webkit-font-feature-settings: 'liga';
+            -webkit-font-smoothing: antialiased;
+        }
+        body {
+            background-color: #F7F6F2;
+        }
+        
+        .calm-shadow {
+            box-shadow: 0 4px 0 0 rgba(229, 226, 217, 1);
+        }
+        .calm-shadow-active:active {
+            transform: translateY(4px);
+            box-shadow: 0 0px 0 0 rgba(229, 226, 217, 1);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-ui-body text-ui-body pb-24 pt-16 selection:bg-primary-container selection:text-on-primary-container antialiased">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-6 h-16 bg-[#F7F6F2] dark:bg-stone-950 border-b-2 border-[#E5E2D9] dark:border-stone-800">
+<div class="flex items-center">
+<span class="material-symbols-outlined text-[#C17D3C] dark:text-[#D4955B] mr-2" data-icon="local_fire_department">local_fire_department</span>
+</div>
+<div class="text-[#A1652E] dark:text-[#C17D3C] font-bold uppercase tracking-wider font-h2 text-h2 italic">Profile</div>
+<div class="flex items-center">
+<span class="material-symbols-outlined text-[#C17D3C] dark:text-[#D4955B] hover:bg-[#E5E2D9] dark:hover:bg-stone-800 transition-colors p-2 rounded-full cursor-pointer active:translate-y-[2px] transition-all" data-icon="settings">settings</span>
+</div>
+</header>
+<main class="max-w-md mx-auto px-container-padding py-6 space-y-6">
+<!-- Identity Header -->
+<section class="flex flex-col items-center justify-center space-y-4">
+<div class="relative">
+<img class="w-24 h-24 rounded-full border-4 border-surface-container-low calm-shadow object-cover" data-alt="A warm, highly detailed, serene portrait of a person with a gentle smile, depicted in a digital painting style with soft, golden-hour lighting. The background is a slightly blurred, warm amber and cream tone, fitting seamlessly into a light-mode UI design focused on calm, spiritual growth and well-being." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDBz1mq3FOT5Og_BKI6tRQkk3qVfNDkc4a2kDSrRDEeP9N95-boXi5vCEupZFDaon9IY95tDRrMzeri5dmonwIQYQQvLSGWFHDyD6i6cnXOt53FKBBBOM61qaGkA3lhIGV7f5ubb31TZdOK9UYGOp644ds_U0D6_CEJ_eDBSUR1I-5jCXXorWbgLAcWSmbl9rUbRhkQd2mXVpRdobSupfswk5dGEDbjfCzhnjLE6s0wU9FcZKdt2mHavg"/>
+<div class="absolute -bottom-2 -right-2 bg-primary text-on-primary font-label-sm text-label-sm px-2 py-1 rounded-full calm-shadow">Lvl 14</div>
+</div>
+<div class="text-center">
+<h2 class="font-h1 text-h1 text-on-background">Alex S.</h2>
+<p class="font-ui-body text-ui-body text-on-surface-variant flex items-center justify-center gap-1 mt-1">
+<span class="material-symbols-outlined text-primary text-sm" data-icon="hiking">hiking</span>
+                    Sojourner
+                </p>
+</div>
+</section>
+<!-- XP Card -->
+<section class="bg-surface-container-low border border-outline-variant rounded-xl p-component-padding-x calm-shadow space-y-3">
+<div class="flex justify-between items-end">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">Total Experience</p>
+<p class="font-h1 text-h1 text-[#A1652E]">2,480 XP</p>
+</div>
+<div class="text-right">
+<p class="font-label-sm text-label-sm text-on-surface-variant">Next level: 240 XP</p>
+</div>
+</div>
+<div class="w-full bg-[#E5E2D9] rounded-full h-3">
+<div class="bg-primary h-3 rounded-full relative" style="width: 80%">
+<div class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-4 h-4 bg-surface-container-low rounded-full border-2 border-primary shadow-sm"></div>
+</div>
+</div>
+</section>
+<!-- Activity Section -->
+<section class="space-y-4">
+<div class="flex items-center justify-between">
+<h3 class="font-h2 text-h2 text-on-background">Activity</h3>
+<div class="flex items-center bg-[#F7F6F2] border border-outline-variant rounded-full px-3 py-1">
+<span class="material-symbols-outlined text-[#C17D3C] mr-1" data-icon="local_fire_department" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+<span class="font-button text-button text-on-background">47 Days</span>
+</div>
+</div>
+<!-- Calendar Grid -->
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-component-padding-x space-y-4 calm-shadow">
+<div class="grid grid-cols-7 gap-1 text-center font-label-sm text-label-sm text-on-surface-variant">
+<div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div>
+</div>
+<div class="grid grid-cols-7 gap-2">
+<!-- Row 1 -->
+<div class="w-full aspect-square rounded-full border-2 border-outline-variant flex items-center justify-center text-on-surface-variant font-label-sm text-label-sm">1</div>
+<div class="w-full aspect-square rounded-full bg-primary flex items-center justify-center text-on-primary font-label-sm text-label-sm shadow-sm">2</div>
+<div class="w-full aspect-square rounded-full bg-primary flex items-center justify-center text-on-primary font-label-sm text-label-sm shadow-sm">3</div>
+<div class="w-full aspect-square rounded-full bg-primary flex items-center justify-center text-on-primary font-label-sm text-label-sm shadow-sm">4</div>
+<div class="w-full aspect-square rounded-full bg-primary flex items-center justify-center text-on-primary font-label-sm text-label-sm shadow-sm">5</div>
+<div class="w-full aspect-square rounded-full bg-[#E5B887] flex items-center justify-center text-[#5A3816] font-label-sm text-label-sm shadow-sm">6</div>
+<div class="w-full aspect-square rounded-full bg-primary flex items-center justify-center text-on-primary font-label-sm text-label-sm shadow-sm">7</div>
+<!-- Row 2 -->
+<div class="w-full aspect-square rounded-full border-2 border-outline-variant flex items-center justify-center text-on-surface-variant font-label-sm text-label-sm">8</div>
+<div class="w-full aspect-square rounded-full bg-primary flex items-center justify-center text-on-primary font-label-sm text-label-sm shadow-sm">9</div>
+<div class="w-full aspect-square rounded-full bg-primary flex items-center justify-center text-on-primary font-label-sm text-label-sm shadow-sm">10</div>
+<div class="w-full aspect-square rounded-full bg-primary flex items-center justify-center text-on-primary font-label-sm text-label-sm shadow-sm">11</div>
+<div class="w-full aspect-square rounded-full bg-primary flex items-center justify-center text-on-primary font-label-sm text-label-sm shadow-sm">12</div>
+<div class="w-full aspect-square rounded-full bg-[#E5B887] flex items-center justify-center text-[#5A3816] font-label-sm text-label-sm shadow-sm">13</div>
+<div class="w-full aspect-square rounded-full bg-primary flex items-center justify-center text-on-primary font-label-sm text-label-sm shadow-sm">14</div>
+<!-- Row 3 -->
+<div class="w-full aspect-square rounded-full border-2 border-outline-variant flex items-center justify-center text-on-surface-variant font-label-sm text-label-sm">15</div>
+<div class="w-full aspect-square rounded-full bg-primary flex items-center justify-center text-on-primary font-label-sm text-label-sm shadow-sm">16</div>
+<div class="w-full aspect-square rounded-full bg-primary flex items-center justify-center text-on-primary font-label-sm text-label-sm shadow-sm">17</div>
+<div class="w-full aspect-square rounded-full bg-primary flex items-center justify-center text-on-primary font-label-sm text-label-sm shadow-sm">18</div>
+<div class="w-full aspect-square rounded-full border-2 border-primary border-dashed flex items-center justify-center text-primary font-label-sm text-label-sm">19</div>
+<div class="w-full aspect-square rounded-full border-2 border-outline-variant flex items-center justify-center text-outline-variant font-label-sm text-label-sm">20</div>
+<div class="w-full aspect-square rounded-full border-2 border-outline-variant flex items-center justify-center text-outline-variant font-label-sm text-label-sm">21</div>
+</div>
+<!-- Legend -->
+<div class="flex justify-around items-center pt-2 border-t border-outline-variant font-label-sm text-label-sm">
+<div class="flex items-center gap-1.5">
+<div class="w-3 h-3 rounded-full bg-primary"></div>
+<span class="text-on-surface-variant">Read</span>
+</div>
+<div class="flex items-center gap-1.5">
+<div class="w-3 h-3 rounded-full bg-[#E5B887]"></div>
+<span class="text-on-surface-variant">Sabbath</span>
+</div>
+<div class="flex items-center gap-1.5">
+<div class="w-3 h-3 rounded-full border-2 border-outline-variant"></div>
+<span class="text-on-surface-variant">Missed</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Milestones -->
+<section class="space-y-4 pb-6">
+<h3 class="font-h2 text-h2 text-on-background">Milestones</h3>
+<div class="grid grid-cols-2 gap-4">
+<!-- Unlocked -->
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-4 flex flex-col items-center justify-center gap-2 calm-shadow cursor-pointer calm-shadow-active">
+<div class="w-12 h-12 rounded-full bg-[#F7F6F2] flex items-center justify-center border-2 border-[#E5E2D9]">
+<span class="material-symbols-outlined text-[#C17D3C]" data-icon="lightbulb" style="font-variation-settings: 'FILL' 1;">lightbulb</span>
+</div>
+<span class="font-ui-body text-ui-body text-center text-on-background">First Spark</span>
+</div>
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-4 flex flex-col items-center justify-center gap-2 calm-shadow cursor-pointer calm-shadow-active">
+<div class="w-12 h-12 rounded-full bg-[#F7F6F2] flex items-center justify-center border-2 border-[#E5E2D9]">
+<span class="material-symbols-outlined text-[#C17D3C]" data-icon="local_fire_department" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+</div>
+<span class="font-ui-body text-ui-body text-center text-on-background">7-Day Flame</span>
+</div>
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-4 flex flex-col items-center justify-center gap-2 calm-shadow cursor-pointer calm-shadow-active">
+<div class="w-12 h-12 rounded-full bg-[#F7F6F2] flex items-center justify-center border-2 border-[#E5E2D9]">
+<span class="material-symbols-outlined text-[#C17D3C]" data-icon="menu_book" style="font-variation-settings: 'FILL' 1;">menu_book</span>
+</div>
+<span class="font-ui-body text-ui-body text-center text-on-background">Story 10</span>
+</div>
+<!-- Locked -->
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-4 flex flex-col items-center justify-center gap-2 opacity-60">
+<div class="w-12 h-12 rounded-full bg-[#F7F6F2] flex items-center justify-center border-2 border-[#E5E2D9] border-dashed">
+<span class="material-symbols-outlined text-outline-variant" data-icon="verified">verified</span>
+</div>
+<span class="font-ui-body text-ui-body text-center text-on-surface-variant">Perfect Quiz</span>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 w-full border-t-4 rounded-t-xl border-[#E5E2D9] dark:border-stone-800 shadow-[0_-4px_0_0_rgba(229,226,217,0.5)] bg-[#FEFEFC] dark:bg-stone-900 z-50 flex justify-around items-center px-4 pt-2 pb-6 md:hidden">
+<!-- Big Story: Inactive -->
+<a class="flex flex-col items-center justify-center text-stone-400 dark:text-stone-500 py-1 px-4 hover:text-[#C17D3C] transition-all active:translate-y-[4px] duration-100" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="menu_book">menu_book</span>
+<span class="text-xs font-bold uppercase font-label-sm">Big Story</span>
+</a>
+<!-- Discipline: Inactive -->
+<a class="flex flex-col items-center justify-center text-stone-400 dark:text-stone-500 py-1 px-4 hover:text-[#C17D3C] transition-all active:translate-y-[4px] duration-100" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="local_fire_department">local_fire_department</span>
+<span class="text-xs font-bold uppercase font-label-sm">Discipline</span>
+</a>
+<!-- Profile: Active -->
+<a class="flex flex-col items-center justify-center text-[#A1652E] dark:text-[#D4955B] bg-[#F7F6F2] dark:bg-stone-800 rounded-lg py-1 px-4 border-b-4 border-[#A1652E] hover:text-[#C17D3C] transition-all active:translate-y-[4px] duration-100" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="person" style="font-variation-settings: 'FILL' 1;">person</span>
+<span class="text-xs font-bold uppercase font-label-sm">Profile</span>
+</a>
+</nav>
+</body></html>

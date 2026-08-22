@@ -526,6 +526,7 @@ class _HomeBottomNav extends StatelessWidget {
                 icon: Icons.menu_book,
                 isSelected: selectedIndex == 0,
                 textTheme: textTheme,
+                onTap: () => context.go('/home'),
               ),
               _NavTab(
                 label: 'Discipline',
@@ -533,12 +534,16 @@ class _HomeBottomNav extends StatelessWidget {
                 isSelected: selectedIndex == 1,
                 textTheme: textTheme,
                 badge: '${_HomePlaceholder.streakDays}',
+                onTap: () {
+                  // Discipline chapter reader (KIN-51) wires here later.
+                },
               ),
               _NavTab(
                 label: 'Profile',
                 icon: Icons.person,
                 isSelected: selectedIndex == 2,
                 textTheme: textTheme,
+                onTap: () => context.go('/profile'),
               ),
             ],
           ),
@@ -554,6 +559,7 @@ class _NavTab extends StatelessWidget {
     required this.icon,
     required this.isSelected,
     required this.textTheme,
+    required this.onTap,
     this.badge,
   });
 
@@ -561,65 +567,70 @@ class _NavTab extends StatelessWidget {
   final IconData icon;
   final bool isSelected;
   final TextTheme textTheme;
+  final VoidCallback onTap;
   final String? badge;
 
   @override
   Widget build(BuildContext context) {
     final color = isSelected ? AppColors.amber : AppColors.textSecondary;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: isSelected
-          ? BoxDecoration(
-              color: AppColors.surfaceLight,
-              borderRadius: BorderRadius.circular(8),
-              border: Border(
-                bottom: BorderSide(color: AppColors.amber, width: 4),
-              ),
-            )
-          : null,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Icon(icon, color: color, size: 24),
-              if (badge != null)
-                Positioned(
-                  top: -4,
-                  right: -12,
-                  child: Container(
-                    width: 16,
-                    height: 16,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: AppColors.streakOrange,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.surfaceLight),
-                    ),
-                    child: Text(
-                      badge!,
-                      style: textTheme.labelSmall?.copyWith(
-                        color: AppColors.surfaceLight,
-                        fontSize: 9,
-                        fontWeight: FontWeight.w900,
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: isSelected
+            ? BoxDecoration(
+                color: AppColors.surfaceLight,
+                borderRadius: BorderRadius.circular(8),
+                border: Border(
+                  bottom: BorderSide(color: AppColors.amber, width: 4),
+                ),
+              )
+            : null,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Icon(icon, color: color, size: 24),
+                if (badge != null)
+                  Positioned(
+                    top: -4,
+                    right: -12,
+                    child: Container(
+                      width: 16,
+                      height: 16,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: AppColors.streakOrange,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: AppColors.surfaceLight),
+                      ),
+                      child: Text(
+                        badge!,
+                        style: textTheme.labelSmall?.copyWith(
+                          color: AppColors.surfaceLight,
+                          fontSize: 9,
+                          fontWeight: FontWeight.w900,
+                        ),
                       ),
                     ),
                   ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: textTheme.labelSmall?.copyWith(
-              color: color,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 0.5,
+              ],
             ),
-          ),
-        ],
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: textTheme.labelSmall?.copyWith(
+                color: color,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 0.5,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
