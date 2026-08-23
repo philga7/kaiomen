@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
 
@@ -85,7 +86,7 @@ class _SabbathOnboardingScreenState extends State<SabbathOnboardingScreen> {
                       ),
                       const SizedBox(height: 32),
                       TextButton(
-                        onPressed: () {},
+                        onPressed: () => context.go('/home'),
                         child: Text(
                           'No thanks',
                           style: textTheme.labelSmall?.copyWith(
@@ -100,7 +101,7 @@ class _SabbathOnboardingScreenState extends State<SabbathOnboardingScreen> {
                 ),
               ),
               FilledButton(
-                onPressed: () {},
+                onPressed: () => context.go('/home'),
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.amber,
                   foregroundColor: AppColors.surfaceLight,

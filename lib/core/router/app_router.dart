@@ -5,11 +5,16 @@ import '../../features/big_story/screens/quiz_screen.dart';
 import '../../features/big_story/screens/story_reader_screen.dart';
 import '../../features/gamification/screens/home_screen.dart';
 import '../../features/gamification/screens/profile_screen.dart';
+import '../../features/onboarding/screens/commitment_onboarding_screen.dart';
 import '../../features/onboarding/screens/sabbath_onboarding_screen.dart';
+import '../../features/onboarding/screens/welcome_onboarding_screen.dart';
 
 /// Navigation flow (Big Story):
 /// home --push--> story/:id --push--> quiz/:id --go--> completion/:id
 ///   completion --go--> home  |  completion --go--> story/:nextId
+///
+/// Onboarding:
+/// welcome --push--> commitment --push--> sabbath --go--> home
 final appRouter = GoRouter(
   routes: [
     GoRoute(
@@ -35,6 +40,14 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/completion/:id',
       builder: (context, state) => const CompletionScreen(),
+    ),
+    GoRoute(
+      path: '/onboarding/welcome',
+      builder: (context, state) => const WelcomeOnboardingScreen(),
+    ),
+    GoRoute(
+      path: '/onboarding/commitment',
+      builder: (context, state) => const CommitmentOnboardingScreen(),
     ),
     GoRoute(
       path: '/onboarding/sabbath',
