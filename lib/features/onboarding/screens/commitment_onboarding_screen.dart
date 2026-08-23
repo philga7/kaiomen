@@ -1,0 +1,247 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/theme/app_colors.dart';
+
+enum CommitmentDuration {
+  fiveMin('5 min'),
+  tenMin('10 min'),
+  decideLater("I'll decide later");
+
+  const CommitmentDuration(this.label);
+
+  final String label;
+}
+
+class CommitmentOnboardingScreen extends StatefulWidget {
+  const CommitmentOnboardingScreen({super.key});
+
+  @override
+  State<CommitmentOnboardingScreen> createState() =>
+      _CommitmentOnboardingScreenState();
+}
+
+class _CommitmentOnboardingScreenState
+    extends State<CommitmentOnboardingScreen> {
+  CommitmentDuration _selected = CommitmentDuration.tenMin;
+
+  void _goToSabbath() => context.push('/onboarding/sabbath');
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Scaffold(
+      backgroundColor: AppColors.parchment,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back, color: AppColors.amber),
+                    onPressed: () => context.pop(),
+                  ),
+                  Expanded(
+                    child: Text(
+                      'Step 2 of 3',
+                      textAlign: TextAlign.center,
+                      style: textTheme.titleLarge?.copyWith(
+                        color: AppColors.amber,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 48),
+                ],
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 24),
+                      const _SparkIllustration(),
+                      const SizedBox(height: 32),
+                      Text(
+                        'Show up for a few minutes a day.',
+                        textAlign: TextAlign.center,
+                        style: textTheme.headlineMedium?.copyWith(
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.bold,
+                          height: 1.2,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Build a light daily habit with the Big Story. It only '
+                        'takes a few minutes to keep the fire tending. You can '
+                        'even choose your rest day later so your streak stays '
+                        'safe.',
+                        textAlign: TextAlign.center,
+                        style: textTheme.bodyLarge?.copyWith(
+                          color: AppColors.textSecondary,
+                          height: 1.5,
+                        ),
+                      ),
+                      const SizedBox(height: 32),
+                      ...CommitmentDuration.values.map((option) {
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: _CommitmentChip(
+                            label: option.label,
+                            isSelected: option == _selected,
+                            onTap: () => setState(() => _selected = option),
+                          ),
+                        );
+                      }),
+                    ],
+                  ),
+                ),
+              ),
+              FilledButton(
+                onPressed: _goToSabbath,
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.amber,
+                  foregroundColor: AppColors.surfaceLight,
+                  minimumSize: const Size.fromHeight(56),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+                child: Text(
+                  'Continue',
+                  style: textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 2,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: _goToSabbath,
+                child: Text(
+                  'Skip for now',
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: AppColors.textSecondary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SparkIllustration extends StatelessWidget {
+  const _SparkIllustration();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 192,
+      height: 192,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Container(
+            width: 192,
+            height: 192,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                colors: [
+                  AppColors.amberLight.withValues(alpha: 0.25),
+                  AppColors.parchment.withValues(alpha: 0),
+                ],
+              ),
+            ),
+          ),
+          Container(
+            width: 128,
+            height: 128,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: AppColors.amberLight.withValues(alpha: 0.35),
+            ),
+          ),
+          Container(
+            width: 64,
+            height: 64,
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              color: AppColors.amberLight,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CommitmentChip extends StatelessWidget {
+  const _CommitmentChip({
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? AppColors.amber.withValues(alpha: 0.12)
+              : AppColors.surfaceLight,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected ? AppColors.amber : AppColors.cardLight,
+            width: isSelected ? 2 : 1,
+          ),
+          boxShadow: isSelected
+              ? null
+              : const [
+                  BoxShadow(
+                    color: AppColors.cardLight,
+                    offset: Offset(0, 4),
+                  ),
+                ],
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: textTheme.bodyLarge?.copyWith(
+                  color: AppColors.textPrimary,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                ),
+              ),
+            ),
+            if (isSelected)
+              const Icon(
+                Icons.check_circle,
+                color: AppColors.amber,
+                size: 24,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
