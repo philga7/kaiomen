@@ -12,6 +12,9 @@ include: package:flutter_lints/flutter.yaml
 analyzer:
   exclude:
     - design_refs/**
+    # SPM / CocoaPods checkouts under build contain Firebase example apps
+    # that are not part of this project and fail analysis.
+    - build/**
 
 linter:
   # The lint rules applied to this project can be customized in the
