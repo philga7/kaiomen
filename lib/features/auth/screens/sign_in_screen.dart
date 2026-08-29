@@ -1,0 +1,280 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../providers/auth_provider.dart';
+
+class SignInScreen extends ConsumerWidget {
+  const SignInScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final textTheme = Theme.of(context).textTheme;
+    final isLoading = ref.watch(authProvider).isLoading;
+
+    Future<void> handleAuth(Future<bool> action) async {
+      final success = await action;
+      if (success && context.mounted) {
+        context.go('/home');
+      }
+    }
+
+    return Scaffold(
+      backgroundColor: AppColors.parchment,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: IconButton(
+                icon: const Icon(Icons.arrow_back, color: AppColors.amber),
+                onPressed: isLoading ? null : () => Navigator.maybePop(context),
+              ),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+                child: Column(
+                  children: [
+                    const _SignInHero(),
+                    const SizedBox(height: 40),
+                    _AuthButton(
+                      label: 'Continue with Apple',
+                      backgroundColor: AppColors.parchmentDark,
+                      foregroundColor: AppColors.surfaceLight,
+                      borderColor: AppColors.parchmentDark,
+                      shadowColor: AppColors.textSecondary,
+                      icon: const Icon(Icons.apple, size: 20),
+                      isLoading: isLoading,
+                      onPressed: () => handleAuth(
+                        ref.read(authProvider.notifier).signInWithApple(),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    _AuthButton(
+                      label: 'Continue with Google',
+                      backgroundColor: AppColors.surfaceLight,
+                      foregroundColor: AppColors.textPrimary,
+                      borderColor: AppColors.cardLight,
+                      shadowColor: AppColors.cardLight,
+                      icon: Icon(
+                        Icons.g_mobiledata,
+                        size: 24,
+                        color: AppColors.textPrimary,
+                      ),
+                      isLoading: isLoading,
+                      onPressed: () => handleAuth(
+                        ref.read(authProvider.notifier).signInWithGoogle(),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(child: Divider(color: AppColors.cardLight)),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Text(
+                            'or',
+                            style: textTheme.bodySmall?.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ),
+                        Expanded(child: Divider(color: AppColors.cardLight)),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    TextButton(
+                      onPressed: isLoading
+                          ? null
+                          : () => handleAuth(
+                                ref
+                                    .read(authProvider.notifier)
+                                    .continueAsGuest(),
+                              ),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.amber,
+                        minimumSize: const Size.fromHeight(52),
+                      ),
+                      child: Text(
+                        'Continue as guest',
+                        style: textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 1.5,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 32),
+                    Text(
+                      'By continuing you agree to our Terms & Privacy.',
+                      textAlign: TextAlign.center,
+                      style: textTheme.labelSmall?.copyWith(
+                        color: AppColors.textSecondary.withValues(alpha: 0.7),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SignInHero extends StatelessWidget {
+  const _SignInHero();
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        Container(
+          width: 280,
+          height: 280,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: RadialGradient(
+              colors: [
+                AppColors.amber.withValues(alpha: 0.15),
+                AppColors.parchment.withValues(alpha: 0),
+              ],
+            ),
+          ),
+        ),
+        Column(
+          children: [
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: AppColors.surfaceLight,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.cardLight),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.amber.withValues(alpha: 0.2),
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: const Icon(
+                Icons.local_fire_department,
+                color: AppColors.amber,
+                size: 32,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Kindling',
+              style: textTheme.headlineMedium?.copyWith(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              'Pick up where you left off.',
+              textAlign: TextAlign.center,
+              style: textTheme.titleLarge?.copyWith(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Sign in to sync your streak, XP, and stories across devices.',
+              textAlign: TextAlign.center,
+              style: textTheme.bodyLarge?.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _AuthButton extends StatelessWidget {
+  const _AuthButton({
+    required this.label,
+    required this.backgroundColor,
+    required this.foregroundColor,
+    required this.borderColor,
+    required this.shadowColor,
+    required this.icon,
+    required this.onPressed,
+    required this.isLoading,
+  });
+
+  final String label;
+  final Color backgroundColor;
+  final Color foregroundColor;
+  final Color borderColor;
+  final Color shadowColor;
+  final Widget icon;
+  final VoidCallback onPressed;
+  final bool isLoading;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Material(
+      color: backgroundColor,
+      elevation: 0,
+      shadowColor: shadowColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: borderColor),
+      ),
+      child: InkWell(
+        onTap: isLoading ? null : onPressed,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          height: 56,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: shadowColor,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: isLoading
+              ? SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: foregroundColor,
+                  ),
+                )
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    icon,
+                    const SizedBox(width: 12),
+                    Text(
+                      label,
+                      style: textTheme.labelLarge?.copyWith(
+                        color: foregroundColor,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+}

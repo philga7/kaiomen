@@ -86,9 +86,7 @@ class WelcomeOnboardingScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               TextButton(
-                onPressed: () {
-                  // Sign-in (KIN-54) wires here later.
-                },
+                onPressed: () => context.push('/sign-in'),
                 child: Text(
                   'I already have an account',
                   style: textTheme.labelSmall?.copyWith(
