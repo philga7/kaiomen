@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Kindling - Settings</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Noto+Serif:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-tertiary": "#ffffff",
+                      "secondary-container": "#fe6f3e",
+                      "tertiary": "#00647c",
+                      "on-primary": "#ffffff",
+                      "on-secondary-fixed": "#3a0b00",
+                      "surface-dim": "#e1d9cf",
+                      "background": "#fff8f3",
+                      "inverse-on-surface": "#f8efe5",
+                      "surface-bright": "#fff8f3",
+                      "outline-variant": "#d7c3b4",
+                      "surface-variant": "#eae1d7",
+                      "on-background": "#1f1b15",
+                      "secondary-fixed-dim": "#ffb59e",
+                      "primary-fixed": "#ffdcc1",
+                      "on-tertiary-fixed": "#001f28",
+                      "on-surface": "#1f1b15",
+                      "surface-container-highest": "#eae1d7",
+                      "on-secondary": "#ffffff",
+                      "surface-container-low": "#fbf2e8",
+                      "tertiary-fixed-dim": "#7dd2f1",
+                      "primary-container": "#a56627",
+                      "on-surface-variant": "#524439",
+                      "primary-fixed-dim": "#ffb778",
+                      "surface-container": "#f6ece3",
+                      "on-primary-container": "#fffbff",
+                      "surface-container-high": "#f0e7dd",
+                      "surface-container-lowest": "#ffffff",
+                      "on-error": "#ffffff",
+                      "on-primary-fixed-variant": "#6c3a00",
+                      "on-secondary-container": "#621900",
+                      "error": "#ba1a1a",
+                      "secondary-fixed": "#ffdbd0",
+                      "on-tertiary-container": "#fafdff",
+                      "inverse-primary": "#ffb778",
+                      "on-error-container": "#93000a",
+                      "primary": "#884e0f",
+                      "error-container": "#ffdad6",
+                      "surface-tint": "#8a5011",
+                      "secondary": "#ac3403",
+                      "tertiary-container": "#177f9b",
+                      "on-primary-fixed": "#2e1500",
+                      "outline": "#857467",
+                      "tertiary-fixed": "#b7eaff",
+                      "on-tertiary-fixed-variant": "#004e61",
+                      "surface": "#fff8f3",
+                      "inverse-surface": "#343029",
+                      "on-secondary-fixed-variant": "#842500"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "component-padding-x": "20px",
+                      "container-padding": "24px",
+                      "stack-gap": "16px",
+                      "unit": "8px",
+                      "component-padding-y": "12px"
+              },
+              "fontFamily": {
+                      "scripture-body": [
+                              "Noto Serif"
+                      ],
+                      "h1": [
+                              "Inter"
+                      ],
+                      "h2": [
+                              "Inter"
+                      ],
+                      "ui-body": [
+                              "Inter"
+                      ],
+                      "button": [
+                              "Inter"
+                      ],
+                      "scripture-sub": [
+                              "Noto Serif"
+                      ],
+                      "label-sm": [
+                              "Inter"
+                      ]
+              },
+              "fontSize": {
+                      "scripture-body": [
+                              "20px",
+                              {
+                                      "lineHeight": "1.6",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "h1": [
+                              "32px",
+                              {
+                                      "lineHeight": "1.2",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "800"
+                              }
+                      ],
+                      "h2": [
+                              "24px",
+                              {
+                                      "lineHeight": "1.3",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "ui-body": [
+                              "16px",
+                              {
+                                      "lineHeight": "1.5",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "button": [
+                              "16px",
+                              {
+                                      "lineHeight": "1",
+                                      "letterSpacing": "0.05em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "scripture-sub": [
+                              "16px",
+                              {
+                                      "lineHeight": "1.5",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "label-sm": [
+                              "12px",
+                              {
+                                      "lineHeight": "1",
+                                      "letterSpacing": "0.02em",
+                                      "fontWeight": "600"
+                              }
+                      ]
+              }
+            }
+          }
+        }
+      </script>
+<style>
+          .hard-shadow {
+              box-shadow: 0 4px 0 0 rgba(133,116,103,0.1);
+          }
+          .hard-shadow-active {
+              box-shadow: 0 4px 0 0 rgba(172,52,3,0.2);
+          }
+      </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen pb-12 font-ui-body">
+<header class="bg-surface dark:bg-surface-dim docked full-width top-0 flex justify-between items-center w-full px-container-padding h-16 sticky z-50 flat no shadows">
+<button class="text-primary dark:text-primary-fixed hover:opacity-80 transition-all duration-100 flex items-center justify-center p-2 -ml-2 rounded-full focus:outline-none focus:ring-2 focus:ring-primary/50">
+<span class="material-symbols-outlined" data-icon="arrow_back">arrow_back</span>
+</button>
+<h1 class="font-scripture-body italic text-h2 text-primary dark:text-primary-fixed text-center flex-1 pr-8">Settings</h1>
+</header>
+<main class="px-container-padding py-6 max-w-md mx-auto space-y-8">
+<section class="space-y-4">
+<h2 class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Your Rhythm</h2>
+<div class="bg-surface-container-lowest border border-surface-variant rounded-xl p-5 hard-shadow">
+<div class="mb-5">
+<div class="flex justify-between items-center mb-3">
+<span class="font-ui-body text-ui-body font-semibold">Sabbath day</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Rest is vital</span>
+</div>
+<div class="flex justify-between gap-2">
+<button class="flex-1 py-2 rounded-lg font-label-sm text-label-sm text-on-primary-container bg-primary-container border border-primary-container shadow-none translate-y-1 transition-transform">S</button>
+<button class="flex-1 py-2 rounded-lg font-label-sm text-label-sm text-on-surface-variant border border-outline-variant hover:bg-surface-variant hard-shadow transition-transform">M</button>
+<button class="flex-1 py-2 rounded-lg font-label-sm text-label-sm text-on-surface-variant border border-outline-variant hover:bg-surface-variant hard-shadow transition-transform">T</button>
+<button class="flex-1 py-2 rounded-lg font-label-sm text-label-sm text-on-surface-variant border border-outline-variant hover:bg-surface-variant hard-shadow transition-transform">W</button>
+<button class="flex-1 py-2 rounded-lg font-label-sm text-label-sm text-on-surface-variant border border-outline-variant hover:bg-surface-variant hard-shadow transition-transform">T</button>
+<button class="flex-1 py-2 rounded-lg font-label-sm text-label-sm text-on-surface-variant border border-outline-variant hover:bg-surface-variant hard-shadow transition-transform">F</button>
+<button class="flex-1 py-2 rounded-lg font-label-sm text-label-sm text-on-surface-variant border border-outline-variant hover:bg-surface-variant hard-shadow transition-transform">S</button>
+</div>
+</div>
+<hr class="border-t border-surface-variant my-4"/>
+<div class="flex justify-between items-center">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="schedule">schedule</span>
+<span class="font-ui-body text-ui-body font-semibold">Daily reminder</span>
+</div>
+<button class="font-button text-button text-primary bg-surface-container-low px-4 py-2 rounded-lg border border-outline-variant hard-shadow hover:bg-surface-variant active:translate-y-1 active:shadow-none transition-all">
+                        8:00 AM
+                    </button>
+</div>
+</div>
+</section>
+<section class="space-y-4">
+<h2 class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Appearance</h2>
+<div class="bg-surface-container-lowest border border-surface-variant rounded-xl p-5 hard-shadow flex gap-3">
+<button class="flex-1 py-3 rounded-lg font-ui-body text-ui-body text-on-surface-variant border border-outline-variant bg-surface hover:bg-surface-variant hard-shadow transition-transform flex flex-col items-center gap-2">
+<span class="material-symbols-outlined" data-icon="light_mode">light_mode</span>
+                    Light
+                </button>
+<button class="flex-1 py-3 rounded-lg font-ui-body text-ui-body text-on-surface-variant border border-outline-variant bg-inverse-surface hover:bg-inverse-surface/90 hard-shadow transition-transform flex flex-col items-center gap-2">
+<span class="material-symbols-outlined text-surface" data-icon="dark_mode">dark_mode</span>
+<span class="text-surface">Dark</span>
+</button>
+<button class="flex-1 py-3 rounded-lg font-ui-body text-ui-body text-on-primary-container bg-primary-container border border-primary-container shadow-none translate-y-1 transition-transform flex flex-col items-center gap-2">
+<span class="material-symbols-outlined" data-icon="settings_suggest">settings_suggest</span>
+                    System
+                </button>
+</div>
+</section>
+<section class="space-y-4">
+<h2 class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Reading Plan</h2>
+<div class="space-y-3">
+<label class="block bg-surface-container-lowest border-2 border-primary rounded-xl p-4 cursor-pointer relative overflow-hidden shadow-none translate-y-1 transition-all group">
+<div class="absolute top-0 right-0 p-4">
+<span class="material-symbols-outlined text-primary" data-icon="radio_button_checked" data-weight="fill" style="font-variation-settings: 'FILL' 1;">radio_button_checked</span>
+</div>
+<div class="flex items-start gap-4">
+<div class="bg-primary-container/10 p-3 rounded-lg text-primary">
+<span class="material-symbols-outlined" data-icon="menu_book">menu_book</span>
+</div>
+<div>
+<h3 class="font-h2 text-h2 text-on-surface mb-1">The Big Story</h3>
+<p class="font-scripture-sub text-scripture-sub text-on-surface-variant">50 curated stories at your pace</p>
+</div>
+</div>
+</label>
+<label class="block bg-surface-container-lowest border border-surface-variant rounded-xl p-4 cursor-pointer relative overflow-hidden hard-shadow hover:bg-surface-variant/50 transition-all group">
+<div class="absolute top-0 right-0 p-4">
+<span class="material-symbols-outlined text-outline-variant" data-icon="radio_button_unchecked">radio_button_unchecked</span>
+</div>
+<div class="flex items-start gap-4">
+<div class="bg-surface-variant p-3 rounded-lg text-on-surface-variant">
+<span class="material-symbols-outlined" data-icon="local_fire_department">local_fire_department</span>
+</div>
+<div>
+<h3 class="font-h2 text-h2 text-on-surface mb-1">The Discipline</h3>
+<p class="font-scripture-sub text-scripture-sub text-on-surface-variant">One chapter a day, Bible in order</p>
+</div>
+</div>
+</label>
+</div>
+</section>
+<div class="text-center pt-8 pb-12">
+<p class="font-label-sm text-label-sm text-outline">Settings sync when you're signed in.</p>
+</div>
+</main>
+</body></html>

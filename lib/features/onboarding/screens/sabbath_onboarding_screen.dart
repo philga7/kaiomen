@@ -1,21 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/models/sabbath_day.dart';
 import '../../../core/theme/app_colors.dart';
-
-enum SabbathDay {
-  sunday('Sun'),
-  monday('Mon'),
-  tuesday('Tue'),
-  wednesday('Wed'),
-  thursday('Thu'),
-  friday('Fri'),
-  saturday('Sat');
-
-  const SabbathDay(this.label);
-
-  final String label;
-}
 
 class SabbathOnboardingScreen extends StatefulWidget {
   const SabbathOnboardingScreen({super.key});

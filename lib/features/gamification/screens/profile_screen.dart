@@ -148,9 +148,7 @@ class _ProfileAppBar extends StatelessWidget implements PreferredSizeWidget {
       actions: [
         IconButton(
           icon: const Icon(Icons.settings, color: AppColors.amber),
-          onPressed: () {
-            // Settings screen (KIN-52) will wire here later.
-          },
+          onPressed: () => context.push('/settings'),
         ),
       ],
       bottom: PreferredSize(
