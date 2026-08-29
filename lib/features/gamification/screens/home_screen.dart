@@ -15,6 +15,7 @@ abstract final class _HomePlaceholder {
   static const int bigStoryTotal = 50;
   static const double bigStoryProgress = 0.24;
   static const String disciplineChapter = 'Mark 5';
+  static const String disciplineChapterPath = '/chapter/mark/5';
   static const String disciplineDuration = '6 min';
   static const String disciplineVerse =
       '"Daughter, your faith has healed you. Go in peace and be freed from your suffering."';
@@ -473,7 +474,7 @@ class _DisciplineCard extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             OutlinedButton(
-              onPressed: () {},
+              onPressed: () => context.push(_HomePlaceholder.disciplineChapterPath),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.amber,
                 side: const BorderSide(color: AppColors.amber, width: 2),
@@ -534,9 +535,7 @@ class _HomeBottomNav extends StatelessWidget {
                 isSelected: selectedIndex == 1,
                 textTheme: textTheme,
                 badge: '${_HomePlaceholder.streakDays}',
-                onTap: () {
-                  // Discipline chapter reader (KIN-51) wires here later.
-                },
+                onTap: () => context.push(_HomePlaceholder.disciplineChapterPath),
               ),
               _NavTab(
                 label: 'Profile',
