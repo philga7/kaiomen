@@ -4,6 +4,7 @@ import '../../features/auth/screens/sign_in_screen.dart';
 import '../../features/big_story/screens/completion_screen.dart';
 import '../../features/big_story/screens/quiz_screen.dart';
 import '../../features/big_story/screens/story_reader_screen.dart';
+import '../../features/discipline/screens/chapter_reader_screen.dart';
 import '../../features/gamification/screens/home_screen.dart';
 import '../../features/gamification/screens/profile_screen.dart';
 import '../../features/onboarding/screens/commitment_onboarding_screen.dart';
@@ -42,6 +43,10 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/completion/:id',
       builder: (context, state) => const CompletionScreen(),
+    ),
+    GoRoute(
+      path: '/chapter/:book/:chapter',
+      builder: (context, state) => const ChapterReaderScreen(),
     ),
     GoRoute(
       path: '/sign-in',

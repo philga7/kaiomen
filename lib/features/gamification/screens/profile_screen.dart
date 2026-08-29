@@ -12,6 +12,7 @@ abstract final class _ProfilePlaceholder {
   static const int xpToNext = 240;
   static const double levelProgress = 0.8;
   static const int streakDays = 47;
+  static const String disciplineChapterPath = '/chapter/mark/5';
 
   static const List<_Milestone> milestones = [
     _Milestone(
@@ -705,9 +706,7 @@ class _ProfileBottomNav extends StatelessWidget {
                 icon: Icons.local_fire_department,
                 isSelected: selectedIndex == 1,
                 textTheme: textTheme,
-                onTap: () {
-                  // Discipline chapter reader (KIN-51) wires here later.
-                },
+                onTap: () => context.push(_ProfilePlaceholder.disciplineChapterPath),
               ),
               _NavTab(
                 label: 'Profile',
