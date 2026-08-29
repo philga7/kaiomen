@@ -9,6 +9,7 @@ import '../../features/gamification/screens/profile_screen.dart';
 import '../../features/onboarding/screens/commitment_onboarding_screen.dart';
 import '../../features/onboarding/screens/sabbath_onboarding_screen.dart';
 import '../../features/onboarding/screens/welcome_onboarding_screen.dart';
+import '../../features/settings/screens/settings_screen.dart';
 
 /// Navigation flow (Big Story):
 /// home --push--> story/:id --push--> quiz/:id --go--> completion/:id
@@ -45,6 +46,10 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/sign-in',
       builder: (context, state) => const SignInScreen(),
+    ),
+    GoRoute(
+      path: '/settings',
+      builder: (context, state) => const SettingsScreen(),
     ),
     GoRoute(
       path: '/onboarding/welcome',
