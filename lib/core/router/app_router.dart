@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 
+import '../../features/auth/screens/sign_in_screen.dart';
 import '../../features/big_story/screens/completion_screen.dart';
 import '../../features/big_story/screens/quiz_screen.dart';
 import '../../features/big_story/screens/story_reader_screen.dart';
@@ -40,6 +41,10 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/completion/:id',
       builder: (context, state) => const CompletionScreen(),
+    ),
+    GoRoute(
+      path: '/sign-in',
+      builder: (context, state) => const SignInScreen(),
     ),
     GoRoute(
       path: '/onboarding/welcome',
