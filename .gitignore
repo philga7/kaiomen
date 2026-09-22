@@ -1,3 +1,6 @@
+# SDD (subagent-driven-development) scratch ledgers / review packages
+.superpowers/
+
 # Miscellaneous
 *.class
 *.log
