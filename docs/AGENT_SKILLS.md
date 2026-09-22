@@ -104,6 +104,7 @@ In Cursor Agent chat: `/skill-name` (e.g. `/grill-me`) or `@` attach. Model-invo
 ## Kindling notes
 
 - Tracker: **KIN** (`informedcrew.atlassian.net`). Prefer JQL `project = KIN`. See `.cursor/rules/jira-kin.mdc`.
+- What’s next: [docs/ROADMAP.md](ROADMAP.md) (not open To Do alone).
 - Stack: Flutter (Dart), Riverpod, GoRouter, Hive offline-first + async Firestore sync. Feature-first under `lib/features/`.
 - Ship ritual: `/kin-ship-loop` + `.cursor/rules/kin-ship-loop.mdc`.
 - Skills do not replace [AGENTS.md](../AGENTS.md), `.cursorrules`, or `.cursor/rules/`.

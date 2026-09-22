@@ -51,6 +51,8 @@ WEB Bible text is bundled as local JSON assets — never fetch from the network 
 
 Kindling work uses the **KIN** project on Atlassian (`informedcrew.atlassian.net`). Prefer JQL `project = KIN`. Connection defaults: `.cursor/rules/jira-kin.mdc`.
 
+**Item ordering:** [docs/ROADMAP.md](docs/ROADMAP.md) — current next is Phase 1 foundation (start **KIN-19**). Do not pick polish/ship epics unless the user reorders. Full path plan: [docs/plans/kin_post-ui_path.plan.md](docs/plans/kin_post-ui_path.plan.md).
+
 ## Agent skill loop
 
 Repo-local skills live under `.cursor/skills/` (see [docs/AGENT_SKILLS.md](docs/AGENT_SKILLS.md)). They do not override this file, `.cursorrules`, or `.cursor/rules/`. Mid-epic: do not re-grill finished work; new discoveries become additional KIN items.

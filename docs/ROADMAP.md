@@ -1,0 +1,58 @@
+# KIN roadmap (agent pointer)
+
+Single place for **item ordering**. Jira remains the status source of truth; this file is the preferred sequence when a new thread asks “what’s next?”
+
+Tracker: **KIN** on [informedcrew.atlassian.net](https://informedcrew.atlassian.net). Prefer JQL `project = KIN`.
+
+Full path-forward plan: [docs/plans/kin_post-ui_path.plan.md](plans/kin_post-ui_path.plan.md).
+
+## Current next
+
+UI epic is Done. App is still a navigable prototype (placeholder data, no Hive schema, no AuthService, no content assets). Prioritize a **vertical slice**: read a chapter → mark read → streak/XP update → persist offline.
+
+| Order | Key | Summary |
+|-------|-----|---------|
+| **1** | [KIN-19](https://informedcrew.atlassian.net/browse/KIN-19) | `XPCalculator` + `DateUtils` (pure Dart; Sabbath/grace math) |
+| **2** | [KIN-17](https://informedcrew.atlassian.net/browse/KIN-17) | Hive schema + adapters (`settings`, `stats`, progress) |
+| **3** | [KIN-23](https://informedcrew.atlassian.net/browse/KIN-23) | Bundle WEB Bible JSON; load in chapter reader |
+| **4** | [KIN-56](https://informedcrew.atlassian.net/browse/KIN-56) / [KIN-57](https://informedcrew.atlassian.net/browse/KIN-57) | Firebase console + Auth providers (parallel with Hive) |
+| **5** | [KIN-16](https://informedcrew.atlassian.net/browse/KIN-16) | DisciplineProvider + wire chapter reader |
+
+Start at **KIN-19** unless the user names another key. Do not open polish/ship epics ([KIN-7](https://informedcrew.atlassian.net/browse/KIN-7)–[KIN-9](https://informedcrew.atlassian.net/browse/KIN-9), [KIN-12](https://informedcrew.atlassian.net/browse/KIN-12)) until Phases 1–2 are substantially complete.
+
+### After the slice above
+
+| Order | Key | Summary |
+|-------|-----|---------|
+| 6 | [KIN-13](https://informedcrew.atlassian.net/browse/KIN-13) / [KIN-14](https://informedcrew.atlassian.net/browse/KIN-14) | StreakProvider + XPProvider |
+| 7 | [KIN-24](https://informedcrew.atlassian.net/browse/KIN-24)–[KIN-26](https://informedcrew.atlassian.net/browse/KIN-26) | AuthService + wire sign-in (guest → upgrade) |
+| 8 | Router gap | First-launch → onboarding gate (not a separate Jira epic yet) |
+| 9 | [KIN-15](https://informedcrew.atlassian.net/browse/KIN-15) / Big Story slice | BigStoryProvider + a few story JSON units before full 50 |
+
+## Sequence (build order)
+
+| Status | Phase | Epic | Key | Notes |
+|--------|-------|------|-----|--------|
+| Done | UI | Remaining Screens | [KIN-10](https://informedcrew.atlassian.net/browse/KIN-10) | Screen shells + nav; children KIN-51–55 Done |
+| **Active** | 1 — Foundation | Firebase & Security | [KIN-11](https://informedcrew.atlassian.net/browse/KIN-11) | Console, rules, auth providers |
+| **Active** | 1 — Foundation | Data Layer | [KIN-1](https://informedcrew.atlassian.net/browse/KIN-1) | Hive → providers → Firestore sync |
+| **Active** | 1 — Foundation | Content Pipeline | [KIN-2](https://informedcrew.atlassian.net/browse/KIN-2) | WEB Bible first; full Big Story is long pole |
+| Next | 2 — Functional MVP | Authentication | [KIN-3](https://informedcrew.atlassian.net/browse/KIN-3) | After Firebase console; wire real auth |
+| Later | 3 | Gamification Logic | [KIN-4](https://informedcrew.atlassian.net/browse/KIN-4) | UI/celebration on top of KIN-13/14 |
+| Later | 3 | Notifications | [KIN-5](https://informedcrew.atlassian.net/browse/KIN-5) | Sabbath suppression is a product rule |
+| Later | 4 — Polish | Analytics / Lottie / Dark / Icon | [KIN-6](https://informedcrew.atlassian.net/browse/KIN-6)–[KIN-9](https://informedcrew.atlassian.net/browse/KIN-9) | Overlap Phase 3 as features land |
+| Later | 5 — Ship | Pre-Submission & QA | [KIN-12](https://informedcrew.atlassian.net/browse/KIN-12) | Not until Phases 1–2 are real |
+
+### Content strategy (locked)
+
+- Ship a **vertical slice** (Mark + a few Big Story units) before waiting on GenAI pipeline / theological review for all 50 stories ([KIN-21](https://informedcrew.atlassian.net/browse/KIN-21), [KIN-22](https://informedcrew.atlassian.net/browse/KIN-22)).
+- WEB text stays **bundled local JSON** — never fetch from network in MVP.
+- RevenueCat stays inactive (not in epic scope for MVP).
+
+## Agent rules of thumb
+
+1. Read this file before inventing a “next ticket” from open To Do alone.
+2. Confirm live status with Jira (`statusCategory != Done`); if this file and Jira disagree, **Jira wins** and update this file in the same change set when you learn the board moved.
+3. Ship via `/kin-ship-loop`. Mid-epic discoveries → new KIN items, not silent rewrites of Done work.
+4. Product invariants stay Hive-first + Firebase behind services ([AGENTS.md](../AGENTS.md), `.cursorrules`).
+5. Prefer the detailed dependency notes in [kin_post-ui_path.plan.md](plans/kin_post-ui_path.plan.md) when sequencing inside an epic.

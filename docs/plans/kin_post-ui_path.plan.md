@@ -5,6 +5,9 @@ todos:
   - id: close-kin-10
     content: Transition KIN-10 epic to Done in Jira (all child stories KIN-51–55 complete)
     status: completed
+  - id: roadmap-pointer
+    content: Keep docs/ROADMAP.md in sync with Jira as the agent “what’s next?” pointer
+    status: completed
   - id: phase-1-foundation
     content: "Phase 1: KIN-11 (Firebase), KIN-17/19 (Hive + utils), KIN-23 (WEB Bible), minimal Big Story assets"
     status: pending
@@ -43,9 +46,9 @@ All major screens exist in [`lib/`](lib/) with Stitch design refs in [`design_re
 ### Jira: UI epic done; everything else open
 - **54 stories total** — **5 Done** (KIN-51–55 under [KIN-10](https://informedcrew.atlassian.net/browse/KIN-10))
 - **49 open** across 11 epics (KIN-1 through KIN-9, KIN-11, KIN-12)
-- All **12 epics** still show **To Do** — including [KIN-10](https://informedcrew.atlassian.net/browse/KIN-10), whose child stories are all Done
+- [KIN-10](https://informedcrew.atlassian.net/browse/KIN-10) epic is **Done**; remaining epics still **To Do**
 
-**Jira hygiene (no code):** Transition [KIN-10](https://informedcrew.atlassian.net/browse/KIN-10) to Done. Optionally add retrospective stories for early screens (Home, Story flow, Sabbath onboarding) if you want Jira to reflect pre-KIN-13 work.
+Agent “what’s next?” pointer: [docs/ROADMAP.md](../ROADMAP.md).
 
 ### What is *not* built (critical gaps)
 
@@ -185,15 +188,17 @@ flowchart LR
 
 ---
 
-## Suggested next 3–5 tickets (if starting tomorrow)
+## Suggested next tickets
 
-1. **KIN-10** — Mark epic Done (admin)
+Canonical agent order lives in [docs/ROADMAP.md](../ROADMAP.md) (start **KIN-19**). Live summary:
+
+1. **KIN-19** — `XPCalculator` + `DateUtils` (Sabbath/grace date math)
 2. **KIN-17** — Hive schema + adapters for settings/stats/progress
-3. **KIN-19** — `XPCalculator` + `DateUtils` (Sabbath/grace date math)
-4. **KIN-23** — Bundle WEB Bible JSON; load in chapter reader
-5. **KIN-56 + KIN-57** — Firebase console + auth providers (in parallel with Hive)
+3. **KIN-23** — Bundle WEB Bible JSON; load in chapter reader
+4. **KIN-56 + KIN-57** — Firebase console + auth providers (in parallel with Hive)
+5. **KIN-16** — DisciplineProvider + wire chapter reader
 
-Then: **KIN-16** DisciplineProvider + wire chapter reader; **KIN-24–26** auth; **onboarding gate** in router.
+Then: **KIN-13/14** streak/XP; **KIN-24–26** auth; **onboarding gate** in router.
 
 ---
 
