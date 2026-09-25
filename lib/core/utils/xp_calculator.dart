@@ -27,7 +27,7 @@ abstract final class XPCalculator {
     required int quizScore,
     required bool firstStoryOfDay,
   }) {
-    final clampedQuizScore = quizScore.clamp(0, 2) as int;
+    final int clampedQuizScore = quizScore.clamp(0, 2);
 
     var xp = storySessionXp;
 

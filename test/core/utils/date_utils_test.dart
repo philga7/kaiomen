@@ -3,10 +3,10 @@ import 'package:kindling/core/models/sabbath_day.dart';
 import 'package:kindling/core/utils/date_utils.dart';
 
 void main() {
-  DateTime _baseDate() => DateTime(2026, 1, 1);
+  DateTime baseDate() => DateTime(2026, 1, 1);
 
-  DateTime _dateForWeekday(int targetWeekday) {
-    final base = _baseDate();
+  DateTime dateForWeekday(int targetWeekday) {
+    final base = baseDate();
     final delta = (targetWeekday - base.weekday + 7) % 7;
     return base.add(Duration(days: delta));
   }
@@ -24,7 +24,7 @@ void main() {
 
   group('DateUtils.isSabbath', () {
     test('returns false when sabbathDay is null', () {
-      final date = _baseDate();
+      final date = baseDate();
 
       expect(DateUtils.isSabbath(date, null), isFalse);
     });
@@ -41,9 +41,9 @@ void main() {
       };
 
       mapping.forEach((sabbathDay, weekday) {
-        final sabbathDate = _dateForWeekday(weekday);
+        final sabbathDate = dateForWeekday(weekday);
         final nonSabbathDate =
-            _dateForWeekday(((weekday) % DateTime.saturday) + 1);
+            dateForWeekday(((weekday) % DateTime.saturday) + 1);
 
         expect(
           DateUtils.isSabbath(sabbathDate, sabbathDay),
@@ -62,7 +62,7 @@ void main() {
 
   group('DateUtils.consecutiveMissedNonSabbathDays', () {
     test('gap with only Sabbath between activity days -> 0 missed', () {
-      final monday = _dateForWeekday(DateTime.monday);
+      final monday = dateForWeekday(DateTime.monday);
       final lastActivityDay = monday.add(const Duration(days: 1)); // Tuesday
       final asOfDay = monday.add(const Duration(days: 3)); // Thursday
 
@@ -76,7 +76,7 @@ void main() {
     });
 
     test('one non-Sabbath miss -> grace eligible, not reset', () {
-      final monday = _dateForWeekday(DateTime.monday);
+      final monday = dateForWeekday(DateTime.monday);
       final lastActivityDay = monday; // Monday
       final asOfDay = monday.add(const Duration(days: 2)); // Wednesday
 
@@ -106,7 +106,7 @@ void main() {
     });
 
     test('two non-Sabbath misses -> reset, not grace eligible', () {
-      final monday = _dateForWeekday(DateTime.monday);
+      final monday = dateForWeekday(DateTime.monday);
       final lastActivityDay = monday; // Monday
       final asOfDay = monday.add(const Duration(days: 3)); // Thursday
 
@@ -138,7 +138,7 @@ void main() {
     test(
         'Sabbath in the middle of multi-day gap does not count toward miss count',
         () {
-      final monday = _dateForWeekday(DateTime.monday);
+      final monday = dateForWeekday(DateTime.monday);
       final lastActivityDay = monday; // Monday
       final asOfDay = monday.add(const Duration(days: 4)); // Friday
 
@@ -152,7 +152,7 @@ void main() {
     });
 
     test('lastActivityDay same as asOfDay -> 0 missed', () {
-      final day = _dateForWeekday(DateTime.monday);
+      final day = dateForWeekday(DateTime.monday);
 
       final missed = DateUtils.consecutiveMissedNonSabbathDays(
         lastActivityDay: day,
@@ -164,7 +164,7 @@ void main() {
     });
 
     test('lastActivityDay after asOfDay -> 0 missed', () {
-      final asOfDay = _dateForWeekday(DateTime.monday);
+      final asOfDay = dateForWeekday(DateTime.monday);
       final lastActivityDay = asOfDay.add(const Duration(days: 1));
 
       final missed = DateUtils.consecutiveMissedNonSabbathDays(
@@ -175,11 +175,26 @@ void main() {
 
       expect(missed, 0);
     });
+
+    test('counts all days when sabbathDay is null', () {
+      final monday = dateForWeekday(DateTime.monday);
+      final lastActivityDay = monday; // Monday
+      final asOfDay = monday.add(const Duration(days: 4)); // Friday
+
+      // Tue, Wed, Thu are all counted as missed.
+      final missed = DateUtils.consecutiveMissedNonSabbathDays(
+        lastActivityDay: lastActivityDay,
+        asOfDay: asOfDay,
+        sabbathDay: null,
+      );
+
+      expect(missed, 3);
+    });
   });
 
   group('DateUtils.isStreakPreservedWithoutActivity', () {
     test('returns true when today is Sabbath', () {
-      final monday = _dateForWeekday(DateTime.monday);
+      final monday = dateForWeekday(DateTime.monday);
       final asOfDay = monday.add(const Duration(days: 6)); // Sunday
       final lastActivityDay = monday.add(const Duration(days: 3)); // Thursday
 
@@ -197,7 +212,7 @@ void main() {
         'returns true when zero missed non-Sabbath days after skipping Sabbaths',
         () {
       // last activity on Monday, Tuesday is Sabbath, asOfDay is Wednesday
-      final monday = _dateForWeekday(DateTime.monday);
+      final monday = dateForWeekday(DateTime.monday);
       final lastActivityDay = monday; // Monday
       final asOfDay = monday.add(const Duration(days: 2)); // Wednesday
 
@@ -218,6 +233,70 @@ void main() {
         ),
         isTrue,
       );
+    });
+
+    test('returns false when non-Sabbath misses exist and today is not Sabbath',
+        () {
+      final monday = dateForWeekday(DateTime.monday);
+      final lastActivityDay = monday; // Monday
+      final asOfDay = monday.add(const Duration(days: 3)); // Thursday
+
+      // Two non-Sabbath misses: Tue + Wed.
+      expect(
+        DateUtils.isStreakPreservedWithoutActivity(
+          lastActivityDay: lastActivityDay,
+          asOfDay: asOfDay,
+          sabbathDay: SabbathDay.sunday,
+        ),
+        isFalse,
+      );
+    });
+  });
+
+  group('DateUtils.calendarDaysBetween', () {
+    test('zero when dates are the same calendar day', () {
+      final day = dateForWeekday(DateTime.monday);
+
+      expect(DateUtils.calendarDaysBetween(day, day), 0);
+    });
+
+    test('positive when to is after from', () {
+      final from = dateForWeekday(DateTime.monday);
+      final to = from.add(const Duration(days: 5));
+
+      expect(DateUtils.calendarDaysBetween(from, to), 5);
+    });
+
+    test('negative when to is before from', () {
+      final from = DateTime(2026, 3, 10);
+      final to = DateTime(2026, 3, 1);
+
+      expect(DateUtils.calendarDaysBetween(from, to), -9);
+    });
+  });
+
+  group('DateUtils DST behavior (local timezone sensitive)', () {
+    test('fall-back gap counts calendar, not hours', () {
+      // America/New_York 2026-11-01 is fall-back DST transition.
+      final start = DateTime(2026, 10, 31); // Saturday
+      final end = DateTime(2026, 11, 2); // Monday
+
+      // Exactly one missed non-Sabbath day (Sunday) in between.
+      final missed = DateUtils.consecutiveMissedNonSabbathDays(
+        lastActivityDay: start,
+        asOfDay: end,
+        sabbathDay: SabbathDay.saturday,
+      );
+
+      expect(missed, 1);
+    });
+
+    test('spring-forward gap counts calendar, not hours', () {
+      // America/New_York 2026-03-08 is spring-forward DST transition.
+      final from = DateTime(2026, 3, 1);
+      final to = DateTime(2026, 3, 10);
+
+      expect(DateUtils.calendarDaysBetween(from, to), 9);
     });
   });
 }

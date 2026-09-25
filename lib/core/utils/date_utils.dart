@@ -1,8 +1,13 @@
 import 'package:kindling/core/models/sabbath_day.dart';
 
+// Kindling-specific date utilities for streak/Sabbath logic
+// (distinct from Flutter Material's DateUtils; import with prefix/hide if needed).
 /// Date-related helpers for streak, Sabbath, and Grace Reset logic.
 abstract final class DateUtils {
   /// Local calendar date at 00:00:00.000 for [date]'s year/month/day.
+  ///
+  /// Note: this **reinterprets** a UTC [DateTime]'s year/month/day fields as
+  /// local date components; it does not perform a timezone conversion.
   static DateTime calendarDay(DateTime date) {
     return DateTime(date.year, date.month, date.day);
   }
@@ -24,7 +29,12 @@ abstract final class DateUtils {
     final fromDay = calendarDay(from);
     final toDay = calendarDay(to);
 
-    return toDay.difference(fromDay).inDays;
+    // Use UTC-normalized Y/M/D to avoid DST-related off-by-one errors when
+    // crossing spring-forward / fall-back transitions in the local timezone.
+    final fromUtc = DateTime.utc(fromDay.year, fromDay.month, fromDay.day);
+    final toUtc = DateTime.utc(toDay.year, toDay.month, toDay.day);
+
+    return toUtc.difference(fromUtc).inDays;
   }
 
   /// Count consecutive missed *non-Sabbath* days strictly after [lastActivityDay]
@@ -44,14 +54,29 @@ abstract final class DateUtils {
       return 0;
     }
 
-    var missed = 0;
-    var current = lastActivity.add(const Duration(days: 1));
+    final totalDays = calendarDaysBetween(lastActivity, asOf);
 
-    while (current.isBefore(asOf)) {
-      if (!isSabbath(current, sabbathDay)) {
-        missed++;
+    // No full calendar days strictly between lastActivity and asOf.
+    if (totalDays <= 1) {
+      return 0;
+    }
+
+    final sabbathWeekday =
+        sabbathDay != null ? _weekdayForSabbathDay(sabbathDay) : null;
+    var missed = 0;
+
+    // Walk forward one *calendar* day at a time using weekday arithmetic to
+    // avoid DST-sensitive Duration-based increments.
+    for (var offset = 1; offset < totalDays; offset++) {
+      final weekday = ((lastActivity.weekday - 1 + offset) %
+              DateTime.daysPerWeek) +
+          1;
+
+      if (sabbathWeekday != null && weekday == sabbathWeekday) {
+        continue;
       }
-      current = current.add(const Duration(days: 1));
+
+      missed++;
     }
 
     return missed;
@@ -94,6 +119,9 @@ abstract final class DateUtils {
   ///
   /// Prefer deriving from [consecutiveMissedNonSabbathDays] == 0
   /// OR [isSabbath]([asOfDay]).
+  ///
+  /// When both could conceptually apply (e.g. Sabbath and a multi-day gap),
+  /// [shouldResetStreak] takes precedence for provider authors (KIN-13).
   static bool isStreakPreservedWithoutActivity({
     required DateTime lastActivityDay,
     required DateTime asOfDay,
