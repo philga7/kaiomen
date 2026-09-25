@@ -8,17 +8,17 @@ Full path-forward plan: [docs/plans/kin_post-ui_path.plan.md](plans/kin_post-ui_
 
 ## Current next
 
-UI epic is Done. App is still a navigable prototype (placeholder data, no Hive schema, no AuthService, no content assets). Prioritize a **vertical slice**: read a chapter → mark read → streak/XP update → persist offline.
+UI epic is Done. **KIN-19** (`XPCalculator` + `DateUtils`) is Done. App is still a navigable prototype (no Hive schema, no AuthService, no content assets). Prioritize a **vertical slice**: read a chapter → mark read → streak/XP update → persist offline.
 
 | Order | Key | Summary |
 |-------|-----|---------|
-| **1** | [KIN-19](https://informedcrew.atlassian.net/browse/KIN-19) | `XPCalculator` + `DateUtils` (pure Dart; Sabbath/grace math) |
-| **2** | [KIN-17](https://informedcrew.atlassian.net/browse/KIN-17) | Hive schema + adapters (`settings`, `stats`, progress) |
-| **3** | [KIN-23](https://informedcrew.atlassian.net/browse/KIN-23) | Bundle WEB Bible JSON; load in chapter reader |
-| **4** | [KIN-56](https://informedcrew.atlassian.net/browse/KIN-56) / [KIN-57](https://informedcrew.atlassian.net/browse/KIN-57) | Firebase console + Auth providers (parallel with Hive) |
-| **5** | [KIN-16](https://informedcrew.atlassian.net/browse/KIN-16) | DisciplineProvider + wire chapter reader |
+| Done | [KIN-19](https://informedcrew.atlassian.net/browse/KIN-19) | `XPCalculator` + `DateUtils` (pure Dart; Sabbath/grace math) |
+| **1** | [KIN-17](https://informedcrew.atlassian.net/browse/KIN-17) | Hive schema + adapters (`settings`, `stats`, progress) |
+| **2** | [KIN-23](https://informedcrew.atlassian.net/browse/KIN-23) | Bundle WEB Bible JSON; load in chapter reader |
+| **3** | [KIN-56](https://informedcrew.atlassian.net/browse/KIN-56) / [KIN-57](https://informedcrew.atlassian.net/browse/KIN-57) | Firebase console + Auth providers (parallel with Hive) |
+| **4** | [KIN-16](https://informedcrew.atlassian.net/browse/KIN-16) | DisciplineProvider + wire chapter reader |
 
-Start at **KIN-19** unless the user names another key. Do not open polish/ship epics ([KIN-7](https://informedcrew.atlassian.net/browse/KIN-7)–[KIN-9](https://informedcrew.atlassian.net/browse/KIN-9), [KIN-12](https://informedcrew.atlassian.net/browse/KIN-12)) until Phases 1–2 are substantially complete.
+Start at **KIN-17** unless the user names another key. Do not open polish/ship epics ([KIN-7](https://informedcrew.atlassian.net/browse/KIN-7)–[KIN-9](https://informedcrew.atlassian.net/browse/KIN-9), [KIN-12](https://informedcrew.atlassian.net/browse/KIN-12)) until Phases 1–2 are substantially complete.
 
 ### After the slice above
 
