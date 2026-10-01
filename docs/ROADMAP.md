@@ -8,17 +8,19 @@ Full path-forward plan: [docs/plans/kin_post-ui_path.plan.md](plans/kin_post-ui_
 
 ## Current next
 
-UI epic is Done. **KIN-19** (`XPCalculator` + `DateUtils`) is Done. App is still a navigable prototype (no Hive schema, no AuthService, no content assets). Prioritize a **vertical slice**: read a chapter → mark read → streak/XP update → persist offline.
+UI epic is Done. **KIN-19** (`XPCalculator` + `DateUtils`) is Done. **KIN-17** (Hive schema + `LocalStoreService`) is merged ([#11](https://github.com/philga7/kindling/pull/11)); its Jira Done transition is pending an Atlassian MCP reconnect. App still has no AuthService and no content assets. Prioritize a **vertical slice**: read a chapter → mark read → streak/XP update → persist offline.
 
 | Order | Key | Summary |
 |-------|-----|---------|
 | Done | [KIN-19](https://informedcrew.atlassian.net/browse/KIN-19) | `XPCalculator` + `DateUtils` (pure Dart; Sabbath/grace math) |
-| **1** | [KIN-17](https://informedcrew.atlassian.net/browse/KIN-17) | Hive schema + adapters (`settings`, `stats`, progress) |
-| **2** | [KIN-23](https://informedcrew.atlassian.net/browse/KIN-23) | Bundle WEB Bible JSON; load in chapter reader |
-| **3** | [KIN-56](https://informedcrew.atlassian.net/browse/KIN-56) / [KIN-57](https://informedcrew.atlassian.net/browse/KIN-57) | Firebase console + Auth providers (parallel with Hive) |
-| **4** | [KIN-16](https://informedcrew.atlassian.net/browse/KIN-16) | DisciplineProvider + wire chapter reader |
+| Merged | [KIN-17](https://informedcrew.atlassian.net/browse/KIN-17) | Hive schema + adapters (`settings`, `stats`, progress) — Jira Done pending |
+| **1** | [KIN-23](https://informedcrew.atlassian.net/browse/KIN-23) | Bundle WEB Bible JSON; load in chapter reader |
+| **2** | [KIN-56](https://informedcrew.atlassian.net/browse/KIN-56) / [KIN-57](https://informedcrew.atlassian.net/browse/KIN-57) | Firebase console + Auth providers (parallel with Hive) |
+| **3** | [KIN-16](https://informedcrew.atlassian.net/browse/KIN-16) | DisciplineProvider + wire chapter reader (reads/writes via `LocalStoreService`) |
 
-Start at **KIN-17** unless the user names another key. Do not open polish/ship epics ([KIN-7](https://informedcrew.atlassian.net/browse/KIN-7)–[KIN-9](https://informedcrew.atlassian.net/browse/KIN-9), [KIN-12](https://informedcrew.atlassian.net/browse/KIN-12)) until Phases 1–2 are substantially complete.
+Unfiled follow-ups from the KIN-17 review (create KIN items before first TestFlight): Hive startup recovery when a box fails to open; a test pinning persisted type ids / box names / record key.
+
+Start at **KIN-23** unless the user names another key. Do not open polish/ship epics ([KIN-7](https://informedcrew.atlassian.net/browse/KIN-7)–[KIN-9](https://informedcrew.atlassian.net/browse/KIN-9), [KIN-12](https://informedcrew.atlassian.net/browse/KIN-12)) until Phases 1–2 are substantially complete.
 
 ### After the slice above
 
