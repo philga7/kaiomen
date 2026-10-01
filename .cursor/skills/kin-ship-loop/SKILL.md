@@ -2,10 +2,11 @@
 name: kin-ship-loop
 description: >-
   Kindling ship ritual for KIN Jira items: transition In Progress, run
-  SDD (or focused build), push/open PR, squash-merge to main when asked, mark
-  Done, delete the SDD plan. Use when starting or finishing a KIN-* ticket,
-  opening/merging a feature PR, closing an epic after children are Done, or
-  when the user says ship / merge the PR / close the ticket.
+  SDD (or focused build), confirm follow-up Jira items with the user, push/open
+  PR, squash-merge to main when asked, mark Done, delete the SDD plan. Use when
+  starting or finishing a KIN-* ticket, opening/merging a feature PR, closing
+  an epic after children are Done, or when the user says ship / merge the PR /
+  close the ticket.
 ---
 
 # KIN ship loop
@@ -32,6 +33,8 @@ Codifies how Kindling work moves through **Jira ↔ git ↔ GitHub**. Does not r
 
 Same spirit as SDD: do **not** push to a shared branch, open a PR, or merge to `main` unless the user asked (or an explicit standing instruction in the same turn). Marking Jira **Done** after a successful merge the user requested is part of this skill.
 
+**Also ask first:** creating new KIN issues from review leftovers — propose, wait for confirm, then file (see § Follow-up Jira gate).
+
 ## Atlassian defaults
 
 - MCP: `user-Atlassian-MCP-Server` (or project Atlassian MCP / `plugin-atlassian-atlassian`)
@@ -46,6 +49,7 @@ Same spirit as SDD: do **not** push to a shared branch, open a PR, or merge to `
 gate ticket ready
   → In Progress
   → plan + feat branch + /subagent-driven-development
+  → follow-up Jira gate (propose → user confirms → file or none)
   → (user) push + PR
   → (user) squash-merge + delete branch
   → Done
@@ -62,27 +66,44 @@ gate ticket ready
 4. Write/commit the SDD plan under `.cursor/plans/` if using SDD; run `scripts/sdd-workspace` + ledger.
 5. Execute `/subagent-driven-development` until final review is clean. Obey **no-subagent-timers**.
 
-### 2. Ship to GitHub (only when asked)
+### 2. Follow-up Jira gate (before ship)
+
+After SDD final review is clean (or a focused build is ready to ship), **before** push/PR/merge — and again when presenting finish options if anything new appeared:
+
+1. Triage leftovers that must not die with the branch:
+   - Final-review Critical/Important items parked or deferred as out-of-scope for this PR
+   - Deferred minors that need product tracking (e.g. Hive recovery / format pins like KIN-67/68)
+   - Mid-epic discoveries that should become additional KIN items
+   - Infra / process / TestFlight-blocking gaps found while shipping
+2. Present a short list: proposed issue type (Bug / Task / Story / Feature), parent epic (stay on the active vertical-slice / phase epic; do not open polish/ship epics KIN-7–9 / KIN-12 until Phases 1–2 are substantially complete unless the user reorders), one-line summary, and why — or explicitly **None**.
+3. **Do not create issues until the user confirms** which items (all / some / none).
+4. After confirmation: create in **KIN** only, link **Relates** to the shipped key, update [docs/ROADMAP.md](../../docs/ROADMAP.md) (and `AGENTS.md` / kin roadmap pointers when Current next changes). Prefer committing those docs on the feat branch before PR; if discovered after merge, include them in the plan-delete cleanup commit on `main`.
+
+Skipping the *ask* is the defect. “None” after an honest triage is success.
+
+### 3. Ship to GitHub (only when asked)
 
 1. Ensure working tree is clean of secrets (never commit Firebase private keys, `.env`, service-account JSON, or other credentials).
 2. `git push -u origin HEAD`.
 3. `gh pr create` with:
    - Title referencing KIN-N
    - Body: Summary + Test plan + `Closes KIN-N` when the PR fully completes the story
-4. When the user asks to **merge**: `gh pr merge <n> --squash --delete-branch`
+4. When the user asks to **merge**: prefer green CI (`gh pr checks`) before `gh pr merge <n> --squash --delete-branch`.
 5. `git checkout main && git pull --ff-only origin main`
 
-### 3. Close the Jira item
+### 4. Close the Jira item
 
 1. Transition the story to **Done** (`id=41` or looked-up).
 2. Delete the SDD plan file from `main` (`.cursor/plans/kin-….plan.md`), commit + push that cleanup.
 3. If the user asks to close a **parent epic**: verify children are Done (JQL), then Done the epic.
 
-### 4. Controllers must not skip
+### 5. Controllers must not skip
 
 | Step | Skip? |
 |------|--------|
 | In Progress at start of build | No |
+| Follow-up Jira gate ask (propose or None) | No |
+| Create follow-ups without user confirm | Yes — stop and ask |
 | Done after user-requested merge | No |
 | Push/PR/merge without user ask | Yes — stop and ask |
 | Plan delete after merge | No (unless user says keep it) |
@@ -90,10 +111,10 @@ gate ticket ready
 ## Examples
 
 **User:** “Do KIN-12 via /subagent-driven-development”  
-→ In Progress → plan/branch → SDD → stop at finish options (do not merge until asked).
+→ In Progress → plan/branch → SDD → follow-up Jira gate → stop at finish options (do not merge until asked).
 
 **User:** “Merge the PR to main”  
-→ squash-merge → pull main → Done on the KIN key → remove SDD plan → push cleanup.
+→ (if gate not done yet, run it first) → squash-merge → pull main → Done on the KIN key → remove SDD plan → push cleanup.
 
 **User:** “Close KIN-5”  
 → confirm children Done → Done on epic.
