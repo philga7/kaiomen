@@ -26,6 +26,27 @@ WEB Bible text is bundled as local JSON assets — never fetch from the network 
 - `flutter test` — unit / widget tests
 - `flutter run` — app (device / simulator / Chrome for web)
 
+## Running in a Cloud Agent
+
+Cursor Cloud Agents (and bots that start them) run on a fresh Ubuntu VM with only what this repo commits. Every skill, rule, and script the SDD + ship flow uses lives under `.cursor/` — nothing comes from a local machine. Shared vs repo-specific files: [docs/PROPAGATING-SKILLS.md](docs/PROPAGATING-SKILLS.md).
+
+- **Runtime:** Flutter 3.44.5 stable (Dart 3.12), pinned in `.cursor/cloud-agent-install.sh`. No Node needed.
+- **Install:** `.cursor/environment.json` runs `bash .cursor/cloud-agent-install.sh` at Build time: clones Flutter `3.44.5` into `~/flutter` if it isn't there already, then `flutter pub get`. Builds don't keep exported variables, so start each shell with `export PATH="$HOME/flutter/bin:$PATH"`. Re-run the script after switching to a branch that changes `pubspec.yaml`.
+- **Test suites:**
+
+| Command | Needs | In PR CI |
+|---------|-------|----------|
+| `flutter analyze` | Flutter SDK | No |
+| `flutter test` | Flutter SDK (unit + widget tests run headless; no Firebase, no network) | No |
+| `bash .cursor/skills/subagent-driven-development/tests/scripts.test.sh` | bash, git, awk | Yes (`.github/workflows/agent-skills.yml`) |
+
+  No suite needs Docker. Device / simulator runs (`flutter run`, iOS and Android builds, Firebase-backed flows) can't run on the VM. List anything you couldn't verify under "Not verified in the cloud VM" in the PR body. There is no product CI yet, so paste `flutter analyze` / `flutter test` results into the PR's Test plan.
+- **No secrets:** no Firebase service accounts or `.env`; nothing in the suites above needs them.
+- **`gh` may be missing:** check `command -v gh`. Without it, push the branch and use the harness's PR creation or `https://github.com/philga7/kindling/compare/main...<branch>?expand=1`.
+- **MCP:** the only server in `.cursor/mcp.json` is Atlassian (OAuth, local only). Jira steps go in the PR body per `/kin-ship-loop` § Cloud agent notes.
+- **Build path:** use `/subagent-driven-development` with subagents when the harness has a subagent / Task tool. Without one, use the ship loop's **focused build** (inline execution, same ledger, self-review with `.cursor/skills/requesting-code-review/code-reviewer.md`) and note that in the PR body's "Build path" section.
+- **Finish:** push the feat branch and open a PR; never merge or push to `main` from a cloud run.
+
 ## Agent responsibilities
 
 ### Code generation
@@ -73,6 +94,7 @@ Repo-local skills live under `.cursor/skills/` (see [docs/AGENT_SKILLS.md](docs/
 | `/prototype` | Throwaway code to answer one design/logic question | Sanity-check state model or UI variants |
 | `/image-to-code` | Generate/analyze design images, then match in code | Vision-led UI from mocks/refs |
 | `/subagent-driven-development` | Fresh implementer subagent per task + review loop | Executing a **grilled** multi-step plan |
+| `/using-git-worktrees` · `/requesting-code-review` · `/finishing-a-development-branch` | SDD companions: isolation, final reviewer template, finish menu | Pulled in by SDD; `/kin-ship-loop` decides how a branch ends here |
 | `/kin-ship-loop` | KIN Jira In Progress → PR/merge → Done + plan cleanup | Starting/finishing a KIN-* item or merging its PR |
 | `/agent-browser` | Scripted browser CLI (stub skill; install CLI separately) | Flutter web / web surfaces; not primary for native |
 | `/diagnosing-bugs` | Gated debug loop: repro → minimize → fix → regression | Hard bugs / “why is this broken/slow?” |

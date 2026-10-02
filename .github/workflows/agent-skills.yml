@@ -1,0 +1,17 @@
+name: Agent skills
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  sdd-scripts:
+    name: SDD skill scripts (Linux smoke test)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: SDD skill scripts
+        run: bash .cursor/skills/subagent-driven-development/tests/scripts.test.sh
