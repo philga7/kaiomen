@@ -95,6 +95,7 @@ Repo-local skills live under `.cursor/skills/` (see [docs/AGENT_SKILLS.md](docs/
 | `/image-to-code` | Generate/analyze design images, then match in code | Vision-led UI from mocks/refs |
 | `/subagent-driven-development` | Fresh implementer subagent per task + review loop | Executing a **grilled** multi-step plan |
 | `/using-git-worktrees` · `/requesting-code-review` · `/finishing-a-development-branch` | SDD companions: isolation, final reviewer template, finish menu | Pulled in by SDD; `/kin-ship-loop` decides how a branch ends here |
+| `/verification-before-completion` | Evidence before any "done / passing / fixed" claim | Before marking a task complete, committing, or opening a PR |
 | `/kin-ship-loop` | KIN Jira In Progress → PR/merge → Done + plan cleanup | Starting/finishing a KIN-* item or merging its PR |
 | `/agent-browser` | Scripted browser CLI (stub skill; install CLI separately) | Flutter web / web surfaces; not primary for native |
 | `/diagnosing-bugs` | Gated debug loop: repro → minimize → fix → regression | Hard bugs / “why is this broken/slow?” |
