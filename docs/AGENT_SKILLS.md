@@ -42,6 +42,8 @@ Mid-epic: do not re-grill finished work. New discoveries → additional tickets 
 
 Licenses: keep each skill’s `LICENSE` / `LICENSE.txt` (MIT / Apache-2.0 mix).
 
+The obra/superpowers skills ship no in-folder `LICENSE` upstream; their MIT notice lives in [THIRD_PARTY.md](../THIRD_PARTY.md) so the folders stay identical to upstream for `/update-skills`.
+
 ## Install (target repo root, no `-g`)
 
 ```bash
