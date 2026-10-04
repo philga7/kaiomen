@@ -28,6 +28,19 @@ const _psalm117 = BibleChapter(
   verses: [BibleVerse(number: 1, text: 'Praise the LORD, all you nations!')],
 );
 
+final _longChapter = BibleChapter(
+  bookSlug: 'mark',
+  bookName: 'Mark',
+  number: 1,
+  verses: [
+    for (var number = 1; number <= 12; number++)
+      BibleVerse(
+        number: number,
+        text: 'The beginning of the Good News of Jesus Christ, the Son of God.',
+      ),
+  ],
+);
+
 class _FakeBibleContentService implements BibleContentService {
   _FakeBibleContentService(this._chapters);
 
@@ -107,16 +120,28 @@ void main() {
     final service = _FakeBibleContentService(const []);
 
     await tester.pumpWidget(_buildApp(service, '/chapter/mark/99'));
-    await tester.pumpAndSettle();
+    await tester.pump();
 
     expect(find.text('Mark 99'), findsOneWidget);
     expect(find.text(AppStrings.chapterLoadError), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(service.requests, [('mark', 99)]);
 
     await tester.tap(find.text(AppStrings.backToHome));
     await tester.pumpAndSettle();
 
     expect(find.text('home'), findsOneWidget);
     expect(find.text(AppStrings.chapterLoadError), findsNothing);
+  });
+
+  testWidgets('error title spells out a hyphenated book slug', (tester) async {
+    final service = _FakeBibleContentService(const []);
+
+    await tester.pumpWidget(_buildApp(service, '/chapter/song-of-solomon/99'));
+    await tester.pump();
+
+    expect(find.text('Song Of Solomon 99'), findsOneWidget);
+    expect(find.text(AppStrings.chapterLoadError), findsOneWidget);
   });
 
   testWidgets(
@@ -143,13 +168,39 @@ void main() {
 
     expect(find.text('Psalms 117'), findsOneWidget);
     expect(find.text('100%'), findsOneWidget);
-    expect(find.text(AppStrings.markAsRead), findsOneWidget);
-    final opacity = tester.widget<AnimatedOpacity>(
-      find.ancestor(
-        of: find.text(AppStrings.markAsRead),
-        matching: find.byType(AnimatedOpacity),
-      ),
-    );
-    expect(opacity.opacity, 1);
+    expect(_markAsReadOpacity(tester), 1);
   });
+
+  testWidgets('a chapter that starts fitting after a resize shows 100%', (
+    tester,
+  ) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(800, 600);
+    addTearDown(tester.view.reset);
+    final service = _FakeBibleContentService([_longChapter]);
+
+    await tester.pumpWidget(_buildApp(service, '/chapter/mark/1'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('0%'), findsOneWidget);
+    expect(_markAsReadOpacity(tester), 0);
+
+    tester.view.physicalSize = const Size(800, 10000);
+    await tester.pumpAndSettle();
+
+    expect(find.text('100%'), findsOneWidget);
+    expect(_markAsReadOpacity(tester), 1);
+  });
+}
+
+double _markAsReadOpacity(WidgetTester tester) {
+  return tester
+      .widget<AnimatedOpacity>(
+        find.ancestor(
+          of: find.text(AppStrings.markAsRead),
+          matching: find.byType(AnimatedOpacity),
+        ),
+      )
+      .opacity;
 }

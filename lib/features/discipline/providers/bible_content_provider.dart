@@ -14,4 +14,6 @@ final bibleChapterProvider = FutureProvider.autoDispose
       (ref, chapterRef) => ref
           .watch(bibleContentServiceProvider)
           .loadChapter(chapterRef.book, chapterRef.chapter),
+      // Bundled asset: retrying a missing chapter or failed decode never helps.
+      retry: (_, _) => null,
     );

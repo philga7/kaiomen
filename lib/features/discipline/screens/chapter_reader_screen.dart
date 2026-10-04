@@ -36,9 +36,11 @@ class ChapterReaderScreen extends ConsumerWidget {
   }
 
   static String _routeChapterTitle(String book, String chapter) {
-    final bookName = book.isEmpty
-        ? book
-        : '${book[0].toUpperCase()}${book.substring(1)}';
+    final bookName = book
+        .split('-')
+        .where((word) => word.isNotEmpty)
+        .map((word) => '${word[0].toUpperCase()}${word.substring(1)}')
+        .join(' ');
     return '$bookName $chapter';
   }
 }
@@ -120,9 +122,6 @@ class _ChapterReaderBodyState extends ConsumerState<_ChapterReaderBody> {
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _onScroll();
-    });
   }
 
   @override
@@ -176,20 +175,31 @@ class _ChapterReaderBodyState extends ConsumerState<_ChapterReaderBody> {
                     '${widget.chapter.bookName} ${widget.chapter.number}',
               ),
               Expanded(
-                child: ListView(
-                  controller: _scrollController,
-                  padding: EdgeInsets.fromLTRB(24, 32, 24, _footerHeight + 80),
-                  children: widget.chapter.verses
-                      .map(
-                        (verse) => Padding(
-                          padding: const EdgeInsets.only(bottom: 32),
-                          child: PassageText(
-                            verseNumber: verse.number,
-                            text: verse.text,
+                child: NotificationListener<ScrollMetricsNotification>(
+                  onNotification: (_) {
+                    _onScroll();
+                    return false;
+                  },
+                  child: ListView(
+                    controller: _scrollController,
+                    padding: EdgeInsets.fromLTRB(
+                      24,
+                      32,
+                      24,
+                      _footerHeight + 80,
+                    ),
+                    children: widget.chapter.verses
+                        .map(
+                          (verse) => Padding(
+                            padding: const EdgeInsets.only(bottom: 32),
+                            child: PassageText(
+                              verseNumber: verse.number,
+                              text: verse.text,
+                            ),
                           ),
-                        ),
-                      )
-                      .toList(),
+                        )
+                        .toList(),
+                  ),
                 ),
               ),
             ],
