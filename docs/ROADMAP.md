@@ -30,6 +30,7 @@ Start at **KIN-23** unless the user names another key. Do not open polish/ship e
 | 7 | [KIN-15](https://informedcrew.atlassian.net/browse/KIN-15) / Big Story slice | BigStoryProvider + a few story JSON units before full 50 |
 | 8 | [KIN-18](https://informedcrew.atlassian.net/browse/KIN-18) + [KIN-58](https://informedcrew.atlassian.net/browse/KIN-58) | Firestore sync service (needs a uid from auth) + security rules — rules land before sync writes to prod |
 | 9 | [KIN-67](https://informedcrew.atlassian.net/browse/KIN-67) / [KIN-68](https://informedcrew.atlassian.net/browse/KIN-68) | Hive hardening from the KIN-17 review: startup recovery + pin persisted format — must land before first TestFlight |
+| 10 | [KIN-69](https://informedcrew.atlassian.net/browse/KIN-69) | WEB builder validation hardening from the KIN-23 review — before the asset is ever regenerated |
 
 ## Sequence (build order)
 
