@@ -2,115 +2,109 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/passage_text.dart';
+import '../models/bible_text.dart';
+import '../providers/bible_content_provider.dart';
 import '../providers/chapter_reader_provider.dart';
 
-/// Placeholder WEB chapter text until bundled JSON assets are wired.
-abstract final class _ChapterReaderPlaceholder {
-  static const List<_Verse> mark5Verses = [
-    _Verse(
-      number: 1,
-      text: 'They went across the lake to the region of the Gerasenes.',
-    ),
-    _Verse(
-      number: 2,
-      text:
-          'When Jesus got out of the boat, a man with an impure spirit came '
-          'from the tombs to meet him.',
-    ),
-    _Verse(
-      number: 3,
-      text:
-          'This man lived in the tombs, and no one could bind him anymore, '
-          'not even with a chain.',
-    ),
-    _Verse(
-      number: 4,
-      text:
-          'For he had often been chained hand and foot, but he tore the chains '
-          'apart and broke the irons on his feet. No one was strong enough to '
-          'subdue him.',
-    ),
-    _Verse(
-      number: 5,
-      text:
-          'Night and day among the tombs and in the hills he would cry out and '
-          'cut himself with stones.',
-    ),
-    _Verse(
-      number: 6,
-      text:
-          'When he saw Jesus from a distance, he ran and fell on his knees in '
-          'front of him.',
-    ),
-    _Verse(
-      number: 7,
-      text:
-          'He shouted at the top of his voice, "What do you want with me, '
-          'Jesus, Son of the Most High God? In God\'s name don\'t torture me!"',
-    ),
-    _Verse(
-      number: 8,
-      text:
-          'For Jesus had said to him, "Come out of this man, you impure spirit!"',
-    ),
-    _Verse(
-      number: 9,
-      text:
-          'Then Jesus asked him, "What is your name?" "My name is Legion," he '
-          'replied, "for we are many."',
-    ),
-    _Verse(
-      number: 10,
-      text:
-          'And he begged Jesus again and again not to send them out of the area.',
-    ),
-    _Verse(
-      number: 11,
-      text: 'A large herd of pigs was feeding on the nearby hillside.',
-    ),
-    _Verse(
-      number: 12,
-      text:
-          'The demons begged Jesus, "Send us among the pigs; allow us to go '
-          'into them."',
-    ),
-  ];
-}
-
-class _Verse {
-  const _Verse({required this.number, required this.text});
-
-  final int number;
-  final String text;
-}
-
-class ChapterReaderScreen extends StatelessWidget {
+class ChapterReaderScreen extends ConsumerWidget {
   const ChapterReaderScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final book = GoRouterState.of(context).pathParameters['book'] ?? 'mark';
     final chapter = GoRouterState.of(context).pathParameters['chapter'] ?? '5';
+    final routeTitle = _routeChapterTitle(book, chapter);
+    final chapterNumber = int.tryParse(chapter);
 
-    return _ChapterReaderBody(
-      book: book,
-      chapter: chapter,
-      verses: _ChapterReaderPlaceholder.mark5Verses,
+    if (chapterNumber == null || chapterNumber < 1) {
+      return _ChapterReaderError(chapterTitle: routeTitle);
+    }
+
+    return ref
+        .watch(bibleChapterProvider((book: book, chapter: chapterNumber)))
+        .when(
+          data: (bibleChapter) => _ChapterReaderBody(chapter: bibleChapter),
+          loading: () => _ChapterReaderStatus(
+            chapterTitle: routeTitle,
+            child: const CircularProgressIndicator(color: AppColors.amber),
+          ),
+          error: (_, _) => _ChapterReaderError(chapterTitle: routeTitle),
+        );
+  }
+
+  static String _routeChapterTitle(String book, String chapter) {
+    final bookName = book
+        .split('-')
+        .where((word) => word.isNotEmpty)
+        .map((word) => '${word[0].toUpperCase()}${word.substring(1)}')
+        .join(' ');
+    return '$bookName $chapter';
+  }
+}
+
+class _ChapterReaderStatus extends StatelessWidget {
+  const _ChapterReaderStatus({required this.chapterTitle, required this.child});
+
+  final String chapterTitle;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.parchment,
+      body: Column(
+        children: [
+          _ChapterReaderAppBar(chapterTitle: chapterTitle),
+          Expanded(child: Center(child: child)),
+        ],
+      ),
+    );
+  }
+}
+
+class _ChapterReaderError extends StatelessWidget {
+  const _ChapterReaderError({required this.chapterTitle});
+
+  final String chapterTitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return _ChapterReaderStatus(
+      chapterTitle: chapterTitle,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              AppStrings.chapterLoadError,
+              textAlign: TextAlign.center,
+              style: textTheme.bodyLarge?.copyWith(
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextButton(
+              style: TextButton.styleFrom(foregroundColor: AppColors.amber),
+              onPressed: () => context.go('/home'),
+              child: const Text(AppStrings.backToHome),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
 
 class _ChapterReaderBody extends ConsumerStatefulWidget {
-  const _ChapterReaderBody({
-    required this.book,
-    required this.chapter,
-    required this.verses,
-  });
+  const _ChapterReaderBody({required this.chapter});
 
-  final String book;
-  final String chapter;
-  final List<_Verse> verses;
+  final BibleChapter chapter;
 
   @override
   ConsumerState<_ChapterReaderBody> createState() => _ChapterReaderBodyState();
@@ -159,13 +153,6 @@ class _ChapterReaderBodyState extends ConsumerState<_ChapterReaderBody> {
     });
   }
 
-  String get _chapterTitle {
-    final bookName = widget.book.isEmpty
-        ? widget.book
-        : '${widget.book[0].toUpperCase()}${widget.book.substring(1)}';
-    return '$bookName ${widget.chapter}';
-  }
-
   Future<void> _handleMarkAsRead() async {
     final success = await ref.read(chapterReaderProvider.notifier).markAsRead();
     if (success && mounted) {
@@ -183,24 +170,36 @@ class _ChapterReaderBodyState extends ConsumerState<_ChapterReaderBody> {
         children: [
           Column(
             children: [
-              _ChapterReaderAppBar(chapterTitle: _chapterTitle),
+              _ChapterReaderAppBar(
+                chapterTitle:
+                    '${widget.chapter.bookName} ${widget.chapter.number}',
+              ),
               Expanded(
-                child: ListView(
-                  controller: _scrollController,
-                  padding: EdgeInsets.fromLTRB(
-                    24,
-                    32,
-                    24,
-                    _footerHeight + 80,
+                child: NotificationListener<ScrollMetricsNotification>(
+                  onNotification: (_) {
+                    _onScroll();
+                    return false;
+                  },
+                  child: ListView(
+                    controller: _scrollController,
+                    padding: EdgeInsets.fromLTRB(
+                      24,
+                      32,
+                      24,
+                      _footerHeight + 80,
+                    ),
+                    children: widget.chapter.verses
+                        .map(
+                          (verse) => Padding(
+                            padding: const EdgeInsets.only(bottom: 32),
+                            child: PassageText(
+                              verseNumber: verse.number,
+                              text: verse.text,
+                            ),
+                          ),
+                        )
+                        .toList(),
                   ),
-                  children: widget.verses
-                      .map(
-                        (verse) => Padding(
-                          padding: const EdgeInsets.only(bottom: 32),
-                          child: _PassageVerse(verse: verse),
-                        ),
-                      )
-                      .toList(),
                 ),
               ),
             ],
@@ -235,7 +234,8 @@ class _ChapterReaderBodyState extends ConsumerState<_ChapterReaderBody> {
   }
 }
 
-class _ChapterReaderAppBar extends StatelessWidget implements PreferredSizeWidget {
+class _ChapterReaderAppBar extends StatelessWidget
+    implements PreferredSizeWidget {
   const _ChapterReaderAppBar({required this.chapterTitle});
 
   final String chapterTitle;
@@ -281,7 +281,7 @@ class _ChapterReaderAppBar extends StatelessWidget implements PreferredSizeWidge
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          'THE DISCIPLINE',
+                          AppStrings.disciplineLabel,
                           style: textTheme.labelSmall?.copyWith(
                             color: AppColors.streakOrange,
                             letterSpacing: 1.5,
@@ -314,41 +314,8 @@ class _ChapterReaderAppBar extends StatelessWidget implements PreferredSizeWidge
   }
 }
 
-class _PassageVerse extends StatelessWidget {
-  const _PassageVerse({required this.verse});
-
-  final _Verse verse;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final passageStyle = textTheme.bodyLarge?.copyWith(
-      color: AppColors.textPrimary,
-      fontWeight: FontWeight.w400,
-      height: 1.6,
-      fontSize: 20,
-    );
-    final verseNumberStyle = textTheme.labelLarge?.copyWith(
-      color: AppColors.amber,
-      fontWeight: FontWeight.bold,
-    );
-
-    return Text.rich(
-      TextSpan(
-        children: [
-          TextSpan(text: '${verse.number} ', style: verseNumberStyle),
-          TextSpan(text: verse.text, style: passageStyle),
-        ],
-      ),
-    );
-  }
-}
-
 class _MarkAsReadButton extends StatelessWidget {
-  const _MarkAsReadButton({
-    required this.isLoading,
-    required this.onPressed,
-  });
+  const _MarkAsReadButton({required this.isLoading, required this.onPressed});
 
   final bool isLoading;
   final VoidCallback onPressed;
@@ -393,7 +360,7 @@ class _MarkAsReadButton extends StatelessWidget {
                 ),
               const SizedBox(width: 8),
               Text(
-                'Mark as Read',
+                AppStrings.markAsRead,
                 style: textTheme.labelLarge?.copyWith(
                   color: AppColors.surfaceLight,
                   fontWeight: FontWeight.bold,
@@ -421,9 +388,7 @@ class _ChapterProgressFooter extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: AppColors.surfaceLight,
-        border: Border(
-          top: BorderSide(color: AppColors.cardLight, width: 2),
-        ),
+        border: Border(top: BorderSide(color: AppColors.cardLight, width: 2)),
         boxShadow: [
           BoxShadow(
             color: AppColors.textSecondary.withValues(alpha: 0.05),
@@ -443,7 +408,7 @@ class _ChapterProgressFooter extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'CHAPTER PROGRESS',
+                    AppStrings.chapterProgress,
                     style: textTheme.labelSmall?.copyWith(
                       color: AppColors.textSecondary,
                       letterSpacing: 1.5,

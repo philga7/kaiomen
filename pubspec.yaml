@@ -65,4 +65,5 @@ flutter:
 
   assets:
     - assets/content/big_story/
+    - assets/content/discipline/
     - assets/animations/

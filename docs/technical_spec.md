@@ -401,7 +401,7 @@ class AppColors {
     /big-story/:id/quiz     ← Story quiz
     /big-story/:id/complete ← Completion screen
   /home/discipline          ← Tab 2: The Discipline home
-    /discipline/reader      ← Chapter reader
+    /chapter/:book/:chapter ← Chapter reader (:book is a slug, e.g. mark, 1-samuel)
   /home/profile             ← Tab 3: Profile + stats + milestones
 /settings                   ← Pushed from profile
 /sign-in                    ← Shown if guest tries to sync
