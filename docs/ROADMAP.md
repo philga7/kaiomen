@@ -18,18 +18,18 @@ UI epic is Done. **KIN-19** (`XPCalculator` + `DateUtils`) is Done. **KIN-17** (
 | **2** | [KIN-56](https://informedcrew.atlassian.net/browse/KIN-56) / [KIN-57](https://informedcrew.atlassian.net/browse/KIN-57) | Firebase console + Auth providers (parallel with Hive) |
 | **3** | [KIN-16](https://informedcrew.atlassian.net/browse/KIN-16) | DisciplineProvider + wire chapter reader (reads/writes via `LocalStoreService`) |
 
-KIN-17 review follow-ups (land before first TestFlight): [KIN-67](https://informedcrew.atlassian.net/browse/KIN-67) Hive startup recovery; [KIN-68](https://informedcrew.atlassian.net/browse/KIN-68) pin persisted Hive format in tests.
-
 Start at **KIN-23** unless the user names another key. Do not open polish/ship epics ([KIN-7](https://informedcrew.atlassian.net/browse/KIN-7)–[KIN-9](https://informedcrew.atlassian.net/browse/KIN-9), [KIN-12](https://informedcrew.atlassian.net/browse/KIN-12)) until Phases 1–2 are substantially complete.
 
 ### After the slice above
 
 | Order | Key | Summary |
 |-------|-----|---------|
-| 6 | [KIN-13](https://informedcrew.atlassian.net/browse/KIN-13) / [KIN-14](https://informedcrew.atlassian.net/browse/KIN-14) | StreakProvider + XPProvider |
-| 7 | [KIN-24](https://informedcrew.atlassian.net/browse/KIN-24)–[KIN-26](https://informedcrew.atlassian.net/browse/KIN-26) | AuthService + wire sign-in (guest → upgrade) |
-| 8 | Router gap | First-launch → onboarding gate (not a separate Jira epic yet) |
-| 9 | [KIN-15](https://informedcrew.atlassian.net/browse/KIN-15) / Big Story slice | BigStoryProvider + a few story JSON units before full 50 |
+| 4 | [KIN-13](https://informedcrew.atlassian.net/browse/KIN-13) / [KIN-14](https://informedcrew.atlassian.net/browse/KIN-14) | StreakProvider + XPProvider |
+| 5 | [KIN-24](https://informedcrew.atlassian.net/browse/KIN-24)–[KIN-26](https://informedcrew.atlassian.net/browse/KIN-26) | AuthService + wire sign-in (guest → upgrade) |
+| 6 | Router gap | First-launch → onboarding gate (no Jira story yet) |
+| 7 | [KIN-15](https://informedcrew.atlassian.net/browse/KIN-15) / Big Story slice | BigStoryProvider + a few story JSON units before full 50 |
+| 8 | [KIN-18](https://informedcrew.atlassian.net/browse/KIN-18) + [KIN-58](https://informedcrew.atlassian.net/browse/KIN-58) | Firestore sync service (needs a uid from auth) + security rules — rules land before sync writes to prod |
+| 9 | [KIN-67](https://informedcrew.atlassian.net/browse/KIN-67) / [KIN-68](https://informedcrew.atlassian.net/browse/KIN-68) | Hive hardening from the KIN-17 review: startup recovery + pin persisted format — must land before first TestFlight |
 
 ## Sequence (build order)
 
@@ -37,7 +37,7 @@ Start at **KIN-23** unless the user names another key. Do not open polish/ship e
 |--------|-------|------|-----|--------|
 | Done | UI | Remaining Screens | [KIN-10](https://informedcrew.atlassian.net/browse/KIN-10) | Screen shells + nav; children KIN-51–55 Done |
 | **Active** | 1 — Foundation | Firebase & Security | [KIN-11](https://informedcrew.atlassian.net/browse/KIN-11) | Console, rules, auth providers |
-| **Active** | 1 — Foundation | Data Layer | [KIN-1](https://informedcrew.atlassian.net/browse/KIN-1) | Hive → providers → Firestore sync |
+| **Active** | 1 — Foundation | Data Layer | [KIN-1](https://informedcrew.atlassian.net/browse/KIN-1) | Hive (KIN-17 Done) → providers → Firestore sync |
 | **Active** | 1 — Foundation | Content Pipeline | [KIN-2](https://informedcrew.atlassian.net/browse/KIN-2) | WEB Bible first; full Big Story is long pole |
 | Next | 2 — Functional MVP | Authentication | [KIN-3](https://informedcrew.atlassian.net/browse/KIN-3) | After Firebase console; wire real auth |
 | Later | 3 | Gamification Logic | [KIN-4](https://informedcrew.atlassian.net/browse/KIN-4) | UI/celebration on top of KIN-13/14 |
