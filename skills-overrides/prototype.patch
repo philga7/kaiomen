@@ -1,0 +1,68 @@
+diff --git a/SKILL.md b/SKILL.md
+index a004450..cc54e8d 100644
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -19,7 +19,7 @@ The two branches produce very different artifacts, so getting this wrong wastes
+ ## Rules that apply to both
+ 
+ 1. **Throwaway from day one, and clearly marked as such.** Locate the prototype code close to where it will actually be used (next to the module or page it's prototyping for) so context is obvious, but name it so a casual reader can see it's a prototype, not production. For throwaway UI routes, obey whatever routing convention the project already uses; don't invent a new top-level structure.
+-2. **Trivial to run.** A UI prototype starts from one command in the project's task runner: `pnpm <name>`, `python <path>`, `bun <path>`, etc. A logic demo is a single HTML file the user double-clicks. Either way, no thinking required to start it.
++2. **Trivial to run.** A UI prototype starts from one command in the project's task runner: for Kindling prefer `flutter run` on a throwaway GoRouter route (or a single HTML file for pure logic demos). A logic demo is a single HTML file the user double-clicks. Either way, no thinking required to start it.
+ 3. **No persistence by default.** State lives in memory. Persistence is the thing the prototype is _checking_, not something it should depend on. If the question explicitly involves a database, hit a scratch DB or a local file with a clear "PROTOTYPE, wipe me" name.
+ 4. **Skip the polish.** No tests, no error handling beyond what makes the prototype _runnable_, no abstractions. The point is to learn something fast.
+ 5. **Surface the state.** After every action (logic) or on every variant switch (UI), print or render the full relevant state so the user can see what changed.
+diff --git a/UI.md b/UI.md
+index 3977951..0a1f504 100644
+--- a/UI.md
++++ b/UI.md
+@@ -48,31 +48,35 @@ This works whether the user is here to push back or not.
+ Draft each variant. Hold each one to:
+ 
+ - The page's purpose and the data it has access to.
+-- The project's component library / styling system (TailwindCSS, shadcn, MUI, plain CSS, whatever).
+-- A clear exported component name, e.g. `VariantA`, `VariantB`, `VariantC`.
++- The project's component library / styling system (for Kindling: Flutter widgets, `AppColors`, existing feature widgets — not a parallel web CSS stack unless prototyping marketing/web).
++- A clear exported widget/component name, e.g. `VariantA`, `VariantB`, `VariantC`.
+ 
+ Variants must be **structurally different**: different layout, different information hierarchy, different primary affordance, not just different colours. Three slightly-tweaked card grids isn't a UI prototype, it's wallpaper. If two drafts come out too similar, redo one with explicit "do not use a card grid" guidance.
+ 
+ ### 3. Wire them together
+ 
+-Create a single switcher component on the route:
+-
+-```tsx
+-// pseudo-code, adapt to the project's framework
+-const variant = searchParams.get('variant') ?? 'A';
+-return (
+-  <>
+-    {variant === 'A' && <VariantA {...data} />}
+-    {variant === 'B' && <VariantB {...data} />}
+-    {variant === 'C' && <VariantC {...data} />}
+-    <PrototypeSwitcher variants={['A','B','C']} current={variant} />
+-  </>
++Create a single switcher on the route. Prefer the host framework's query/extra param (GoRouter `queryParameters` for Kindling):
++
++```dart
++// Flutter / GoRouter sketch — adapt to the host screen
++final variant = state.uri.queryParameters['variant'] ?? 'A';
++return Stack(
++  children: [
++    switch (variant) {
++      'B' => VariantB(data: data),
++      'C' => VariantC(data: data),
++      _ => VariantA(data: data),
++    },
++    PrototypeSwitcher(variants: const ['A', 'B', 'C'], current: variant),
++  ],
+ );
+ ```
+ 
++Web / React hosts can keep a `?variant=` search-param switcher the same way.
++
+ For sub-shape A (existing page): keep all the existing data fetching above the switcher; only the rendered subtree changes per variant.
+ 
+-For sub-shape B (new page): the throwaway route under `/prototype/<name>` mounts the same switcher.
++For sub-shape B (new page): the throwaway route (e.g. `/prototype/<name>` in GoRouter) mounts the same switcher.
+ 
+ ### 4. Build the floating switcher
+ 
