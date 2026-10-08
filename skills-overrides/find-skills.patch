@@ -1,0 +1,23 @@
+diff --git a/SKILL.md b/SKILL.md
+index a41bdd0..deb3990 100644
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -94,13 +94,15 @@ Learn more: https://skills.sh/vercel-labs/agent-skills/react-best-practices
+ 
+ ### Step 6: Offer to Install
+ 
+-If the user wants to proceed, you can install the skill for them:
++If the user wants to proceed, prefer **repo-local** install into this project's `.cursor/skills/` (Kindling convention — see `docs/AGENT_SKILLS.md`):
+ 
+ ```bash
+-npx skills add <owner/repo@skill> -g -y
++npx skills add <owner/repo@skill> -a cursor --copy -y
+ ```
+ 
+-The `-g` flag installs globally (user-level) and `-y` skips confirmation prompts.
++If the CLI also writes `.agents/skills/`, consolidate into `.cursor/skills/` and commit only that tree.
++
++Only use `-g` (user-level `~/.cursor/skills/`) when the user explicitly asks for a machine-global install.
+ 
+ ## Common Skill Categories
+ 

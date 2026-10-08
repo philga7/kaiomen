@@ -41,6 +41,7 @@ WEB Bible text is bundled as local JSON assets — never fetch from the network 
 - Show Hive data first; Firestore reads must not block the UI
 - Firestore paths: `users/{uid}/stats`, `users/{uid}/settings`, etc.
 - Never commit secrets (Firebase private keys, `.env`, service-account JSON)
+- Jev MCP key lives in `~/.config/jev-mcp/env`, outside the repo.
 
 ### Product don’ts (v1)
 
@@ -49,7 +50,7 @@ WEB Bible text is bundled as local JSON assets — never fetch from the network 
 
 ## Jira
 
-Kindling work uses the **KIN** project on Atlassian (`informedcrew.atlassian.net`). Prefer JQL `project = KIN`. Connection defaults: `.cursor/rules/jira-kin.mdc`.
+Kindling work uses the **KIN** project on Atlassian (`informedcrew.atlassian.net`). Prefer JQL `project = KIN`. Connection defaults: `.cursor/rules/jira-kin.mdc`. Skills that need an issue tracker (e.g. `/code-review` fetching the spec) read [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md).
 
 **Item ordering:** [docs/ROADMAP.md](docs/ROADMAP.md) — current next is Phase 1 foundation (start **KIN-16**, with KIN-56/57 console setup in parallel). Do not pick polish/ship epics unless the user reorders. Full path plan: [docs/plans/kin_post-ui_path.plan.md](docs/plans/kin_post-ui_path.plan.md).
 
@@ -73,11 +74,25 @@ Repo-local skills live under `.cursor/skills/` (see [docs/AGENT_SKILLS.md](docs/
 | `/prototype` | Throwaway code to answer one design/logic question | Sanity-check state model or UI variants |
 | `/image-to-code` | Generate/analyze design images, then match in code | Vision-led UI from mocks/refs |
 | `/subagent-driven-development` | Fresh implementer subagent per task + review loop | Executing a **grilled** multi-step plan |
+| `/tdd` | Red → green loop; tests at agreed seams through public interfaces | Building a feature or fixing a bug test-first |
+| `/codebase-design` | Deep-module vocabulary (module, interface, seam, adapter) + design-it-twice | Shaping a module interface or deciding where a seam goes |
+| `/flutter-apply-architecture-best-practices` | Layering (views, services, repositories) mapped onto Riverpod + feature-first | Structuring a new feature or refactoring one |
+| `/flutter-add-widget-test` | Widget tests with `WidgetTester` / finders | Covering a screen or widget |
+| `/flutter-build-responsive-layout` | `LayoutBuilder` / `MediaQuery` adaptive layouts | Screens that must work across phone sizes and web |
+| `/flutter-fix-layout-issues` | Diagnose overflow, unbounded constraints, `RenderFlex` errors | Layout exceptions or yellow-black overflow stripes |
+| `/flutter-setup-declarative-routing` | GoRouter routes, redirects, deep links | Adding or changing routes |
+| `/dart-run-static-analysis` | `dart analyze` / `dart fix` loop | Before commit; clearing analyzer warnings |
+| `/firebase-auth-basics` | Firebase Auth setup and sign-in flows | Auth work (behind `lib/core/services/`) |
+| `/firebase-firestore` | Firestore data model, queries, security rules | Sync and rules work (Hive stays first) |
+| `/firebase-remote-config-basics` | Remote Config parameters and fetch/activate | Feature flags / tunables |
+| `/code-review` | Two parallel reviews of a diff: repo standards + code smells, and spec (the KIN ticket) | Before opening a PR; "review since `main`" |
 | `/kin-ship-loop` | KIN Jira In Progress → PR/merge → Done + plan cleanup | Starting/finishing a KIN-* item or merging its PR |
 | `/agent-browser` | Scripted browser CLI (stub skill; install CLI separately) | Flutter web / web surfaces; not primary for native |
 | `/diagnosing-bugs` | Gated debug loop: repro → minimize → fix → regression | Hard bugs / “why is this broken/slow?” |
 | `/skill-creator` | Author/improve skills and run evals | Packaging a workflow for reuse |
 | `/mcp-builder` | Guide to build/test MCP servers | Adding a new MCP integration |
+| `/update-skills` | Check copied skills for freshness | Refreshing repo-local skills |
+| `/jev` | When to call the `jev` MCP tools (typed judgments) | Verify claims vs evidence, classify/rerank by meaning (dev tooling) |
 
 Full install/copy recipe and licenses: [docs/AGENT_SKILLS.md](docs/AGENT_SKILLS.md).
 
