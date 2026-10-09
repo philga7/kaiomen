@@ -88,6 +88,7 @@ Repo-local skills live under `.cursor/skills/` (see [docs/AGENT_SKILLS.md](docs/
 | `/code-review` | Two parallel reviews of a diff: repo standards + code smells, and spec (the KIN ticket) | Before opening a PR; "review since `main`" |
 | `/kin-ship-loop` | KIN Jira In Progress → PR/merge → Done + plan cleanup | Starting/finishing a KIN-* item or merging its PR |
 | `/agent-browser` | Scripted browser CLI (stub skill; install CLI separately) | Flutter web / web surfaces; not primary for native |
+| `/ios-device-run` | Release build + `devicectl` install/launch on a physical iPhone | Trying the app on a phone; wireless `flutter run` hangs |
 | `/diagnosing-bugs` | Gated debug loop: repro → minimize → fix → regression | Hard bugs / “why is this broken/slow?” |
 | `/skill-creator` | Author/improve skills and run evals | Packaging a workflow for reuse |
 | `/mcp-builder` | Guide to build/test MCP servers | Adding a new MCP integration |
