@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../discipline/providers/discipline_provider.dart';
 
-/// Placeholder values until Riverpod providers are wired in a later pass.
+/// Placeholder values until the remaining Riverpod providers are wired.
 abstract final class _HomePlaceholder {
   static const int level = 14;
   static const int streakDays = 47;

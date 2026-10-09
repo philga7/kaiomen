@@ -7,11 +7,20 @@ import '../models/discipline_progress.dart';
 import 'bible_content_provider.dart';
 
 class DisciplineNotifier extends Notifier<DisciplineProgress> {
+  Future<void> _pendingMark = Future.value();
+
   @override
   DisciplineProgress build() =>
       ref.watch(localStoreServiceProvider).readDisciplineProgress();
 
-  Future<void> markChapterRead(String bookSlug, int chapter) async {
+  /// Marks run one at a time so each builds on the previous saved state.
+  Future<void> markChapterRead(String bookSlug, int chapter) {
+    final mark = _pendingMark.then((_) => _markChapterRead(bookSlug, chapter));
+    _pendingMark = mark.then((_) {}, onError: (_) {});
+    return mark;
+  }
+
+  Future<void> _markChapterRead(String bookSlug, int chapter) async {
     final books = await ref.read(bibleContentServiceProvider).loadBooks();
     final slug = bookSlug.trim().toLowerCase();
     final index = books.indexWhere((candidate) => candidate.slug == slug);
@@ -26,7 +35,7 @@ class DisciplineNotifier extends Notifier<DisciplineProgress> {
     final next = isCurrent ? _nextPosition(books, index, chapter) : null;
 
     final updated = state.copyWith(
-      currentBook: next?.book,
+      currentBook: next?.bookName,
       currentChapter: next?.chapter,
       completedChapters: completed.contains(key)
           ? completed
@@ -36,19 +45,19 @@ class DisciplineNotifier extends Notifier<DisciplineProgress> {
     state = updated;
   }
 
-  static ({String book, int chapter}) _nextPosition(
+  static ({String bookName, int chapter}) _nextPosition(
     List<BibleBook> books,
     int bookIndex,
     int chapter,
   ) {
     final book = books[bookIndex];
     if (chapter < book.chapterCount) {
-      return (book: book.name, chapter: chapter + 1);
+      return (bookName: book.name, chapter: chapter + 1);
     }
     if (bookIndex + 1 < books.length) {
-      return (book: books[bookIndex + 1].name, chapter: 1);
+      return (bookName: books[bookIndex + 1].name, chapter: 1);
     }
-    return (book: book.name, chapter: chapter);
+    return (bookName: book.name, chapter: chapter);
   }
 }
 
@@ -64,6 +73,6 @@ final disciplineCurrentChapterProvider = FutureProvider<ChapterRef>(
     final book = books.firstWhere((book) => book.name == progress.currentBook);
     return (book: book.slug, chapter: progress.currentChapter);
   },
-  // Bundled asset: retrying a missing chapter or failed decode never helps.
+  // Bundled asset and Hive-held name: a failed lookup won't fix itself on retry.
   retry: (_, _) => null,
 );

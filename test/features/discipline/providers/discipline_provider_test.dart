@@ -116,6 +116,22 @@ void main() {
     ]);
   });
 
+  test('overlapping marks are both saved in order', () async {
+    final container = createContainer();
+    final notifier = container.read(disciplineProvider.notifier);
+
+    await Future.wait([
+      notifier.markChapterRead('genesis', 1),
+      notifier.markChapterRead('genesis', 2),
+    ]);
+
+    final saved = store.readDisciplineProgress();
+    expect(saved.completedChapters, ['Genesis_1', 'Genesis_2']);
+    expect(saved.currentBook, 'Song of Solomon');
+    expect(saved.currentChapter, 1);
+    expect(container.read(disciplineProvider).toMap(), saved.toMap());
+  });
+
   test('marking the current chapter advances to the next chapter', () async {
     final container = createContainer();
 
@@ -187,6 +203,19 @@ void main() {
 
     expect(container.read(disciplineProvider).completedChapters, isEmpty);
     expect(store.readDisciplineProgress().completedChapters, isEmpty);
+  });
+
+  test('a failed mark does not block the next one', () async {
+    final container = createContainer();
+    final notifier = container.read(disciplineProvider.notifier);
+
+    await expectLater(
+      notifier.markChapterRead('hezekiah', 1),
+      throwsA(isA<BibleContentNotFoundException>()),
+    );
+    await notifier.markChapterRead('genesis', 1);
+
+    expect(store.readDisciplineProgress().completedChapters, ['Genesis_1']);
   });
 
   test('a chapter past the end of the book throws and saves nothing', () async {
