@@ -4,7 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kindling/core/constants/app_strings.dart';
 import 'package:kindling/core/services/bible_content_service.dart';
+import 'package:kindling/core/services/local_store_service.dart';
 import 'package:kindling/features/discipline/models/bible_text.dart';
+import 'package:kindling/features/discipline/models/discipline_progress.dart';
 import 'package:kindling/features/discipline/providers/bible_content_provider.dart';
 import 'package:kindling/features/discipline/screens/chapter_reader_screen.dart';
 
@@ -48,7 +50,22 @@ class _FakeBibleContentService implements BibleContentService {
   final requests = <(String, int)>[];
 
   @override
-  Future<List<BibleBook>> loadBooks() async => const [];
+  Future<List<BibleBook>> loadBooks() async => [
+    BibleBook(
+      slug: 'mark',
+      name: 'Mark',
+      testament: 'new',
+      chapters: [
+        for (var number = 1; number <= 16; number++)
+          BibleChapter(
+            bookSlug: 'mark',
+            bookName: 'Mark',
+            number: number,
+            verses: const [],
+          ),
+      ],
+    ),
+  ];
 
   @override
   Future<BibleChapter> loadChapter(String bookSlug, int chapter) async {
@@ -62,9 +79,39 @@ class _FakeBibleContentService implements BibleContentService {
   }
 }
 
-Widget _buildApp(_FakeBibleContentService service, String initialLocation) {
+class _InMemoryLocalStore implements LocalStoreService {
+  DisciplineProgress _discipline = const DisciplineProgress();
+
+  @override
+  DisciplineProgress readDisciplineProgress() => _discipline;
+
+  @override
+  Future<void> writeDisciplineProgress(DisciplineProgress progress) async {
+    _discipline = progress;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FailingLocalStore extends _InMemoryLocalStore {
+  @override
+  Future<void> writeDisciplineProgress(DisciplineProgress progress) =>
+      Future.error(StateError('disk full'));
+}
+
+Widget _buildApp(
+  _FakeBibleContentService service,
+  String initialLocation, {
+  LocalStoreService? store,
+}) {
   return ProviderScope(
-    overrides: [bibleContentServiceProvider.overrideWithValue(service)],
+    overrides: [
+      bibleContentServiceProvider.overrideWithValue(service),
+      localStoreServiceProvider.overrideWithValue(
+        store ?? _InMemoryLocalStore(),
+      ),
+    ],
     child: MaterialApp.router(
       routerConfig: GoRouter(
         initialLocation: initialLocation,
@@ -191,6 +238,51 @@ void main() {
 
     expect(find.text('100%'), findsOneWidget);
     expect(_markAsReadOpacity(tester), 1);
+  });
+
+  testWidgets('Mark as Read saves the chapter and returns home', (
+    tester,
+  ) async {
+    final store = _InMemoryLocalStore();
+    final service = _FakeBibleContentService(const [_mark5]);
+
+    await tester.pumpWidget(
+      _buildApp(service, '/chapter/mark/5', store: store),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.markAsRead));
+    await tester.pumpAndSettle();
+
+    expect(find.text('home'), findsOneWidget);
+    expect(store.readDisciplineProgress().completedChapters, ['Mark_5']);
+  });
+
+  testWidgets('a failed save stays on the chapter and says so', (tester) async {
+    final service = _FakeBibleContentService(const [_mark5]);
+
+    await tester.pumpWidget(
+      _buildApp(service, '/chapter/mark/5', store: _FailingLocalStore()),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.markAsRead));
+    await tester.pumpAndSettle();
+
+    expect(find.text('home'), findsNothing);
+    expect(find.text('Mark 5'), findsOneWidget);
+    expect(find.text(AppStrings.markAsReadError), findsOneWidget);
+    expect(
+      tester
+          .widget<IgnorePointer>(
+            find
+                .ancestor(
+                  of: find.text(AppStrings.markAsRead),
+                  matching: find.byType(IgnorePointer),
+                )
+                .first,
+          )
+          .ignoring,
+      isFalse,
+    );
   });
 }
 

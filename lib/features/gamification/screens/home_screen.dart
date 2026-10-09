@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../discipline/providers/discipline_provider.dart';
 
-/// Placeholder values until Riverpod providers are wired in a later pass.
+/// Placeholder values until the remaining Riverpod providers are wired.
 abstract final class _HomePlaceholder {
   static const int level = 14;
   static const int streakDays = 47;
@@ -14,8 +16,6 @@ abstract final class _HomePlaceholder {
   static const int bigStoryCurrent = 12;
   static const int bigStoryTotal = 50;
   static const double bigStoryProgress = 0.24;
-  static const String disciplineChapter = 'Mark 5';
-  static const String disciplineChapterPath = '/chapter/mark/5';
   static const String disciplineDuration = '6 min';
   static const String disciplineVerse =
       '"Daughter, your faith has healed you. Go in peace and be freed from your suffering."';
@@ -369,12 +369,21 @@ class _BigStoryCard extends StatelessWidget {
   }
 }
 
-class _DisciplineCard extends StatelessWidget {
+String? _currentChapterPath(WidgetRef ref) {
+  final chapterRef = ref.watch(disciplineCurrentChapterProvider).value;
+  return chapterRef == null
+      ? null
+      : '/chapter/${chapterRef.book}/${chapterRef.chapter}';
+}
+
+class _DisciplineCard extends ConsumerWidget {
   const _DisciplineCard();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
+    final progress = ref.watch(disciplineProvider);
+    final chapterPath = _currentChapterPath(ref);
 
     return Card(
       color: AppColors.surfaceLight,
@@ -414,7 +423,7 @@ class _DisciplineCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        _HomePlaceholder.disciplineChapter,
+                        '${progress.currentBook} ${progress.currentChapter}',
                         style: textTheme.headlineMedium?.copyWith(
                           color: AppColors.amber,
                           fontWeight: FontWeight.bold,
@@ -474,7 +483,9 @@ class _DisciplineCard extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             OutlinedButton(
-              onPressed: () => context.push(_HomePlaceholder.disciplineChapterPath),
+              onPressed: chapterPath == null
+                  ? null
+                  : () => context.push(chapterPath),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.amber,
                 side: const BorderSide(color: AppColors.amber, width: 2),
@@ -498,14 +509,15 @@ class _DisciplineCard extends StatelessWidget {
   }
 }
 
-class _HomeBottomNav extends StatelessWidget {
+class _HomeBottomNav extends ConsumerWidget {
   const _HomeBottomNav({required this.selectedIndex});
 
   final int selectedIndex;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
+    final chapterPath = _currentChapterPath(ref);
 
     return Container(
       decoration: BoxDecoration(
@@ -535,7 +547,9 @@ class _HomeBottomNav extends StatelessWidget {
                 isSelected: selectedIndex == 1,
                 textTheme: textTheme,
                 badge: '${_HomePlaceholder.streakDays}',
-                onTap: () => context.push(_HomePlaceholder.disciplineChapterPath),
+                onTap: () {
+                  if (chapterPath != null) context.push(chapterPath);
+                },
               ),
               _NavTab(
                 label: 'Profile',
