@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Chapter read state until DisciplineProvider / Hive are wired.
+import 'bible_content_provider.dart';
+import 'discipline_provider.dart';
+
 class ChapterReaderState {
   const ChapterReaderState({this.isMarkingRead = false});
 
@@ -11,11 +13,18 @@ class ChapterReaderNotifier extends Notifier<ChapterReaderState> {
   @override
   ChapterReaderState build() => const ChapterReaderState();
 
-  Future<bool> markAsRead() async {
+  Future<bool> markAsRead(ChapterRef chapterRef) async {
     state = const ChapterReaderState(isMarkingRead: true);
-    // TODO: wire DisciplineProvider.markChapterRead(book, chapter)
-    state = const ChapterReaderState();
-    return true;
+    try {
+      await ref
+          .read(disciplineProvider.notifier)
+          .markChapterRead(chapterRef.book, chapterRef.chapter);
+      return true;
+    } catch (_) {
+      return false;
+    } finally {
+      state = const ChapterReaderState();
+    }
   }
 }
 

@@ -154,9 +154,17 @@ class _ChapterReaderBodyState extends ConsumerState<_ChapterReaderBody> {
   }
 
   Future<void> _handleMarkAsRead() async {
-    final success = await ref.read(chapterReaderProvider.notifier).markAsRead();
-    if (success && mounted) {
+    final success = await ref.read(chapterReaderProvider.notifier).markAsRead((
+      book: widget.chapter.bookSlug,
+      chapter: widget.chapter.number,
+    ));
+    if (!mounted) return;
+    if (success) {
       context.go('/home');
+    } else {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text(AppStrings.markAsReadError)));
     }
   }
 
