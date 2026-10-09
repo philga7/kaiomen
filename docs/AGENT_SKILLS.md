@@ -26,6 +26,7 @@ Mid-epic: do not re-grill finished work. New discoveries → additional tickets 
 
 - `kin-ship-loop` — repo-local KIN ship ritual for Jira, git, and PR handoff.
 - `update-skills` — repo-local freshness checker for copied skills in this repository.
+- `ios-device-run` — repo-local release build + `devicectl` install/launch on a physical iPhone (bypasses slow wireless `flutter run`).
 
 ## Inventory
 
@@ -44,6 +45,7 @@ Mid-epic: do not re-grill finished work. New discoveries → additional tickets 
 | `kin-ship-loop` | Ship | Kindling (repo-local) |
 | `update-skills` | Package / Maintain | Informed News portable recipe (repo-local) |
 | `agent-browser` | Verify | [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) |
+| `ios-device-run` | Verify | Kindling (repo-local) |
 | `diagnosing-bugs` | Verify | mattpocock/skills |
 | `skill-creator` | Package | anthropics/skills |
 | `mcp-builder` | Package | anthropics/skills |
@@ -76,7 +78,7 @@ rmdir .agents 2>/dev/null || true
 
 Normalize the `image-to-code` directory name to match frontmatter `name: image-to-code` if the install uses a different folder name.
 
-Keep the repo-local `kin-ship-loop` and `update-skills` skills (not from upstream). After a refresh, verify they were not overwritten.
+Keep the repo-local `kin-ship-loop`, `update-skills`, and `ios-device-run` skills (not from upstream). After a refresh, verify they were not overwritten.
 
 ### Refresh / update
 
@@ -148,4 +150,4 @@ In Cursor Agent chat: `/skill-name` (e.g. `/grill-me`) or `@` attach. Model-invo
 - Ship ritual: `/kin-ship-loop` + `.cursor/rules/kin-ship-loop.mdc`.
 - Skills do not replace [AGENTS.md](../AGENTS.md), `.cursorrules`, or `.cursor/rules/`.
 - Product hard don’ts still win: no leaderboards/hearts/social in v1; Hive-first UI (never block on Firestore); no Sabbath-day notifications.
-- Local-only skills (not in `skills-lock.json`): `kin-ship-loop`, `update-skills`.
+- Local-only skills (not in `skills-lock.json`): `kin-ship-loop`, `update-skills`, `ios-device-run`.
