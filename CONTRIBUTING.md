@@ -1,0 +1,109 @@
+# Contributing to Kindling
+
+Same process model as informed-news: **`main` + short-lived branches**, Conventional Commits, PR CI, and semantic-release on merge to `main`.
+
+## Development setup
+
+```bash
+flutter pub get
+flutter analyze
+flutter test
+```
+
+CI pins Flutter **3.44.5** (stable); use the same locally. Architecture rules are in [AGENTS.md](AGENTS.md). Release tooling is Node-only and optional locally (`npm install` at the repo root, then `npm run release:dry-run`).
+
+## Branch model
+
+| Branch | Role |
+|--------|------|
+| **main** | Default branch. PRs merge here. The Release workflow runs semantic-release on push. |
+| **feat/kin-*/…**, **fix/***, **docs/***, **chore/*** | Short-lived branches cut from `main`, merged via PR into `main`. |
+
+There is **no** long-lived `develop` or staging branch.
+
+## Conventional Commits
+
+```
+<type>(optional-scope): <subject>
+```
+
+| Type | Version impact |
+|------|----------------|
+| `feat` | Minor (`0.1.0` → `0.2.0`) |
+| `fix` / `perf` | Patch |
+| `BREAKING CHANGE` / `type!:` | Minor while on 0.x (see [Version line](#version-line-0x)) |
+| `docs` / `chore` / `ci` / `test` / `style` / `build` / `refactor` | No release |
+
+### Squash merges and semantic-release
+
+semantic-release analyzes the **commit subject on `main`**. With squash merges, that subject is the **squash title** at merge time, not conventional lines nested in the body.
+
+| Do | Don't |
+|----|--------|
+| Set the squash **title** to the bump you intend (`feat:…`, `fix:…`, `ci:…`) | Rely on nested `feat:` lines only in the squash body |
+| Keep the squash **body** short; do **not** paste old `chore(release)` messages | Include GitHub's skip-ci token in the squash body (that suppresses the Release workflow) |
+
+Bot commits `chore(release): … [skip ci]` are intentional so Release does not loop on its own bump.
+
+## Why both CI and Release?
+
+- **CI** (`.github/workflows/ci.yml`, job **KIN analyze & test (Flutter)**): every PR into `main` and every push to `main` — `flutter pub get`, `flutter analyze --fatal-infos`, `flutter test`. No secrets, no signing, no device or emulator, no Firebase calls.
+- **Release** (`.github/workflows/release.yml`): after merge to `main` — re-run CI, then `semantic-release`.
+
+Overlap on validation is intentional: a green PR does not skip the final gate before tagging.
+
+Do not merge while CI is red, pending, or missing (`gh pr checks <n> --watch --fail-fast` must exit 0). `/kin-ship-loop` enforces this.
+
+## Release ≠ deploy
+
+| Concern | Where |
+|---------|-------|
+| **Source versioning** | semantic-release: `vX.Y.Z` tag, GitHub Release, `CHANGELOG.md`, root `package.json` / `package-lock.json` version |
+| **Store version** | `pubspec.yaml` `version` (`name+build`). Set when a build goes to TestFlight / App Store / Play. semantic-release does not touch it, so the git tag and the store version are independent. |
+| **App builds and store uploads** | Manual (signing, TestFlight, Play Console). Nothing in CI builds, signs, or uploads an app. |
+| **Firebase** (`firebase.json`, rules, console config) | Deployed by hand with the Firebase CLI / console. Not triggered by the Release workflow. |
+
+`@semantic-release/npm` uses `npmPublish: false`; the root `package.json` exists only to pin release tooling. A release is a labelled point in history, not a rollout. When a store build ships, note the `vX.Y.Z` it was built from in the store release notes.
+
+### Version line (0.x)
+
+We stay on **`0.x`** until an intentional `1.0.0` decision. Baseline tag: **`v0.1.0`**. `.releaserc.json` maps breaking changes to a minor bump, so a `feat!:` goes `0.4.0` → `0.5.0`. To cut `1.0.0`, remove that `releaseRules` entry in the same PR as the breaking change.
+
+## Required CI on `main` (operator steps)
+
+Not enforced yet. The repo is private on a plan without GitHub Pro, so the rulesets and branch-protection APIs return `403 Upgrade to GitHub Pro or make this repository public`. Until then the merge gate is the ship-loop rule above.
+
+When the plan allows it, an admin runs these in order (the deploy key must exist before the ruleset, or the next release can't push its commit):
+
+1. **Release deploy key.** A ruleset blocks direct pushes, and on a personal-account repo the GitHub Actions app can't be a bypass actor, so the Release job pushes over SSH with a write deploy key. `release.yml` already passes `RELEASE_DEPLOY_KEY` to checkout; while the secret is unset it falls back to `GITHUB_TOKEN`.
+
+   ```bash
+   ssh-keygen -t ed25519 -N '' -C 'semantic-release deploy key' -f release_key
+   gh repo deploy-key add release_key.pub --allow-write --title 'semantic-release (KIN-70)'
+   gh secret set RELEASE_DEPLOY_KEY < release_key
+   rm -P release_key release_key.pub
+   ```
+
+2. **Ruleset** requiring the CI job, with deploy keys as the only bypass (`15368` is the GitHub Actions app):
+
+   ```bash
+   gh api -X POST repos/philga7/kindling/rulesets --input - <<'JSON'
+   {"name":"main requires CI","target":"branch","enforcement":"active",
+    "conditions":{"ref_name":{"include":["refs/heads/main"],"exclude":[]}},
+    "bypass_actors":[{"actor_id":null,"actor_type":"DeployKey","bypass_mode":"always"}],
+    "rules":[{"type":"required_status_checks","parameters":{"strict_required_status_checks_policy":false,"do_not_enforce_on_create":false,
+      "required_status_checks":[{"context":"KIN analyze & test (Flutter)","integration_id":15368}]}}]}
+   JSON
+   ```
+
+3. **Verify:** `gh api repos/philga7/kindling/rulesets` lists it; a PR with a failing test can't merge; the next Release run pushes its `chore(release)` commit.
+
+After that, land everything (including plan-file cleanups) through a PR. If the CI job is renamed, update the ruleset's required context in the same change, or every merge blocks on a check that never reports.
+
+## Pull request process
+
+1. Branch from `main`
+2. Use Conventional Commits locally
+3. `flutter analyze --fatal-infos` and `flutter test` pass
+4. Open a PR into `main`; set the PR title to the intended conventional type (it usually becomes the squash title)
+5. Reference Jira (`KIN-…`) and add `Closes KIN-…` when the PR completes the item

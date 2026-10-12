@@ -1,0 +1,21 @@
+{
+  "name": "kindling",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Release tooling only (semantic-release). The app is the Flutter project in pubspec.yaml.",
+  "scripts": {
+    "release": "semantic-release",
+    "release:dry-run": "semantic-release --dry-run --no-ci"
+  },
+  "devDependencies": {
+    "@semantic-release/changelog": "^6.0.3",
+    "@semantic-release/git": "^10.0.1",
+    "@semantic-release/github": "^11.0.1",
+    "@semantic-release/npm": "^12.0.1",
+    "conventional-changelog-conventionalcommits": "~10.3.0",
+    "semantic-release": "^24.2.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

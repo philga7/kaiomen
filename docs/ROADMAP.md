@@ -19,6 +19,7 @@ UI epic is Done. **KIN-19** (`XPCalculator` + `DateUtils`) is Done. **KIN-17** (
 | — | [KIN-71](https://informedcrew.atlassian.net/browse/KIN-71) | Bug: pubspec asset dirs `big_story/` and `animations/` missing from clean checkouts — land before [KIN-70](https://informedcrew.atlassian.net/browse/KIN-70) CI — **Done** |
 | **1** | [KIN-56](https://informedcrew.atlassian.net/browse/KIN-56) / [KIN-57](https://informedcrew.atlassian.net/browse/KIN-57) | Firebase console + Auth providers (manual console work; parallel with KIN-13/14) |
 | **2** | [KIN-13](https://informedcrew.atlassian.net/browse/KIN-13) / [KIN-14](https://informedcrew.atlassian.net/browse/KIN-14) | StreakProvider + XPProvider (hook into Mark as Read to close the slice) |
+| — | [KIN-70](https://informedcrew.atlassian.net/browse/KIN-70) | Chore: Flutter CI on PR + main, semantic-release on main, CI-gated merges *(informed-news hygiene; see [CONTRIBUTING.md](../CONTRIBUTING.md))* |
 
 Start at **KIN-13/14** for code (with **KIN-56/57** console setup in parallel) unless the user names another key. Do not open polish/ship epics ([KIN-7](https://informedcrew.atlassian.net/browse/KIN-7)–[KIN-9](https://informedcrew.atlassian.net/browse/KIN-9), [KIN-12](https://informedcrew.atlassian.net/browse/KIN-12)) until Phases 1–2 are substantially complete.
 
