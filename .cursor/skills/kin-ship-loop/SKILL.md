@@ -86,10 +86,14 @@ Skipping the *ask* is the defect. “None” after an honest triage is success.
 1. Ensure working tree is clean of secrets (never commit Firebase private keys, `.env`, service-account JSON, or other credentials).
 2. `git push -u origin HEAD`.
 3. `gh pr create` with:
-   - Title referencing KIN-N
+   - Title: a Conventional Commit referencing KIN-N (`feat(KIN-N): …`, `fix(KIN-N): …`). The squash title decides the release bump ([CONTRIBUTING.md](../../../CONTRIBUTING.md#squash-merges-and-semantic-release)).
    - Body: Summary + Test plan + `Closes KIN-N` when the PR fully completes the story
-4. When the user asks to **merge**: prefer green CI (`gh pr checks`) before `gh pr merge <n> --squash --delete-branch`.
+4. When the user asks to **merge**, gate on CI first:
+   - `gh pr checks <n> --watch --fail-fast` must exit 0 with the **KIN analyze & test (Flutter)** check present and passing.
+   - Red, pending, or missing CI: **do not merge**, not even when asked. Report the failing step, fix on the branch, and re-run. No `--admin`, no override.
+   - Then `gh pr merge <n> --squash --delete-branch` with a conventional squash title.
 5. `git checkout main && git pull --ff-only origin main`
+6. The Release workflow tags and publishes a GitHub Release if the squash title is `feat`/`fix`/`perf`. A release is not a store build or a Firebase deploy (see CONTRIBUTING.md § Release ≠ deploy).
 
 ### 4. Close the Jira item
 
@@ -106,6 +110,7 @@ Skipping the *ask* is the defect. “None” after an honest triage is success.
 | Create follow-ups without user confirm | Yes — stop and ask |
 | Done after user-requested merge | No |
 | Push/PR/merge without user ask | Yes — stop and ask |
+| Merge with red, pending, or missing CI | Yes — never merge |
 | Plan delete after merge | No (unless user says keep it) |
 
 ## Examples
