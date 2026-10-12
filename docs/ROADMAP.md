@@ -16,7 +16,7 @@ UI epic is Done. **KIN-19** (`XPCalculator` + `DateUtils`) is Done. **KIN-17** (
 | Done | [KIN-17](https://informedcrew.atlassian.net/browse/KIN-17) | Hive schema + adapters (`settings`, `stats`, progress) |
 | Done | [KIN-23](https://informedcrew.atlassian.net/browse/KIN-23) | Bundle WEB Bible JSON; load in chapter reader |
 | Done | [KIN-16](https://informedcrew.atlassian.net/browse/KIN-16) | DisciplineProvider + wire chapter reader (reads/writes via `LocalStoreService`; book name ↔ slug via `BibleContentService.loadBooks()`) |
-| — | [KIN-71](https://informedcrew.atlassian.net/browse/KIN-71) | Bug: pubspec asset dirs `big_story/` and `animations/` missing from clean checkouts — land before [KIN-70](https://informedcrew.atlassian.net/browse/KIN-70) CI |
+| — | [KIN-71](https://informedcrew.atlassian.net/browse/KIN-71) | Bug: pubspec asset dirs `big_story/` and `animations/` missing from clean checkouts — land before [KIN-70](https://informedcrew.atlassian.net/browse/KIN-70) CI — **Done** |
 | **1** | [KIN-56](https://informedcrew.atlassian.net/browse/KIN-56) / [KIN-57](https://informedcrew.atlassian.net/browse/KIN-57) | Firebase console + Auth providers (manual console work; parallel with KIN-13/14) |
 | **2** | [KIN-13](https://informedcrew.atlassian.net/browse/KIN-13) / [KIN-14](https://informedcrew.atlassian.net/browse/KIN-14) | StreakProvider + XPProvider (hook into Mark as Read to close the slice) |
 
