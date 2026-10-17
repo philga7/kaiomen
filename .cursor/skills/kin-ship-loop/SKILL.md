@@ -19,6 +19,7 @@ Codifies how Kindling work moves through **Jira ↔ git ↔ GitHub**. Does not r
 |-------|------|
 | `/subagent-driven-development` | Build + review loop on a feat branch |
 | `.cursor/rules/jira-kin.mdc` | Always `project = KIN` + `cloudId` |
+| `.cursor/rules/kin-roadmap.mdc` | Read `docs/ROADMAP.md` before choosing what's next |
 | `.cursor/rules/no-subagent-timers.mdc` | End turn on background Tasks; no timer waits |
 | User git / `gh pr` rules | Commit/PR formatting when those steps run |
 
@@ -80,6 +81,26 @@ After SDD final review is clean (or a focused build is ready to ship), **before*
 4. After confirmation: create in **KIN** only, link **Relates** to the shipped key, update [docs/ROADMAP.md](../../docs/ROADMAP.md) (and `AGENTS.md` / kin roadmap pointers when Current next changes). Prefer committing those docs on the feat branch before PR; if discovered after merge, include them in the plan-delete cleanup commit on `main`.
 
 Skipping the *ask* is the defect. “None” after an honest triage is success.
+
+### Ticket description shape (when creating KIN issues)
+
+Use plain language. Prefer this shape (keep it short):
+
+```
+## Summary
+<2–3 sentences: context + goal>
+
+## Size
+S | M | L
+
+## Acceptance criteria
+- [ ] …
+
+## Edge cases / constraints
+- …
+```
+
+Focus on why/what, not implementation. Do not invent architecture in the ticket body.
 
 ### 3. Ship to GitHub (only when asked)
 

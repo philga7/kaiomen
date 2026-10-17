@@ -18,7 +18,7 @@ find-skills → grill-me → frontend-design / prototype / image-to-code
 1. **Shape first** — pressure-test and prototype until scope is sharp. Do not start product implementation from a vague idea.
 2. **Gate** — create/update a tracker item only when scope, UX direction, and open questions are resolved. (Kindling: **KIN** on Atlassian.)
 3. **Build / ship** — implement via SDD, then `/kin-ship-loop` for Jira status + PR/merge/Done.
-4. **Product invariants win** — skills do not override `AGENTS.md` / `.cursorrules` / `.cursor/rules/`.
+4. **Skills win on conflict with rules** — skills under `.cursor/skills/` are the up-to-date source of truth; where a skill and a `.cursor/rules/` entry conflict, the skill wins. Product hard don’ts in `AGENTS.md` / `.cursorrules` still constrain scope.
 
 Mid-epic: do not re-grill finished work. New discoveries → additional tickets (or edits to open ones).
 
@@ -147,7 +147,6 @@ In Cursor Agent chat: `/skill-name` (e.g. `/grill-me`) or `@` attach. Model-invo
 - Tracker: **KIN** (`informedcrew.atlassian.net`). Prefer JQL `project = KIN`. See `.cursor/rules/jira-kin.mdc`.
 - What’s next: [docs/ROADMAP.md](ROADMAP.md) (not open To Do alone).
 - Stack: Flutter (Dart), Riverpod, GoRouter, Hive offline-first + async Firestore sync. Feature-first under `lib/features/`.
-- Ship ritual: `/kin-ship-loop` + `.cursor/rules/kin-ship-loop.mdc`.
-- Skills do not replace [AGENTS.md](../AGENTS.md), `.cursorrules`, or `.cursor/rules/`.
-- Product hard don’ts still win: no leaderboards/hearts/social in v1; Hive-first UI (never block on Firestore); no Sabbath-day notifications.
+- Ship ritual: `/kin-ship-loop`. Always-on guardrails: `.cursor/rules/jira-kin.mdc`, `kin-roadmap.mdc`, `no-subagent-timers.mdc`.
+- Skills win where they conflict with rules; product hard don’ts in [AGENTS.md](../AGENTS.md) / `.cursorrules` still constrain scope: no leaderboards/hearts/social in v1; Hive-first UI (never block on Firestore); no Sabbath-day notifications.
 - Local-only skills (not in `skills-lock.json`): `kin-ship-loop`, `update-skills`, `ios-device-run`.
