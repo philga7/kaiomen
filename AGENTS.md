@@ -62,8 +62,8 @@ Repo-local skills live under `.cursor/skills/` (see [docs/AGENT_SKILLS.md](docs/
 
 1. **Shape first:** `/find-skills` → `/grill-me` → `/frontend-design` and/or `/prototype` / `/image-to-code` until scope is sharp. Do not start product implementation from a vague idea.
 2. **Gate:** create or update a **KIN** issue only when scope, UX direction, and open questions are resolved.
-3. **Build:** `/subagent-driven-development` → `/agent-browser` / `/diagnosing-bugs` → `/skill-creator` / `/mcp-builder` as needed.
-4. **Ship:** `/kin-ship-loop` — In Progress → (SDD) → PR/merge when asked → Done → delete SDD plan.
+3. **Build:** `/tdd` or `/subagent-driven-development` per `/kin-ship-loop` Approach → `/agent-browser` / `/diagnosing-bugs` → `/skill-creator` / `/mcp-builder` as needed.
+4. **Ship:** `/kin-ship-loop` — In Progress → (chosen approach) → PR/merge when asked → Done → delete SDD plan.
 5. **Product invariants still win** (Hive-first, services for Firebase, no v1 social/leaderboards). Keep throwaway prototypes off the default product entry routes.
 
 ### Skill cheat sheet
