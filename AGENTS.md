@@ -58,7 +58,7 @@ Kindling work uses the **KIN** project on Atlassian (`informedcrew.atlassian.net
 
 ## Agent skill loop
 
-Repo-local skills live under `.cursor/skills/` (see [docs/AGENT_SKILLS.md](docs/AGENT_SKILLS.md)). They do not override this file, `.cursorrules`, or `.cursor/rules/`. Mid-epic: do not re-grill finished work; new discoveries become additional KIN items.
+Repo-local skills live under `.cursor/skills/` (see [docs/AGENT_SKILLS.md](docs/AGENT_SKILLS.md)). Skills are the up-to-date source of truth; where a skill and a rule conflict, the skill wins. Mid-epic: do not re-grill finished work; new discoveries become additional KIN items.
 
 1. **Shape first:** `/find-skills` → `/grill-me` → `/frontend-design` and/or `/prototype` / `/image-to-code` until scope is sharp. Do not start product implementation from a vague idea.
 2. **Gate:** create or update a **KIN** issue only when scope, UX direction, and open questions are resolved.
