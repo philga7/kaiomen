@@ -19,10 +19,15 @@ Codifies how Kindling work moves through **Jira ↔ git ↔ GitHub**. Does not r
 |-------|------|
 | `/tdd` | Focused red → green build (see Approach) |
 | `/subagent-driven-development` | Multi-task build + review loop on a feat branch |
+| `/fix-ci` | Diagnose and fix failing PR checks (CI-green path) |
+| `ci-watcher` agent | Watch PR checks; report pass/fail + failure links |
+| `/get-pr-comments` | Summarize review feedback on the active PR |
 | `.cursor/rules/jira-kin.mdc` | Always `project = KIN` + `cloudId` |
 | `.cursor/rules/kin-roadmap.mdc` | Read `docs/ROADMAP.md` before choosing what's next |
 | `.cursor/rules/no-subagent-timers.mdc` | End turn on background Tasks; no timer waits |
 | User git / `gh pr` rules | Commit/PR formatting when those steps run |
+
+This skill stays the **only** entry point for shipping work. `/fix-ci` and `ci-watcher` are helpers invoked from the CI-green step below — do not treat them as alternate ship rituals.
 
 ## When to use
 
@@ -116,9 +121,10 @@ Focus on why/what, not implementation. Do not invent architecture in the ticket 
    - Title: a Conventional Commit referencing KIN-N (`feat(KIN-N): …`, `fix(KIN-N): …`). The squash title decides the release bump ([CONTRIBUTING.md](../../../CONTRIBUTING.md#squash-merges-and-semantic-release)).
    - Body: Summary + Test plan + `Closes KIN-N` when the PR fully completes the story
 4. When the user asks to **merge**, gate on CI first:
-   - `gh pr checks <n> --watch --fail-fast` must exit 0 with the **KIN analyze & test (Flutter)** check present and passing.
-   - Red, pending, or missing CI: **do not merge**, not even when asked. Report the failing step, fix on the branch, and re-run. No `--admin`, no override.
-   - Then `gh pr merge <n> --squash --delete-branch` with a conventional squash title.
+   1. **CI green** — invoke `/fix-ci` and/or the `ci-watcher` agent (do not improvise a parallel check ritual). Required check: **KIN analyze & test (Flutter)** must be present and passing.
+   2. **Link the green run before ticking CI** — from `gh pr checks` / `gh run view`, record the passing GitHub Actions run URL in the ship notes (and the PR body test-plan CI item). Do **not** mark the CI test-plan box until that green run link is present.
+   3. Red, pending, or missing CI: **do not merge**, not even when asked. Report the failing step, fix via `/fix-ci`, and re-run. No `--admin`, no override.
+   4. Only when green and linked: `gh pr merge <n> --squash --delete-branch` with a conventional squash title.
 5. `git checkout main && git pull --ff-only origin main`
 6. The Release workflow tags and publishes a GitHub Release if the squash title is `feat`/`fix`/`perf`. A release is not a store build or a Firebase deploy (see CONTRIBUTING.md § Release ≠ deploy).
 
@@ -137,7 +143,7 @@ Focus on why/what, not implementation. Do not invent architecture in the ticket 
 | Create follow-ups without user confirm | Yes — stop and ask |
 | Done after user-requested merge | No |
 | Push/PR/merge without user ask | Yes — stop and ask |
-| Merge with red, pending, or missing CI | Yes — never merge |
+| CI green via `/fix-ci` / `ci-watcher`; green run linked before ticking CI; merge with red/pending/missing | Yes — never merge |
 | Plan delete after merge | No (unless user says keep it) |
 
 ## Examples
