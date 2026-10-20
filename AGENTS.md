@@ -88,7 +88,14 @@ Repo-local skills live under `.cursor/skills/` (see [docs/AGENT_SKILLS.md](docs/
 | `/firebase-firestore` | Firestore data model, queries, security rules | Sync and rules work (Hive stays first) |
 | `/firebase-remote-config-basics` | Remote Config parameters and fetch/activate | Feature flags / tunables |
 | `/code-review` | Two parallel reviews of a diff: repo standards + code smells, and spec (the KIN ticket) | Before opening a PR; "review since `main`" |
-| `/kin-ship-loop` | KIN Jira In Progress → PR/merge → Done + plan cleanup | Starting/finishing a KIN-* item or merging its PR |
+| `/kin-ship-loop` | KIN Jira In Progress → PR/merge → Done + plan cleanup | Starting/finishing a KIN-* item or merging its PR (only ship entry point)|
+| `/fix-ci` | Find failing PR checks, inspect logs, apply focused fixes | PR CI red; used from ship-loop CI-green step |
+| `/get-pr-comments` | Summarize review comments on the active PR | Addressing PR feedback |
+| `/make-pr-easy-to-review` | Clean noisy history / improve PR description without behavior changes | Before asking for review |
+| `/deslop` | Remove AI-generated slop from the branch diff | After agent-heavy edits |
+| `/verify-this` | Prove a falsifiable claim with baseline vs treatment evidence | “Did this fix it?” / verify before Done |
+| `/weekly-review` | Weekly authored-commit synthesis | Status / retro |
+| `/what-did-i-get-done` | Authored-commit summary for a time window | Status updates |
 | `/agent-browser` | Scripted browser CLI (stub skill; install CLI separately) | Flutter web / web surfaces; not primary for native |
 | `/ios-device-run` | Release build + `devicectl` install/launch on a physical iPhone | Trying the app on a phone; wireless `flutter run` hangs |
 | `/diagnosing-bugs` | Gated debug loop: repro → minimize → fix → regression | Hard bugs / “why is this broken/slow?” |

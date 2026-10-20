@@ -43,6 +43,13 @@ Mid-epic: do not re-grill finished work. New discoveries → additional tickets 
 | `firebase-auth-basics`, `firebase-firestore`, `firebase-remote-config-basics` | Build | [firebase/agent-skills](https://github.com/firebase/agent-skills) |
 | `code-review` | Verify | mattpocock/skills (reads [docs/agents/issue-tracker.md](agents/issue-tracker.md)) |
 | `kin-ship-loop` | Ship | Kindling (repo-local) |
+| `fix-ci` | Ship / Verify | [cursor-team-kit](https://github.com/cursor/plugins/tree/main/cursor-team-kit) (copied; not plugin-installed) |
+| `get-pr-comments` | Verify | cursor-team-kit |
+| `make-pr-easy-to-review` | Verify | cursor-team-kit |
+| `deslop` | Verify | cursor-team-kit |
+| `verify-this` | Verify | cursor-team-kit |
+| `weekly-review` | Verify | cursor-team-kit |
+| `what-did-i-get-done` | Verify | cursor-team-kit |
 | `update-skills` | Package / Maintain | Informed News portable recipe (repo-local) |
 | `agent-browser` | Verify | [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) |
 | `ios-device-run` | Verify | Kindling (repo-local) |
@@ -50,6 +57,8 @@ Mid-epic: do not re-grill finished work. New discoveries → additional tickets 
 | `skill-creator` | Package | anthropics/skills |
 | `mcp-builder` | Package | anthropics/skills |
 | `jev` | Verify / Judge | [jkudish/jev-mcp](https://github.com/jkudish/jev-mcp) (pairs with the `jev` MCP server) |
+
+Also copied: `.cursor/agents/ci-watcher.md` from cursor-team-kit. Team Kit copies note MIT + provenance in each `SKILL.md`.
 
 Licenses: keep each skill’s `LICENSE` / `LICENSE.txt` (MIT / Apache-2.0 mix). Flutter (BSD-3-Clause), Firebase (Apache-2.0) and `jev` (MIT) ship no in-folder license; their notices live in [THIRD_PARTY.md](../THIRD_PARTY.md) so the folders stay identical to upstream for `/update-skills`.
 
