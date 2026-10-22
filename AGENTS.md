@@ -24,9 +24,10 @@ WEB Bible text is bundled as local JSON assets — never fetch from the network 
 - `flutter pub get` — dependencies
 - `flutter analyze` — static analysis
 - `flutter test` — unit / widget tests
+- `flutter build web --release` — release web compile (CI runs it)
 - `flutter run` — app (device / simulator / Chrome for web)
 
-CI runs `flutter analyze --fatal-infos` and `flutter test` on every PR; commit conventions and releases are in [CONTRIBUTING.md](CONTRIBUTING.md). Non-draft PRs also get an automatic Claude Code review against [CLAUDE.md](CLAUDE.md) (comments only; see [DECISIONS.md](docs/DECISIONS.md)).
+CI runs `flutter analyze --fatal-infos`, `flutter test`, and `flutter build web --release` on every PR; commit conventions and releases are in [CONTRIBUTING.md](CONTRIBUTING.md). Non-draft PRs also get an automatic Claude Code review against [CLAUDE.md](CLAUDE.md) (comments only; see [DECISIONS.md](docs/DECISIONS.md)).
 
 ## Agent responsibilities
 
