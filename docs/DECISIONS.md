@@ -4,6 +4,28 @@ Short record of product/engineering choices that agents and humans should not re
 
 ---
 
+## 2026-10-22 — CI compiles the web release on every PR
+
+**Status:** Accepted  
+**Jira:** [KIN-82](https://informedcrew.atlassian.net/browse/KIN-82)
+
+### Context
+
+Flutter web is the primary target, but CI only analyzed and tested. A native-only plugin or a web-incompatible import could land without anyone noticing until a manual web build.
+
+### Decision
+
+1. The **KIN analyze & test (Flutter)** job runs `flutter build web --release` after `flutter test`.
+2. A failed web build fails the job. No `continue-on-error`; if a plugin breaks the web build, fix it or track it (e.g. [KIN-78](https://informedcrew.atlassian.net/browse/KIN-78)) rather than hiding it.
+3. Build only: no artifact upload and no deploy. Hosting and PR previews are [KIN-83](https://informedcrew.atlassian.net/browse/KIN-83), after security rules ([KIN-58](https://informedcrew.atlassian.net/browse/KIN-58)).
+
+### Consequences
+
+- Every PR proves the web target compiles in release mode. A successful compile does not prove the app boots: Firebase web options are still missing ([KIN-77](https://informedcrew.atlassian.net/browse/KIN-77)).
+- A local release web build takes about 30 seconds; on CI the step takes about a minute (57 seconds on the first run).
+
+---
+
 ## 2026-10-22 — Claude Code reviews pull requests before Phil ships
 
 **Status:** Accepted  
