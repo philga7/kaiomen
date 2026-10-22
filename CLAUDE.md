@@ -1,0 +1,74 @@
+# CLAUDE.md — kindling
+
+Repo-specific notes for Claude. Shared coding, git, and communication rules live in `~/.claude/CLAUDE.md` and are not repeated here. Product invariants in `AGENTS.md` win over everything in this file.
+
+## What this is
+
+- Gamified Bible reading app for unchurched Gen Z.
+- Two tracks: **The Big Story** (50 curated story units) and **The Discipline** (daily chapter reading).
+- Web-first on Flutter web (responsive mobile browser); native store builds come later. See `docs/VISION.md` and `docs/DECISIONS.md`.
+- Jira project **KIN** on informedcrew.atlassian.net (cloudId `ebcd227d-1f6d-4a54-a6d7-cfe70e377a50`). Details in `.cursor/rules/jira-kin.mdc`.
+
+## Stack
+
+- Flutter / Dart. CI pins Flutter 3.44.5 stable.
+- Riverpod (`flutter_riverpod` + `riverpod_annotation`), GoRouter, Hive (offline-first).
+- Firebase (Auth, Firestore, Analytics, Remote Config, Messaging) only via `lib/core/services/`, except app bootstrap (`Firebase.initializeApp` in `lib/main.dart`, plus `lib/firebase_options.dart`).
+- CI: `.github/workflows/ci.yml`, job **KIN analyze & test (Flutter)**.
+- Release: semantic-release on merge to `main` (`.github/workflows/release.yml`).
+
+## Commands
+
+```bash
+flutter pub get
+flutter analyze --fatal-infos
+flutter test
+flutter run -d chrome
+```
+
+## Layout
+
+| Path | What |
+|------|------|
+| `lib/core/{services,storage,router,theme,constants,utils,models}` | Shared app code; Firebase lives in `services/` |
+| `lib/features/<feature>/{screens,providers,models}` | Feature-first modules |
+| `assets/content/` | Bundled WEB Bible JSON and Big Story units |
+| `test/` | Unit, widget, and repo-config tests |
+| `docs/` | `ROADMAP.md`, `DECISIONS.md`, `VISION.md`, `technical_spec.md` |
+| `.cursor/skills/` | Repo skills; `kin-ship-loop` is the only ship entry point |
+
+## Invariants
+
+- Hive-first UI: show local data first; Firestore reads never block the UI.
+- Firebase only behind service classes in `lib/core/services/`, never from widgets. Exception: app bootstrap in `lib/main.dart` (`Firebase.initializeApp`) and `lib/firebase_options.dart`.
+- WEB Bible text is bundled; never fetched from the network in MVP.
+- No leaderboards, hearts/lives, or social features in v1.
+- No notifications on the user's Sabbath day (`settings.sabbath_day`).
+- Colors only from `AppColors`; user-facing strings in constants.
+- `setState` only for ephemeral animation state.
+- No secrets: Firebase private keys, `.env`, service-account JSON.
+
+## Ship-loop conventions
+
+- Full ritual: `.cursor/skills/kin-ship-loop/SKILL.md`. Repo skills win over `.cursor/rules/`.
+- Order comes from `docs/ROADMAP.md`. If it and Jira disagree, **Jira wins** and ROADMAP is fixed in the same change.
+- Each ticket states an Approach line: `/tdd` when the change touches one module or seam, adds no new public interfaces or dependencies, and is about 3 tasks or fewer; otherwise `/subagent-driven-development` with a plan in `.cursor/plans/`. An explicit `Approach:` line in the ticket or prompt overrides.
+- One Conventional Commit per ticket (`type(KIN-N): …`). A multi-ticket PR carries one commit per ticket, and its title names every KIN key.
+- PR body: Summary, ticked Test plan, CI run link, `Closes KIN-N`.
+- PR flow: open PR → Claude Code reviews → resolve findings (re-review on push) → Phil's ship request → squash-merge (rebase-merge for multi-ticket PRs) with CI green → Jira Done → ROADMAP.
+- **Never merge without Phil's ship request.**
+
+## When reviewing a PR
+
+Claude reports findings. It never approves or merges.
+
+- Approach fits the ticket: `/tdd` when the change touches one module or seam, adds no new public interfaces or dependencies, and is about 3 tasks or fewer; otherwise SDD with a plan in `.cursor/plans/`. An explicit `Approach:` line in the ticket or prompt overrides.
+- PR title is a Conventional Commit naming every KIN key it ships; the branch has exactly one commit per ticket.
+- CI **KIN analyze & test (Flutter)** (analyze `--fatal-infos`, tests, web build when present) is green or still running; flag a failed run, or a missing run link once CI has finished.
+- Every test-plan item is ticked and backed by a test or run, except the CI item, which may be pending until CI finishes (then it needs the run link).
+- Hive-first: no UI path awaits Firestore; Firebase calls only in `lib/core/services/` (bootstrap in `lib/main.dart` and `lib/firebase_options.dart` excepted); `AsyncNotifierProvider` for Firebase ops.
+- Web-first: changes compile for Flutter web; no unguarded native-only plugin calls (`dart:io`, platform channels) on web paths.
+- Sabbath: nothing schedules or sends notifications on `settings.sabbath_day`.
+- No hardcoded hex colors in widgets; user-facing strings in constants; no v1 social/leaderboards/hearts.
+- ROADMAP/DECISIONS/VISION updated when the change touches them; follow-up KIN tickets proposed.
+- No secrets, `.env`, Firebase private keys or service-account JSON.
