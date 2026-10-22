@@ -9,7 +9,7 @@ When creating, searching, updating, or commenting on Jira work for this repo, us
 
 ## Connection
 
-- **MCP server**: `Atlassian-MCP-Server` (project) / `user-Atlassian-MCP-Server` (user-level)
+- **MCP server**: `user-Atlassian-MCP-Server` (user-level) or `project-0-kindling-Atlassian-MCP-Server` (project server `Atlassian-MCP-Server` in `.cursor/mcp.json`, as Cursor lists it)
 - **Site**: https://informedcrew.atlassian.net
 - **cloudId**: `ebcd227d-1f6d-4a54-a6d7-cfe70e377a50`
 - **Project key**: `KIN`

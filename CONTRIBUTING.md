@@ -43,6 +43,8 @@ semantic-release analyzes the **commit subject on `main`**. With squash merges, 
 | Set the squash **title** to the bump you intend (`feat:…`, `fix:…`, `ci:…`) | Rely on nested `feat:` lines only in the squash body |
 | Keep the squash **body** short; do **not** paste old `chore(release)` messages | Include GitHub's skip-ci token in the squash body (that suppresses the Release workflow) |
 
+Multi-ticket PRs (one commit per KIN ticket) merge with `gh pr merge <n> --rebase --delete-branch` instead of squash, so each ticket's Conventional Commit lands on `main` and semantic-release analyzes every subject. Single-ticket PRs keep squash. See [`.cursor/skills/kin-ship-loop/SKILL.md`](.cursor/skills/kin-ship-loop/SKILL.md) (§ Multi-ticket PRs).
+
 Bot commits `chore(release): … [skip ci]` are intentional so Release does not loop on its own bump.
 
 ## Why both CI and Release?

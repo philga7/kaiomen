@@ -1,6 +1,6 @@
 # Issue tracker: Jira (KIN)
 
-Issues and specs for this repo live in the **KIN** project on Jira Cloud (`https://informedcrew.atlassian.net`). Use the Atlassian MCP server for all operations; there is no `gh issue` / GitHub Issues workflow here. Connection defaults: [`.cursor/rules/jira-kin.mdc`](../../.cursor/rules/jira-kin.mdc). Ticket body shape when filing: [kin-ship-loop](../../.cursor/skills/kin-ship-loop/SKILL.md) (§ Ticket description shape).
+Issues and specs for this repo live in the **KIN** project on Jira Cloud (`https://informedcrew.atlassian.net`). Use the Atlassian MCP server for all operations (`user-Atlassian-MCP-Server` or `project-0-kindling-Atlassian-MCP-Server`, whichever the session lists); there is no `gh issue` / GitHub Issues workflow here. Connection defaults: [`.cursor/rules/jira-kin.mdc`](../../.cursor/rules/jira-kin.mdc). Ticket body shape when filing: [kin-ship-loop](../../.cursor/skills/kin-ship-loop/SKILL.md) (§ Ticket description shape).
 
 ## Conventions
 
