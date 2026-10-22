@@ -52,8 +52,8 @@ Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/brows
 | 11 | [KIN-84](https://informedcrew.atlassian.net/browse/KIN-84) | Faster Bible loading on web (split/lazy-load + cache) | SDD |
 | 12 | [KIN-86](https://informedcrew.atlassian.net/browse/KIN-86) | Decision: notifications on web (Web Push vs defer) | TDD |
 | 13 | [KIN-87](https://informedcrew.atlassian.net/browse/KIN-87) | Browser smoke tests (agent-browser or integration) | SDD |
-| 14 | [KIN-83](https://informedcrew.atlassian.net/browse/KIN-83) | Firebase Hosting + PR previews — **blocked by KIN-58** | SDD |
-| 15 | [KIN-94](https://informedcrew.atlassian.net/browse/KIN-94) | Decision: production web URL / custom domain (before KIN-83) | TDD |
+| 14 | [KIN-83](https://informedcrew.atlassian.net/browse/KIN-83) | Deploy Flutter web to Vercel + PR previews — **In Progress** (decision recorded); production **blocked by KIN-58** | SDD |
+| 15 | [KIN-94](https://informedcrew.atlassian.net/browse/KIN-94) | Decision: production web URL / custom domain on Vercel (before the KIN-83 production deploy) | TDD |
 | 16 | [KIN-91](https://informedcrew.atlassian.net/browse/KIN-91) | Web performance budget: renderer, bundle size, offline app shell | SDD |
 | 17 | [KIN-92](https://informedcrew.atlassian.net/browse/KIN-92) | Web accessibility + semantics/meta tags pass | SDD |
 | 18 | [KIN-95](https://informedcrew.atlassian.net/browse/KIN-95) | Repo test: relative Markdown links resolve | TDD |
@@ -65,7 +65,7 @@ Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/brows
 |-------|-----|---------|
 | A | [KIN-24](https://informedcrew.atlassian.net/browse/KIN-24)–[KIN-27](https://informedcrew.atlassian.net/browse/KIN-27) | AuthService + wire sign-in (web: popup/redirect; guest→account = durability) |
 | B | [KIN-15](https://informedcrew.atlassian.net/browse/KIN-15) / Big Story slice | BigStoryProvider + a few story JSON units before full 50 |
-| C | [KIN-18](https://informedcrew.atlassian.net/browse/KIN-18) + [KIN-58](https://informedcrew.atlassian.net/browse/KIN-58) | Firestore sync (web offline persistence) + security rules — rules before public Hosting |
+| C | [KIN-18](https://informedcrew.atlassian.net/browse/KIN-18) + [KIN-58](https://informedcrew.atlassian.net/browse/KIN-58) | Firestore sync (web offline persistence) + security rules — rules before the public Vercel deploy |
 | D | [KIN-67](https://informedcrew.atlassian.net/browse/KIN-67) / [KIN-68](https://informedcrew.atlassian.net/browse/KIN-68) | Hive hardening — must land before first **public web deploy** |
 | E | [KIN-69](https://informedcrew.atlassian.net/browse/KIN-69) | WEB builder validation hardening — before the asset is regenerated |
 

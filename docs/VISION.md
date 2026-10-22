@@ -13,7 +13,8 @@ Tone: curious, not preachy. Every friction point between the user and the first 
 
 - **Framework:** Flutter, targeting **Flutter web** — no rewrite. Nearly all of `lib/` carries over from the existing codebase.
 - **Layout:** mobile-browser first (bottom nav on narrow viewports); side rail + centred max-width column on wide viewports.
-- **Ship path:** Firebase Hosting (with PR preview channels) after security rules and web enablement land.
+- **Backend:** Firebase (Auth, Firestore, FCM / Web Push, Analytics, Remote Config).
+- **Ship path:** Vercel hosts the web build, with a preview deployment per PR. Production goes live after security rules and web enablement land.
 - **Native later:** iOS/Android store builds may return after the web product is real; store-shaped work is deprioritised as native-later (see [ROADMAP.md](ROADMAP.md), epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75)).
 
 ## Product invariants (unchanged)

@@ -4,6 +4,38 @@ Short record of product/engineering choices that agents and humans should not re
 
 ---
 
+## 2026-10-22 — Firebase stays the backend; Vercel hosts the web app
+
+**Status:** Accepted (Phil, 2026-10-22)  
+**Jira:** [KIN-83](https://informedcrew.atlassian.net/browse/KIN-83) (epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75))
+
+### Context
+
+The web-first plan assumed Firebase Hosting with preview channels. Kindling needs a backend for accounts, sync, push, analytics and feature flags, and somewhere to serve the Flutter web build with a preview per PR. Phil also runs a Docker VPS.
+
+### Decision
+
+1. **Firebase stays the backend:** Auth, Firestore, FCM / Web Push, Analytics and Remote Config. It is already wired behind `lib/core/services/`, the free tier covers MVP traffic, and the app is Hive-first, so the server-side surface is small (sync, sign-in, push).
+2. **Vercel hosts the Flutter web app**, replacing Firebase Hosting, with a preview deployment per PR.
+3. **GitHub Actions builds; Vercel only serves.** A workflow runs `flutter build web --release` with the same pinned Flutter version as CI, then deploys the prebuilt output with the Vercel CLI. Vercel's own Git builds are off. `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` are GitHub secrets, never committed.
+4. **Previews before production.** PR previews may ship before [KIN-58](https://informedcrew.atlassian.net/browse/KIN-58) only behind Vercel's login protection (Deployment Protection), so they are never public. Production deploys stay blocked until the Firestore security rules (KIN-58) land.
+5. **Auth domains.** Firebase Auth authorized domains do not accept wildcards, and every Vercel preview gets a unique URL. The deploy job aliases each preview to one stable preview domain. Only that alias and the production domain go on the authorized domains list ([KIN-57](https://informedcrew.atlassian.net/browse/KIN-57)). Raw preview URLs support guest (anonymous) sign-in only.
+6. **The VPS is optional, not a dependency.** It is reserved for future server-side work Firebase doesn't cover; none is planned.
+
+### Consequences
+
+- [KIN-83](https://informedcrew.atlassian.net/browse/KIN-83) becomes "Deploy Flutter web to Vercel". The production domain (`*.vercel.app` or a custom domain) is decided under [KIN-94](https://informedcrew.atlassian.net/browse/KIN-94).
+- `firebase.json` gets no `hosting` block; Firebase deploys stay limited to rules and console config.
+- CI's compile check ([KIN-82](https://informedcrew.atlassian.net/browse/KIN-82)) and the deploy build use the same Flutter version, so a green PR builds the same output that ships.
+
+### Rejected alternatives
+
+- Firebase Hosting: it would work, but Phil prefers Vercel for hosting and PR previews.
+- Vercel's Git integration running the Flutter build: Flutter isn't on Vercel's build image, and the version could drift from CI.
+- Moving the backend to the VPS: more to operate, with no feature Firebase lacks today.
+
+---
+
 ## 2026-10-22 — Ship loop: multi-ticket PRs and the Claude review gate
 
 **Status:** Accepted  

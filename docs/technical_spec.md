@@ -33,6 +33,7 @@ A gamified Bible reading app, shipped first as a responsive Flutter web app (mob
 | Animations | Lottie (lottie-flutter) | Streak celebrations, XP gains, story completions |
 | Content | Bundled local assets (JSON) | WEB Bible text; all 50 Big Story units; no network needed to read |
 | Remote config | Firebase Remote Config | Toggle features, update content metadata without App Store release |
+| Web hosting | Vercel | GitHub Actions builds `flutter build web --release` and deploys with the Vercel CLI; PR previews; see DECISIONS.md (KIN-83) |
 | In-app purchases | revenue_cat (RevenueCat) | Future-proofing; not active in MVP |
 | Icons | flutter_launcher_icons | Generates all required icon sizes from one source image (native-later; web icons/manifest via KIN-81) |
 | Splash screen | flutter_native_splash | Handles both platforms from one config (native-later; web icons/manifest via KIN-81) |
