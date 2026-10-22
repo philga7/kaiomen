@@ -4,7 +4,7 @@
 
 Kindling is a Flutter (Dart) gamified Bible reading app for unchurched Gen Z. **Web-first** on Flutter web (responsive mobile browser); native store builds may come later — see [docs/VISION.md](docs/VISION.md) and [docs/DECISIONS.md](docs/DECISIONS.md). Two tracks:
 
-1. **The Big Story** — 50 curated story units (`assets/content/big_story/`)
+1. **The Big Story** — 50 curated story units (`assets/content/big_story/story_NNN_*.json`)
 2. **The Discipline** — daily chapter reading
 
 WEB Bible text is bundled as local JSON assets — never fetch from the network in MVP.
@@ -53,7 +53,7 @@ CI runs `flutter analyze --fatal-infos`, `flutter test`, and `flutter build web 
 
 ## Jira
 
-Kindling work uses the **KIN** project on Atlassian (`informedcrew.atlassian.net`). Prefer JQL `project = KIN`. Connection defaults: `.cursor/rules/jira-kin.mdc`. Skills that need an issue tracker (e.g. `/code-review` fetching the spec) read [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md).
+Kindling work uses the **KIN** project on Atlassian (`informedcrew.atlassian.net`). Prefer JQL `project = KIN`. Confluence space: **KIN**. Connection defaults: `.cursor/rules/jira-kin.mdc`. Skills that need an issue tracker (e.g. `/code-review` fetching the spec) read [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md).
 
 **Item ordering:** [docs/ROADMAP.md](docs/ROADMAP.md) — prefer the **web-first** batch under epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75) (docs, Firebase web, CI web build, web shell) alongside Phase 1 foundation (**KIN-13/14**, KIN-56/57). Store/polish epics are **native-later**. Full path plan: [docs/plans/kin_post-ui_path.plan.md](docs/plans/kin_post-ui_path.plan.md).
 
