@@ -1,13 +1,13 @@
 # Technical Specification — Bible Reading App (MVP)
-## Cursor Development Brief v1.0
+## Development Brief v1.1 (web-first)
 
-This document is the authoritative technical brief for the MVP build. It is written to be used directly as context in Cursor — paste the relevant sections into your `.cursorrules` file and reference this document in prompts when generating code.
+This document is the technical brief behind the KIN stories. As of 2026-10-20 the primary target is **Flutter web** (responsive mobile browser); native iOS/Android store builds are native-later. Where this document still describes store-only steps (TestFlight, App Store, Play, APNs, Sign in with Apple requirements), treat them as native-later. Agent rules live in [AGENTS.md](../AGENTS.md); decisions live in [DECISIONS.md](DECISIONS.md).
 
 ---
 
 ## 1. Project Overview
 
-A gamified Bible reading app for iOS and Android targeting unchurched users with no prior Biblical background. Inspired by Duolingo's habit-formation mechanics applied to daily scripture engagement.
+A gamified Bible reading app, shipped first as a responsive Flutter web app (mobile and desktop browsers), for unchurched users with no prior Biblical background. Inspired by Duolingo's habit-formation mechanics applied to daily scripture engagement.
 
 **Two core tracks:**
 - **The Big Story** — 50 curated stories from Genesis to Revelation, Mark-first, sequentially unlocked, with comprehension questions and GenAI-modernized commentary
@@ -21,21 +21,21 @@ A gamified Bible reading app for iOS and Android targeting unchurched users with
 
 | Layer | Technology | Notes |
 |---|---|---|
-| Framework | Flutter (Dart) | Single codebase for iOS + Android |
-| IDE | Cursor + Xcode | Cursor for all Dart/Flutter; Xcode for capabilities, signing, TestFlight |
+| Framework | Flutter (Dart), Flutter web first | One codebase; web primary, iOS/Android later |
+| IDE | Cursor | Cursor for Dart/Flutter; Xcode only for native-later signing/TestFlight |
 | State management | Riverpod (flutter_riverpod) | Modern, testable, Cursor-friendly |
 | Navigation | GoRouter | Declarative routing with deep link support |
 | Local database | Hive | Fast local storage for offline progress |
 | Cloud database | Cloud Firestore | User progress sync across devices |
-| Authentication | Firebase Auth | Sign in with Apple (required by App Store) + Google Sign-In |
-| Notifications | flutter_local_notifications + firebase_messaging | Local scheduled reminders + push for future server-sent content |
+| Authentication | Firebase Auth | Google + anonymous on web (popup/redirect); Sign in with Apple when native ships |
+| Notifications | flutter_local_notifications + firebase_messaging | Local scheduled reminders + push for future server-sent content; web behaviour pending KIN-86 |
 | Analytics | Firebase Analytics | Wired to all key user events from day one |
 | Animations | Lottie (lottie-flutter) | Streak celebrations, XP gains, story completions |
 | Content | Bundled local assets (JSON) | WEB Bible text; all 50 Big Story units; no network needed to read |
 | Remote config | Firebase Remote Config | Toggle features, update content metadata without App Store release |
 | In-app purchases | revenue_cat (RevenueCat) | Future-proofing; not active in MVP |
-| Icons | flutter_launcher_icons | Generates all required icon sizes from one source image |
-| Splash screen | flutter_native_splash | Handles both platforms from one config |
+| Icons | flutter_launcher_icons | Generates all required icon sizes from one source image (native-later; web icons/manifest via KIN-81) |
+| Splash screen | flutter_native_splash | Handles both platforms from one config (native-later; web icons/manifest via KIN-81) |
 
 ---
 
@@ -506,52 +506,16 @@ service cloud.firestore {
 
 ---
 
-## 11. .cursorrules File
+## 11. Agent rules
 
-Create this file at the project root. Cursor reads it automatically as persistent context.
+Agent and architecture rules live in [AGENTS.md](../AGENTS.md), plus `.cursor/rules/` and `.cursor/skills/`. The legacy `.cursorrules` file was removed under [KIN-76](https://informedcrew.atlassian.net/browse/KIN-76).
 
-```
-# Bible Reading App — Cursor Rules
+Spec constraints not restated in AGENTS.md:
 
-## Project
-Flutter (Dart) gamified Bible reading app. Two tracks: "The Big Story" (50 curated stories)
-and "The Discipline" (daily chapter reading). Target user: unchurched Gen Z.
-
-## Architecture
-- Feature-first folder structure: lib/features/{feature}/screens|providers|models
-- State management: Riverpod (flutter_riverpod ^2.5.1) with riverpod_annotation
-- Navigation: GoRouter
-- Local storage: Hive (offline-first, sync to Firestore async)
-- Never use setState except for ephemeral UI animation state
-- Always use AsyncNotifierProvider for Firebase operations
-- Never access Firebase directly from widgets — always via service classes in lib/core/services/
-
-## Code Style
-- Dart: follow flutter/dart official style guide
-- All files snake_case, all classes PascalCase
-- Prefer const constructors everywhere possible
-- All colors from AppColors class — never hardcode hex values in widgets
-- All strings that display to users in a constants file (l10n-ready)
-- Every public method and class gets a brief doc comment
-
-## Firebase
-- Firebase project: [your-project-id]
-- iOS bundle ID: com.[yourname].biblereader
-- Android package: com.[yourname].biblereader
-- Firestore path pattern: users/{uid}/stats, users/{uid}/settings, etc.
-
-## Content
-- WEB Bible text bundled as local JSON assets — never fetch from network in MVP
-- 50 Big Story units in assets/content/big_story/story_NNN_*.json
-- Do not generate or modify Bible passage text — it is pre-loaded
-
-## Do Not
-- Do not add leaderboards, hearts/lives, or social features (v2)
-- Do not use RevenueCat IAP in MVP (wired, not active)
-- Do not make Firestore reads block the UI — always show Hive data first
-- Do not send notifications on the user's Sabbath day (check settings.sabbath_day)
-- Do not escalate notification urgency — one calm reminder per day maximum
-```
+- Bible passage text is pre-loaded — never generate or modify it.
+- RevenueCat is wired but inactive in MVP.
+- At most one calm reminder notification per day, and none on the Sabbath day.
+- Every public method and class gets a brief doc comment.
 
 ---
 
