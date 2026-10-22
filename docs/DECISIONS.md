@@ -4,6 +4,29 @@ Short record of product/engineering choices that agents and humans should not re
 
 ---
 
+## 2026-10-22 — Ship loop: multi-ticket PRs and the Claude review gate
+
+**Status:** Accepted  
+**Jira:** [KIN-88](https://informedcrew.atlassian.net/browse/KIN-88)
+
+### Context
+
+Related KIN tickets often ship together, but the ship loop assumed one ticket per PR with a squash merge. Squashing several tickets into one subject hides all but one from semantic-release. PRs were also being called ready before the automatic Claude Code review had run, and decision changes were not always reflected in the docs.
+
+### Decision
+
+1. A PR may ship several KIN tickets the user named together. Each ticket gets exactly one Conventional Commit, and the PR title names every key.
+2. Multi-ticket PRs rebase-merge; single-ticket PRs squash-merge.
+3. After a PR is opened, the automatic Claude Code review runs and its findings are resolved before the PR is called ready. Agents never merge without Phil's ship request.
+4. When a ship changes a decision, `DECISIONS.md` (and `VISION.md` if direction changes) is updated in the same PR.
+
+### Consequences
+
+- [CONTRIBUTING.md](../CONTRIBUTING.md) documents the rebase rule.
+- The review gate depends on the Claude review workflow being on `main` ([KIN-90](https://informedcrew.atlassian.net/browse/KIN-90)).
+
+---
+
 ## 2026-10-22 — CI compiles the web release on every PR
 
 **Status:** Accepted  

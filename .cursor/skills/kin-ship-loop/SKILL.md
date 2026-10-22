@@ -3,8 +3,10 @@ name: kin-ship-loop
 description: >-
   Kindling ship ritual for KIN Jira items: transition In Progress, choose
   /tdd or /subagent-driven-development per Approach rule, confirm follow-up
-  Jira items with the user, push/open PR, squash-merge to main when asked, mark
-  Done, delete the SDD plan. Use when starting or finishing a KIN-* ticket,
+  Jira items with the user, push/open PR, wait for automatic Claude Code review
+  and resolve its findings, merge to main only on Phil's ship request, mark
+  Done, delete the SDD plan. Covers multi-ticket PRs and DECISIONS/VISION
+  sync. Use when starting or finishing a KIN-* ticket,
   opening/merging a feature PR, closing an epic after children are Done, or
   when the user says ship / merge the PR / close the ticket.
 ---
@@ -38,13 +40,13 @@ This skill stays the **only** entry point for shipping work. `/fix-ci` and `ci-w
 
 ## Hard stops (ask first)
 
-Same spirit as SDD: do **not** push to a shared branch, open a PR, or merge to `main` unless the user asked (or an explicit standing instruction in the same turn). Marking Jira **Done** after a successful merge the user requested is part of this skill.
+Same spirit as SDD: do **not** push to a shared branch or open a PR unless the user asked (or an explicit standing instruction in the same turn). **Never merge without Phil's ship request.** Marking Jira **Done** after a successful merge Phil requested is part of this skill.
 
 **Also ask first:** creating new KIN issues from review leftovers — propose, wait for confirm, then file (see § Follow-up Jira gate).
 
 ## Atlassian defaults
 
-- MCP: `user-Atlassian-MCP-Server` (or project Atlassian MCP / `plugin-atlassian-atlassian`)
+- MCP: `user-Atlassian-MCP-Server` (user-level) or `project-0-kindling-Atlassian-MCP-Server` (the project server from `.cursor/mcp.json`, which Cursor prefixes with `project-0-kindling-`). Use whichever the session lists; both reach the same site. After editing `.cursor/mcp.json`, reload MCP and re-auth if tools show `needsAuth`.
 - Site: `https://informedcrew.atlassian.net`
 - **cloudId:** `ebcd227d-1f6d-4a54-a6d7-cfe70e377a50` — pass on every call
 - Project: **KIN** only
@@ -57,8 +59,11 @@ gate ticket ready
   → In Progress
   → plan + feat branch + /tdd or /subagent-driven-development
   → follow-up Jira gate (propose → user confirms → file or none)
-  → (user) push + PR
-  → (user) squash-merge + delete branch
+  → (user) push + open PR
+  → automatic Claude Code review
+  → resolve findings (re-review runs on push)
+  → Phil's ship request
+  → merge with CI green + delete branch
   → Done
   → delete SDD plan from main
   → (optional) epic Done when all children Done
@@ -66,7 +71,7 @@ gate ticket ready
 
 ### 1. Start work on a KIN story
 
-0. If the user did not name a key, pick from [docs/ROADMAP.md](../../docs/ROADMAP.md) (not from open To Do alone).
+0. If the user did not name a key, pick from [docs/ROADMAP.md](../../../docs/ROADMAP.md) (not from open To Do alone).
 1. Fetch the issue (`searchJiraIssuesUsingJql` / `getJiraIssue`) — confirm summary, acceptance, parent epic.
 2. Transition to **In Progress** (`transitionJiraIssue` with transition id `21`, or looked-up equivalent).
 3. Sync `main`, create `feat/kin-<N>-…` (never implement on `main` without explicit consent).
@@ -89,7 +94,8 @@ After SDD final review is clean (or a focused build is ready to ship), **before*
    - Infra / process / TestFlight-blocking gaps found while shipping
 2. Present a short list: proposed issue type (Bug / Task / Story / Feature), parent epic (stay on the active vertical-slice / phase epic; do not open polish/ship epics KIN-7–9 / KIN-12 until Phases 1–2 are substantially complete unless the user reorders), one-line summary, and why — or explicitly **None**.
 3. **Do not create issues until the user confirms** which items (all / some / none).
-4. After confirmation: create in **KIN** only, link **Relates** to the shipped key, update [docs/ROADMAP.md](../../docs/ROADMAP.md) (and `AGENTS.md` / kin roadmap pointers when Current next changes). Prefer committing those docs on the feat branch before PR; if discovered after merge, include them in the plan-delete cleanup commit on `main`.
+4. After confirmation: create in **KIN** only, link **Relates** to the shipped key, update [docs/ROADMAP.md](../../../docs/ROADMAP.md) (and `AGENTS.md` / kin roadmap pointers when Current next changes). Prefer committing those docs on the feat branch before PR; if discovered after merge, include them in the plan-delete cleanup commit on `main`.
+5. **Decisions sync:** if the work makes or changes a product or engineering decision (platform, CI policy, review process, scope), add or update the entry in [docs/DECISIONS.md](../../../docs/DECISIONS.md) in the same PR. Update [docs/VISION.md](../../../docs/VISION.md) only when the decision changes product direction. Jira stays the status source of truth; if ROADMAP and Jira disagree, Jira wins and ROADMAP is fixed in the same PR.
 
 Skipping the *ask* is the defect. “None” after an honest triage is success.
 
@@ -120,13 +126,25 @@ Focus on why/what, not implementation. Do not invent architecture in the ticket 
 3. `gh pr create` with:
    - Title: a Conventional Commit referencing KIN-N (`feat(KIN-N): …`, `fix(KIN-N): …`). The squash title decides the release bump ([CONTRIBUTING.md](../../../CONTRIBUTING.md#squash-merges-and-semantic-release)).
    - Body: Summary + Test plan + `Closes KIN-N` when the PR fully completes the story
-4. When the user asks to **merge**, gate on CI first:
+4. Opening the PR starts **automatic Claude Code review** (`.github/workflows/claude-review.yml`, against the "When reviewing a PR" section of `CLAUDE.md`). It posts findings as PR comments and never approves, merges, pushes, or commits. Draft PRs are skipped; each push (`synchronize`) re-runs it. A PR that changes the workflow file itself is not reviewed until that change is on `main`.
+5. After opening the PR, let the Claude Code review run and resolve its findings before calling the PR ready; never merge. Fix what is right, push, and let the review re-run; reply on findings you decline with the reason. Merging happens only on Phil's explicit ship request (next step).
+6. **Never merge without Phil's ship request.** When Phil asks to **merge**, gate on CI first:
    1. **CI green** — invoke `/fix-ci` and/or the `ci-watcher` agent (do not improvise a parallel check ritual). Required check: **KIN analyze & test (Flutter)** must be present and passing.
    2. **Link the green run before ticking CI** — from `gh pr checks` / `gh run view`, record the passing GitHub Actions run URL in the ship notes (and the PR body test-plan CI item). Do **not** mark the CI test-plan box until that green run link is present.
    3. Red, pending, or missing CI: **do not merge**, not even when asked. Report the failing step, fix via `/fix-ci`, and re-run. No `--admin`, no override.
-   4. Only when green and linked: `gh pr merge <n> --squash --delete-branch` with a conventional squash title.
-5. `git checkout main && git pull --ff-only origin main`
-6. The Release workflow tags and publishes a GitHub Release if the squash title is `feat`/`fix`/`perf`. A release is not a store build or a Firebase deploy (see CONTRIBUTING.md § Release ≠ deploy).
+   4. Only when green and linked: `gh pr merge <n> --squash --delete-branch` with a conventional squash title (multi-ticket PRs: see below).
+7. `git checkout main && git pull --ff-only origin main`
+8. The Release workflow tags and publishes a GitHub Release if a commit subject landing on `main` is `feat`/`fix`/`perf`. A release is not a store build or a Firebase deploy (see CONTRIBUTING.md § Release ≠ deploy).
+
+### Multi-ticket PRs
+
+When one PR ships several KIN tickets (a batch the user named together):
+
+- **Commits:** exactly one commit per ticket, each a Conventional Commit with its own key (`docs(KIN-76): …`, `ci(KIN-82): …`). Squash SDD task commits per ticket before pushing.
+- **Title:** a Conventional Commit that names every KIN key, e.g. `docs(KIN-76, KIN-82, KIN-88): …`. Use the highest-bump type among the commits.
+- **Body:** one Summary section per ticket with its Approach line, one Test plan, and a `Closes KIN-N` line per completed ticket.
+- **Merge** (on Phil's ship request, CI green): `gh pr merge <n> --rebase --delete-branch`, so each ticket's commit reaches `main` and semantic-release reads every subject. Squashing would collapse the batch into one commit.
+- **Jira:** In Progress on every key at start; after merge, Done on every key and one PR-link comment per key.
 
 ### 4. Close the Jira item
 
@@ -141,18 +159,20 @@ Focus on why/what, not implementation. Do not invent architecture in the ticket 
 | In Progress at start of build | No |
 | Follow-up Jira gate ask (propose or None) | No |
 | Create follow-ups without user confirm | Yes — stop and ask |
-| Done after user-requested merge | No |
-| Push/PR/merge without user ask | Yes — stop and ask |
+| Done after the merge Phil requested | No |
+| Resolve Claude Code review findings before calling the PR ready | No |
+| Push/PR without user ask | Yes — stop and ask |
+| Merge without Phil's ship request | Yes — never merge |
 | CI green via `/fix-ci` / `ci-watcher`; green run linked before ticking CI; merge with red/pending/missing | Yes — never merge |
 | Plan delete after merge | No (unless user says keep it) |
 
 ## Examples
 
 **User:** “Do KIN-12 via /subagent-driven-development”  
-→ In Progress → plan/branch → SDD → follow-up Jira gate → stop at finish options (do not merge until asked).
+→ In Progress → plan/branch → SDD → follow-up Jira gate → (when asked) open PR → resolve Claude Code review findings → stop; do not merge.
 
-**User:** “Merge the PR to main”  
-→ (if gate not done yet, run it first) → squash-merge → pull main → Done on the KIN key → remove SDD plan → push cleanup.
+**Phil:** “Merge the PR to main”  
+→ (if gate not done yet, run it first) → CI green and linked → squash-merge (rebase-merge for multi-ticket PRs) → pull main → Done on each KIN key → remove SDD plan → push cleanup.
 
 **User:** “Close KIN-5”  
 → confirm children Done → Done on epic.
