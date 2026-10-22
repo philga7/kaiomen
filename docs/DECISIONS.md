@@ -4,6 +4,33 @@ Short record of product/engineering choices that agents and humans should not re
 
 ---
 
+## 2026-10-22 — Claude Code reviews pull requests before Phil ships
+
+**Status:** Accepted  
+**Jira:** [KIN-90](https://informedcrew.atlassian.net/browse/KIN-90) (epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75))
+
+### Context
+
+PRs reached squash-merge with only CI (`flutter analyze --fatal-infos`, `flutter test`) as a gate. Kindling's invariants (Hive-first, Firebase behind services, Sabbath, no v1 social) and the KIN ship loop need a reviewer that reads every PR against them before Phil decides to ship.
+
+### Decision
+
+1. `CLAUDE.md` "When reviewing a PR" is the review contract.
+2. `.github/workflows/claude-review.yml` runs `anthropics/claude-code-action@v1` on `pull_request` opened / synchronize / reopened / ready_for_review (draft PRs are skipped) and on `@claude` mentions in pull request conversation and review comments.
+3. Auth is `claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}` only — a repo secret, never committed.
+4. The model is pinned to `claude-sonnet-5-5` via `claude_args --model`.
+5. Both jobs only comment: the automatic review and `@claude` mentions (a question-and-answer path) never approve, merge, push, or commit. Both jobs share the same `--allowedTools` and `--disallowedTools`; the review prompt also forbids it.
+6. A push to the PR re-runs the review.
+
+Ship order: open PR → automatic Claude Code review → resolve findings (re-review runs on push) → Phil's ship request → squash-merge (rebase-merge for multi-ticket PRs) with CI green → Jira Done → ROADMAP. **Never merge without Phil's ship request.**
+
+### Consequences
+
+- The action only reviews once the workflow exists on `main`, so the PR that introduces it is not reviewed; later PRs are.
+- `kin-ship-loop` gains the review step under [KIN-88](https://informedcrew.atlassian.net/browse/KIN-88).
+
+---
+
 ## 2026-10-20 — Web-first on Flutter web (no rewrite)
 
 **Status:** Accepted  

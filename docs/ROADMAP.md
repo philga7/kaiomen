@@ -37,6 +37,7 @@ Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/brows
 | Order | Key | Summary | Approach |
 |-------|-----|---------|----------|
 | 1 | [KIN-76](https://informedcrew.atlassian.net/browse/KIN-76) | Docs: VISION, DECISIONS, README/AGENTS/spec, remove `.cursorrules` | SDD |
+| 1b | [KIN-90](https://informedcrew.atlassian.net/browse/KIN-90) | Claude Code PR review (CLAUDE.md + claude-review.yml) | SDD |
 | 2 | [KIN-77](https://informedcrew.atlassian.net/browse/KIN-77) | Firebase web app + web `firebase_options` (relates KIN-56/57) | TDD |
 | 3 | [KIN-82](https://informedcrew.atlassian.net/browse/KIN-82) | CI `flutter build web --release` | TDD |
 | 4 | [KIN-78](https://informedcrew.atlassian.net/browse/KIN-78) | Audit native-only plugins for web | SDD |
