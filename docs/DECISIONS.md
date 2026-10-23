@@ -4,6 +4,29 @@ Short record of product/engineering choices that agents and humans should not re
 
 ---
 
+## 2026-10-23 — Branded Flutter web shell with interim icons
+
+**Status:** Accepted  
+**Jira:** [KIN-81](https://informedcrew.atlassian.net/browse/KIN-81) (epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75)); relates [KIN-48](https://informedcrew.atlassian.net/browse/KIN-48)
+
+### Context
+
+The Flutter default `web/` shell still said “A new Flutter project.” and used the stock blue `#0175C2` chrome. [KIN-48](https://informedcrew.atlassian.net/browse/KIN-48) (final 1024×1024 app icon) is still To Do. Native launcher/splash generation stays on [KIN-49](https://informedcrew.atlassian.net/browse/KIN-49) / [KIN-50](https://informedcrew.atlassian.net/browse/KIN-50) (native-later).
+
+### Decision
+
+1. Brand `web/index.html` and `web/manifest.json` with the Kindling name, product description, parchment background `#F7F6F2`, and amber theme-color `#C17D3C` from `AppColors`.
+2. Show an HTML loading screen (`#kindling-boot`) before Flutter’s first frame; fade it out after `runApp`.
+3. Ship **interim** PWA icons (favicon, 192/512, maskable, apple-touch-icon) generated from `assets/brand/kindling-mark-interim.*` until KIN-48 delivers the final mark. Source files live in the repo; note the interim on KIN-48.
+4. Keep this ticket **web-only** — do not run `flutter_launcher_icons` / `flutter_native_splash` for iOS/Android here.
+
+### Consequences
+
+- Add-to-Home-Screen / Safari install metadata is present for the web MVP.
+- Replacing the interim mark is a KIN-48 deliverable (regenerate `web/icons/*` and favicon from the final 1024).
+
+---
+
 ## 2026-10-23 — Web plugin inventory; RevenueCat removed from MVP
 
 **Status:** Accepted  

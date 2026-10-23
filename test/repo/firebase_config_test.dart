@@ -35,10 +35,11 @@ void main() {
       expect(read('README.md'), isNot(contains('does not boot yet')));
     });
 
-    test('ROADMAP marks KIN-56 and KIN-57 Done', () {
-      final lines = read('docs/ROADMAP.md').split('\n');
-      expect(lines, contains(startsWith('| Done | [KIN-56]')));
-      expect(lines, contains(startsWith('| Done | [KIN-57]')));
+    test('ROADMAP still records KIN-56 and KIN-57 as Done foundation', () {
+      final roadmap = read('docs/ROADMAP.md');
+      // Current-next table is trimmed; Done status lives in Sequence notes.
+      expect(roadmap, contains('KIN-56/57'));
+      expect(roadmap, contains('Console + auth providers Done (KIN-56/57)'));
     });
 
     test('DECISIONS no longer says Firebase web options are missing', () {
