@@ -4,6 +4,47 @@ Short record of product/engineering choices that agents and humans should not re
 
 ---
 
+## 2026-10-23 — Web plugin inventory; RevenueCat removed from MVP
+
+**Status:** Accepted  
+**Jira:** [KIN-78](https://informedcrew.atlassian.net/browse/KIN-78) (epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75))
+
+### Context
+
+Flutter web is the primary ship target ([KIN-82](https://informedcrew.atlassian.net/browse/KIN-82)). Dependencies must compile for web; runtime calls must not throw on boot or first navigation. `lib/` had no imports of several mobile-oriented plugins, and RevenueCat was listed in `pubspec.yaml` but unused.
+
+### Plugin inventory (web audit, 2026-10-23)
+
+| Package | Status | Notes |
+| --- | --- | --- |
+| `firebase_core` | web-supported | Boot in `main.dart`; options in `lib/firebase_options.dart` ([KIN-77](https://informedcrew.atlassian.net/browse/KIN-77)). Manual Chrome boot remains the Firebase proof until broader browser smoke ([KIN-87](https://informedcrew.atlassian.net/browse/KIN-87)). |
+| `firebase_auth` | web-supported | Used via `lib/core/services/` when auth ships; no boot-time init today. |
+| `cloud_firestore` | web-supported | Async sync behind services; Hive-first UI. |
+| `firebase_messaging` | web-supported | FCM / Web Push when notifications ship; not invoked at app startup today. |
+| `firebase_analytics` | web-supported | Service-layer only. |
+| `firebase_remote_config` | web-supported | Service-layer only. |
+| `hive` / `hive_flutter` | web-supported | `Hive.initFlutter()` uses IndexedDB on web; Chrome-platform test covers init + R/W ([KIN-85](https://informedcrew.atlassian.net/browse/KIN-85) owns reload/durability follow-up). |
+| `path_provider` | web-supported | Transitive / future file paths; no `lib/` boot dependency today. |
+| `flutter_local_notifications` | deferred | Not imported in `lib/`; web notification strategy → [KIN-86](https://informedcrew.atlassian.net/browse/KIN-86). |
+| `sign_in_with_apple` | deferred | Not imported in `lib/`; first-use guards when auth UI lands → [KIN-24](https://informedcrew.atlassian.net/browse/KIN-24)–[KIN-27](https://informedcrew.atlassian.net/browse/KIN-27). |
+| `google_sign_in` | deferred | Same as Apple; auth epic. |
+| `purchases_flutter` | removed | **Removed from `pubspec.yaml`.** RevenueCat inactive for MVP; nothing in `lib/` referenced it. Re-add only when monetization is scoped. |
+| `flutter_native_splash` | deferred | Dev dependency; native splash generation → [KIN-50](https://informedcrew.atlassian.net/browse/KIN-50). Web shell loading UI → [KIN-81](https://informedcrew.atlassian.net/browse/KIN-81). |
+| `flutter_launcher_icons` | deferred | Dev dependency; store icons → [KIN-49](https://informedcrew.atlassian.net/browse/KIN-49). Interim web icons → [KIN-81](https://informedcrew.atlassian.net/browse/KIN-81) / [KIN-48](https://informedcrew.atlassian.net/browse/KIN-48). |
+
+### Decision
+
+1. **Remove `purchases_flutter`** from dependencies; record RevenueCat as out of MVP scope until a monetization ticket exists.
+2. **No new `kIsWeb` runtime guards** in this audit: release web already compiles ([KIN-82](https://informedcrew.atlassian.net/browse/KIN-82)), Chrome boot with Firebase succeeds manually ([KIN-77](https://informedcrew.atlassian.net/browse/KIN-77)), and unused plugins are not invoked at startup (compile-time presence only).
+3. **Regression:** Chrome-platform test for `Hive.initFlutter()` + `LocalStoreService` read/write; Firebase boot stays manual in the PR test plan.
+
+### Consequences
+
+- Guards are added only when a proven web failure appears (conditional import or targeted no-op), preserving mobile paths for native-later.
+- Follow-ups stay on their tickets: notifications ([KIN-86](https://informedcrew.atlassian.net/browse/KIN-86)), auth plugins ([KIN-24](https://informedcrew.atlassian.net/browse/KIN-24)–[KIN-27](https://informedcrew.atlassian.net/browse/KIN-27)), Hive durability notes ([KIN-85](https://informedcrew.atlassian.net/browse/KIN-85)), native splash/icons ([KIN-49](https://informedcrew.atlassian.net/browse/KIN-49)/[KIN-50](https://informedcrew.atlassian.net/browse/KIN-50)).
+
+---
+
 ## 2026-10-22 — Firebase stays the backend; Vercel hosts the web app
 
 **Status:** Accepted (Phil, 2026-10-22)  
