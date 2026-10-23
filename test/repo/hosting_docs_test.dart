@@ -36,12 +36,16 @@ void main() {
       expect(entry, contains('VPS'));
     });
 
-    test('the Vercel decision is the newest entry', () {
+    test('the Vercel hosting decision remains recorded', () {
+      // Newer dated entries may sit above this one; the Vercel ship path
+      // must stay findable (not that it is forever the top heading).
       final decisions = File('docs/DECISIONS.md').readAsStringSync();
-      final firstEntry = RegExp(r'^## .*$', multiLine: true)
-          .firstMatch(decisions)!
-          .group(0);
-      expect(firstEntry, contains('Vercel hosts the web app'));
+      expect(
+        decisions,
+        contains(
+          '## 2026-10-22 — Firebase stays the backend; Vercel hosts the web app',
+        ),
+      );
     });
   });
 }
