@@ -76,7 +76,7 @@ Flutter web is the primary target, but CI only analyzed and tested. A native-onl
 
 ### Consequences
 
-- Every PR proves the web target compiles in release mode. A successful compile does not prove the app boots: Firebase web options are still missing ([KIN-77](https://informedcrew.atlassian.net/browse/KIN-77)).
+- Every PR proves the web target compiles in release mode. A successful compile does not prove the app boots. Firebase web options landed in [KIN-77](https://informedcrew.atlassian.net/browse/KIN-77), and the boot is checked by hand until browser smoke tests land ([KIN-87](https://informedcrew.atlassian.net/browse/KIN-87)).
 - A local release web build takes about 30 seconds; on CI the step takes about a minute (57 seconds on the first run).
 
 ---
