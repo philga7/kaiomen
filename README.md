@@ -11,7 +11,7 @@ Kindling is web-first: a responsive app built with Flutter web, designed for mob
 
 ## Status
 
-Early build; the first vertical slice is in progress. The web app does not boot yet: Firebase web configuration is missing until [KIN-77](https://informedcrew.atlassian.net/browse/KIN-77) lands. Work order lives in [docs/ROADMAP.md](docs/ROADMAP.md); status lives in Jira project KIN.
+Early build; the first vertical slice is in progress. Firebase is configured for web, and `flutter run -d chrome` boots the app ([KIN-77](https://informedcrew.atlassian.net/browse/KIN-77)). Work order lives in [docs/ROADMAP.md](docs/ROADMAP.md); status lives in Jira project KIN.
 
 ## Getting started
 
@@ -24,8 +24,6 @@ flutter test
 flutter build web --release
 flutter run -d chrome
 ```
-
-`flutter run -d chrome` currently stops at Firebase initialization until KIN-77 lands; `flutter build web` already compiles.
 
 ## Project layout
 

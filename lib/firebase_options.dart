@@ -17,10 +17,7 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      throw UnsupportedError(
-        'DefaultFirebaseOptions have not been configured for web - '
-        'you can reconfigure this by running the FlutterFire CLI again.',
-      );
+      return web;
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -66,4 +63,15 @@ class DefaultFirebaseOptions {
     iosClientId: '8133713019-48i3ak2khi5ucfk6fsugrv337dhr1fc1.apps.googleusercontent.com',
     iosBundleId: 'com.sandiebeach.kindling',
   );
+
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyAFWTRxcTmj0e_jP2SL_yaObdO0qP1GfLs',
+    appId: '1:8133713019:web:f0c6302cec2e375b3616de',
+    messagingSenderId: '8133713019',
+    projectId: 'kindling-prod-7eded',
+    authDomain: 'kindling-prod-7eded.firebaseapp.com',
+    storageBucket: 'kindling-prod-7eded.firebasestorage.app',
+    measurementId: 'G-X4TXTDRZG7',
+  );
+
 }

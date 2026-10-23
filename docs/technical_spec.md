@@ -470,15 +470,16 @@ dev_dependencies:
 
 ## 9. Firebase Configuration Checklist
 
-Perform these steps in Xcode and Firebase Console before writing any app code:
+Firebase console steps (web first; native items stay for native-later):
 
-- [ ] Create Firebase project at console.firebase.google.com
-- [ ] Add iOS app (bundle ID: `com.[yourname].biblereader` — choose now, cannot change after App Store submission)
-- [ ] Add Android app (package name: same convention, e.g., `com.yourname.biblereader`)
-- [ ] Download `GoogleService-Info.plist` → drag into Xcode project root (not a subfolder)
-- [ ] Download `google-services.json` → place in `android/app/`
-- [ ] Run `flutterfire configure` CLI to generate `firebase_options.dart`
-- [ ] Enable Authentication providers: Apple, Google, Anonymous
+- [x] Create Firebase project at console.firebase.google.com
+- [x] Add iOS app (bundle ID: `com.sandiebeach.kindling`)
+- [x] Add Android app (package name: `com.sandiebeach.kindling`)
+- [x] Add web app `kindling-web` (the web build is hosted on Vercel)
+- [x] Download `GoogleService-Info.plist` → drag into Xcode project root (not a subfolder)
+- [x] Download `google-services.json` → place in `android/app/`
+- [x] Run `flutterfire configure` with `--platforms android,ios,web` to generate `firebase_options.dart` (KIN-77)
+- [x] Enable Authentication providers: Apple, Google, Anonymous
 - [ ] Create Firestore database (start in test mode, lock down rules before submission)
 - [ ] Generate APNs Auth Key in Apple Developer portal → upload to Firebase (Project Settings → Cloud Messaging → iOS)
 - [ ] Enable Push Notifications capability in Xcode (Signing & Capabilities tab)
