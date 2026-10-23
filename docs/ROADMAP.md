@@ -25,7 +25,7 @@ UI epic is Done. Vertical-slice foundation (KIN-19/17/23/16) is Done. **Platform
 | Done | [KIN-88](https://informedcrew.atlassian.net/browse/KIN-88) | Ship-loop skill: multi-ticket PRs, DECISIONS/VISION sync, Claude review step |
 | Done | [KIN-56](https://informedcrew.atlassian.net/browse/KIN-56) | Firebase console: web app `kindling-web` registered |
 | Done | [KIN-57](https://informedcrew.atlassian.net/browse/KIN-57) | Auth providers Google/Apple/Anonymous; Vercel domains still to add ([KIN-83](https://informedcrew.atlassian.net/browse/KIN-83)) |
-| Shipped (PR open) | [KIN-77](https://informedcrew.atlassian.net/browse/KIN-77) | Web `firebase_options` + Chrome boot — Done on merge |
+| Done | [KIN-77](https://informedcrew.atlassian.net/browse/KIN-77) | Web `firebase_options` + Chrome boot |
 | **1** | [KIN-78](https://informedcrew.atlassian.net/browse/KIN-78) / [KIN-81](https://informedcrew.atlassian.net/browse/KIN-81) | Plugin web guards + brand web shell |
 | **2** | [KIN-13](https://informedcrew.atlassian.net/browse/KIN-13) / [KIN-14](https://informedcrew.atlassian.net/browse/KIN-14) | StreakProvider + XPProvider (close the vertical slice) |
 | — | [KIN-72](https://informedcrew.atlassian.net/browse/KIN-72) | Chore: pin `conventional-changelog-conventionalcommits` to ^9.3.1 (release notes) |
@@ -41,7 +41,7 @@ Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/brows
 |-------|-----|---------|----------|
 | 1 | [KIN-76](https://informedcrew.atlassian.net/browse/KIN-76) | Docs: VISION, DECISIONS, README/AGENTS/spec, remove `.cursorrules` — **Done** | SDD |
 | 1b | [KIN-90](https://informedcrew.atlassian.net/browse/KIN-90) | Claude Code PR review (CLAUDE.md + claude-review.yml) — **Done** | SDD |
-| 2 | [KIN-77](https://informedcrew.atlassian.net/browse/KIN-77) | Firebase web app + web `firebase_options` — **shipped, PR open** | SDD |
+| 2 | [KIN-77](https://informedcrew.atlassian.net/browse/KIN-77) | Firebase web app + web `firebase_options` — **Done** | SDD |
 | 3 | [KIN-82](https://informedcrew.atlassian.net/browse/KIN-82) | CI `flutter build web --release` — **Done** | TDD |
 | 4 | [KIN-78](https://informedcrew.atlassian.net/browse/KIN-78) | Audit native-only plugins for web | SDD |
 | 5 | [KIN-81](https://informedcrew.atlassian.net/browse/KIN-81) | Brand web shell (index/manifest/icons) | SDD |
