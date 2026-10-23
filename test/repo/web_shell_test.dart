@@ -57,11 +57,11 @@ void main() {
       expect(roadmap, contains('| **1** | [KIN-13]'));
       expect(
         roadmap,
-        contains('Audit native-only plugins for web — **Done on merge**'),
+        contains('Audit native-only plugins for web — **Done**'),
       );
       expect(
         roadmap,
-        contains('Brand web shell (index/manifest/icons) — **Done on merge**'),
+        contains('Brand web shell (index/manifest/icons) — **Done**'),
       );
     });
   });

@@ -9,7 +9,7 @@ Full path-forward plan (pre–web-first detail): [docs/plans/kin_post-ui_path.pl
 
 ## Current next
 
-UI epic is Done. Vertical-slice foundation (KIN-19/17/23/16) is Done. **Platform decision:** web-first on Flutter web ([KIN-75](https://informedcrew.atlassian.net/browse/KIN-75); [DECISIONS.md](DECISIONS.md)). Web enablement through KIN-78/81 is Done on merge of this ship.
+UI epic is Done. Vertical-slice foundation (KIN-19/17/23/16) is Done. **Platform decision:** web-first on Flutter web ([KIN-75](https://informedcrew.atlassian.net/browse/KIN-75); [DECISIONS.md](DECISIONS.md)). Web enablement through KIN-78/81 is Done.
 
 | Order | Key | Summary |
 |-------|-----|---------|
@@ -30,8 +30,8 @@ Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/brows
 | 1b | [KIN-90](https://informedcrew.atlassian.net/browse/KIN-90) | Claude Code PR review (CLAUDE.md + claude-review.yml) — **Done** | SDD |
 | 2 | [KIN-77](https://informedcrew.atlassian.net/browse/KIN-77) | Firebase web app + web `firebase_options` — **Done** | SDD |
 | 3 | [KIN-82](https://informedcrew.atlassian.net/browse/KIN-82) | CI `flutter build web --release` — **Done** | TDD |
-| 4 | [KIN-78](https://informedcrew.atlassian.net/browse/KIN-78) | Audit native-only plugins for web — **Done on merge** | SDD |
-| 5 | [KIN-81](https://informedcrew.atlassian.net/browse/KIN-81) | Brand web shell (index/manifest/icons) — **Done on merge** | SDD |
+| 4 | [KIN-78](https://informedcrew.atlassian.net/browse/KIN-78) | Audit native-only plugins for web — **Done** | SDD |
+| 5 | [KIN-81](https://informedcrew.atlassian.net/browse/KIN-81) | Brand web shell (index/manifest/icons) — **Done** | SDD |
 | 6 | [KIN-79](https://informedcrew.atlassian.net/browse/KIN-79) | Responsive app shell + breakpoints | SDD |
 | 7 | [KIN-80](https://informedcrew.atlassian.net/browse/KIN-80) | Router: onboarding gate + browser URL/back (replaces Router gap) | SDD |
 | 8 | [KIN-88](https://informedcrew.atlassian.net/browse/KIN-88) | Ship-loop skill: multi-ticket PRs, DECISIONS/VISION, Atlassian MCP name — **Done** | TDD |
