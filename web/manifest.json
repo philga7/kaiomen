@@ -1,11 +1,11 @@
 {
-    "name": "kindling",
-    "short_name": "kindling",
+    "name": "Kindling",
+    "short_name": "Kindling",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F7F6F2",
+    "theme_color": "#C17D3C",
+    "description": "Kindling — a gamified Bible reading app for curious, unchurched Gen Z.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

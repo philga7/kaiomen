@@ -9,29 +9,16 @@ Full path-forward plan (pre–web-first detail): [docs/plans/kin_post-ui_path.pl
 
 ## Current next
 
-UI epic is Done. Vertical-slice foundation (KIN-19/17/23/16) is Done. **Platform decision:** web-first on Flutter web ([KIN-75](https://informedcrew.atlassian.net/browse/KIN-75); [DECISIONS.md](DECISIONS.md)).
+UI epic is Done. Vertical-slice foundation (KIN-19/17/23/16) is Done. **Platform decision:** web-first on Flutter web ([KIN-75](https://informedcrew.atlassian.net/browse/KIN-75); [DECISIONS.md](DECISIONS.md)). Web enablement through KIN-78/81 is Done on merge of this ship.
 
 | Order | Key | Summary |
 |-------|-----|---------|
-| Done | [KIN-19](https://informedcrew.atlassian.net/browse/KIN-19) | `XPCalculator` + `DateUtils` (pure Dart; Sabbath/grace math) |
-| Done | [KIN-17](https://informedcrew.atlassian.net/browse/KIN-17) | Hive schema + adapters (`settings`, `stats`, progress) |
-| Done | [KIN-23](https://informedcrew.atlassian.net/browse/KIN-23) | Bundle WEB Bible JSON; load in chapter reader |
-| Done | [KIN-16](https://informedcrew.atlassian.net/browse/KIN-16) | DisciplineProvider + wire chapter reader (Hive via `LocalStoreService`) |
-| Done | [KIN-71](https://informedcrew.atlassian.net/browse/KIN-71) | Bug: pubspec asset dirs missing from clean checkouts |
-| Done | [KIN-70](https://informedcrew.atlassian.net/browse/KIN-70) | Flutter CI + semantic-release on main |
-| Done | [KIN-90](https://informedcrew.atlassian.net/browse/KIN-90) | Claude Code PR review (CLAUDE.md + claude-review.yml) |
-| Done | [KIN-76](https://informedcrew.atlassian.net/browse/KIN-76) | Docs: README / technical_spec / remove .cursorrules |
-| Done | [KIN-82](https://informedcrew.atlassian.net/browse/KIN-82) | CI: `flutter build web --release` on analyze & test job |
-| Done | [KIN-88](https://informedcrew.atlassian.net/browse/KIN-88) | Ship-loop skill: multi-ticket PRs, DECISIONS/VISION sync, Claude review step |
-| Done | [KIN-56](https://informedcrew.atlassian.net/browse/KIN-56) | Firebase console: web app `kindling-web` registered |
-| Done | [KIN-57](https://informedcrew.atlassian.net/browse/KIN-57) | Auth providers Google/Apple/Anonymous; Vercel domains still to add ([KIN-83](https://informedcrew.atlassian.net/browse/KIN-83)) |
-| Done | [KIN-77](https://informedcrew.atlassian.net/browse/KIN-77) | Web `firebase_options` + Chrome boot |
-| **1** | [KIN-78](https://informedcrew.atlassian.net/browse/KIN-78) / [KIN-81](https://informedcrew.atlassian.net/browse/KIN-81) | Plugin web guards + brand web shell |
-| **2** | [KIN-13](https://informedcrew.atlassian.net/browse/KIN-13) / [KIN-14](https://informedcrew.atlassian.net/browse/KIN-14) | StreakProvider + XPProvider (close the vertical slice) |
+| **1** | [KIN-13](https://informedcrew.atlassian.net/browse/KIN-13) / [KIN-14](https://informedcrew.atlassian.net/browse/KIN-14) | StreakProvider + XPProvider (close the vertical slice) |
+| — | [KIN-79](https://informedcrew.atlassian.net/browse/KIN-79) / [KIN-80](https://informedcrew.atlassian.net/browse/KIN-80) | Responsive shell + router gate / browser URL (next web-first UI) |
 | — | [KIN-72](https://informedcrew.atlassian.net/browse/KIN-72) | Chore: pin `conventional-changelog-conventionalcommits` to ^9.3.1 (release notes) |
 | — | [KIN-73](https://informedcrew.atlassian.net/browse/KIN-73) | Deferred: enforce CI on main (GitHub Pro); trigger → before first **public web deploy** |
 
-**Next:** KIN-78/81 (plugin web guards, web shell branding) → KIN-13/14 (StreakProvider + XPProvider).
+**Next:** KIN-13/14 (StreakProvider + XPProvider) → KIN-79/80 (responsive shell + router).
 
 Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/browse/KIN-7)–[KIN-9](https://informedcrew.atlassian.net/browse/KIN-9), [KIN-12](https://informedcrew.atlassian.net/browse/KIN-12)) as current work — they are **native-later** ([KIN-89](https://informedcrew.atlassian.net/browse/KIN-89)).
 
@@ -43,8 +30,8 @@ Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/brows
 | 1b | [KIN-90](https://informedcrew.atlassian.net/browse/KIN-90) | Claude Code PR review (CLAUDE.md + claude-review.yml) — **Done** | SDD |
 | 2 | [KIN-77](https://informedcrew.atlassian.net/browse/KIN-77) | Firebase web app + web `firebase_options` — **Done** | SDD |
 | 3 | [KIN-82](https://informedcrew.atlassian.net/browse/KIN-82) | CI `flutter build web --release` — **Done** | TDD |
-| 4 | [KIN-78](https://informedcrew.atlassian.net/browse/KIN-78) | Audit native-only plugins for web | SDD |
-| 5 | [KIN-81](https://informedcrew.atlassian.net/browse/KIN-81) | Brand web shell (index/manifest/icons) | SDD |
+| 4 | [KIN-78](https://informedcrew.atlassian.net/browse/KIN-78) | Audit native-only plugins for web — **Done on merge** | SDD |
+| 5 | [KIN-81](https://informedcrew.atlassian.net/browse/KIN-81) | Brand web shell (index/manifest/icons) — **Done on merge** | SDD |
 | 6 | [KIN-79](https://informedcrew.atlassian.net/browse/KIN-79) | Responsive app shell + breakpoints | SDD |
 | 7 | [KIN-80](https://informedcrew.atlassian.net/browse/KIN-80) | Router: onboarding gate + browser URL/back (replaces Router gap) | SDD |
 | 8 | [KIN-88](https://informedcrew.atlassian.net/browse/KIN-88) | Ship-loop skill: multi-ticket PRs, DECISIONS/VISION, Atlassian MCP name — **Done** | TDD |
@@ -59,6 +46,8 @@ Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/brows
 | 17 | [KIN-92](https://informedcrew.atlassian.net/browse/KIN-92) | Web accessibility + semantics/meta tags pass | SDD |
 | 18 | [KIN-95](https://informedcrew.atlassian.net/browse/KIN-95) | Repo test: relative Markdown links resolve | TDD |
 | — | [KIN-93](https://informedcrew.atlassian.net/browse/KIN-93) | Web analytics events (GA4) for KIN-6 — under KIN-6, after KIN-77 | SDD |
+
+Done foundation rows (KIN-19/17/23/16, KIN-70/71, KIN-56/57, KIN-76/77/82/88/90) live in git history and Jira; the KIN-75 table above is the web-first checklist.
 
 ### After the slice / web shell
 
@@ -89,7 +78,7 @@ Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/brows
 
 - Ship a **vertical slice** (Mark + a few Big Story units) before waiting on GenAI pipeline / theological review for all 50 stories ([KIN-21](https://informedcrew.atlassian.net/browse/KIN-21), [KIN-22](https://informedcrew.atlassian.net/browse/KIN-22)).
 - WEB text stays **bundled local JSON** — never fetch from network in MVP (web may split/lazy-load/cache the asset — [KIN-84](https://informedcrew.atlassian.net/browse/KIN-84)).
-- RevenueCat stays inactive (not in epic scope for MVP).
+- RevenueCat stays inactive (not in epic scope for MVP); `purchases_flutter` removed from pubspec ([KIN-78](https://informedcrew.atlassian.net/browse/KIN-78)).
 
 ## Agent rules of thumb
 

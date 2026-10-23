@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <!--
     If you are serving your web app in a path other than the root, change the
@@ -18,21 +18,73 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Kindling — a gamified Bible reading app for curious, unchurched Gen Z.">
+  <meta name="theme-color" content="#C17D3C">
 
-  <!-- iOS meta tags & icons -->
+  <!-- iOS / Safari home screen -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="kindling">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Kindling">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>kindling</title>
+  <title>Kindling</title>
   <link rel="manifest" href="manifest.json">
+
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: #F7F6F2;
+    }
+    #kindling-boot {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.25rem;
+      background: radial-gradient(ellipse at 50% 35%, #F0EDE6 0%, #F7F6F2 55%, #EDE9E0 100%);
+      color: #1A1714;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      transition: opacity 280ms ease, visibility 280ms ease;
+    }
+    #kindling-boot.kindling-boot--done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #kindling-boot img {
+      width: 96px;
+      height: 96px;
+      border-radius: 20px;
+    }
+    #kindling-boot .brand {
+      font-size: 1.75rem;
+      font-weight: 650;
+      letter-spacing: 0.02em;
+      color: #C17D3C;
+    }
+    #kindling-boot .hint {
+      font-size: 0.95rem;
+      color: #6B6560;
+    }
+  </style>
 </head>
 <body>
+  <div id="kindling-boot" role="status" aria-live="polite" aria-label="Loading Kindling">
+    <img src="icons/Icon-192.png" alt="" width="96" height="96">
+    <div class="brand">Kindling</div>
+    <div class="hint">Lighting the page…</div>
+  </div>
+
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader
@@ -41,6 +93,47 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
-  <script src="flutter_bootstrap.js" async></script>
+  <script>
+    {{flutter_js}}
+    {{flutter_build_config}}
+
+    const boot = document.getElementById('kindling-boot');
+    const hint = boot && boot.querySelector('.hint');
+
+    function dismissBoot() {
+      if (!boot || boot.classList.contains('kindling-boot--done')) return;
+      boot.classList.add('kindling-boot--done');
+      setTimeout(function() { boot.remove(); }, 320);
+    }
+
+    function failBoot(message) {
+      if (!boot) return;
+      if (hint) hint.textContent = message || 'Something went wrong loading Kindling.';
+      boot.setAttribute('aria-label', 'Kindling failed to load');
+      // Drop the overlay so Flutter/browser error UI is visible underneath.
+      setTimeout(dismissBoot, 2400);
+    }
+
+    // Safety net: never leave the overlay covering a failed boot forever.
+    const bootTimeout = setTimeout(function() {
+      failBoot('Taking longer than expected…');
+    }, 45000);
+
+    _flutter.loader.load({
+      onEntrypointLoaded: async function(engineInitializer) {
+        try {
+          const appRunner = await engineInitializer.initializeEngine();
+          await appRunner.runApp();
+          clearTimeout(bootTimeout);
+          // First Flutter frame is about to paint — fade the HTML loader.
+          requestAnimationFrame(dismissBoot);
+        } catch (err) {
+          clearTimeout(bootTimeout);
+          console.error('Kindling web boot failed', err);
+          failBoot('Could not start Kindling.');
+        }
+      }
+    });
+  </script>
 </body>
 </html>
