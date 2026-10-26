@@ -32,7 +32,7 @@ Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/brows
 | 3 | [KIN-82](https://informedcrew.atlassian.net/browse/KIN-82) | CI `flutter build web --release` — **Done** | TDD |
 | 4 | [KIN-78](https://informedcrew.atlassian.net/browse/KIN-78) | Audit native-only plugins for web — **Done** | SDD |
 | 5 | [KIN-81](https://informedcrew.atlassian.net/browse/KIN-81) | Brand web shell (index/manifest/icons) — **Done** | SDD |
-| 5b | [KIN-48](https://informedcrew.atlassian.net/browse/KIN-48) | Final app icon + web icon set (epic KIN-9; web-only, native → KIN-49) — **In Progress** | SDD |
+| 5b | [KIN-48](https://informedcrew.atlassian.net/browse/KIN-48) | Final app icon + web icon set (epic KIN-9; web-only, native → KIN-49) — **Done** | SDD |
 | 6 | [KIN-79](https://informedcrew.atlassian.net/browse/KIN-79) | Responsive app shell + breakpoints | SDD |
 | 7 | [KIN-80](https://informedcrew.atlassian.net/browse/KIN-80) | Router: onboarding gate + browser URL/back (replaces Router gap) | SDD |
 | 8 | [KIN-88](https://informedcrew.atlassian.net/browse/KIN-88) | Ship-loop skill: multi-ticket PRs, DECISIONS/VISION, Atlassian MCP name — **Done** | TDD |
