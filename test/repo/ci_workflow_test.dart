@@ -34,5 +34,28 @@ void main() {
       expect(text, isNot(contains('firebase deploy')));
       expect(text, isNot(contains('upload-artifact')));
     });
+
+    test('checks brand icons with npm ci && npm run check before web build', () {
+      final text = lines.join('\n');
+      final job = lines.indexWhere(
+        (line) => line.trim() == 'name: KIN analyze & test (Flutter)',
+      );
+      final brandCheckName = lines.indexWhere(
+        (line) => line.trim() == '- name: Check brand icons',
+      );
+      final brandWorkingDir = lines.indexWhere(
+        (line) => line.trim() == 'working-directory: tool/brand_icons',
+      );
+      final brandRun = indexOfRun('npm ci && npm run check');
+      final webBuild = indexOfRun('flutter build web --release');
+
+      expect(job, isNot(-1));
+      expect(brandCheckName, greaterThan(job));
+      expect(brandWorkingDir, greaterThan(brandCheckName));
+      expect(brandRun, greaterThan(brandWorkingDir));
+      expect(webBuild, greaterThan(brandRun));
+      expect(text, contains("cache-dependency-path: tool/brand_icons/package-lock.json"));
+      expect(text, contains("cache: npm"));
+    });
   });
 }

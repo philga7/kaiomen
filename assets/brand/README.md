@@ -32,7 +32,11 @@ Palette:
 cd tool/brand_icons && npm ci && npm run generate
 ```
 
-Run `npm run check` to confirm the committed PNGs match the SVG.
+Run `npm run check` to confirm the committed PNGs match the SVG. CI runs the same command (`npm ci && npm run check` in `tool/brand_icons` with npm cache) and fails when icons are missing or stale.
+
+### Check tolerance (KIN-96)
+
+`--check` compares **per-pixel RGB** values, not PNG byte identity. Each RGB channel may differ by at most **±2** from the regenerated pixels (`PIXEL_TOLERANCE = 2` in `tool/brand_icons/generate.mjs`). Alpha must still match exactly (opaque). This absorbs small macOS vs Linux resvg drift while still catching a hand-edited or outdated icon.
 
 The rasterizer is pinned: `@resvg/resvg-js` 2.6.2 and `pngjs` 7.0.0, exact versions in `package.json` and the lockfile.
 

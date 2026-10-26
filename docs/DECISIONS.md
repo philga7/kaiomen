@@ -4,6 +4,33 @@ Short record of product/engineering choices that agents and humans should not re
 
 ---
 
+## 2026-10-25 — Streak/XP providers: Hive-first stats, Grace Reset, icon check tolerance
+
+**Status:** Accepted  
+**Jira:** [KIN-13](https://informedcrew.atlassian.net/browse/KIN-13), [KIN-14](https://informedcrew.atlassian.net/browse/KIN-14), [KIN-96](https://informedcrew.atlassian.net/browse/KIN-96) (relates [KIN-97](https://informedcrew.atlassian.net/browse/KIN-97)); Phil decisions Oct 25, 2026 — do not re-grill.
+
+### Context
+
+Closing the vertical-slice gamification providers after DateUtils / XPCalculator / UserStats / LocalStoreService landed. Firestore sync ([KIN-18](https://informedcrew.atlassian.net/browse/KIN-18)) and security rules ([KIN-58](https://informedcrew.atlassian.net/browse/KIN-58)) are not ready. Brand icon CI ([KIN-96](https://informedcrew.atlassian.net/browse/KIN-96)) needed a compare policy that survives macOS vs Linux resvg drift.
+
+### Decision
+
+1. **Firestore:** device-only (Hive) for now, with a no-op sync seam for KIN-18. No Firestore writes before KIN-58.
+2. **Shared stats:** a single owner — `StatsNotifier` — is the only writer of streak and XP fields. Streak and XP providers write through it.
+3. **Grace Reset:** user-invoked only when `DateUtils.isGraceResetEligible`; never automatic. Invoking preserves the streak without adding a day and increments `grace_resets_used`.
+4. **Sabbath:** reading on the Sabbath increments the streak like any other day. A missed Sabbath only preserves it.
+5. **Day boundary:** device-local midnight via `DateUtils.calendarDay`. Tests cover DST spring/fall transitions.
+6. **Milestones:** the streak provider exposes the reached milestone (7 / 30 / 100 / 365). No celebration animation here ([KIN-4](https://informedcrew.atlassian.net/browse/KIN-4)).
+7. **KIN-96 icon check:** per-pixel RGB compare with tolerance **±2 per channel** (`PIXEL_TOLERANCE = 2` in `tool/brand_icons/generate.mjs`), not PNG byte identity. Threshold also documented in `assets/brand/README.md`.
+
+### Consequences
+
+- `StreakProvider` is an `AsyncNotifier`; `XPProvider` is a thin `Notifier` over `XPCalculator`.
+- CI runs `npm ci && npm run check` in `tool/brand_icons` (npm-cached) and fails on stale or mismatched icons.
+- Real Firestore sync remains KIN-18 after KIN-58.
+
+---
+
 ## 2026-10-25 — Final Kindling app icon; interim mark retired
 
 **Status:** Accepted  
