@@ -1,5 +1,45 @@
-# Brand assets (interim)
+# Brand assets
 
-`kindling-mark-interim.svg` / `kindling-mark-interim-1024.png` are **interim** web marks for KIN-81.
+## Source
 
-Final 1024×1024 app icon is tracked in KIN-48. Replace these when that lands; regenerate `web/favicon.png` and `web/icons/*` from the final source.
+`kindling-icon.svg` is the final Kindling app icon, approved Oct 25, 2026. It is the only source for every icon raster.
+
+Palette:
+
+- `#C17D3C` amber background
+- `#F7F6F2` cream outer flame
+- `#D4956A` inner flame
+- `#1A1714` crossed sticks
+
+## Outputs
+
+`tool/brand_icons/generate.mjs` renders each file directly at its size as an opaque RGB PNG.
+
+| File | Size | Purpose |
+|------|------|---------|
+| `web/favicon.png` | 48×48 | Browser favicon |
+| `web/icons/apple-touch-icon.png` | 180×180 | iOS home screen |
+| `web/icons/Icon-192.png` | 192×192 | Manifest `any`; HTML boot-screen image |
+| `web/icons/Icon-512.png` | 512×512 | Manifest `any` |
+| `web/icons/Icon-maskable-192.png` | 192×192 | Manifest `maskable` (mark inset 10% per side on full-bleed `#C17D3C`) |
+| `web/icons/Icon-maskable-512.png` | 512×512 | Manifest `maskable` (mark inset 10% per side on full-bleed `#C17D3C`) |
+| `assets/brand/kindling-icon-1024.png` | 1024×1024 | Opaque master for native icon sets |
+| `assets/brand/kindling-icon-60-preview.png` | 60×60 | Small-size legibility preview |
+
+## Regenerate
+
+```bash
+cd tool/brand_icons && npm ci && npm run generate
+```
+
+Run `npm run check` to confirm the committed PNGs match the SVG.
+
+The rasterizer is pinned: `@resvg/resvg-js` 2.6.2 and `pngjs` 7.0.0, exact versions in `package.json` and the lockfile.
+
+## Rule
+
+Edit the SVG, re-run the generator, and commit the SVG and PNGs together. Never hand-export icons.
+
+## Native
+
+Native iOS/Android icon sets are [KIN-49](https://informedcrew.atlassian.net/browse/KIN-49). Start from `kindling-icon-1024.png`.

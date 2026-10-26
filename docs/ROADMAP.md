@@ -32,6 +32,7 @@ Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/brows
 | 3 | [KIN-82](https://informedcrew.atlassian.net/browse/KIN-82) | CI `flutter build web --release` — **Done** | TDD |
 | 4 | [KIN-78](https://informedcrew.atlassian.net/browse/KIN-78) | Audit native-only plugins for web — **Done** | SDD |
 | 5 | [KIN-81](https://informedcrew.atlassian.net/browse/KIN-81) | Brand web shell (index/manifest/icons) — **Done** | SDD |
+| 5b | [KIN-48](https://informedcrew.atlassian.net/browse/KIN-48) | Final app icon + web icon set (epic KIN-9; web-only, native → KIN-49) — **In Progress** | SDD |
 | 6 | [KIN-79](https://informedcrew.atlassian.net/browse/KIN-79) | Responsive app shell + breakpoints | SDD |
 | 7 | [KIN-80](https://informedcrew.atlassian.net/browse/KIN-80) | Router: onboarding gate + browser URL/back (replaces Router gap) | SDD |
 | 8 | [KIN-88](https://informedcrew.atlassian.net/browse/KIN-88) | Ship-loop skill: multi-ticket PRs, DECISIONS/VISION, Atlassian MCP name — **Done** | TDD |
@@ -45,6 +46,8 @@ Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/brows
 | 16 | [KIN-91](https://informedcrew.atlassian.net/browse/KIN-91) | Web performance budget: renderer, bundle size, offline app shell | SDD |
 | 17 | [KIN-92](https://informedcrew.atlassian.net/browse/KIN-92) | Web accessibility + semantics/meta tags pass | SDD |
 | 18 | [KIN-95](https://informedcrew.atlassian.net/browse/KIN-95) | Repo test: relative Markdown links resolve | TDD |
+| 19 | [KIN-96](https://informedcrew.atlassian.net/browse/KIN-96) | CI: fail when committed brand icons are stale vs `tool/brand_icons` (from KIN-48) | TDD |
+| 20 | [KIN-97](https://informedcrew.atlassian.net/browse/KIN-97) | Test: fix stale "newest entry" title in `claude_review_workflow_test` (from KIN-48) | TDD |
 | — | [KIN-93](https://informedcrew.atlassian.net/browse/KIN-93) | Web analytics events (GA4) for KIN-6 — under KIN-6, after KIN-77 | SDD |
 
 Done foundation rows (KIN-19/17/23/16, KIN-70/71, KIN-56/57, KIN-76/77/82/88/90) live in git history and Jira; the KIN-75 table above is the web-first checklist.
@@ -71,7 +74,7 @@ Done foundation rows (KIN-19/17/23/16, KIN-70/71, KIN-56/57, KIN-76/77/82/88/90)
 | Next | 2 — Functional MVP | Authentication | [KIN-3](https://informedcrew.atlassian.net/browse/KIN-3) | Firebase console done (KIN-56/57); web popup/redirect |
 | Later | 3 | Gamification Logic | [KIN-4](https://informedcrew.atlassian.net/browse/KIN-4) | UI/celebration on top of KIN-13/14 |
 | Later | 3 | Notifications | [KIN-5](https://informedcrew.atlassian.net/browse/KIN-5) | Pending web decision KIN-86; Sabbath suppression remains |
-| Later | 4 — Polish | Analytics / Lottie / Dark / Icon | [KIN-6](https://informedcrew.atlassian.net/browse/KIN-6)–[KIN-9](https://informedcrew.atlassian.net/browse/KIN-9) | Overlap as features land; icon/splash partly via KIN-81 on web |
+| Later | 4 — Polish | Analytics / Lottie / Dark / Icon | [KIN-6](https://informedcrew.atlassian.net/browse/KIN-6)–[KIN-9](https://informedcrew.atlassian.net/browse/KIN-9) | Overlap as features land; web icon final via KIN-48; native icon/splash KIN-49/50 |
 | **Native-later** | 5 — Ship | Pre-Submission & QA | [KIN-12](https://informedcrew.atlassian.net/browse/KIN-12) | Store/TestFlight path; re-baseline KIN-89 (KIN-59/62/64/65/66, KIN-49/50) |
 
 ### Content strategy (locked)

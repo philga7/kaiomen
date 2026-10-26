@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Kindling interim mark">
-  <rect width="1024" height="1024" fill="#F7F6F2"/>
-  <path fill="#C17D3C" d="M512 140 C380 320 280 420 280 580 C280 720 380 820 512 820 C644 820 744 720 744 580 C744 420 644 320 512 140 Z"/>
-  <path fill="#D4956A" d="M512 320 C440 420 390 480 390 560 C390 640 440 700 512 700 C584 700 634 640 634 560 C634 480 584 420 512 320 Z"/>
-  <rect x="360" y="800" width="304" height="36" rx="18" fill="#1A1714"/>
-</svg>

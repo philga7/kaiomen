@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
@@ -33,11 +34,16 @@ void main() {
       );
     });
 
-    test('interim brand source and web icons exist', () {
-      expect(File('assets/brand/kindling-mark-interim.svg').existsSync(), isTrue);
+    test('final brand source exists and interim mark is retired', () {
+      expect(File('assets/brand/kindling-icon.svg').existsSync(), isTrue);
+      expect(File('assets/brand/kindling-icon-1024.png').existsSync(), isTrue);
+      expect(
+        File('assets/brand/kindling-mark-interim.svg').existsSync(),
+        isFalse,
+      );
       expect(
         File('assets/brand/kindling-mark-interim-1024.png').existsSync(),
-        isTrue,
+        isFalse,
       );
       for (final path in [
         'web/favicon.png',
@@ -65,4 +71,90 @@ void main() {
       );
     });
   });
+
+  group('KIN-48 icons', () {
+    test('every manifest icon matches its declared size, type and purpose', () {
+      final manifest = jsonDecode(File('web/manifest.json').readAsStringSync())
+          as Map<String, dynamic>;
+      final icons = (manifest['icons'] as List<dynamic>)
+          .cast<Map<String, dynamic>>();
+      expect(icons.length, 4);
+      for (final icon in icons) {
+        final src = icon['src'] as String;
+        final file = File('web/$src');
+        expect(file.existsSync(), isTrue, reason: src);
+        final header = _readPngHeader(file);
+        expect(
+          '${header.width}x${header.height}',
+          icon['sizes'],
+          reason: src,
+        );
+        expect(icon['type'], 'image/png', reason: src);
+        expect(icon['purpose'], anyOf('any', 'maskable'), reason: src);
+      }
+      final maskableSizes = icons
+          .where((i) => i['purpose'] == 'maskable')
+          .map((i) => i['sizes'])
+          .toSet();
+      expect(maskableSizes, containsAll(<String>['192x192', '512x512']));
+    });
+
+    test('generated PNGs are opaque RGB at their expected sizes', () {
+      const expected = {
+        'web/favicon.png': 48,
+        'web/icons/apple-touch-icon.png': 180,
+        'web/icons/Icon-192.png': 192,
+        'web/icons/Icon-512.png': 512,
+        'web/icons/Icon-maskable-192.png': 192,
+        'web/icons/Icon-maskable-512.png': 512,
+        'assets/brand/kindling-icon-1024.png': 1024,
+        'assets/brand/kindling-icon-60-preview.png': 60,
+      };
+      expected.forEach((path, size) {
+        final header = _readPngHeader(File(path));
+        expect(header.colorType, 2, reason: '$path must be RGB, no alpha');
+        expect(header.width, size, reason: path);
+        expect(header.height, size, reason: path);
+      });
+    });
+
+    test('index.html declares icon sizes and references existing files', () {
+      final html = File('web/index.html').readAsStringSync();
+      expect(
+        html,
+        contains(
+          '<link rel="apple-touch-icon" sizes="180x180" '
+          'href="icons/apple-touch-icon.png">',
+        ),
+      );
+      expect(
+        html,
+        contains(
+          '<link rel="icon" type="image/png" sizes="48x48" '
+          'href="favicon.png"/>',
+        ),
+      );
+      final refs = RegExp(r'(?:href|src)="([^"]+\.png)"')
+          .allMatches(html)
+          .map((m) => m.group(1)!)
+          .toList();
+      expect(refs, isNotEmpty);
+      for (final ref in refs) {
+        expect(File('web/$ref').existsSync(), isTrue, reason: ref);
+      }
+    });
+  });
+}
+
+({int width, int height, int colorType}) _readPngHeader(File file) {
+  final bytes = file.readAsBytesSync();
+  const signature = [137, 80, 78, 71, 13, 10, 26, 10];
+  expect(bytes.length, greaterThan(25), reason: file.path);
+  expect(bytes.sublist(0, 8), signature, reason: '${file.path} is not a PNG');
+  final data = ByteData.sublistView(bytes);
+  return (
+    width: data.getUint32(16),
+    height: data.getUint32(20),
+    colorType: bytes[25],
+  );
 }
