@@ -9,16 +9,15 @@ Full path-forward plan (pre–web-first detail): [docs/plans/kin_post-ui_path.pl
 
 ## Current next
 
-UI epic is Done. Vertical-slice foundation (KIN-19/17/23/16) is Done. **Platform decision:** web-first on Flutter web ([KIN-75](https://informedcrew.atlassian.net/browse/KIN-75); [DECISIONS.md](DECISIONS.md)). Web enablement through KIN-78/81 is Done.
+UI epic is Done. Vertical-slice foundation (KIN-19/17/23/16) is Done. Streak/XP providers (KIN-13/14) and brand-icon CI/test follow-ups (KIN-96/97) are Done. **Platform decision:** web-first on Flutter web ([KIN-75](https://informedcrew.atlassian.net/browse/KIN-75); [DECISIONS.md](DECISIONS.md)). Web enablement through KIN-78/81 is Done.
 
 | Order | Key | Summary |
 |-------|-----|---------|
-| **1** | [KIN-13](https://informedcrew.atlassian.net/browse/KIN-13) / [KIN-14](https://informedcrew.atlassian.net/browse/KIN-14) | StreakProvider + XPProvider (close the vertical slice) |
-| — | [KIN-79](https://informedcrew.atlassian.net/browse/KIN-79) / [KIN-80](https://informedcrew.atlassian.net/browse/KIN-80) | Responsive shell + router gate / browser URL (next web-first UI) |
+| **1** | [KIN-79](https://informedcrew.atlassian.net/browse/KIN-79) / [KIN-80](https://informedcrew.atlassian.net/browse/KIN-80) | Responsive shell + router gate / browser URL (next web-first UI) |
 | — | [KIN-72](https://informedcrew.atlassian.net/browse/KIN-72) | Chore: pin `conventional-changelog-conventionalcommits` to ^9.3.1 (release notes) |
 | — | [KIN-73](https://informedcrew.atlassian.net/browse/KIN-73) | Deferred: enforce CI on main (GitHub Pro); trigger → before first **public web deploy** |
 
-**Next:** KIN-13/14 (StreakProvider + XPProvider) → KIN-79/80 (responsive shell + router).
+**Next:** KIN-79/80 (responsive shell + router).
 
 Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/browse/KIN-7)–[KIN-9](https://informedcrew.atlassian.net/browse/KIN-9), [KIN-12](https://informedcrew.atlassian.net/browse/KIN-12)) as current work — they are **native-later** ([KIN-89](https://informedcrew.atlassian.net/browse/KIN-89)).
 
@@ -36,21 +35,21 @@ Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/brows
 | 6 | [KIN-79](https://informedcrew.atlassian.net/browse/KIN-79) | Responsive app shell + breakpoints | SDD |
 | 7 | [KIN-80](https://informedcrew.atlassian.net/browse/KIN-80) | Router: onboarding gate + browser URL/back (replaces Router gap) | SDD |
 | 8 | [KIN-88](https://informedcrew.atlassian.net/browse/KIN-88) | Ship-loop skill: multi-ticket PRs, DECISIONS/VISION, Atlassian MCP name — **Done** | TDD |
-| 9 | [KIN-89](https://informedcrew.atlassian.net/browse/KIN-89) | Re-baseline store-shaped tickets native-later | SDD |
+| 9 | [KIN-89](https://informedcrew.atlassian.net/browse/KIN-89) | Re-baseline store-shaped tickets native-later — **Needs Phil** | SDD |
 | 10 | [KIN-85](https://informedcrew.atlassian.net/browse/KIN-85) | Browser storage durability (persist + guest nudge) | SDD |
 | 11 | [KIN-84](https://informedcrew.atlassian.net/browse/KIN-84) | Faster Bible loading on web (split/lazy-load + cache) | SDD |
-| 12 | [KIN-86](https://informedcrew.atlassian.net/browse/KIN-86) | Decision: notifications on web (Web Push vs defer) | TDD |
+| 12 | [KIN-86](https://informedcrew.atlassian.net/browse/KIN-86) | Decision: notifications on web (Web Push vs defer) — **Needs Phil** | TDD |
 | 13 | [KIN-87](https://informedcrew.atlassian.net/browse/KIN-87) | Browser smoke tests (agent-browser or integration) | SDD |
-| 14 | [KIN-83](https://informedcrew.atlassian.net/browse/KIN-83) | Deploy Flutter web to Vercel + PR previews — **In Progress** (decision recorded); production **blocked by KIN-58** | SDD |
-| 15 | [KIN-94](https://informedcrew.atlassian.net/browse/KIN-94) | Decision: production web URL / custom domain on Vercel (before the KIN-83 production deploy) | TDD |
-| 16 | [KIN-91](https://informedcrew.atlassian.net/browse/KIN-91) | Web performance budget: renderer, bundle size, offline app shell | SDD |
+| 14 | [KIN-83](https://informedcrew.atlassian.net/browse/KIN-83) | Deploy Flutter web to Vercel + PR previews — **Needs Phil**; production **blocked by KIN-58** | SDD |
+| 15 | [KIN-94](https://informedcrew.atlassian.net/browse/KIN-94) | Decision: production web URL / custom domain on Vercel (before the KIN-83 production deploy) — **Needs Phil** | TDD |
+| 16 | [KIN-91](https://informedcrew.atlassian.net/browse/KIN-91) | Web performance budget: renderer, bundle size, offline app shell — **Needs Phil** | SDD |
 | 17 | [KIN-92](https://informedcrew.atlassian.net/browse/KIN-92) | Web accessibility + semantics/meta tags pass | SDD |
 | 18 | [KIN-95](https://informedcrew.atlassian.net/browse/KIN-95) | Repo test: relative Markdown links resolve | TDD |
-| 19 | [KIN-96](https://informedcrew.atlassian.net/browse/KIN-96) | CI: fail when committed brand icons are stale vs `tool/brand_icons` (from KIN-48) | TDD |
-| 20 | [KIN-97](https://informedcrew.atlassian.net/browse/KIN-97) | Test: fix stale "newest entry" title in `claude_review_workflow_test` (from KIN-48) | TDD |
+| 19 | [KIN-96](https://informedcrew.atlassian.net/browse/KIN-96) | CI: fail when committed brand icons are stale vs `tool/brand_icons` (from KIN-48) — **Done** | TDD |
+| 20 | [KIN-97](https://informedcrew.atlassian.net/browse/KIN-97) | Test: fix stale "newest entry" title in `claude_review_workflow_test` (from KIN-48) — **Done** | TDD |
 | — | [KIN-93](https://informedcrew.atlassian.net/browse/KIN-93) | Web analytics events (GA4) for KIN-6 — under KIN-6, after KIN-77 | SDD |
 
-Done foundation rows (KIN-19/17/23/16, KIN-70/71, KIN-56/57, KIN-76/77/82/88/90) live in git history and Jira; the KIN-75 table above is the web-first checklist.
+Done foundation rows (KIN-19/17/23/16, KIN-70/71, KIN-56/57, KIN-76/77/82/88/90, KIN-13/14) live in git history and Jira; the KIN-75 table above is the web-first checklist.
 
 ### After the slice / web shell
 
@@ -68,11 +67,11 @@ Done foundation rows (KIN-19/17/23/16, KIN-70/71, KIN-56/57, KIN-76/77/82/88/90)
 |--------|-------|------|-----|--------|
 | Done | UI | Remaining Screens | [KIN-10](https://informedcrew.atlassian.net/browse/KIN-10) | Screen shells + nav; children KIN-51–55 Done |
 | **Active** | Platform | Web-first responsive app | [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75) | Flutter web enablement; see table above |
-| **Active** | 1 — Foundation | Firebase & Security | [KIN-11](https://informedcrew.atlassian.net/browse/KIN-11) | Console + auth providers Done (KIN-56/57); rules (KIN-58) next |
-| **Active** | 1 — Foundation | Data Layer | [KIN-1](https://informedcrew.atlassian.net/browse/KIN-1) | Hive (KIN-17 Done) → providers (KIN-16 Done) → Firestore sync |
+| To Do | 1 — Foundation | Firebase & Security | [KIN-11](https://informedcrew.atlassian.net/browse/KIN-11) | Console + auth providers Done (KIN-56/57); rules (KIN-58) next |
+| **Active** | 1 — Foundation | Data Layer | [KIN-1](https://informedcrew.atlassian.net/browse/KIN-1) | Hive (KIN-17 Done) → providers (KIN-16 Done) → streak/XP (KIN-13/14 Done) → Firestore sync |
 | **Active** | 1 — Foundation | Content Pipeline | [KIN-2](https://informedcrew.atlassian.net/browse/KIN-2) | WEB Bible first; full Big Story is long pole; web load perf KIN-84 |
 | Next | 2 — Functional MVP | Authentication | [KIN-3](https://informedcrew.atlassian.net/browse/KIN-3) | Firebase console done (KIN-56/57); web popup/redirect |
-| Later | 3 | Gamification Logic | [KIN-4](https://informedcrew.atlassian.net/browse/KIN-4) | UI/celebration on top of KIN-13/14 |
+| Later | 3 | Gamification Logic | [KIN-4](https://informedcrew.atlassian.net/browse/KIN-4) | UI/celebration on top of KIN-13/14; Grace Reset offer before `recordReading` → [KIN-98](https://informedcrew.atlassian.net/browse/KIN-98) |
 | Later | 3 | Notifications | [KIN-5](https://informedcrew.atlassian.net/browse/KIN-5) | Pending web decision KIN-86; Sabbath suppression remains |
 | Later | 4 — Polish | Analytics / Lottie / Dark / Icon | [KIN-6](https://informedcrew.atlassian.net/browse/KIN-6)–[KIN-9](https://informedcrew.atlassian.net/browse/KIN-9) | Overlap as features land; web icon final via KIN-48; native icon/splash KIN-49/50 |
 | **Native-later** | 5 — Ship | Pre-Submission & QA | [KIN-12](https://informedcrew.atlassian.net/browse/KIN-12) | Store/TestFlight path; re-baseline KIN-89 (KIN-59/62/64/65/66, KIN-49/50) |

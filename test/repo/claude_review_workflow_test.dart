@@ -151,16 +151,13 @@ void main() {
   });
 
   group('DECISIONS.md', () {
-    test('records the Claude review decision as the newest entry', () {
+    test('records the Claude review decision entry', () {
       final text = File('docs/DECISIONS.md').readAsStringSync();
       final review = text.indexOf(
         '## 2026-10-22 — Claude Code reviews pull requests before Phil ships',
       );
-      final previous = text.indexOf('## 2026-10-20');
 
       expect(review, isNot(-1));
-      expect(previous, isNot(-1));
-      expect(review, lessThan(previous));
       for (final needle in [
         'claude-sonnet-5-5',
         'CLAUDE_CODE_OAUTH_TOKEN',

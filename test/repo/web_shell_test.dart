@@ -57,10 +57,10 @@ void main() {
       }
     });
 
-    test('ROADMAP advances Current next past KIN-78/81', () {
+    test('ROADMAP advances Current next past KIN-13/14 to KIN-79/80', () {
       final roadmap = File('docs/ROADMAP.md').readAsStringSync();
-      expect(roadmap, contains('**Next:** KIN-13/14'));
-      expect(roadmap, contains('| **1** | [KIN-13]'));
+      expect(roadmap, contains('**Next:** KIN-79/80'));
+      expect(roadmap, contains('| **1** | [KIN-79]'));
       expect(
         roadmap,
         contains('Audit native-only plugins for web — **Done**'),
