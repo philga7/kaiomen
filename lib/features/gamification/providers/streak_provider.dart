@@ -1,0 +1,270 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/models/sabbath_day.dart';
+import '../../../core/services/local_store_service.dart';
+import '../../../core/utils/date_utils.dart';
+import '../models/user_stats.dart';
+import 'stats_provider.dart';
+
+/// Streak milestones that the provider may expose when newly reached.
+const streakMilestones = <int>[7, 30, 100, 365];
+
+/// Injectable clock for streak day-boundary logic (override in tests).
+final streakClockProvider = Provider<DateTime Function()>(
+  (ref) => DateTime.now,
+);
+
+/// Snapshot of streak-related stats for the UI.
+class StreakSnapshot {
+  const StreakSnapshot({
+    required this.streakCount,
+    required this.longestStreak,
+    required this.lastReadDate,
+    required this.graceResetsUsed,
+    required this.graceResetAvailable,
+    this.reachedMilestone,
+  });
+
+  final int streakCount;
+  final int longestStreak;
+  final String? lastReadDate;
+  final int graceResetsUsed;
+
+  /// True when exactly one non-Sabbath day was missed and Grace Reset may run.
+  final bool graceResetAvailable;
+
+  /// Milestone newly crossed on the last `recordReading`, or the highest
+  /// milestone the current streak has reached when rebuilding; null if none.
+  final int? reachedMilestone;
+
+  StreakSnapshot copyWith({
+    int? streakCount,
+    int? longestStreak,
+    String? lastReadDate,
+    int? graceResetsUsed,
+    bool? graceResetAvailable,
+    int? reachedMilestone,
+    bool clearReachedMilestone = false,
+  }) {
+    return StreakSnapshot(
+      streakCount: streakCount ?? this.streakCount,
+      longestStreak: longestStreak ?? this.longestStreak,
+      lastReadDate: lastReadDate ?? this.lastReadDate,
+      graceResetsUsed: graceResetsUsed ?? this.graceResetsUsed,
+      graceResetAvailable: graceResetAvailable ?? this.graceResetAvailable,
+      reachedMilestone: clearReachedMilestone
+          ? null
+          : reachedMilestone ?? this.reachedMilestone,
+    );
+  }
+}
+
+/// AsyncNotifier applying Sabbath Mode and Grace Reset per §5.4–5.5.
+///
+/// Persists only through [statsProvider]. No Firestore calls.
+///
+/// Callers that award a read must offer Grace Reset (when
+/// [StreakSnapshot.graceResetAvailable]) **before** [recordReading]; otherwise
+/// a single missed day silently starts a new streak at 1 (Phil decision 3).
+class StreakNotifier extends AsyncNotifier<StreakSnapshot> {
+  @override
+  Future<StreakSnapshot> build() async {
+    final stats = ref.watch(statsProvider);
+    final now = ref.watch(streakClockProvider)();
+    _scheduleDayRolloverRefresh(now);
+    _clearHeldMilestoneIfStale(stats.streakCount);
+    return _snapshotFromStats(stats, now, reachedMilestone: _heldMilestone);
+  }
+
+  /// Milestone from the most recent [recordReading]; cleared when the streak
+  /// no longer qualifies, on Grace Reset, or when a read does not cross one.
+  int? _heldMilestone;
+
+  SabbathDay? get _sabbathDay =>
+      ref.read(localStoreServiceProvider).readSettings().sabbathDay;
+
+  DateTime Function() get _clock => ref.read(streakClockProvider);
+
+  void _clearHeldMilestoneIfStale(int streakCount) {
+    if (_heldMilestone != null && streakCount < _heldMilestone!) {
+      _heldMilestone = null;
+    }
+  }
+
+  /// Rebuild after local midnight so [graceResetAvailable] cannot go stale
+  /// while the app stays open across a day boundary.
+  void _scheduleDayRolloverRefresh(DateTime now) {
+    final today = DateUtils.calendarDay(now);
+    final nextMidnight = DateTime(today.year, today.month, today.day + 1);
+    var delay = nextMidnight.difference(now);
+    if (delay.isNegative) {
+      delay = Duration.zero;
+    }
+    final timer = Timer(delay, ref.invalidateSelf);
+    ref.onDispose(timer.cancel);
+  }
+
+  StreakSnapshot _snapshotFromStats(
+    UserStats stats,
+    DateTime now, {
+    int? reachedMilestone,
+  }) {
+    final last = _parseIsoDay(stats.lastReadDate);
+    final graceResetAvailable = last != null &&
+        DateUtils.isGraceResetEligible(
+          lastActivityDay: last,
+          asOfDay: now,
+          sabbathDay: _sabbathDay,
+        );
+
+    final milestone = reachedMilestone ??
+        _highestReachedMilestone(stats.streakCount);
+
+    return StreakSnapshot(
+      streakCount: stats.streakCount,
+      longestStreak: stats.longestStreak,
+      lastReadDate: stats.lastReadDate,
+      graceResetsUsed: stats.graceResetsUsed,
+      graceResetAvailable: graceResetAvailable,
+      reachedMilestone: milestone,
+    );
+  }
+
+  /// Records a reading activity for the local calendar day of [now].
+  ///
+  /// If Grace Reset is eligible and has not been invoked, this starts a new
+  /// streak at 1. UI must offer Grace Reset first when [graceResetAvailable].
+  Future<void> recordReading({DateTime? now}) async {
+    final asOf = now ?? _clock();
+    final today = DateUtils.calendarDay(asOf);
+    final todayIso = _isoDay(today);
+    final stats = ref.read(statsProvider);
+
+    if (stats.lastReadDate == todayIso) {
+      state = AsyncData(
+        _snapshotFromStats(stats, asOf, reachedMilestone: _heldMilestone),
+      );
+      return;
+    }
+
+    final sabbathDay = _sabbathDay;
+    final last = _parseIsoDay(stats.lastReadDate);
+
+    var nextStreak = 1;
+    if (last != null) {
+      final reset = DateUtils.shouldResetStreak(
+        lastActivityDay: last,
+        asOfDay: asOf,
+        sabbathDay: sabbathDay,
+      );
+      final graceEligible = DateUtils.isGraceResetEligible(
+        lastActivityDay: last,
+        asOfDay: asOf,
+        sabbathDay: sabbathDay,
+      );
+
+      if (reset || graceEligible) {
+        // Two+ misses, or one miss without invoking Grace Reset → start fresh.
+        nextStreak = 1;
+      } else {
+        nextStreak = stats.streakCount + 1;
+      }
+    }
+
+    final previousStreak = stats.streakCount;
+    final longest = nextStreak > stats.longestStreak
+        ? nextStreak
+        : stats.longestStreak;
+    final crossed = _milestoneCrossed(previousStreak, nextStreak);
+    _heldMilestone = crossed;
+
+    await ref.read(statsProvider.notifier).update(
+          (current) => current.copyWith(
+            streakCount: nextStreak,
+            longestStreak: longest,
+            lastReadDate: todayIso,
+          ),
+        );
+
+    final updated = ref.read(statsProvider);
+    state = AsyncData(
+      _snapshotFromStats(updated, asOf, reachedMilestone: crossed),
+    );
+  }
+
+  /// User-invoked Grace Reset: preserve streak, bridge the missed day, no +1.
+  Future<void> invokeGraceReset({DateTime? now}) async {
+    final asOf = now ?? _clock();
+    final stats = ref.read(statsProvider);
+    final last = _parseIsoDay(stats.lastReadDate);
+
+    if (last == null ||
+        !DateUtils.isGraceResetEligible(
+          lastActivityDay: last,
+          asOfDay: asOf,
+          sabbathDay: _sabbathDay,
+        )) {
+      state = AsyncData(
+        _snapshotFromStats(stats, asOf, reachedMilestone: _heldMilestone),
+      );
+      return;
+    }
+
+    final today = DateUtils.calendarDay(asOf);
+    final bridged = DateTime(today.year, today.month, today.day - 1);
+    final bridgedIso = _isoDay(bridged);
+
+    // Grace Reset is not a milestone event — drop any held crossing.
+    _heldMilestone = null;
+
+    await ref.read(statsProvider.notifier).update(
+          (current) => current.copyWith(
+            lastReadDate: bridgedIso,
+            graceResetsUsed: current.graceResetsUsed + 1,
+          ),
+        );
+
+    final updated = ref.read(statsProvider);
+    state = AsyncData(_snapshotFromStats(updated, asOf));
+  }
+
+  static String _isoDay(DateTime day) {
+    final d = DateUtils.calendarDay(day);
+    final y = d.year.toString().padLeft(4, '0');
+    final m = d.month.toString().padLeft(2, '0');
+    final dayNum = d.day.toString().padLeft(2, '0');
+    return '$y-$m-$dayNum';
+  }
+
+  static DateTime? _parseIsoDay(String? iso) {
+    if (iso == null || iso.isEmpty) return null;
+    final parts = iso.split('-');
+    if (parts.length != 3) return null;
+    final y = int.tryParse(parts[0]);
+    final m = int.tryParse(parts[1]);
+    final d = int.tryParse(parts[2]);
+    if (y == null || m == null || d == null) return null;
+    return DateTime(y, m, d);
+  }
+
+  static int? _highestReachedMilestone(int streakCount) {
+    int? best;
+    for (final m in streakMilestones) {
+      if (streakCount >= m) best = m;
+    }
+    return best;
+  }
+
+  static int? _milestoneCrossed(int previous, int next) {
+    int? crossed;
+    for (final m in streakMilestones) {
+      if (previous < m && next >= m) crossed = m;
+    }
+    return crossed;
+  }
+}
+
+final streakProvider =
+    AsyncNotifierProvider<StreakNotifier, StreakSnapshot>(StreakNotifier.new);

@@ -1,0 +1,356 @@
+import 'dart:io';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive/hive.dart';
+import 'package:kindling/core/models/sabbath_day.dart';
+import 'package:kindling/core/services/local_store_service.dart';
+import 'package:kindling/core/utils/date_utils.dart';
+import 'package:kindling/features/gamification/models/user_stats.dart';
+import 'package:kindling/features/gamification/providers/stats_provider.dart';
+import 'package:kindling/features/gamification/providers/streak_provider.dart';
+import 'package:kindling/features/settings/models/user_settings.dart';
+
+void main() {
+  late Directory tempDir;
+  const store = LocalStoreService();
+
+  ProviderContainer createContainer({DateTime Function()? clock}) {
+    final container = ProviderContainer(
+      overrides: [
+        if (clock != null) streakClockProvider.overrideWithValue(clock),
+      ],
+    );
+    addTearDown(container.dispose);
+    return container;
+  }
+
+  Future<StreakSnapshot> readStreak(ProviderContainer container) async {
+    return container.read(streakProvider.future);
+  }
+
+  setUp(() async {
+    tempDir = await Directory.systemTemp.createTemp('streak_provider_test');
+    Hive.init(tempDir.path);
+    await LocalStoreService.init();
+  });
+
+  tearDown(() async {
+    await Hive.deleteFromDisk();
+    await tempDir.delete(recursive: true);
+  });
+
+  test('first read sets streak to 1', () async {
+    final day = DateTime(2026, 4, 9, 10);
+    final container = createContainer(clock: () => day);
+
+    await container.read(streakProvider.notifier).recordReading();
+    final snap = await readStreak(container);
+
+    expect(snap.streakCount, 1);
+    expect(snap.longestStreak, 1);
+    expect(snap.lastReadDate, '2026-04-09');
+    expect(store.readStats().streakCount, 1);
+  });
+
+  test('consecutive day increments streak', () async {
+    await store.writeStats(
+      const UserStats(
+        streakCount: 2,
+        longestStreak: 2,
+        lastReadDate: '2026-04-08',
+      ),
+    );
+    final container = createContainer(clock: () => DateTime(2026, 4, 9, 9));
+
+    await container.read(streakProvider.notifier).recordReading();
+    final snap = await readStreak(container);
+
+    expect(snap.streakCount, 3);
+    expect(snap.longestStreak, 3);
+    expect(snap.lastReadDate, '2026-04-09');
+  });
+
+  test('same-day re-read is a no-op', () async {
+    await store.writeStats(
+      const UserStats(
+        streakCount: 4,
+        longestStreak: 4,
+        lastReadDate: '2026-04-09',
+      ),
+    );
+    final container = createContainer(clock: () => DateTime(2026, 4, 9, 20));
+
+    await container.read(streakProvider.notifier).recordReading();
+    final snap = await readStreak(container);
+
+    expect(snap.streakCount, 4);
+    expect(snap.lastReadDate, '2026-04-09');
+  });
+
+  test('Sabbath read increments streak like any other day', () async {
+    // 2026-04-12 is Sunday.
+    await store.writeSettings(
+      const UserSettings(sabbathDay: SabbathDay.sunday),
+    );
+    await store.writeStats(
+      const UserStats(
+        streakCount: 5,
+        longestStreak: 5,
+        lastReadDate: '2026-04-11',
+      ),
+    );
+    final sunday = DateTime(2026, 4, 12, 11);
+    expect(DateUtils.isSabbath(sunday, SabbathDay.sunday), isTrue);
+
+    final container = createContainer(clock: () => sunday);
+    await container.read(streakProvider.notifier).recordReading();
+    final snap = await readStreak(container);
+
+    expect(snap.streakCount, 6);
+    expect(snap.lastReadDate, '2026-04-12');
+  });
+
+  test('missed Sabbath only preserves streak without Grace Reset', () async {
+    // Last read Saturday 4/11; asOf Monday 4/13; Sunday Sabbath → 0 non-Sabbath misses.
+    await store.writeSettings(
+      const UserSettings(sabbathDay: SabbathDay.sunday),
+    );
+    await store.writeStats(
+      const UserStats(
+        streakCount: 10,
+        longestStreak: 10,
+        lastReadDate: '2026-04-11',
+      ),
+    );
+    final monday = DateTime(2026, 4, 13, 8);
+    final container = createContainer(clock: () => monday);
+
+    final before = await readStreak(container);
+    expect(before.streakCount, 10);
+    expect(before.graceResetAvailable, isFalse);
+
+    await container.read(streakProvider.notifier).recordReading();
+    final after = await readStreak(container);
+    expect(after.streakCount, 11);
+  });
+
+  test('one missed day: eligible; without invoke, reading resets to 1', () async {
+    await store.writeSettings(
+      const UserSettings(sabbathDay: SabbathDay.sunday),
+    );
+    await store.writeStats(
+      const UserStats(
+        streakCount: 8,
+        longestStreak: 8,
+        lastReadDate: '2026-04-07',
+      ),
+    );
+    // Wed 4/8 missed; asOf Thu 4/9 → one miss (Sabbath Sunday not in gap).
+    final asOf = DateTime(2026, 4, 9, 10);
+    final container = createContainer(clock: () => asOf);
+
+    final before = await readStreak(container);
+    expect(before.graceResetAvailable, isTrue);
+
+    await container.read(streakProvider.notifier).recordReading();
+    final after = await readStreak(container);
+
+    expect(after.streakCount, 1);
+    expect(after.longestStreak, 8);
+    expect(after.graceResetsUsed, 0);
+  });
+
+  test('one missed day: invoke Grace Reset preserves streak and adds no day',
+      () async {
+    await store.writeStats(
+      const UserStats(
+        streakCount: 8,
+        longestStreak: 8,
+        lastReadDate: '2026-04-07',
+        graceResetsUsed: 2,
+      ),
+    );
+    final asOf = DateTime(2026, 4, 9, 10);
+    final container = createContainer(clock: () => asOf);
+
+    await container.read(streakProvider.notifier).invokeGraceReset();
+    final afterGrace = await readStreak(container);
+
+    expect(afterGrace.streakCount, 8);
+    expect(afterGrace.graceResetsUsed, 3);
+    expect(afterGrace.lastReadDate, '2026-04-08');
+    expect(afterGrace.graceResetAvailable, isFalse);
+
+    await container.read(streakProvider.notifier).recordReading();
+    final afterRead = await readStreak(container);
+    expect(afterRead.streakCount, 9);
+  });
+
+  test('held milestone clears when streak no longer qualifies', () async {
+    await store.writeStats(
+      const UserStats(
+        streakCount: 6,
+        longestStreak: 6,
+        lastReadDate: '2026-04-07',
+      ),
+    );
+    final container = createContainer(clock: () => DateTime(2026, 4, 8, 10));
+
+    await container.read(streakProvider.notifier).recordReading();
+    expect((await readStreak(container)).reachedMilestone, 7);
+
+    await container.read(statsProvider.notifier).save(
+          const UserStats(
+            streakCount: 3,
+            longestStreak: 7,
+            lastReadDate: '2026-04-08',
+          ),
+        );
+    final afterDrop = await readStreak(container);
+    expect(afterDrop.streakCount, 3);
+    expect(afterDrop.reachedMilestone, isNull);
+  });
+
+  test('two or more missed days resets streak to 1 with no guilt copy',
+      () async {
+    await store.writeStats(
+      const UserStats(
+        streakCount: 12,
+        longestStreak: 20,
+        lastReadDate: '2026-04-05',
+      ),
+    );
+    // Missed 4/6 and 4/7; asOf 4/8.
+    final container = createContainer(clock: () => DateTime(2026, 4, 8));
+
+    await container.read(streakProvider.notifier).recordReading();
+    final snap = await readStreak(container);
+
+    expect(snap.streakCount, 1);
+    expect(snap.longestStreak, 20);
+    expect(snap.graceResetAvailable, isFalse);
+  });
+
+  test('longest_streak tracks the peak across a later reset', () async {
+    await store.writeStats(
+      const UserStats(
+        streakCount: 15,
+        longestStreak: 15,
+        lastReadDate: '2026-03-01',
+      ),
+    );
+    final container = createContainer(clock: () => DateTime(2026, 3, 10));
+
+    await container.read(streakProvider.notifier).recordReading();
+    final snap = await readStreak(container);
+
+    expect(snap.streakCount, 1);
+    expect(snap.longestStreak, 15);
+  });
+
+  test('DST spring-forward: consecutive calendar days still increment',
+      () async {
+    // US 2026 spring forward: 2026-03-08. Last activity 3/7, read on 3/8.
+    await store.writeStats(
+      const UserStats(
+        streakCount: 3,
+        longestStreak: 3,
+        lastReadDate: '2026-03-07',
+      ),
+    );
+    final container = createContainer(
+      clock: () => DateTime(2026, 3, 8, 10),
+    );
+
+    await container.read(streakProvider.notifier).recordReading();
+    final snap = await readStreak(container);
+
+    expect(snap.streakCount, 4);
+    expect(
+      DateUtils.calendarDaysBetween(
+        DateTime(2026, 3, 7),
+        DateTime(2026, 3, 8),
+      ),
+      1,
+    );
+  });
+
+  test('DST fall-back: consecutive calendar days still increment', () async {
+    // US 2026 fall back: 2026-11-01. Last 10/31, read 11/1.
+    await store.writeStats(
+      const UserStats(
+        streakCount: 3,
+        longestStreak: 3,
+        lastReadDate: '2026-10-31',
+      ),
+    );
+    final container = createContainer(
+      clock: () => DateTime(2026, 11, 1, 10),
+    );
+
+    await container.read(streakProvider.notifier).recordReading();
+    final snap = await readStreak(container);
+
+    expect(snap.streakCount, 4);
+  });
+
+  test('sabbath_day disabled counts every missed day', () async {
+    await store.writeSettings(
+      const UserSettings(sabbathDay: null),
+    );
+    await store.writeStats(
+      const UserStats(
+        streakCount: 5,
+        longestStreak: 5,
+        lastReadDate: '2026-04-10', // Friday
+      ),
+    );
+    // Sunday 4/12 with sabbath disabled → missed Saturday → grace eligible.
+    final container = createContainer(clock: () => DateTime(2026, 4, 12));
+
+    final before = await readStreak(container);
+    expect(before.graceResetAvailable, isTrue);
+
+    await container.read(streakProvider.notifier).recordReading();
+    expect((await readStreak(container)).streakCount, 1);
+  });
+
+  test('milestone crossings expose 7, 30, 100, and 365', () async {
+    Future<int?> crossFrom(int streak, String lastIso, DateTime nextDay) async {
+      await Hive.deleteFromDisk();
+      await tempDir.delete(recursive: true);
+      tempDir = await Directory.systemTemp.createTemp('streak_milestone');
+      Hive.init(tempDir.path);
+      await LocalStoreService.init();
+
+      await store.writeStats(
+        UserStats(
+          streakCount: streak,
+          longestStreak: streak,
+          lastReadDate: lastIso,
+        ),
+      );
+      final container = createContainer(clock: () => nextDay);
+      await container.read(streakProvider.notifier).recordReading();
+      return (await readStreak(container)).reachedMilestone;
+    }
+
+    expect(
+      await crossFrom(6, '2026-01-01', DateTime(2026, 1, 2)),
+      7,
+    );
+    expect(
+      await crossFrom(29, '2026-01-01', DateTime(2026, 1, 2)),
+      30,
+    );
+    expect(
+      await crossFrom(99, '2026-01-01', DateTime(2026, 1, 2)),
+      100,
+    );
+    expect(
+      await crossFrom(364, '2026-01-01', DateTime(2026, 1, 2)),
+      365,
+    );
+  });
+}
