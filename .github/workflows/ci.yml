@@ -37,5 +37,15 @@ jobs:
       - name: Test
         run: flutter test
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tool/brand_icons/package-lock.json
+
+      - name: Check brand icons
+        working-directory: tool/brand_icons
+        run: npm ci && npm run check
+
       - name: Build web
         run: flutter build web --release
