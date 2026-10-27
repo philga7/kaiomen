@@ -273,7 +273,8 @@ class _ChapterReaderAppBar extends StatelessWidget
                   color: AppColors.amber,
                   size: 20,
                 ),
-                onPressed: () => Navigator.maybePop(context),
+                onPressed: () =>
+                    context.canPop() ? context.pop() : context.go('/home'),
               ),
               Expanded(
                 child: Column(
@@ -312,7 +313,7 @@ class _ChapterReaderAppBar extends StatelessWidget
               ),
               IconButton(
                 icon: const Icon(Icons.settings, color: AppColors.amber),
-                onPressed: () => context.push('/settings'),
+                onPressed: () => context.push('/profile/settings'),
               ),
             ],
           ),

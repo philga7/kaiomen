@@ -12,7 +12,6 @@ abstract final class _ProfilePlaceholder {
   static const int xpToNext = 240;
   static const double levelProgress = 0.8;
   static const int streakDays = 47;
-  static const String disciplineChapterPath = '/chapter/mark/5';
 
   static const List<_Milestone> milestones = [
     _Milestone(
@@ -113,7 +112,6 @@ class ProfileScreen extends StatelessWidget {
           _MilestonesSection(),
         ],
       ),
-      bottomNavigationBar: const _ProfileBottomNav(selectedIndex: 2),
     );
   }
 }
@@ -149,7 +147,7 @@ class _ProfileAppBar extends StatelessWidget implements PreferredSizeWidget {
       actions: [
         IconButton(
           icon: const Icon(Icons.settings, color: AppColors.amber),
-          onPressed: () => context.push('/settings'),
+          onPressed: () => context.push('/profile/settings'),
         ),
       ],
       bottom: PreferredSize(
@@ -661,112 +659,6 @@ class _MilestoneCard extends StatelessWidget {
                     ? AppColors.textPrimary
                     : AppColors.textSecondary,
                 fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ProfileBottomNav extends StatelessWidget {
-  const _ProfileBottomNav({required this.selectedIndex});
-
-  final int selectedIndex;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        border: Border(
-          top: BorderSide(color: AppColors.cardLight, width: 4),
-        ),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _NavTab(
-                label: 'Big Story',
-                icon: Icons.menu_book,
-                isSelected: selectedIndex == 0,
-                textTheme: textTheme,
-                onTap: () => context.go('/home'),
-              ),
-              _NavTab(
-                label: 'Discipline',
-                icon: Icons.local_fire_department,
-                isSelected: selectedIndex == 1,
-                textTheme: textTheme,
-                onTap: () => context.push(_ProfilePlaceholder.disciplineChapterPath),
-              ),
-              _NavTab(
-                label: 'Profile',
-                icon: Icons.person,
-                isSelected: selectedIndex == 2,
-                textTheme: textTheme,
-                onTap: () => context.go('/profile'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _NavTab extends StatelessWidget {
-  const _NavTab({
-    required this.label,
-    required this.icon,
-    required this.isSelected,
-    required this.textTheme,
-    required this.onTap,
-  });
-
-  final String label;
-  final IconData icon;
-  final bool isSelected;
-  final TextTheme textTheme;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = isSelected ? AppColors.amber : AppColors.textSecondary;
-
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: isSelected
-            ? BoxDecoration(
-                color: AppColors.parchment,
-                borderRadius: BorderRadius.circular(8),
-                border: Border(
-                  bottom: BorderSide(color: AppColors.amber, width: 4),
-                ),
-              )
-            : null,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: color, size: 24),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: textTheme.labelSmall?.copyWith(
-                color: color,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 0.5,
               ),
             ),
           ],
