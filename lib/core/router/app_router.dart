@@ -1,9 +1,12 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/screens/sign_in_screen.dart';
 import '../../features/big_story/screens/completion_screen.dart';
 import '../../features/big_story/screens/quiz_screen.dart';
 import '../../features/big_story/screens/story_reader_screen.dart';
+import '../../features/discipline/providers/discipline_provider.dart';
 import '../../features/discipline/screens/chapter_reader_screen.dart';
 import '../../features/gamification/screens/home_screen.dart';
 import '../../features/gamification/screens/profile_screen.dart';
@@ -11,6 +14,9 @@ import '../../features/onboarding/screens/commitment_onboarding_screen.dart';
 import '../../features/onboarding/screens/sabbath_onboarding_screen.dart';
 import '../../features/onboarding/screens/welcome_onboarding_screen.dart';
 import '../../features/settings/screens/settings_screen.dart';
+import '../../shared/widgets/app_shell.dart';
+
+const _disciplineBranchIndex = 1;
 
 /// Navigation flow (Big Story):
 /// home --push--> story/:id --push--> quiz/:id --go--> completion/:id
@@ -18,55 +24,118 @@ import '../../features/settings/screens/settings_screen.dart';
 ///
 /// Onboarding:
 /// welcome --push--> commitment --push--> sabbath --go--> home
-final appRouter = GoRouter(
-  routes: [
-    GoRoute(
-      path: '/',
-      redirect: (context, state) => '/home',
-    ),
-    GoRoute(
-      path: '/home',
-      builder: (context, state) => const HomeScreen(),
-    ),
-    GoRoute(
-      path: '/profile',
-      builder: (context, state) => const ProfileScreen(),
-    ),
-    GoRoute(
-      path: '/story/:id',
-      builder: (context, state) => const StoryReaderScreen(),
-    ),
-    GoRoute(
-      path: '/quiz/:id',
-      builder: (context, state) => const QuizScreen(),
-    ),
-    GoRoute(
-      path: '/completion/:id',
-      builder: (context, state) => const CompletionScreen(),
-    ),
-    GoRoute(
-      path: '/chapter/:book/:chapter',
-      builder: (context, state) => const ChapterReaderScreen(),
-    ),
-    GoRoute(
-      path: '/sign-in',
-      builder: (context, state) => const SignInScreen(),
-    ),
-    GoRoute(
-      path: '/settings',
-      builder: (context, state) => const SettingsScreen(),
-    ),
-    GoRoute(
-      path: '/onboarding/welcome',
-      builder: (context, state) => const WelcomeOnboardingScreen(),
-    ),
-    GoRoute(
-      path: '/onboarding/commitment',
-      builder: (context, state) => const CommitmentOnboardingScreen(),
-    ),
-    GoRoute(
-      path: '/onboarding/sabbath',
-      builder: (context, state) => const SabbathOnboardingScreen(),
-    ),
-  ],
-);
+///
+/// Tabs (home, discipline, profile) live in a [StatefulShellRoute] so each
+/// keeps its own stack; everything else is full-screen on the root navigator.
+final routerProvider = Provider<GoRouter>((ref) {
+  final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
+
+  Future<String> currentChapterLocation() async {
+    try {
+      final chapter = await ref.read(disciplineCurrentChapterProvider.future);
+      return '/chapter/${chapter.book}/${chapter.chapter}';
+    } catch (_) {
+      return '/home';
+    }
+  }
+
+  final router = GoRouter(
+    navigatorKey: rootNavigatorKey,
+    initialLocation: '/home',
+    onException: (context, state, router) => router.go('/home'),
+    routes: [
+      GoRoute(path: '/', redirect: (context, state) => '/home'),
+      GoRoute(
+        path: '/settings',
+        redirect: (context, state) => '/profile/settings',
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => AppShell(
+          currentIndex: shell.currentIndex,
+          // Discipline always re-resolves from `/discipline` so it opens the
+          // current chapter rather than a stale one restored from its stack.
+          onDestinationSelected: (index) => shell.goBranch(
+            index,
+            initialLocation:
+                index == _disciplineBranchIndex || index == shell.currentIndex,
+          ),
+          child: shell,
+        ),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/home',
+                builder: (context, state) => const HomeScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            initialLocation: '/discipline',
+            routes: [
+              GoRoute(
+                path: '/discipline',
+                redirect: (context, state) => currentChapterLocation(),
+              ),
+              GoRoute(
+                path: '/chapter/:book/:chapter',
+                builder: (context, state) => const ChapterReaderScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/profile',
+                builder: (context, state) => const ProfileScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'settings',
+                    builder: (context, state) => const SettingsScreen(),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/story/:id',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const StoryReaderScreen(),
+      ),
+      GoRoute(
+        path: '/quiz/:id',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const QuizScreen(),
+      ),
+      GoRoute(
+        path: '/completion/:id',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const CompletionScreen(),
+      ),
+      GoRoute(
+        path: '/sign-in',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const SignInScreen(),
+      ),
+      GoRoute(
+        path: '/onboarding/welcome',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const WelcomeOnboardingScreen(),
+      ),
+      GoRoute(
+        path: '/onboarding/commitment',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const CommitmentOnboardingScreen(),
+      ),
+      GoRoute(
+        path: '/onboarding/sabbath',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const SabbathOnboardingScreen(),
+      ),
+    ],
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});

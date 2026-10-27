@@ -41,7 +41,6 @@ class HomeScreen extends StatelessWidget {
           _DisciplineCard(),
         ],
       ),
-      bottomNavigationBar: const _HomeBottomNav(selectedIndex: 0),
     );
   }
 }
@@ -485,7 +484,7 @@ class _DisciplineCard extends ConsumerWidget {
             OutlinedButton(
               onPressed: chapterPath == null
                   ? null
-                  : () => context.push(chapterPath),
+                  : () => context.go(chapterPath),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.amber,
                 side: const BorderSide(color: AppColors.amber, width: 2),
@@ -500,146 +499,6 @@ class _DisciplineCard extends ConsumerWidget {
                   fontWeight: FontWeight.bold,
                   letterSpacing: 1.5,
                 ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _HomeBottomNav extends ConsumerWidget {
-  const _HomeBottomNav({required this.selectedIndex});
-
-  final int selectedIndex;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final textTheme = Theme.of(context).textTheme;
-    final chapterPath = _currentChapterPath(ref);
-
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.parchment,
-        border: Border(
-          top: BorderSide(color: AppColors.cardLight, width: 4),
-        ),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _NavTab(
-                label: 'Big Story',
-                icon: Icons.menu_book,
-                isSelected: selectedIndex == 0,
-                textTheme: textTheme,
-                onTap: () => context.go('/home'),
-              ),
-              _NavTab(
-                label: 'Discipline',
-                icon: Icons.local_fire_department,
-                isSelected: selectedIndex == 1,
-                textTheme: textTheme,
-                badge: '${_HomePlaceholder.streakDays}',
-                onTap: () {
-                  if (chapterPath != null) context.push(chapterPath);
-                },
-              ),
-              _NavTab(
-                label: 'Profile',
-                icon: Icons.person,
-                isSelected: selectedIndex == 2,
-                textTheme: textTheme,
-                onTap: () => context.go('/profile'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _NavTab extends StatelessWidget {
-  const _NavTab({
-    required this.label,
-    required this.icon,
-    required this.isSelected,
-    required this.textTheme,
-    required this.onTap,
-    this.badge,
-  });
-
-  final String label;
-  final IconData icon;
-  final bool isSelected;
-  final TextTheme textTheme;
-  final VoidCallback onTap;
-  final String? badge;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = isSelected ? AppColors.amber : AppColors.textSecondary;
-
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: isSelected
-            ? BoxDecoration(
-                color: AppColors.surfaceLight,
-                borderRadius: BorderRadius.circular(8),
-                border: Border(
-                  bottom: BorderSide(color: AppColors.amber, width: 4),
-                ),
-              )
-            : null,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Icon(icon, color: color, size: 24),
-                if (badge != null)
-                  Positioned(
-                    top: -4,
-                    right: -12,
-                    child: Container(
-                      width: 16,
-                      height: 16,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: AppColors.streakOrange,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.surfaceLight),
-                      ),
-                      child: Text(
-                        badge!,
-                        style: textTheme.labelSmall?.copyWith(
-                          color: AppColors.surfaceLight,
-                          fontSize: 9,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: textTheme.labelSmall?.copyWith(
-                color: color,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 0.5,
               ),
             ),
           ],
