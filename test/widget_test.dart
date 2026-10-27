@@ -6,6 +6,7 @@ import 'package:hive/hive.dart';
 
 import 'package:kindling/app.dart';
 import 'package:kindling/core/services/local_store_service.dart';
+import 'package:kindling/features/settings/models/user_settings.dart';
 
 void main() {
   late Directory tempDir;
@@ -14,6 +15,9 @@ void main() {
     tempDir = await Directory.systemTemp.createTemp('widget_test');
     Hive.init(tempDir.path);
     await LocalStoreService.init();
+    await const LocalStoreService().writeSettings(
+      const UserSettings(onboardingComplete: true),
+    );
   });
 
   tearDown(() async {
@@ -21,7 +25,9 @@ void main() {
     await tempDir.delete(recursive: true);
   });
 
-  testWidgets('App loads home screen', (WidgetTester tester) async {
+  testWidgets('App loads home screen once onboarded', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(const ProviderScope(child: App()));
     await tester.pumpAndSettle();
 

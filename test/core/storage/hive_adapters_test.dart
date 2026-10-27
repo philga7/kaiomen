@@ -62,11 +62,13 @@ void main() {
         notificationTime: '21:30',
         theme: ThemePreference.dark,
         notificationTone: NotificationTone.standard,
+        onboardingComplete: true,
       );
 
       final read = await roundTrip(HiveBoxNames.settings, settings);
 
       expect(read?.sabbathDay, isNull);
+      expect(read?.onboardingComplete, isTrue);
       expect(read?.toMap(), settings.toMap());
     },
   );

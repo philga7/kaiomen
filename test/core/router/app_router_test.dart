@@ -12,7 +12,6 @@ import 'package:kindling/features/big_story/screens/completion_screen.dart';
 import 'package:kindling/features/big_story/screens/quiz_screen.dart';
 import 'package:kindling/features/big_story/screens/story_reader_screen.dart';
 import 'package:kindling/features/discipline/models/bible_text.dart';
-import 'package:kindling/features/discipline/models/discipline_progress.dart';
 import 'package:kindling/features/discipline/providers/bible_content_provider.dart';
 import 'package:kindling/features/discipline/screens/chapter_reader_screen.dart';
 import 'package:kindling/features/gamification/screens/home_screen.dart';
@@ -20,8 +19,11 @@ import 'package:kindling/features/gamification/screens/profile_screen.dart';
 import 'package:kindling/features/onboarding/screens/commitment_onboarding_screen.dart';
 import 'package:kindling/features/onboarding/screens/sabbath_onboarding_screen.dart';
 import 'package:kindling/features/onboarding/screens/welcome_onboarding_screen.dart';
+import 'package:kindling/features/settings/models/user_settings.dart';
 import 'package:kindling/features/settings/screens/settings_screen.dart';
 import 'package:kindling/shared/widgets/app_shell.dart';
+
+import '../../support/in_memory_local_store.dart';
 
 const _narrow = Size(390, 844);
 const _wide = Size(1440, 900);
@@ -69,34 +71,15 @@ class _FakeBibleContentService implements BibleContentService {
   }
 }
 
-class _InMemoryLocalStore implements LocalStoreService {
-  _InMemoryLocalStore({String currentBook = 'Mark', int currentChapter = 5})
-    : _discipline = DisciplineProgress(
-        currentBook: currentBook,
-        currentChapter: currentChapter,
-      );
-
-  DisciplineProgress _discipline;
-
-  @override
-  DisciplineProgress readDisciplineProgress() => _discipline;
-
-  @override
-  Future<void> writeDisciplineProgress(DisciplineProgress progress) async {
-    _discipline = progress;
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-Future<void> _tapText(WidgetTester tester, String text) async {
-  final finder = find.text(text);
-  await tester.ensureVisible(finder);
-  await tester.pumpAndSettle();
-  await tester.tap(finder);
-  await tester.pumpAndSettle();
-}
+InMemoryLocalStore _onboardedStore({
+  bool onboarded = true,
+  String currentBook = 'Mark',
+  int currentChapter = 5,
+}) => InMemoryLocalStore(
+  settings: UserSettings(onboardingComplete: onboarded),
+  currentBook: currentBook,
+  currentChapter: currentChapter,
+);
 
 late ProviderContainer _container;
 
@@ -109,7 +92,7 @@ Future<void> _pumpApp(
   WidgetTester tester, {
   String location = '/home',
   Size size = _narrow,
-  LocalStoreService? store,
+  InMemoryLocalStore? store,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -128,18 +111,19 @@ Future<void> _pumpApp(
   tester.platformDispatcher.defaultRouteNameTestValue = location;
   addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
 
+  // A fresh container and router over the same store is what a browser
+  // refresh does; the key forces the previous tree to unmount.
   _container = ProviderContainer(
     overrides: [
       bibleContentServiceProvider.overrideWithValue(_FakeBibleContentService()),
-      localStoreServiceProvider.overrideWithValue(
-        store ?? _InMemoryLocalStore(),
-      ),
+      localStoreServiceProvider.overrideWithValue(store ?? _onboardedStore()),
     ],
   );
   addTearDown(_container.dispose);
 
   await tester.pumpWidget(
     UncontrolledProviderScope(
+      key: UniqueKey(),
       container: _container,
       child: MaterialApp.router(routerConfig: _container.read(routerProvider)),
     ),
@@ -158,6 +142,25 @@ Finder _navDestination(IconData icon) => find.descendant(
 Finder _scaffoldsWithBottomNav() => find.byWidgetPredicate(
   (w) => w is Scaffold && w.bottomNavigationBar != null,
 );
+
+Future<void> _tapText(WidgetTester tester, String text) async {
+  final finder = find.text(text);
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+// Pushed routes do not update the router's own location until
+// optionURLReflectsImperativeAPIs is set, so read it from the visible screen.
+String _locationOf(WidgetTester tester, Type screen) =>
+    GoRouterState.of(tester.element(find.byType(screen))).uri.toString();
+
+Future<void> _finishOnboarding(WidgetTester tester) async {
+  await _tapText(tester, 'CONTINUE');
+  await _tapText(tester, 'Continue');
+  await _tapText(tester, 'Get Started');
+}
 
 const _tabIcons = [Icons.menu_book, Icons.local_fire_department, Icons.person];
 
@@ -193,7 +196,13 @@ void main() {
       ('/onboarding/sabbath', SabbathOnboardingScreen),
     ]) {
       testWidgets('$location renders $screen without AppShell', (tester) async {
-        await _pumpApp(tester, location: location);
+        await _pumpApp(
+          tester,
+          location: location,
+          store: _onboardedStore(
+            onboarded: !location.startsWith('/onboarding/'),
+          ),
+        );
 
         expect(find.byType(screen), findsOneWidget);
         expect(find.byType(AppShell), findsNothing);
@@ -216,7 +225,7 @@ void main() {
       await _pumpApp(
         tester,
         location: '/discipline',
-        store: _InMemoryLocalStore(currentBook: 'Mark', currentChapter: 9),
+        store: _onboardedStore(currentChapter: 9),
       );
 
       expect(_location, '/chapter/mark/9');
@@ -228,7 +237,7 @@ void main() {
       await _pumpApp(
         tester,
         location: '/discipline',
-        store: _InMemoryLocalStore(currentBook: 'Nowhere'),
+        store: _onboardedStore(currentBook: 'Nowhere'),
       );
 
       expect(_location, '/home');
@@ -400,7 +409,7 @@ void main() {
     testWidgets('returns to the next chapter after Mark as Read', (
       tester,
     ) async {
-      final store = _InMemoryLocalStore();
+      final store = _onboardedStore();
       await _pumpApp(tester, location: '/discipline', store: store);
       expect(_location, '/chapter/mark/5');
 
@@ -478,6 +487,223 @@ void main() {
 
       final title = tester.getTopLeft(find.text('Mark 5'));
       expect(title.dy, greaterThanOrEqualTo(47));
+    });
+  });
+
+  group('onboarding gate', () {
+    testWidgets('first launch at / shows Welcome without a from', (
+      tester,
+    ) async {
+      await _pumpApp(
+        tester,
+        location: '/',
+        store: _onboardedStore(onboarded: false),
+      );
+
+      expect(find.byType(WelcomeOnboardingScreen), findsOneWidget);
+      expect(find.byType(AppShell), findsNothing);
+      expect(_location, '/onboarding/welcome');
+    });
+
+    testWidgets('walking the steps lands on Home and persists the flag', (
+      tester,
+    ) async {
+      final store = _onboardedStore(onboarded: false);
+      await _pumpApp(tester, location: '/', store: store);
+
+      await _tapText(tester, 'CONTINUE');
+      expect(find.byType(CommitmentOnboardingScreen), findsOneWidget);
+      await _tapText(tester, 'Continue');
+      expect(find.byType(SabbathOnboardingScreen), findsOneWidget);
+      await _tapText(tester, 'Get Started');
+
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.byType(AppShell), findsOneWidget);
+      expect(_location, '/home');
+      expect(store.settings.onboardingComplete, isTrue);
+
+      await _pumpApp(tester, location: '/home', store: store);
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.byType(WelcomeOnboardingScreen), findsNothing);
+    });
+
+    testWidgets('a deep link is parked behind onboarding then opened', (
+      tester,
+    ) async {
+      await _pumpApp(
+        tester,
+        location: '/chapter/mark/5',
+        store: _onboardedStore(onboarded: false),
+      );
+
+      expect(find.byType(WelcomeOnboardingScreen), findsOneWidget);
+      expect(
+        _locationOf(tester, WelcomeOnboardingScreen),
+        '/onboarding/welcome?from=%2Fchapter%2Fmark%2F5',
+      );
+
+      await _finishOnboarding(tester);
+
+      expect(find.byType(ChapterReaderScreen), findsOneWidget);
+      expect(_location, '/chapter/mark/5');
+      expect(_selectedIndex(tester), 1);
+    });
+
+    testWidgets('the per-route /settings redirect still runs after the gate', (
+      tester,
+    ) async {
+      await _pumpApp(
+        tester,
+        location: '/settings',
+        store: _onboardedStore(onboarded: false),
+      );
+
+      expect(
+        _locationOf(tester, WelcomeOnboardingScreen),
+        '/onboarding/welcome?from=%2Fsettings',
+      );
+
+      await _finishOnboarding(tester);
+
+      expect(find.byType(SettingsScreen), findsOneWidget);
+      expect(_location, '/profile/settings');
+    });
+
+    testWidgets('an unknown path is parked, then falls back to /home', (
+      tester,
+    ) async {
+      await _pumpApp(
+        tester,
+        location: '/does-not-exist',
+        store: _onboardedStore(onboarded: false),
+      );
+      expect(find.byType(WelcomeOnboardingScreen), findsOneWidget);
+
+      await _finishOnboarding(tester);
+
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(_location, '/home');
+    });
+
+    testWidgets('"I already have an account" then guest lands on Home', (
+      tester,
+    ) async {
+      final store = _onboardedStore(onboarded: false);
+      await _pumpApp(tester, location: '/', store: store);
+
+      await _tapText(tester, 'I already have an account');
+      expect(find.byType(SignInScreen), findsOneWidget);
+      await _tapText(tester, 'Continue as guest');
+
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(_location, '/home');
+      expect(store.settings.onboardingComplete, isTrue);
+
+      await _pumpApp(tester, location: '/home', store: store);
+      expect(find.byType(HomeScreen), findsOneWidget);
+    });
+
+    testWidgets('sign-in is reachable directly before onboarding', (
+      tester,
+    ) async {
+      await _pumpApp(
+        tester,
+        location: '/sign-in',
+        store: _onboardedStore(onboarded: false),
+      );
+
+      expect(find.byType(SignInScreen), findsOneWidget);
+      expect(_location, '/sign-in');
+    });
+
+    testWidgets('onboarding routes bounce an onboarded user to /home', (
+      tester,
+    ) async {
+      await _pumpApp(
+        tester,
+        location: '/onboarding/commitment?from=%2Fprofile',
+      );
+
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.byType(CommitmentOnboardingScreen), findsNothing);
+      expect(_location, '/home');
+    });
+  });
+
+  group('refresh', () {
+    for (final (location, screen, resolved) in <(String, Type, String)>[
+      ('/home', HomeScreen, '/home'),
+      ('/discipline', ChapterReaderScreen, '/chapter/mark/5'),
+      ('/chapter/mark/5', ChapterReaderScreen, '/chapter/mark/5'),
+      ('/profile', ProfileScreen, '/profile'),
+      ('/profile/settings', SettingsScreen, '/profile/settings'),
+      ('/story/1', StoryReaderScreen, '/story/1'),
+    ]) {
+      testWidgets('a fresh router at $location renders the same screen', (
+        tester,
+      ) async {
+        final store = _onboardedStore();
+        await _pumpApp(tester, location: location, store: store);
+        expect(find.byType(screen), findsOneWidget);
+        expect(_location, resolved);
+
+        await _pumpApp(tester, location: location, store: store);
+
+        expect(find.byType(screen), findsOneWidget);
+        expect(_location, resolved);
+      });
+    }
+
+    testWidgets('a mid-onboarding step survives a refresh', (tester) async {
+      final store = _onboardedStore(onboarded: false);
+      const step = '/onboarding/sabbath?from=%2Fprofile';
+      await _pumpApp(tester, location: step, store: store);
+      expect(find.byType(SabbathOnboardingScreen), findsOneWidget);
+
+      await _pumpApp(tester, location: step, store: store);
+
+      expect(find.byType(SabbathOnboardingScreen), findsOneWidget);
+      expect(_locationOf(tester, SabbathOnboardingScreen), step);
+    });
+  });
+
+  group('history', () {
+    testWidgets('a pushed story pops back and then there is nothing to pop', (
+      tester,
+    ) async {
+      await _pumpApp(tester);
+      expect(_router.canPop(), isFalse);
+
+      unawaited(_router.push('/story/1'));
+      await tester.pumpAndSettle();
+      expect(find.byType(StoryReaderScreen), findsOneWidget);
+      expect(_router.canPop(), isTrue);
+
+      _router.pop();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(_location, '/home');
+      expect(_router.canPop(), isFalse);
+    });
+
+    testWidgets('go Profile then go Home returns to Home on its own stack', (
+      tester,
+    ) async {
+      await _pumpApp(tester);
+
+      _router.go('/profile');
+      await tester.pumpAndSettle();
+      expect(find.byType(ProfileScreen), findsOneWidget);
+      expect(_location, '/profile');
+
+      _router.go('/home');
+      await tester.pumpAndSettle();
+
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(_location, '/home');
+      expect(_selectedIndex(tester), 0);
+      expect(_router.canPop(), isFalse);
     });
   });
 }

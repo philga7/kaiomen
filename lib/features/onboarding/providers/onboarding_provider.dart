@@ -1,0 +1,55 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/services/local_store_service.dart';
+
+const _homeLocation = '/home';
+
+class OnboardingNotifier extends Notifier<bool> {
+  @override
+  bool build() =>
+      ref.watch(localStoreServiceProvider).readSettings().onboardingComplete;
+
+  Future<void> complete() async {
+    final store = ref.read(localStoreServiceProvider);
+    await store.writeSettings(
+      store.readSettings().copyWith(onboardingComplete: true),
+    );
+    state = true;
+  }
+}
+
+final onboardingProvider = NotifierProvider<OnboardingNotifier, bool>(
+  OnboardingNotifier.new,
+);
+
+bool _isUnder(String path, String prefix) =>
+    path == prefix || path.startsWith('$prefix/');
+
+// Browsers strip tab/CR/LF from URLs and treat `\` like `/`, so any of these
+// can turn an in-app looking path into `//host`.
+final _unsafeChars = RegExp(r'[\s\x00-\x1f\x7f\\]');
+
+/// Where to go once onboarding ends: [from] if it is a safe in-app path
+/// (single leading `/` after dot-segment normalisation, no scheme or
+/// authority, not an onboarding or sign-in route), otherwise `/home`.
+/// Returns the canonical normalised form, never the raw input.
+String onboardingExitLocation(String? from) {
+  if (from == null || from.contains(_unsafeChars)) return _homeLocation;
+  final parsed = Uri.tryParse(from);
+  if (parsed == null || parsed.hasScheme || parsed.hasAuthority) {
+    return _homeLocation;
+  }
+  final uri = parsed.normalizePath();
+  final path = uri.path;
+  if (!path.startsWith('/') || path.startsWith('//')) return _homeLocation;
+  if (_isUnder(path, '/onboarding') || _isUnder(path, '/sign-in')) {
+    return _homeLocation;
+  }
+  return uri.toString();
+}
+
+/// [path] with the deep-link target [from] carried as a query parameter.
+String onboardingStepLocation(String path, String? from) => Uri(
+  path: path,
+  queryParameters: from == null ? null : {'from': from},
+).toString();

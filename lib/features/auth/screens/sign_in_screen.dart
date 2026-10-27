@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../onboarding/providers/onboarding_provider.dart';
 import '../providers/auth_provider.dart';
 
 class SignInScreen extends ConsumerWidget {
@@ -13,11 +14,15 @@ class SignInScreen extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final isLoading = ref.watch(authProvider).isLoading;
 
+    final from = GoRouterState.of(context).uri.queryParameters['from'];
+    final onboarding = ref.read(onboardingProvider.notifier);
+
     Future<void> handleAuth(Future<bool> action) async {
       final success = await action;
-      if (success && context.mounted) {
-        context.go('/home');
-      }
+      if (!success) return;
+      await onboarding.complete();
+      if (!context.mounted) return;
+      context.go(onboardingExitLocation(from));
     }
 
     return Scaffold(

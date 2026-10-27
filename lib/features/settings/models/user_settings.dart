@@ -11,6 +11,7 @@ class UserSettings {
     this.notificationTime = '07:00',
     this.theme = ThemePreference.system,
     this.notificationTone = NotificationTone.gentle,
+    this.onboardingComplete = false,
   });
 
   factory UserSettings.fromMap(Map<String, dynamic> map) {
@@ -26,6 +27,7 @@ class UserSettings {
       notificationTone:
           NotificationTone.values.asNameMap()[map['notification_tone']] ??
               NotificationTone.gentle,
+      onboardingComplete: map['onboarding_complete'] as bool? ?? false,
     );
   }
 
@@ -37,6 +39,7 @@ class UserSettings {
   final String notificationTime;
   final ThemePreference theme;
   final NotificationTone notificationTone;
+  final bool onboardingComplete;
 
   Map<String, dynamic> toMap() {
     return {
@@ -45,6 +48,7 @@ class UserSettings {
       'notification_time': notificationTime,
       'theme': theme.name,
       'notification_tone': notificationTone.name,
+      'onboarding_complete': onboardingComplete,
     };
   }
 
@@ -55,6 +59,7 @@ class UserSettings {
     String? notificationTime,
     ThemePreference? theme,
     NotificationTone? notificationTone,
+    bool? onboardingComplete,
   }) {
     return UserSettings(
       sabbathDay: clearSabbathDay ? null : sabbathDay ?? this.sabbathDay,
@@ -62,6 +67,7 @@ class UserSettings {
       notificationTime: notificationTime ?? this.notificationTime,
       theme: theme ?? this.theme,
       notificationTone: notificationTone ?? this.notificationTone,
+      onboardingComplete: onboardingComplete ?? this.onboardingComplete,
     );
   }
 }

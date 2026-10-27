@@ -1,19 +1,28 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/models/sabbath_day.dart';
 import '../../../core/theme/app_colors.dart';
+import '../providers/onboarding_provider.dart';
 
-class SabbathOnboardingScreen extends StatefulWidget {
+class SabbathOnboardingScreen extends ConsumerStatefulWidget {
   const SabbathOnboardingScreen({super.key});
 
   @override
-  State<SabbathOnboardingScreen> createState() =>
+  ConsumerState<SabbathOnboardingScreen> createState() =>
       _SabbathOnboardingScreenState();
 }
 
-class _SabbathOnboardingScreenState extends State<SabbathOnboardingScreen> {
+class _SabbathOnboardingScreenState
+    extends ConsumerState<SabbathOnboardingScreen> {
   SabbathDay _selectedDay = SabbathDay.sunday;
+
+  Future<void> _finish() async {
+    final from = GoRouterState.of(context).uri.queryParameters['from'];
+    await ref.read(onboardingProvider.notifier).complete();
+    if (mounted) context.go(onboardingExitLocation(from));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -73,7 +82,7 @@ class _SabbathOnboardingScreenState extends State<SabbathOnboardingScreen> {
                       ),
                       const SizedBox(height: 32),
                       TextButton(
-                        onPressed: () => context.go('/home'),
+                        onPressed: _finish,
                         child: Text(
                           'No thanks',
                           style: textTheme.labelSmall?.copyWith(
@@ -88,7 +97,7 @@ class _SabbathOnboardingScreenState extends State<SabbathOnboardingScreen> {
                 ),
               ),
               FilledButton(
-                onPressed: () => context.go('/home'),
+                onPressed: _finish,
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.amber,
                   foregroundColor: AppColors.surfaceLight,

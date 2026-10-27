@@ -9,15 +9,15 @@ Full path-forward plan (pre–web-first detail): [docs/plans/kin_post-ui_path.pl
 
 ## Current next
 
-UI epic is Done. Vertical-slice foundation (KIN-19/17/23/16) is Done. Streak/XP providers (KIN-13/14) and brand-icon CI/test follow-ups (KIN-96/97) are Done. **Platform decision:** web-first on Flutter web ([KIN-75](https://informedcrew.atlassian.net/browse/KIN-75); [DECISIONS.md](DECISIONS.md)). Web enablement through KIN-78/81 is Done.
+UI epic is Done. Vertical-slice foundation (KIN-19/17/23/16) is Done. Streak/XP providers (KIN-13/14), brand-icon CI/test follow-ups (KIN-96/97), and the responsive shell + router gate (KIN-79/80) are Done. **Platform decision:** web-first on Flutter web ([KIN-75](https://informedcrew.atlassian.net/browse/KIN-75); [DECISIONS.md](DECISIONS.md)). Web enablement through KIN-78/81 is Done.
 
 | Order | Key | Summary |
 |-------|-----|---------|
-| **1** | [KIN-79](https://informedcrew.atlassian.net/browse/KIN-79) / [KIN-80](https://informedcrew.atlassian.net/browse/KIN-80) | Responsive shell + router gate / browser URL (next web-first UI) |
+| **1** | [KIN-85](https://informedcrew.atlassian.net/browse/KIN-85) | Browser storage durability (persist + guest nudge); KIN-89 ahead of it is **Needs Phil** |
 | — | [KIN-72](https://informedcrew.atlassian.net/browse/KIN-72) | Chore: pin `conventional-changelog-conventionalcommits` to ^9.3.1 (release notes) |
 | — | [KIN-73](https://informedcrew.atlassian.net/browse/KIN-73) | Deferred: enforce CI on main (GitHub Pro); trigger → before first **public web deploy** |
 
-**Next:** KIN-79/80 (responsive shell + router).
+**Next:** KIN-85 (browser storage durability).
 
 Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/browse/KIN-7)–[KIN-9](https://informedcrew.atlassian.net/browse/KIN-9), [KIN-12](https://informedcrew.atlassian.net/browse/KIN-12)) as current work — they are **native-later** ([KIN-89](https://informedcrew.atlassian.net/browse/KIN-89)).
 
@@ -32,8 +32,8 @@ Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/brows
 | 4 | [KIN-78](https://informedcrew.atlassian.net/browse/KIN-78) | Audit native-only plugins for web — **Done** | SDD |
 | 5 | [KIN-81](https://informedcrew.atlassian.net/browse/KIN-81) | Brand web shell (index/manifest/icons) — **Done** | SDD |
 | 5b | [KIN-48](https://informedcrew.atlassian.net/browse/KIN-48) | Final app icon + web icon set (epic KIN-9; web-only, native → KIN-49) — **Done** | SDD |
-| 6 | [KIN-79](https://informedcrew.atlassian.net/browse/KIN-79) | Responsive app shell + breakpoints | SDD |
-| 7 | [KIN-80](https://informedcrew.atlassian.net/browse/KIN-80) | Router: onboarding gate + browser URL/back (replaces Router gap) | SDD |
+| 6 | [KIN-79](https://informedcrew.atlassian.net/browse/KIN-79) | Responsive app shell + breakpoints — **Done** | SDD |
+| 7 | [KIN-80](https://informedcrew.atlassian.net/browse/KIN-80) | Router: onboarding gate + browser URL/back — **Done** | SDD |
 | 8 | [KIN-88](https://informedcrew.atlassian.net/browse/KIN-88) | Ship-loop skill: multi-ticket PRs, DECISIONS/VISION, Atlassian MCP name — **Done** | TDD |
 | 9 | [KIN-89](https://informedcrew.atlassian.net/browse/KIN-89) | Re-baseline store-shaped tickets native-later — **Needs Phil** | SDD |
 | 10 | [KIN-85](https://informedcrew.atlassian.net/browse/KIN-85) | Browser storage durability (persist + guest nudge) | SDD |
@@ -49,7 +49,7 @@ Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/brows
 | 20 | [KIN-97](https://informedcrew.atlassian.net/browse/KIN-97) | Test: fix stale "newest entry" title in `claude_review_workflow_test` (from KIN-48) — **Done** | TDD |
 | — | [KIN-93](https://informedcrew.atlassian.net/browse/KIN-93) | Web analytics events (GA4) for KIN-6 — under KIN-6, after KIN-77 | SDD |
 
-Done foundation rows (KIN-19/17/23/16, KIN-70/71, KIN-56/57, KIN-76/77/82/88/90, KIN-13/14) live in git history and Jira; the KIN-75 table above is the web-first checklist.
+Done foundation rows (KIN-19/17/23/16, KIN-70/71, KIN-56/57, KIN-76/77/82/88/90, KIN-13/14, KIN-79/80) live in git history and Jira; the KIN-75 table above is the web-first checklist.
 
 ### After the slice / web shell
 
