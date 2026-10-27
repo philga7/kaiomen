@@ -6,21 +6,21 @@ Short record of product/engineering choices that agents and humans should not re
 
 ## 2026-10-26 — Plain-English changelog beside the generated release notes
 
-**Status:** Accepted (Phil, 2026-10-26)
+**Status:** Accepted (Phil, 2026-10-26; aligned with informed-news 2026-10-27)
 
 ### Context
 
-Release notes in `CHANGELOG.md` are generated from commit subjects for maintainers. Someone following Kindling needs a short record in everyday language.
+Release notes in `CHANGELOG.md` are generated from commit subjects for maintainers. Someone following Kindling needs a short record in everyday language. The file was first named `docs/CHANGES.md`. informed-news uses `docs/WHATS_NEW.md` for the same job.
 
 ### Decision
 
-1. `docs/CHANGES.md` is that record. Newest first. One dated heading per release or pull request, with a few short bullets, written for a Kindling reader: plain words, no commit types, ticket keys, or code names.
-2. It sits beside `CHANGELOG.md`. `CHANGELOG.md` and the release config stay generated.
-3. Every `/kin-ship-loop` pull request adds an entry before the PR opens. Skip the entry when the change is internal-only, and say that in the pull request body.
+1. `docs/WHATS_NEW.md` is that record, matching informed-news. It was renamed from `docs/CHANGES.md` so both projects use the same name. Newest first. One dated heading per pull request (`## YYYY-MM-DD`), with an optional one-line lead and a few short bullets, written for a Kindling reader: plain words, no commit types, ticket keys, or code names. The v0.1.0–v0.6.0 backfill keeps its existing headings.
+2. This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic-release. Nobody hand-edits `CHANGELOG.md` to mirror these notes. The release config stays generated.
+3. Every `/kin-ship-loop` pull request adds one dated entry on the same branch as the code, before push. An internal-only pull request writes **No user-visible change.**
 
 ### Consequences
 
-- The ship loop updates `docs/CHANGES.md` in the same change as the work.
+- The ship loop updates `docs/WHATS_NEW.md` in the same change as the work.
 - `CLAUDE.md` and `AGENTS.md` point at the file where they list docs or ship steps.
 
 ---
