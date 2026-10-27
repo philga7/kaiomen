@@ -1,0 +1,3 @@
+{
+  "install": "set -euo pipefail; HASH_FILE=.cursor/.pubspec.lock.sha256; CURRENT=$(sha256sum pubspec.lock | awk '{print $1}'); if [ -f \"$HASH_FILE\" ] && [ \"$(cat \"$HASH_FILE\")\" = \"$CURRENT\" ] && [ -d .dart_tool ]; then echo \"flutter pub get skipped (pubspec.lock unchanged)\"; else flutter pub get; echo \"$CURRENT\" > \"$HASH_FILE\"; fi"
+}

@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../discipline/providers/discipline_provider.dart';
+import '../../settings/providers/guest_storage_nudge_provider.dart';
+import '../../settings/widgets/guest_storage_nudge_card.dart';
 
 /// Placeholder values until the remaining Riverpod providers are wired.
 abstract final class _HomePlaceholder {
@@ -21,24 +23,34 @@ abstract final class _HomePlaceholder {
       '"Daughter, your faith has healed you. Go in peace and be freed from your suffering."';
 }
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final showNudge = ref.watch(showHomeGuestNudgeProvider);
+
     return Scaffold(
       backgroundColor: AppColors.parchment,
       appBar: const _HomeAppBar(),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-        children: const [
-          _StreakSection(),
-          SizedBox(height: 24),
-          _XpProgressSection(),
-          SizedBox(height: 24),
-          _BigStoryCard(),
-          SizedBox(height: 24),
-          _DisciplineCard(),
+        children: [
+          if (showNudge) ...[
+            GuestStorageNudgeCard(
+              onDismiss: () {
+                ref.read(guestStorageNudgeProvider.notifier).dismissHomeNudge();
+              },
+            ),
+            const SizedBox(height: 24),
+          ],
+          const _StreakSection(),
+          const SizedBox(height: 24),
+          const _XpProgressSection(),
+          const SizedBox(height: 24),
+          const _BigStoryCard(),
+          const SizedBox(height: 24),
+          const _DisciplineCard(),
         ],
       ),
     );
@@ -67,12 +79,15 @@ class _HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
         children: [
           Icon(Icons.local_fire_department, color: AppColors.amber, size: 28),
           const SizedBox(width: 8),
-          Text(
-            'Kindling',
-            style: textTheme.headlineSmall?.copyWith(
-              color: AppColors.amber,
-              fontWeight: FontWeight.w900,
-              fontStyle: FontStyle.italic,
+          Flexible(
+            child: Text(
+              'Kindling',
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.headlineSmall?.copyWith(
+                color: AppColors.amber,
+                fontWeight: FontWeight.w900,
+                fontStyle: FontStyle.italic,
+              ),
             ),
           ),
         ],
@@ -147,26 +162,30 @@ class _StreakSection extends StatelessWidget {
           ],
         ),
         const SizedBox(width: 16),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '${_HomePlaceholder.streakDays} days',
-              style: textTheme.headlineLarge?.copyWith(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w800,
-                height: 1,
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${_HomePlaceholder.streakDays} days',
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.headlineLarge?.copyWith(
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w800,
+                  height: 1,
+                ),
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Sabbath: ${_HomePlaceholder.sabbathDay}',
-              style: textTheme.labelSmall?.copyWith(
-                color: AppColors.textSecondary,
-                letterSpacing: 1.5,
+              const SizedBox(height: 4),
+              Text(
+                'Sabbath: ${_HomePlaceholder.sabbathDay}',
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.labelSmall?.copyWith(
+                  color: AppColors.textSecondary,
+                  letterSpacing: 1.5,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ],
     );
@@ -192,27 +211,32 @@ class _XpProgressSection extends StatelessWidget {
       child: Column(
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Text(
-                    'Rank:',
-                    style: textTheme.labelSmall?.copyWith(
-                      color: AppColors.textSecondary,
-                      letterSpacing: 1,
+              Flexible(
+                child: Row(
+                  children: [
+                    Text(
+                      'Rank:',
+                      style: textTheme.labelSmall?.copyWith(
+                        color: AppColors.textSecondary,
+                        letterSpacing: 1,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    _HomePlaceholder.rank,
-                    style: textTheme.labelLarge?.copyWith(
-                      color: AppColors.amber,
-                      fontWeight: FontWeight.bold,
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        _HomePlaceholder.rank,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.labelLarge?.copyWith(
+                          color: AppColors.amber,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Text(
                 'Next: ${_HomePlaceholder.xpToNext} XP',
                 style: textTheme.labelSmall?.copyWith(
@@ -411,11 +435,14 @@ class _DisciplineCard extends ConsumerWidget {
                             size: 20,
                           ),
                           const SizedBox(width: 8),
-                          Text(
-                            'The Discipline',
-                            style: textTheme.headlineSmall?.copyWith(
-                              color: AppColors.textPrimary,
-                              fontWeight: FontWeight.w800,
+                          Flexible(
+                            child: Text(
+                              'The Discipline',
+                              overflow: TextOverflow.ellipsis,
+                              style: textTheme.headlineSmall?.copyWith(
+                                color: AppColors.textPrimary,
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
                           ),
                         ],

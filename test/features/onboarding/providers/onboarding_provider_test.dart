@@ -1,18 +1,37 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kindling/core/models/sabbath_day.dart';
 import 'package:kindling/core/services/local_store_service.dart';
+import 'package:kindling/core/services/storage_persistence_service.dart';
 import 'package:kindling/features/onboarding/providers/onboarding_provider.dart';
+import 'package:kindling/features/settings/models/storage_persist_result.dart';
 import 'package:kindling/features/settings/models/user_settings.dart';
 
 import '../../../support/in_memory_local_store.dart';
 
-ProviderContainer _container(InMemoryLocalStore store) {
+ProviderContainer _container(
+  InMemoryLocalStore store, {
+  StoragePersistenceService? persistence,
+}) {
   final container = ProviderContainer(
-    overrides: [localStoreServiceProvider.overrideWithValue(store)],
+    overrides: [
+      localStoreServiceProvider.overrideWithValue(store),
+      if (persistence != null)
+        storagePersistenceServiceProvider.overrideWithValue(persistence),
+    ],
   );
   addTearDown(container.dispose);
   return container;
+}
+
+class _ThrowingSettingsStore extends InMemoryLocalStore {
+  _ThrowingSettingsStore();
+
+  @override
+  Future<void> writeSettings(UserSettings value) async {
+    throw StateError('disk full');
+  }
 }
 
 void main() {
@@ -41,16 +60,39 @@ void main() {
           theme: ThemePreference.dark,
         ),
       );
-      final container = _container(store);
+      final container = _container(
+        store,
+        persistence: StoragePersistenceService(
+          store: store,
+          persistFn: () async => StoragePersistResult.granted,
+        ),
+      );
       expect(container.read(onboardingProvider), isFalse);
 
       await container.read(onboardingProvider.notifier).complete();
+      await Future<void>.delayed(Duration.zero);
 
       expect(container.read(onboardingProvider), isTrue);
       expect(store.settings.onboardingComplete, isTrue);
       expect(store.settings.sabbathDay, SabbathDay.friday);
       expect(store.settings.notificationTime, '21:30');
       expect(store.settings.theme, ThemePreference.dark);
+      expect(store.settings.storagePersistResult, StoragePersistResult.granted);
+    });
+
+    test('complete() reports and keeps incomplete when write fails', () async {
+      final store = _ThrowingSettingsStore();
+      final container = _container(store);
+      final reported = <FlutterErrorDetails>[];
+      final previous = FlutterError.onError;
+      FlutterError.onError = reported.add;
+      addTearDown(() => FlutterError.onError = previous);
+
+      await container.read(onboardingProvider.notifier).complete();
+
+      expect(container.read(onboardingProvider), isFalse);
+      expect(reported, isNotEmpty);
+      expect(reported.first.exception, isA<StateError>());
     });
   });
 
