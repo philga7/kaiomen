@@ -1,6 +1,10 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/local_store_service.dart';
+import '../../../core/services/storage_persistence_service.dart';
 
 const _homeLocation = '/home';
 
@@ -11,10 +15,26 @@ class OnboardingNotifier extends Notifier<bool> {
 
   Future<void> complete() async {
     final store = ref.read(localStoreServiceProvider);
-    await store.writeSettings(
-      store.readSettings().copyWith(onboardingComplete: true),
-    );
+    try {
+      await store.writeSettings(
+        store.readSettings().copyWith(onboardingComplete: true),
+      );
+    } on Object catch (error, stack) {
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'kindling',
+          context: ErrorDescription('while saving onboarding_complete'),
+        ),
+      );
+      return;
+    }
     state = true;
+    // Fire-and-forget: never block the onboarding exit on persist().
+    unawaited(
+      ref.read(storagePersistenceServiceProvider).requestPersistence(),
+    );
   }
 }
 

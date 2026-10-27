@@ -13,11 +13,11 @@ UI epic is Done. Vertical-slice foundation (KIN-19/17/23/16) is Done. Streak/XP 
 
 | Order | Key | Summary |
 |-------|-----|---------|
-| **1** | [KIN-85](https://informedcrew.atlassian.net/browse/KIN-85) | Browser storage durability (persist + guest nudge); KIN-89 ahead of it is **Needs Phil** |
+| **1** | [KIN-84](https://informedcrew.atlassian.net/browse/KIN-84) | Faster Bible loading on web (split/lazy-load + cache) |
 | — | [KIN-72](https://informedcrew.atlassian.net/browse/KIN-72) | Chore: pin `conventional-changelog-conventionalcommits` to ^9.3.1 (release notes) |
 | — | [KIN-73](https://informedcrew.atlassian.net/browse/KIN-73) | Deferred: enforce CI on main (GitHub Pro); trigger → before first **public web deploy** |
 
-**Next:** KIN-85 (browser storage durability).
+**Next:** KIN-84 (Bible load perf on web).
 
 Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/browse/KIN-7)–[KIN-9](https://informedcrew.atlassian.net/browse/KIN-9), [KIN-12](https://informedcrew.atlassian.net/browse/KIN-12)) as current work — they are **native-later** ([KIN-89](https://informedcrew.atlassian.net/browse/KIN-89)).
 
@@ -36,7 +36,9 @@ Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/brows
 | 7 | [KIN-80](https://informedcrew.atlassian.net/browse/KIN-80) | Router: onboarding gate + browser URL/back — **Done** | SDD |
 | 8 | [KIN-88](https://informedcrew.atlassian.net/browse/KIN-88) | Ship-loop skill: multi-ticket PRs, DECISIONS/VISION, Atlassian MCP name — **Done** | TDD |
 | 9 | [KIN-89](https://informedcrew.atlassian.net/browse/KIN-89) | Re-baseline store-shaped tickets native-later — **Needs Phil** | SDD |
-| 10 | [KIN-85](https://informedcrew.atlassian.net/browse/KIN-85) | Browser storage durability (persist + guest nudge) | SDD |
+| 10 | [KIN-85](https://informedcrew.atlassian.net/browse/KIN-85) | Browser storage durability (persist + guest nudge) — **Done** (this PR) | SDD |
+| 10b | [KIN-101](https://informedcrew.atlassian.net/browse/KIN-101) | Home Discipline card heading overflow at narrow widths — **Done** (this PR) | TDD |
+| 10c | [KIN-102](https://informedcrew.atlassian.net/browse/KIN-102) | Dark theme consistent across screens (or pin light until ready) | SDD |
 | 11 | [KIN-84](https://informedcrew.atlassian.net/browse/KIN-84) | Faster Bible loading on web (split/lazy-load + cache) | SDD |
 | 12 | [KIN-86](https://informedcrew.atlassian.net/browse/KIN-86) | Decision: notifications on web (Web Push vs defer) — **Needs Phil** | TDD |
 | 13 | [KIN-87](https://informedcrew.atlassian.net/browse/KIN-87) | Browser smoke tests (agent-browser or integration) | SDD |
@@ -71,7 +73,7 @@ Done foundation rows (KIN-19/17/23/16, KIN-70/71, KIN-56/57, KIN-76/77/82/88/90,
 | **Active** | 1 — Foundation | Data Layer | [KIN-1](https://informedcrew.atlassian.net/browse/KIN-1) | Hive (KIN-17 Done) → providers (KIN-16 Done) → streak/XP (KIN-13/14 Done) → Firestore sync |
 | **Active** | 1 — Foundation | Content Pipeline | [KIN-2](https://informedcrew.atlassian.net/browse/KIN-2) | WEB Bible first; full Big Story is long pole; web load perf KIN-84 |
 | Next | 2 — Functional MVP | Authentication | [KIN-3](https://informedcrew.atlassian.net/browse/KIN-3) | Firebase console done (KIN-56/57); web popup/redirect |
-| Later | 3 | Gamification Logic | [KIN-4](https://informedcrew.atlassian.net/browse/KIN-4) | UI/celebration on top of KIN-13/14; Grace Reset offer before `recordReading` → [KIN-98](https://informedcrew.atlassian.net/browse/KIN-98) |
+| Later | 3 | Gamification Logic | [KIN-4](https://informedcrew.atlassian.net/browse/KIN-4) | UI/celebration on top of KIN-13/14; Grace Reset offer before `recordReading` → [KIN-98](https://informedcrew.atlassian.net/browse/KIN-98); milestone one-shot → [KIN-100](https://informedcrew.atlassian.net/browse/KIN-100); related [KIN-99](https://informedcrew.atlassian.net/browse/KIN-99) |
 | Later | 3 | Notifications | [KIN-5](https://informedcrew.atlassian.net/browse/KIN-5) | Pending web decision KIN-86; Sabbath suppression remains |
 | Later | 4 — Polish | Analytics / Lottie / Dark / Icon | [KIN-6](https://informedcrew.atlassian.net/browse/KIN-6)–[KIN-9](https://informedcrew.atlassian.net/browse/KIN-9) | Overlap as features land; web icon final via KIN-48; native icon/splash KIN-49/50 |
 | **Native-later** | 5 — Ship | Pre-Submission & QA | [KIN-12](https://informedcrew.atlassian.net/browse/KIN-12) | Store/TestFlight path; re-baseline KIN-89 (KIN-59/62/64/65/66, KIN-49/50) |

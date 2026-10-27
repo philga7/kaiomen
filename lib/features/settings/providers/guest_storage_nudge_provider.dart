@@ -1,0 +1,45 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/services/local_store_service.dart';
+import '../../discipline/providers/discipline_provider.dart';
+import '../models/guest_storage_nudge.dart';
+
+/// Until KIN-24–27 wire auth, every post-onboarding user is treated as a guest.
+final isGuestUserProvider = Provider<bool>((ref) => true);
+
+final showProfileGuestNudgeProvider = Provider<bool>((ref) {
+  return showProfileGuestNudge(isGuest: ref.watch(isGuestUserProvider));
+});
+
+/// Holds the Home-banner dismiss timestamp so UI rebuilds after dismiss.
+class GuestStorageNudgeNotifier extends Notifier<DateTime?> {
+  @override
+  DateTime? build() => ref
+      .watch(localStoreServiceProvider)
+      .readSettings()
+      .guestNudgeHomeDismissedAt;
+
+  Future<void> dismissHomeNudge({DateTime? now}) async {
+    final store = ref.read(localStoreServiceProvider);
+    final when = (now ?? DateTime.now()).toUtc();
+    await store.writeSettings(
+      store.readSettings().copyWith(guestNudgeHomeDismissedAt: when),
+    );
+    state = when;
+  }
+}
+
+final guestStorageNudgeProvider =
+    NotifierProvider<GuestStorageNudgeNotifier, DateTime?>(
+  GuestStorageNudgeNotifier.new,
+);
+
+final showHomeGuestNudgeProvider = Provider<bool>((ref) {
+  final chapters = ref.watch(disciplineProvider).completedChapters.length;
+  return showHomeGuestNudge(
+    isGuest: ref.watch(isGuestUserProvider),
+    completedChapterCount: chapters,
+    homeDismissedAt: ref.watch(guestStorageNudgeProvider),
+    now: DateTime.now().toUtc(),
+  );
+});

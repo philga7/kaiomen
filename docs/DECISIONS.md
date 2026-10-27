@@ -4,6 +4,30 @@ Short record of product/engineering choices that agents and humans should not re
 
 ---
 
+## 2026-10-27 — Browser storage persistence and guest durability nudge
+
+**Status:** Accepted (Phil, 2026-10-27)  
+**Jira:** [KIN-85](https://informedcrew.atlassian.net/browse/KIN-85) (epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75)); onboarding-write rider from [KIN-67](https://informedcrew.atlassian.net/browse/KIN-67)
+
+### Context
+
+Safari can evict IndexedDB (Hive on web) after roughly seven days without a visit. Chrome is more durable. Guests have no account sync yet ([KIN-24](https://informedcrew.atlassian.net/browse/KIN-24)–[KIN-27](https://informedcrew.atlassian.net/browse/KIN-27), [KIN-18](https://informedcrew.atlassian.net/browse/KIN-18)). `navigator.storage.persist()` can ask the browser to keep data, but it is not a guarantee—especially on Safari.
+
+### Decision
+
+1. **When to call `persist()`:** right after onboarding completes (a user gesture). Fire-and-forget; never block the exit to Home or the first read.
+2. **Record the outcome** in Hive settings as `granted` / `denied` / `unsupported` (throws and non-web → `unsupported`). No false promise of immortal guest storage.
+3. **Guest nudge:** until auth can distinguish signed-in users, treat everyone post-onboarding as a guest. Profile always shows a non-dismissible card. Home shows a dismissible banner after three completed Discipline chapters; after dismiss, re-show at most every seven days while still a guest. CTA → `/sign-in` with honest copy (accounts not wired yet).
+4. **Onboarding write failures:** `OnboardingNotifier.complete()` catches a failed `onboarding_complete` write, reports via `FlutterError.reportError`, and leaves state incomplete so the gate can re-show. Rest of KIN-67 stays deferred.
+5. **Safari/web limits:** document that guest progress is device-local; Safari may clear storage after ~7 days idle; `persist()` is best-effort; durable progress requires a signed-in account and sync (later tickets).
+
+### Consequences
+
+- Web-only bridge via conditional import (`package:web`); VM tests use a fake/stub.
+- VISION.md unchanged: Hive-first and web-first already cover this; no product-direction change.
+
+---
+
 ## 2026-10-26 — Plain-English changelog beside the generated release notes
 
 **Status:** Accepted (Phil, 2026-10-26; aligned with informed-news 2026-10-27)

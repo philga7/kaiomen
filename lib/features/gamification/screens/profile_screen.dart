@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../settings/providers/guest_storage_nudge_provider.dart';
+import '../../settings/widgets/guest_storage_nudge_card.dart';
 
 /// Placeholder values until Riverpod providers are wired in a later pass.
 abstract final class _ProfilePlaceholder {
@@ -92,24 +95,30 @@ class _Milestone {
   final bool unlocked;
 }
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final showNudge = ref.watch(showProfileGuestNudgeProvider);
+
     return Scaffold(
       backgroundColor: AppColors.parchment,
       appBar: const _ProfileAppBar(),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
-        children: const [
-          _IdentityHeader(),
-          SizedBox(height: 24),
-          _XpCard(),
-          SizedBox(height: 24),
-          _ActivitySection(),
-          SizedBox(height: 24),
-          _MilestonesSection(),
+        children: [
+          if (showNudge) ...[
+            const GuestStorageNudgeCard(),
+            const SizedBox(height: 24),
+          ],
+          const _IdentityHeader(),
+          const SizedBox(height: 24),
+          const _XpCard(),
+          const SizedBox(height: 24),
+          const _ActivitySection(),
+          const SizedBox(height: 24),
+          const _MilestonesSection(),
         ],
       ),
     );

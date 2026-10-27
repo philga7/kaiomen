@@ -57,10 +57,20 @@ void main() {
       }
     });
 
-    test('ROADMAP advances Current next past KIN-79/80 to KIN-85', () {
+    test('ROADMAP advances Current next past KIN-85 to KIN-84', () {
       final roadmap = File('docs/ROADMAP.md').readAsStringSync();
-      expect(roadmap, contains('**Next:** KIN-85'));
-      expect(roadmap, contains('| **1** | [KIN-85]'));
+      expect(roadmap, contains('**Next:** KIN-84'));
+      expect(roadmap, contains('| **1** | [KIN-84]'));
+      expect(
+        roadmap,
+        contains('Browser storage durability (persist + guest nudge) — **Done**'),
+      );
+      expect(
+        roadmap,
+        contains(
+          'Home Discipline card heading overflow at narrow widths — **Done**',
+        ),
+      );
       expect(roadmap, contains('Responsive app shell + breakpoints — **Done**'));
       expect(
         roadmap,

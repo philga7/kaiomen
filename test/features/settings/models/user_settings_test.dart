@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kindling/core/models/sabbath_day.dart';
+import 'package:kindling/features/settings/models/storage_persist_result.dart';
 import 'package:kindling/features/settings/models/user_settings.dart';
 
 void main() {
@@ -10,6 +11,8 @@ void main() {
     'theme': 'system',
     'notification_tone': 'gentle',
     'onboarding_complete': false,
+    'storage_persist_result': 'unknown',
+    'guest_nudge_home_dismissed_at': null,
   };
 
   test('defaults encode to the expected map', () {
@@ -104,5 +107,50 @@ void main() {
     expect(settings.onboardingComplete, isTrue);
     expect(settings.sabbathDay, SabbathDay.friday);
     expect(settings.theme, ThemePreference.dark);
+  });
+
+  test('legacy map without storage fields defaults safely', () {
+    final settings = UserSettings.fromMap({
+      'sabbath_day': 0,
+      'notification_enabled': true,
+      'notification_time': '07:00',
+      'theme': 'system',
+      'notification_tone': 'gentle',
+      'onboarding_complete': true,
+    });
+
+    expect(settings.storagePersistResult, StoragePersistResult.unknown);
+    expect(settings.guestNudgeHomeDismissedAt, isNull);
+  });
+
+  test('storage_persist_result and dismiss timestamp round-trip', () {
+    final dismissed = DateTime.utc(2026, 10, 20, 12);
+    final settings = UserSettings(
+      storagePersistResult: StoragePersistResult.granted,
+      guestNudgeHomeDismissedAt: dismissed,
+    );
+    final map = settings.toMap();
+
+    expect(map['storage_persist_result'], 'granted');
+    expect(map['guest_nudge_home_dismissed_at'], '2026-10-20T12:00:00.000Z');
+    expect(UserSettings.fromMap(map).storagePersistResult,
+        StoragePersistResult.granted);
+    expect(UserSettings.fromMap(map).guestNudgeHomeDismissedAt, dismissed);
+  });
+
+  test('unknown storage_persist_result falls back to unknown', () {
+    final settings = UserSettings.fromMap({
+      'storage_persist_result': 'maybe',
+    });
+
+    expect(settings.storagePersistResult, StoragePersistResult.unknown);
+  });
+
+  test('copyWith(clearGuestNudgeHomeDismissedAt: true) clears dismiss', () {
+    final settings = UserSettings(
+      guestNudgeHomeDismissedAt: DateTime.utc(2026, 10, 1),
+    ).copyWith(clearGuestNudgeHomeDismissedAt: true);
+
+    expect(settings.guestNudgeHomeDismissedAt, isNull);
   });
 }
