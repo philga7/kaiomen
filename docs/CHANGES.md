@@ -1,0 +1,46 @@
+# What changed
+
+This file tells a Kindling reader what changed, in everyday language, with the newest entry first. [CHANGELOG.md](../CHANGELOG.md) remains the generated release notes beside it; this page is that history in plain words. Entries below are the published versions through 0.6.0.
+
+## 2026-10-27 — 0.6.0
+
+- The first time you open Kindling, you walk through the welcome before the rest of the app. You can skip that and go to sign in.
+- On a phone, Big Story, Discipline, and Profile sit in a bar along the bottom. On a wider screen, they sit in a rail along the side.
+- Each of those three keeps its place when you switch away and come back.
+- The address in the browser stays in step with the screen, including refresh and the back and forward buttons.
+- A story, a quiz, and the welcome stay full screen, without that bar.
+
+## 2026-10-26 — 0.5.0
+
+- The screens look the same.
+- Kindling can now keep a reading streak and experience points on this device.
+- Reading on your Sabbath counts like any other day. Missing your Sabbath keeps the streak.
+- When you qualify, a grace reset keeps the streak without adding that day.
+- The streak can mark 7, 30, 100, and 365 days.
+
+## 2026-10-26 — 0.4.0
+
+- The app icon is the finished mark: an amber square, a cream flame, and crossed sticks.
+- That icon is what you see in the browser tab, when you add Kindling to your home screen, and as the app mark.
+
+## 2026-10-23 — 0.3.0
+
+- The page that loads Kindling now uses the Kindling name, a parchment background, and an amber accent, with a short loading screen before the app appears.
+- The icon in the browser tab and on your home screen was a first version of the flame. The finished icon came in the next release.
+- Kindling does not sell anything inside the app. An unused checkout piece was removed.
+
+## 2026-10-23 — 0.2.0
+
+- You can open Kindling in a web browser.
+- The rest of this release is how the app is checked and reviewed before it ships.
+
+## 2026-10-12 — 0.1.1
+
+- The reading experience is the same as the day before.
+- Kindling started publishing numbered releases, and a fresh copy of the project can be checked and built.
+
+## 2026-10-11 — 0.1.0
+
+- You can read a chapter and tap Mark as Read. Your place is saved on the device, and daily reading opens that chapter next time.
+- The Bible text in the app is already on the device.
+- The app includes a welcome, a sign-in screen, settings for your reading rhythm, appearance, and reading plan, and a profile with experience, a streak calendar, and milestones.

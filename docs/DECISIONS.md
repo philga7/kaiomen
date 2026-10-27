@@ -4,6 +4,27 @@ Short record of product/engineering choices that agents and humans should not re
 
 ---
 
+## 2026-10-26 — Plain-English changelog beside the generated release notes
+
+**Status:** Accepted (Phil, 2026-10-26)
+
+### Context
+
+Release notes in `CHANGELOG.md` are generated from commit subjects for maintainers. Someone following Kindling needs a short record in everyday language.
+
+### Decision
+
+1. `docs/CHANGES.md` is that record. Newest first. One dated heading per release or pull request, with a few short bullets, written for a Kindling reader: plain words, no commit types, ticket keys, or code names.
+2. It sits beside `CHANGELOG.md`. `CHANGELOG.md` and the release config stay generated.
+3. Every `/kin-ship-loop` pull request adds an entry before the PR opens. Skip the entry when the change is internal-only, and say that in the pull request body.
+
+### Consequences
+
+- The ship loop updates `docs/CHANGES.md` in the same change as the work.
+- `CLAUDE.md` and `AGENTS.md` point at the file where they list docs or ship steps.
+
+---
+
 ## 2026-10-25 — Streak/XP providers: Hive-first stats, Grace Reset, icon check tolerance
 
 **Status:** Accepted  
