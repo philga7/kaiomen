@@ -64,7 +64,7 @@ Repo-local skills live under `.cursor/skills/` (see [docs/AGENT_SKILLS.md](docs/
 1. **Shape first:** `/find-skills` → `/grill-me` → `/frontend-design` and/or `/prototype` / `/image-to-code` until scope is sharp. Do not start product implementation from a vague idea.
 2. **Gate:** create or update a **KIN** issue only when scope, UX direction, and open questions are resolved.
 3. **Build:** `/tdd` or `/subagent-driven-development` per `/kin-ship-loop` Approach → `/agent-browser` / `/diagnosing-bugs` → `/skill-creator` / `/mcp-builder` as needed.
-4. **Ship:** `/kin-ship-loop` — In Progress → (chosen approach) → `docs/CHANGES.md` (or say the change is internal-only) → PR/merge when asked → Done → delete SDD plan.
+4. **Ship:** `/kin-ship-loop` — In Progress → (chosen approach) → `docs/WHATS_NEW.md` (or **No user-visible change.**) → PR/merge when asked → Done → delete SDD plan.
 5. **Product invariants still win** (Hive-first, services for Firebase, no v1 social/leaderboards). Keep throwaway prototypes off the default product entry routes.
 
 ### Skill cheat sheet
@@ -89,7 +89,7 @@ Repo-local skills live under `.cursor/skills/` (see [docs/AGENT_SKILLS.md](docs/
 | `/firebase-firestore` | Firestore data model, queries, security rules | Sync and rules work (Hive stays first) |
 | `/firebase-remote-config-basics` | Remote Config parameters and fetch/activate | Feature flags / tunables |
 | `/code-review` | Two parallel reviews of a diff: repo standards + code smells, and spec (the KIN ticket) | Before opening a PR; "review since `main`" |
-| `/kin-ship-loop` | KIN Jira In Progress → `docs/CHANGES.md` → PR/merge → Done + plan cleanup | Starting/finishing a KIN-* item or merging its PR (only ship entry point)|
+| `/kin-ship-loop` | KIN Jira In Progress → `docs/WHATS_NEW.md` (or **No user-visible change.**) → PR/merge → Done + plan cleanup | Starting/finishing a KIN-* item or merging its PR (only ship entry point)|
 | `/fix-ci` | Find failing PR checks, inspect logs, apply focused fixes | PR CI red; used from ship-loop CI-green step |
 | `/get-pr-comments` | Summarize review comments on the active PR | Addressing PR feedback |
 | `/make-pr-easy-to-review` | Clean noisy history / improve PR description without behavior changes | Before asking for review |

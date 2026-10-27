@@ -1,6 +1,14 @@
-# What changed
+# What's new
 
-This file tells a Kindling reader what changed, in everyday language, with the newest entry first. [CHANGELOG.md](../CHANGELOG.md) remains the generated release notes beside it; this page is that history in plain words. Entries below are the published versions through 0.6.0.
+Plain-English notes for someone who uses Kindling. Newest first.
+
+Each `/kin-ship-loop` pull request adds a dated entry for what changed for that reader, or writes **No user-visible change.**
+
+This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic-release. Nobody hand-edits `CHANGELOG.md` to mirror these notes.
+
+## 2026-10-27
+
+No user-visible change.
 
 ## 2026-10-27 — 0.6.0
 
