@@ -10,13 +10,33 @@ import '../../features/discipline/providers/discipline_provider.dart';
 import '../../features/discipline/screens/chapter_reader_screen.dart';
 import '../../features/gamification/screens/home_screen.dart';
 import '../../features/gamification/screens/profile_screen.dart';
+import '../../features/onboarding/providers/onboarding_provider.dart';
 import '../../features/onboarding/screens/commitment_onboarding_screen.dart';
 import '../../features/onboarding/screens/sabbath_onboarding_screen.dart';
 import '../../features/onboarding/screens/welcome_onboarding_screen.dart';
 import '../../features/settings/screens/settings_screen.dart';
 import '../../shared/widgets/app_shell.dart';
 
+const _welcomeLocation = '/onboarding/welcome';
+const _homeLocation = '/home';
 const _disciplineBranchIndex = 1;
+
+bool _isUnder(String path, String prefix) =>
+    path == prefix || path.startsWith('$prefix/');
+
+/// Top-level gate. Before onboarding, everything outside `/onboarding/*` and
+/// `/sign-in` goes to Welcome carrying the original location (path + query)
+/// as `from`; `/` and `/home` carry none. After onboarding, `/onboarding/*`
+/// goes to `/home`. Returns null to leave [location] alone.
+String? appRedirect(Uri location, {required bool onboardingComplete}) {
+  final path = location.path;
+  final inOnboarding = _isUnder(path, '/onboarding');
+  if (onboardingComplete) return inOnboarding ? _homeLocation : null;
+  if (inOnboarding || _isUnder(path, '/sign-in')) return null;
+  if (path == '/' || path == _homeLocation) return _welcomeLocation;
+  final from = location.hasQuery ? '$path?${location.query}' : path;
+  return onboardingStepLocation(_welcomeLocation, from);
+}
 
 /// Navigation flow (Big Story):
 /// home --push--> story/:id --push--> quiz/:id --go--> completion/:id
@@ -35,16 +55,20 @@ final routerProvider = Provider<GoRouter>((ref) {
       final chapter = await ref.read(disciplineCurrentChapterProvider.future);
       return '/chapter/${chapter.book}/${chapter.chapter}';
     } catch (_) {
-      return '/home';
+      return _homeLocation;
     }
   }
 
   final router = GoRouter(
     navigatorKey: rootNavigatorKey,
-    initialLocation: '/home',
-    onException: (context, state, router) => router.go('/home'),
+    initialLocation: _homeLocation,
+    redirect: (context, state) => appRedirect(
+      state.uri,
+      onboardingComplete: ref.read(onboardingProvider),
+    ),
+    onException: (context, state, router) => router.go(_homeLocation),
     routes: [
-      GoRoute(path: '/', redirect: (context, state) => '/home'),
+      GoRoute(path: '/', redirect: (context, state) => _homeLocation),
       GoRoute(
         path: '/settings',
         redirect: (context, state) => '/profile/settings',
@@ -65,7 +89,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/home',
+                path: _homeLocation,
                 builder: (context, state) => const HomeScreen(),
               ),
             ],

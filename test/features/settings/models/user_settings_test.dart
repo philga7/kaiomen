@@ -9,6 +9,7 @@ void main() {
     'notification_time': '07:00',
     'theme': 'system',
     'notification_tone': 'gentle',
+    'onboarding_complete': false,
   };
 
   test('defaults encode to the expected map', () {
@@ -22,6 +23,7 @@ void main() {
       notificationTime: '21:30',
       theme: ThemePreference.dark,
       notificationTone: NotificationTone.standard,
+      onboardingComplete: true,
     );
     final map = settings.toMap();
 
@@ -67,5 +69,40 @@ void main() {
 
     expect(settings.sabbathDay, SabbathDay.friday);
     expect(settings.theme, ThemePreference.light);
+  });
+
+  test('onboardingComplete defaults to false', () {
+    expect(const UserSettings().onboardingComplete, isFalse);
+  });
+
+  test('legacy map without onboarding_complete reads as not complete', () {
+    final settings = UserSettings.fromMap({
+      'sabbath_day': 6,
+      'notification_enabled': false,
+      'notification_time': '21:30',
+      'theme': 'dark',
+      'notification_tone': 'standard',
+    });
+
+    expect(settings.onboardingComplete, isFalse);
+    expect(settings.sabbathDay, SabbathDay.saturday);
+  });
+
+  test('onboarding_complete round-trips through toMap/fromMap', () {
+    final map = const UserSettings(onboardingComplete: true).toMap();
+
+    expect(map['onboarding_complete'], isTrue);
+    expect(UserSettings.fromMap(map).onboardingComplete, isTrue);
+  });
+
+  test('copyWith(onboardingComplete: true) keeps the other fields', () {
+    final settings = const UserSettings(
+      sabbathDay: SabbathDay.friday,
+      theme: ThemePreference.dark,
+    ).copyWith(onboardingComplete: true);
+
+    expect(settings.onboardingComplete, isTrue);
+    expect(settings.sabbathDay, SabbathDay.friday);
+    expect(settings.theme, ThemePreference.dark);
   });
 }

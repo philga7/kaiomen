@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../providers/onboarding_provider.dart';
 
 enum CommitmentDuration {
   fiveMin('5 min'),
@@ -25,7 +26,12 @@ class _CommitmentOnboardingScreenState
     extends State<CommitmentOnboardingScreen> {
   CommitmentDuration _selected = CommitmentDuration.tenMin;
 
-  void _goToSabbath() => context.push('/onboarding/sabbath');
+  void _goToSabbath() => context.push(
+    onboardingStepLocation(
+      '/onboarding/sabbath',
+      GoRouterState.of(context).uri.queryParameters['from'],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {

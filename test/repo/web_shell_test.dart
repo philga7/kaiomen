@@ -57,10 +57,16 @@ void main() {
       }
     });
 
-    test('ROADMAP advances Current next past KIN-13/14 to KIN-79/80', () {
+    test('ROADMAP advances Current next past KIN-79/80 to KIN-85', () {
       final roadmap = File('docs/ROADMAP.md').readAsStringSync();
-      expect(roadmap, contains('**Next:** KIN-79/80'));
-      expect(roadmap, contains('| **1** | [KIN-79]'));
+      expect(roadmap, contains('**Next:** KIN-85'));
+      expect(roadmap, contains('| **1** | [KIN-85]'));
+      expect(roadmap, contains('Responsive app shell + breakpoints — **Done**'));
+      expect(
+        roadmap,
+        contains('Router: onboarding gate + browser URL/back — **Done**'),
+      );
+      expect(roadmap, isNot(contains('Router gap')));
       expect(
         roadmap,
         contains('Audit native-only plugins for web — **Done**'),

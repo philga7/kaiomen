@@ -31,6 +31,38 @@ Closing the vertical-slice gamification providers after DateUtils / XPCalculator
 
 ---
 
+## 2026-10-26 — Responsive shell, path URLs and the onboarding gate
+
+**Status:** Accepted (Phil, 2026-10-26)  
+**Jira:** [KIN-79](https://informedcrew.atlassian.net/browse/KIN-79), [KIN-80](https://informedcrew.atlassian.net/browse/KIN-80) (epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75))
+
+### Context
+
+Home and Profile each drew their own bottom nav, the Discipline tab only pushed a chapter, and the router was a flat list with no first-launch gate. On Flutter web the app also needs real URLs: deep links, refresh, and browser back/forward.
+
+### Decision
+
+1. **Breakpoints follow the Material 3 window classes:** compact below 600 px, medium 600–839 px, expanded from 840 px, measured on window width (`lib/core/constants/breakpoints.dart`). Compact gets a bottom `NavigationBar`. Medium and expanded get a `NavigationRail` with labels always shown.
+2. **On medium and expanded, content sits in a centred column capped at 720 px.** Ultra-wide screens never stretch it edge to edge.
+3. **One shell owns navigation.** `StatefulShellRoute.indexedStack` has three branches: Big Story (`/home`), Discipline (`/discipline`, which resolves to `/chapter/:book/:chapter` for the current chapter) and Profile (`/profile`, with settings at `/profile/settings`). Each tab keeps its own stack. Story, quiz, completion, sign-in and onboarding are full-screen above the shell. `AppShell` (`lib/shared/widgets/app_shell.dart`) renders the nav, and feature screens no longer draw their own.
+4. **Path URLs.** `usePathUrlStrategy()` runs and `GoRouter.optionURLReflectsImperativeAPIs` is set in `main()`, so `push` updates the address bar too. Unknown paths go to `/home`. Hosting must rewrite every path to `index.html`, which [KIN-83](https://informedcrew.atlassian.net/browse/KIN-83) adds on Vercel.
+5. **Onboarding gate.** `UserSettings.onboardingComplete` (Hive settings box, key `onboarding_complete`) is read synchronously in the top-level redirect. The redirect never waits on Firebase or auth. Before onboarding, any route outside `/onboarding/*` and `/sign-in` goes to Welcome, carrying the original location as `?from=`. Onboarding completes on the Sabbath step ("Get Started" or "No thanks") or on a successful sign-in or guest continue. The app then returns to `from` only if it is a safe in-app path, and otherwise to `/home`.
+6. **The redirect is a pure function (`appRedirect`).** Guest vs signed-in state ([KIN-24](https://informedcrew.atlassian.net/browse/KIN-24)–[KIN-27](https://informedcrew.atlassian.net/browse/KIN-27)) becomes one more input when auth lands.
+
+### Consequences
+
+- A returning user whose browser storage was cleared sees onboarding again. Durable progress comes from storage persistence and the guest-to-account upgrade ([KIN-85](https://informedcrew.atlassian.net/browse/KIN-85)).
+- Without the SPA rewrite, a refresh on any path other than `/` returns 404 from the host. Local `flutter run -d chrome` is unaffected.
+- The placeholder streak badge on the old Discipline tab is gone. A real badge needs a slot in `AppShell` when gamification UI lands ([KIN-28](https://informedcrew.atlassian.net/browse/KIN-28)–[KIN-31](https://informedcrew.atlassian.net/browse/KIN-31)).
+
+### Rejected alternatives
+
+- A two-way split (one breakpoint): it leaves tablets and small laptops with either a stretched bottom bar or a rail on large phones.
+- Hash URLs (`/#/home`): they need no rewrite, but they are uglier to share and the rewrite is a one-line Vercel config.
+- A plain `ShellRoute`: tabs would lose their stacks when you switch.
+
+---
+
 ## 2026-10-25 — Final Kindling app icon; interim mark retired
 
 **Status:** Accepted  

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../providers/onboarding_provider.dart';
 
 class WelcomeOnboardingScreen extends StatelessWidget {
   const WelcomeOnboardingScreen({super.key});
@@ -9,6 +10,7 @@ class WelcomeOnboardingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final from = GoRouterState.of(context).uri.queryParameters['from'];
 
     return Scaffold(
       backgroundColor: AppColors.parchment,
@@ -60,7 +62,9 @@ class WelcomeOnboardingScreen extends StatelessWidget {
                 ),
               ),
               FilledButton(
-                onPressed: () => context.push('/onboarding/commitment'),
+                onPressed: () => context.push(
+                  onboardingStepLocation('/onboarding/commitment', from),
+                ),
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.amber,
                   foregroundColor: AppColors.surfaceLight,
@@ -86,7 +90,8 @@ class WelcomeOnboardingScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               TextButton(
-                onPressed: () => context.push('/sign-in'),
+                onPressed: () =>
+                    context.push(onboardingStepLocation('/sign-in', from)),
                 child: Text(
                   'I already have an account',
                   style: textTheme.labelSmall?.copyWith(
