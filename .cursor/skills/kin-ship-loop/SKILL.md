@@ -3,10 +3,11 @@ name: kin-ship-loop
 description: >-
   Kindling ship ritual for KIN Jira items: transition In Progress, choose
   /tdd or /subagent-driven-development per Approach rule, confirm follow-up
-  Jira items with the user, push/open PR, wait for automatic Claude Code review
-  and resolve its findings, merge to main only on Phil's ship request, mark
-  Done, delete the SDD plan. Covers multi-ticket PRs and DECISIONS/VISION
-  sync. Use when starting or finishing a KIN-* ticket,
+  Jira items with the user, add a plain-English docs/CHANGES.md entry (or note
+  an internal-only skip in the PR body), push/open PR, wait for automatic
+  Claude Code review and resolve its findings, merge to main only on Phil's
+  ship request, mark Done, delete the SDD plan. Covers multi-ticket PRs and
+  DECISIONS/VISION sync. Use when starting or finishing a KIN-* ticket,
   opening/merging a feature PR, closing an epic after children are Done, or
   when the user says ship / merge the PR / close the ticket.
 ---
@@ -59,6 +60,7 @@ gate ticket ready
   → In Progress
   → plan + feat branch + /tdd or /subagent-driven-development
   → follow-up Jira gate (propose → user confirms → file or none)
+  → plain-English note in docs/CHANGES.md (skip if internal-only; say so in the PR body)
   → (user) push + open PR
   → automatic Claude Code review
   → resolve findings (re-review runs on push)
@@ -122,19 +124,20 @@ Focus on why/what, not implementation. Do not invent architecture in the ticket 
 ### 3. Ship to GitHub (only when asked)
 
 1. Ensure working tree is clean of secrets (never commit Firebase private keys, `.env`, service-account JSON, or other credentials).
-2. `git push -u origin HEAD`.
-3. `gh pr create` with:
+2. **Plain-English changelog** — before opening the PR, add an entry to [docs/CHANGES.md](../../../docs/CHANGES.md) describing what changed for a Kindling reader. Plain words: no commit types, ticket jargon, or code names. Newest first. One dated heading per release or PR, then a few short bullets. Skip the entry when the change is internal-only, and say so in the PR body. Leave `CHANGELOG.md` and the release config alone; `docs/CHANGES.md` sits beside that generated file.
+3. `git push -u origin HEAD`.
+4. `gh pr create` with:
    - Title: a Conventional Commit referencing KIN-N (`feat(KIN-N): …`, `fix(KIN-N): …`). The squash title decides the release bump ([CONTRIBUTING.md](../../../CONTRIBUTING.md#squash-merges-and-semantic-release)).
-   - Body: Summary + Test plan + `Closes KIN-N` when the PR fully completes the story
-4. Opening the PR starts **automatic Claude Code review** (`.github/workflows/claude-review.yml`, against the "When reviewing a PR" section of `CLAUDE.md`). It posts findings as PR comments and never approves, merges, pushes, or commits. Draft PRs are skipped; each push (`synchronize`) re-runs it. A PR that changes the workflow file itself is not reviewed until that change is on `main`.
-5. After opening the PR, let the Claude Code review run and resolve its findings before calling the PR ready; never merge. Fix what is right, push, and let the review re-run; reply on findings you decline with the reason. Merging happens only on Phil's explicit ship request (next step).
-6. **Never merge without Phil's ship request.** When Phil asks to **merge**, gate on CI first:
+   - Body: Summary + Test plan + whether `docs/CHANGES.md` was updated or the change is internal-only + `Closes KIN-N` when the PR fully completes the story
+5. Opening the PR starts **automatic Claude Code review** (`.github/workflows/claude-review.yml`, against the "When reviewing a PR" section of `CLAUDE.md`). It posts findings as PR comments and never approves, merges, pushes, or commits. Draft PRs are skipped; each push (`synchronize`) re-runs it. A PR that changes the workflow file itself is not reviewed until that change is on `main`.
+6. After opening the PR, let the Claude Code review run and resolve its findings before calling the PR ready; never merge. Fix what is right, push, and let the review re-run; reply on findings you decline with the reason. Merging happens only on Phil's explicit ship request (next step).
+7. **Never merge without Phil's ship request.** When Phil asks to **merge**, gate on CI first:
    1. **CI green** — invoke `/fix-ci` and/or the `ci-watcher` agent (do not improvise a parallel check ritual). Required check: **KIN analyze & test (Flutter)** must be present and passing.
    2. **Link the green run before ticking CI** — from `gh pr checks` / `gh run view`, record the passing GitHub Actions run URL in the ship notes (and the PR body test-plan CI item). Do **not** mark the CI test-plan box until that green run link is present.
    3. Red, pending, or missing CI: **do not merge**, not even when asked. Report the failing step, fix via `/fix-ci`, and re-run. No `--admin`, no override.
    4. Only when green and linked: `gh pr merge <n> --squash --delete-branch` with a conventional squash title (multi-ticket PRs: see below).
-7. `git checkout main && git pull --ff-only origin main`
-8. The Release workflow tags and publishes a GitHub Release if a commit subject landing on `main` is `feat`/`fix`/`perf`. A release is not a store build or a Firebase deploy (see CONTRIBUTING.md § Release ≠ deploy).
+8. `git checkout main && git pull --ff-only origin main`
+9. The Release workflow tags and publishes a GitHub Release if a commit subject landing on `main` is `feat`/`fix`/`perf`. A release is not a store build or a Firebase deploy (see CONTRIBUTING.md § Release ≠ deploy).
 
 ### Multi-ticket PRs
 
@@ -142,7 +145,7 @@ When one PR ships several KIN tickets (a batch the user named together):
 
 - **Commits:** exactly one commit per ticket, each a Conventional Commit with its own key (`docs(KIN-76): …`, `ci(KIN-82): …`). Squash SDD task commits per ticket before pushing.
 - **Title:** a Conventional Commit that names every KIN key, e.g. `docs(KIN-76, KIN-82, KIN-88): …`. Use the highest-bump type among the commits.
-- **Body:** one Summary section per ticket with its Approach line, one Test plan, and a `Closes KIN-N` line per completed ticket.
+- **Body:** one Summary section per ticket with its Approach line, one Test plan, whether `docs/CHANGES.md` was updated or the change is internal-only, and a `Closes KIN-N` line per completed ticket.
 - **Merge** (on Phil's ship request, CI green): `gh pr merge <n> --rebase --delete-branch`, so each ticket's commit reaches `main` and semantic-release reads every subject. Squashing would collapse the batch into one commit.
 - **Jira:** In Progress on every key at start; after merge, Done on every key and one PR-link comment per key.
 
@@ -158,6 +161,7 @@ When one PR ships several KIN tickets (a batch the user named together):
 |------|--------|
 | In Progress at start of build | No |
 | Follow-up Jira gate ask (propose or None) | No |
+| `docs/CHANGES.md` entry before the PR, or an internal-only note in the PR body | No |
 | Create follow-ups without user confirm | Yes — stop and ask |
 | Done after the merge Phil requested | No |
 | Resolve Claude Code review findings before calling the PR ready | No |
@@ -169,7 +173,7 @@ When one PR ships several KIN tickets (a batch the user named together):
 ## Examples
 
 **User:** “Do KIN-12 via /subagent-driven-development”  
-→ In Progress → plan/branch → SDD → follow-up Jira gate → (when asked) open PR → resolve Claude Code review findings → stop; do not merge.
+→ In Progress → plan/branch → SDD → follow-up Jira gate → `docs/CHANGES.md` (or an internal-only note) → (when asked) open PR → resolve Claude Code review findings → stop; do not merge.
 
 **Phil:** “Merge the PR to main”  
 → (if gate not done yet, run it first) → CI green and linked → squash-merge (rebase-merge for multi-ticket PRs) → pull main → Done on each KIN key → remove SDD plan → push cleanup.

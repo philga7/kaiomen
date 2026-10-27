@@ -34,7 +34,7 @@ flutter run -d chrome
 | `lib/features/<feature>/{screens,providers,models}` | Feature-first modules |
 | `assets/content/` | Bundled WEB Bible JSON and Big Story units |
 | `test/` | Unit, widget, and repo-config tests |
-| `docs/` | `ROADMAP.md`, `DECISIONS.md`, `VISION.md`, `technical_spec.md` |
+| `docs/` | `ROADMAP.md`, `DECISIONS.md`, `VISION.md`, `CHANGES.md`, `technical_spec.md` |
 | `.cursor/skills/` | Repo skills; `kin-ship-loop` is the only ship entry point |
 
 ## Invariants
@@ -51,6 +51,7 @@ flutter run -d chrome
 ## Ship-loop conventions
 
 - Full ritual: `.cursor/skills/kin-ship-loop/SKILL.md`. Repo skills win over `.cursor/rules/`.
+- Before opening a PR, add a plain-English entry to `docs/CHANGES.md` (skip internal-only changes and say so in the PR body). It sits beside generated `CHANGELOG.md`.
 - Order comes from `docs/ROADMAP.md`. If it and Jira disagree, **Jira wins** and ROADMAP is fixed in the same change.
 - Each ticket states an Approach line: `/tdd` when the change touches one module or seam, adds no new public interfaces or dependencies, and is about 3 tasks or fewer; otherwise `/subagent-driven-development` with a plan in `.cursor/plans/`. An explicit `Approach:` line in the ticket or prompt overrides.
 - One Conventional Commit per ticket (`type(KIN-N): …`). A multi-ticket PR carries one commit per ticket, and its title names every KIN key.
@@ -71,4 +72,5 @@ Claude reports findings. It never approves or merges.
 - Sabbath: nothing schedules or sends notifications on `settings.sabbath_day`.
 - No hardcoded hex colors in widgets; user-facing strings in constants; no v1 social/leaderboards/hearts.
 - ROADMAP/DECISIONS/VISION updated when the change touches them; follow-up KIN tickets proposed.
+- User-facing PRs update `docs/CHANGES.md` in plain language; internal-only PRs say so in the body. Leave generated `CHANGELOG.md` alone.
 - No secrets, `.env`, Firebase private keys or service-account JSON.
