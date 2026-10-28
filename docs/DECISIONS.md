@@ -4,9 +4,36 @@ Short record of product/engineering choices that agents and humans should not re
 
 ---
 
+## 2026-10-28 — Light and dark theme across the app
+
+**Status:** Accepted (Phil, 2026-10-27)  
+**Jira:** [KIN-102](https://informedcrew.atlassian.net/browse/KIN-102) (epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75))
+
+### Context
+
+`ThemeMode.system` was already the default and `AppTheme.dark` already existed, but screens and the shell painted light `AppColors` directly. On a system-dark browser at a wide width, the shell gutter used `parchmentDark` beside light screens. KIN-79 pinned the shell scaffold to `AppColors.parchment` to hide that band.
+
+### Decision
+
+1. **Theme-aware screens.** Every screen and the shell take surfaces and body text from `KindlingColors`, which follows `ThemeData.brightness`. Light, dark, and system all use the same pairs. The KIN-79 parchment pin on the shell scaffold is removed.
+2. **Palette.** Keep the existing dark tokens: scaffold `parchmentDark` `#171614`, card `cardDark` `#252320`, surface `surfaceDark` `#1C1B19`, primary `amberLight` `#D4956A`. Body text on dark is parchment `#F7F6F2`. Secondary text on dark is the new token `textSecondaryDark` `#A39E96`. Accent colors stay on one hex in both themes (`amber`, `streakOrange`, `xpGold`, `sabbathGold`, `correctGreen`, `wrongRose`).
+3. **Default.** A missing Hive theme value stays `ThemeMode.system`. A saved light or dark value wins.
+4. **Hive.** Appearance reads `UserSettings.theme` synchronously and writes it when the reader changes the control. That read does not block the onboarding gate or the first chapter. Sabbath day, notification time, reading plan, and the settings single-writer stay on KIN-67.
+5. **Browser chrome.** The HTML boot splash and the manifest `theme_color` / `background_color` stay parchment and amber (KIN-81). The Flutter canvas follows the in-app theme.
+6. **Samples that stay literal.** The Settings Light and Dark chips show parchment and `parchmentDark` as pictures of those modes. Apple and Google buttons keep their brand fills. White (or parchment) type on amber, streak orange, and Sabbath gold stays put. The Home "Active" chip stays dark ink with parchment type.
+7. **VISION.md** is unchanged. Web-first, Hive-first, and the two reading tracks are the same.
+
+### Consequences
+
+- Body text pairs that meet WCAG AA: `#1A1714` on parchment (16.5:1), parchment on `parchmentDark` (16.7:1), `#6B6560` on parchment (5.3:1), `#A39E96` on `parchmentDark` (6.8:1) and on `cardDark` (5.9:1).
+- Pairs that miss AA for body text stay as they are and are noted for [KIN-92](https://informedcrew.atlassian.net/browse/KIN-92): amber on parchment (3.1:1, verse numbers and amber headings), white on amber (3.4:1, button labels; passes large text), white on `amberLight` (2.5:1), streak orange / XP gold / Sabbath gold / wrong rose on parchment, and `correctGreen` on `parchmentDark` (3.5:1).
+- A system-dark browser still shows a parchment splash until Flutter draws.
+
+---
+
 ## 2026-10-28 — Bible text loads one book at a time
 
-**Status:** Accepted (Phil, 2026-10-28)  
+**Status:** Accepted (Phil, 2026-10-27)  
 **Jira:** [KIN-84](https://informedcrew.atlassian.net/browse/KIN-84) (epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75))
 
 ### Context

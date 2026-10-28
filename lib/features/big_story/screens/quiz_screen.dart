@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/kindling_colors.dart';
 
 /// Placeholder quiz data until Riverpod providers are wired in a later pass.
 abstract final class _QuizPlaceholder {
@@ -19,7 +20,8 @@ abstract final class _QuizPlaceholder {
     ],
     correctIndex: 0,
     explanation: '"The Holy Spirit descended like a dove."',
-    wrongMessage: 'Not quite — that\'s okay! Every answer is a chance to learn.',
+    wrongMessage:
+        'Not quite — that\'s okay! Every answer is a chance to learn.',
   );
 }
 
@@ -102,9 +104,9 @@ class _QuizScreenState extends State<QuizScreen> {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      backgroundColor: AppColors.parchment,
+      backgroundColor: KindlingColors.of(context).parchment,
       appBar: AppBar(
-        backgroundColor: AppColors.parchment,
+        backgroundColor: KindlingColors.of(context).parchment,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
@@ -122,7 +124,7 @@ class _QuizScreenState extends State<QuizScreen> {
         centerTitle: true,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(2),
-          child: Container(height: 2, color: AppColors.cardLight),
+          child: Container(height: 2, color: KindlingColors.of(context).card),
         ),
       ),
       body: Column(
@@ -139,7 +141,7 @@ class _QuizScreenState extends State<QuizScreen> {
                 Text(
                   _question.text,
                   style: textTheme.headlineSmall?.copyWith(
-                    color: AppColors.textPrimary,
+                    color: KindlingColors.of(context).textPrimary,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -147,7 +149,7 @@ class _QuizScreenState extends State<QuizScreen> {
                 Text(
                   _question.reference,
                   style: textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
+                    color: KindlingColors.of(context).textSecondary,
                     fontStyle: FontStyle.italic,
                   ),
                 ),
@@ -162,7 +164,8 @@ class _QuizScreenState extends State<QuizScreen> {
                       explanation: index == _question.correctIndex
                           ? _question.explanation
                           : null,
-                      wrongMessage: index == _selectedIndex &&
+                      wrongMessage:
+                          index == _selectedIndex &&
                               _hasAnswered &&
                               index != _question.correctIndex
                           ? _question.wrongMessage
@@ -205,7 +208,7 @@ class _ProgressSection extends StatelessWidget {
             Text(
               'Question $current of $total',
               style: textTheme.labelSmall?.copyWith(
-                color: AppColors.textSecondary,
+                color: KindlingColors.of(context).textSecondary,
                 letterSpacing: 2,
                 fontWeight: FontWeight.w600,
               ),
@@ -231,7 +234,7 @@ class _ProgressSection extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: isActive || isCurrent
                         ? AppColors.streakOrange
-                        : AppColors.cardLight,
+                        : KindlingColors.of(context).card,
                     borderRadius: BorderRadius.circular(999),
                   ),
                 ),
@@ -271,27 +274,28 @@ class _AnswerOptionCard extends StatelessWidget {
       _OptionVisualState.selected => AppColors.amber,
       _OptionVisualState.correct => AppColors.correctGreen,
       _OptionVisualState.wrong => AppColors.wrongRose,
-      _OptionVisualState.normal => AppColors.cardLight,
+      _OptionVisualState.normal => KindlingColors.of(context).card,
     };
 
     final backgroundColor = switch (state) {
       _OptionVisualState.selected => AppColors.amber.withValues(alpha: 0.08),
-      _OptionVisualState.correct =>
-        AppColors.correctGreen.withValues(alpha: 0.08),
+      _OptionVisualState.correct => AppColors.correctGreen.withValues(
+        alpha: 0.08,
+      ),
       _OptionVisualState.wrong => AppColors.wrongRose.withValues(alpha: 0.25),
-      _OptionVisualState.normal => AppColors.surfaceLight,
+      _OptionVisualState.normal => KindlingColors.of(context).surface,
     };
 
     final labelColor = switch (state) {
       _OptionVisualState.selected => AppColors.amber,
       _OptionVisualState.correct => AppColors.correctGreen,
-      _OptionVisualState.wrong => AppColors.textPrimary,
-      _OptionVisualState.normal => AppColors.textSecondary,
+      _OptionVisualState.wrong => KindlingColors.of(context).textPrimary,
+      _OptionVisualState.normal => KindlingColors.of(context).textSecondary,
     };
 
     final textColor = switch (state) {
       _OptionVisualState.correct => AppColors.correctGreen,
-      _ => AppColors.textPrimary,
+      _ => KindlingColors.of(context).textPrimary,
     };
 
     return GestureDetector(
@@ -357,7 +361,7 @@ class _AnswerOptionCard extends StatelessWidget {
                 child: Text(
                   wrongMessage!,
                   style: textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
+                    color: KindlingColors.of(context).textSecondary,
                     fontStyle: FontStyle.italic,
                   ),
                 ),
@@ -381,9 +385,9 @@ class _NextQuestionBar extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.parchment,
+        color: KindlingColors.of(context).parchment,
         border: Border(
-          top: BorderSide(color: AppColors.cardLight, width: 2),
+          top: BorderSide(color: KindlingColors.of(context).card, width: 2),
         ),
       ),
       child: SafeArea(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/kindling_colors.dart';
 import '../providers/onboarding_provider.dart';
 
 class WelcomeOnboardingScreen extends StatelessWidget {
@@ -13,7 +14,7 @@ class WelcomeOnboardingScreen extends StatelessWidget {
     final from = GoRouterState.of(context).uri.queryParameters['from'];
 
     return Scaffold(
-      backgroundColor: AppColors.parchment,
+      backgroundColor: KindlingColors.of(context).parchment,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
@@ -29,7 +30,7 @@ class WelcomeOnboardingScreen extends StatelessWidget {
                       Text(
                         'STEP 1 OF 3',
                         style: textTheme.labelSmall?.copyWith(
-                          color: AppColors.textSecondary,
+                          color: KindlingColors.of(context).textSecondary,
                           letterSpacing: 2,
                           fontWeight: FontWeight.w600,
                         ),
@@ -41,7 +42,7 @@ class WelcomeOnboardingScreen extends StatelessWidget {
                         'A story worth tending.',
                         textAlign: TextAlign.center,
                         style: textTheme.headlineMedium?.copyWith(
-                          color: AppColors.textPrimary,
+                          color: KindlingColors.of(context).textPrimary,
                           fontWeight: FontWeight.bold,
                           height: 1.2,
                         ),
@@ -53,7 +54,7 @@ class WelcomeOnboardingScreen extends StatelessWidget {
                         'you\'re here.',
                         textAlign: TextAlign.center,
                         style: textTheme.bodyLarge?.copyWith(
-                          color: AppColors.textSecondary,
+                          color: KindlingColors.of(context).textSecondary,
                           height: 1.5,
                         ),
                       ),
@@ -95,7 +96,7 @@ class WelcomeOnboardingScreen extends StatelessWidget {
                 child: Text(
                   'I already have an account',
                   style: textTheme.labelSmall?.copyWith(
-                    color: AppColors.textSecondary,
+                    color: KindlingColors.of(context).textSecondary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -126,7 +127,9 @@ class _StepIndicator extends StatelessWidget {
             width: 10,
             height: 10,
             decoration: BoxDecoration(
-              color: isActive ? AppColors.amber : AppColors.cardLight,
+              color: isActive
+                  ? AppColors.amber
+                  : KindlingColors.of(context).card,
               shape: BoxShape.circle,
             ),
           ),
@@ -155,7 +158,7 @@ class _FlameIllustration extends StatelessWidget {
               gradient: RadialGradient(
                 colors: [
                   AppColors.amber.withValues(alpha: 0.2),
-                  AppColors.parchment.withValues(alpha: 0),
+                  KindlingColors.of(context).parchment.withValues(alpha: 0),
                 ],
               ),
             ),

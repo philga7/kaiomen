@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/models/sabbath_day.dart';
+import '../../../core/services/local_store_service.dart';
+import '../models/user_settings.dart';
 
-enum ReadingPlan {
-  bigStory,
-  discipline,
-}
+enum ReadingPlan { bigStory, discipline }
 
 class SettingsState {
   const SettingsState({
@@ -37,8 +36,13 @@ class SettingsState {
 }
 
 class SettingsNotifier extends Notifier<SettingsState> {
+  Future<void> _themeWrites = Future<void>.value();
+
   @override
-  SettingsState build() => const SettingsState();
+  SettingsState build() {
+    final stored = ref.watch(localStoreServiceProvider).readSettings();
+    return SettingsState(themeMode: _themeModeFrom(stored.theme));
+  }
 
   void setSabbathDay(SabbathDay day) {
     state = state.copyWith(sabbathDay: day);
@@ -52,7 +56,20 @@ class SettingsNotifier extends Notifier<SettingsState> {
 
   void setThemeMode(ThemeMode mode) {
     state = state.copyWith(themeMode: mode);
-    // TODO: persist to Hive settings.theme_mode
+    final preference = _preferenceFrom(mode);
+    _themeWrites = _themeWrites.then((_) => _persistTheme(preference));
+  }
+
+  Future<void> _persistTheme(ThemePreference preference) async {
+    final store = ref.read(localStoreServiceProvider);
+    final latest = store.readSettings();
+    try {
+      await store.writeSettings(latest.copyWith(theme: preference));
+    } catch (error, stackTrace) {
+      FlutterError.reportError(
+        FlutterErrorDetails(exception: error, stack: stackTrace),
+      );
+    }
   }
 
   void setReadingPlan(ReadingPlan plan) {
@@ -61,5 +78,22 @@ class SettingsNotifier extends Notifier<SettingsState> {
   }
 }
 
-final settingsProvider =
-    NotifierProvider<SettingsNotifier, SettingsState>(SettingsNotifier.new);
+final settingsProvider = NotifierProvider<SettingsNotifier, SettingsState>(
+  SettingsNotifier.new,
+);
+
+ThemeMode _themeModeFrom(ThemePreference preference) {
+  return switch (preference) {
+    ThemePreference.system => ThemeMode.system,
+    ThemePreference.light => ThemeMode.light,
+    ThemePreference.dark => ThemeMode.dark,
+  };
+}
+
+ThemePreference _preferenceFrom(ThemeMode mode) {
+  return switch (mode) {
+    ThemeMode.system => ThemePreference.system,
+    ThemeMode.light => ThemePreference.light,
+    ThemeMode.dark => ThemePreference.dark,
+  };
+}

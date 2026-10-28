@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/kindling_colors.dart';
 
 class PassageText extends StatelessWidget {
   const PassageText({super.key, required this.verseNumber, required this.text});
@@ -12,7 +13,7 @@ class PassageText extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final passageStyle = textTheme.bodyLarge?.copyWith(
-      color: AppColors.textPrimary,
+      color: KindlingColors.of(context).textPrimary,
       fontWeight: FontWeight.w400,
       height: 1.6,
       fontSize: 20,

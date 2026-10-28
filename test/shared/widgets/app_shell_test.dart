@@ -141,12 +141,13 @@ void main() {
   });
 
   for (final size in const [Size(390, 844), Size(1440, 900)]) {
-    testWidgets('${size.width.toInt()}px gutters stay parchment under the '
-        'dark theme', (tester) async {
+    testWidgets('${size.width.toInt()}px gutters follow the dark theme', (
+      tester,
+    ) async {
       await _pumpShell(tester, size: size, theme: AppTheme.dark);
 
       final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
-      expect(scaffold.backgroundColor, AppColors.parchment);
+      expect(scaffold.backgroundColor, AppColors.parchmentDark);
     });
   }
 }

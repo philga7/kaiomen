@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/kindling_colors.dart';
 
 /// Placeholder values until Riverpod providers are wired in a later pass.
 abstract final class _StoryReaderPlaceholder {
@@ -17,8 +18,7 @@ abstract final class _StoryReaderPlaceholder {
   static const List<_Verse> verses = [
     _Verse(
       number: 1,
-      text:
-          'The beginning of the Good News of Jesus Christ, the Son of God.',
+      text: 'The beginning of the Good News of Jesus Christ, the Son of God.',
     ),
     _Verse(
       number: 2,
@@ -116,7 +116,7 @@ class _StoryReaderBodyState extends State<_StoryReaderBody> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.parchment,
+      backgroundColor: KindlingColors.of(context).parchment,
       appBar: const _StoryReaderAppBar(),
       body: Column(
         children: [
@@ -153,7 +153,8 @@ class _StoryReaderBodyState extends State<_StoryReaderBody> {
   }
 }
 
-class _StoryReaderAppBar extends StatelessWidget implements PreferredSizeWidget {
+class _StoryReaderAppBar extends StatelessWidget
+    implements PreferredSizeWidget {
   const _StoryReaderAppBar();
 
   @override
@@ -164,7 +165,7 @@ class _StoryReaderAppBar extends StatelessWidget implements PreferredSizeWidget 
     final textTheme = Theme.of(context).textTheme;
 
     return AppBar(
-      backgroundColor: AppColors.parchment,
+      backgroundColor: KindlingColors.of(context).parchment,
       elevation: 0,
       scrolledUnderElevation: 0,
       leading: IconButton(
@@ -187,7 +188,7 @@ class _StoryReaderAppBar extends StatelessWidget implements PreferredSizeWidget 
             '${_StoryReaderPlaceholder.storyTotal} · '
             '${_StoryReaderPlaceholder.partLabel}',
             style: textTheme.labelSmall?.copyWith(
-              color: AppColors.textSecondary,
+              color: KindlingColors.of(context).textSecondary,
             ),
           ),
         ],
@@ -200,7 +201,7 @@ class _StoryReaderAppBar extends StatelessWidget implements PreferredSizeWidget 
       ],
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(2),
-        child: Container(height: 2, color: AppColors.cardLight),
+        child: Container(height: 2, color: KindlingColors.of(context).card),
       ),
     );
   }
@@ -216,7 +217,7 @@ class _ContextCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: AppColors.cardLight,
+        color: KindlingColors.of(context).card,
         borderRadius: BorderRadius.circular(12),
         border: const Border(
           left: BorderSide(color: AppColors.amber, width: 4),
@@ -239,7 +240,7 @@ class _ContextCard extends StatelessWidget {
               Text(
                 _StoryReaderPlaceholder.introText,
                 style: textTheme.bodyLarge?.copyWith(
-                  color: AppColors.textPrimary,
+                  color: KindlingColors.of(context).textPrimary,
                   fontStyle: FontStyle.italic,
                   height: 1.6,
                 ),
@@ -280,7 +281,7 @@ class _PassageVerse extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final passageStyle = textTheme.headlineSmall?.copyWith(
-      color: AppColors.textPrimary,
+      color: KindlingColors.of(context).textPrimary,
       fontWeight: FontWeight.w400,
       height: 1.8,
       fontSize: 20,
@@ -331,13 +332,15 @@ class _PassageDivider extends StatelessWidget {
           Icon(
             Icons.local_fire_department,
             size: 40,
-            color: AppColors.textSecondary.withValues(alpha: 0.5),
+            color: KindlingColors.of(
+              context,
+            ).textSecondary.withValues(alpha: 0.5),
           ),
           const SizedBox(height: 8),
           Container(
             width: 96,
             height: 1,
-            color: AppColors.cardLight,
+            color: KindlingColors.of(context).card,
           ),
         ],
       ),
@@ -389,7 +392,7 @@ class _ContinueSection extends StatelessWidget {
           Text(
             _StoryReaderPlaceholder.endLabel.toUpperCase(),
             style: textTheme.labelSmall?.copyWith(
-              color: AppColors.textSecondary,
+              color: KindlingColors.of(context).textSecondary,
               letterSpacing: 2,
               fontWeight: FontWeight.w600,
             ),
@@ -412,9 +415,9 @@ class _ScrollProgressFooter extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.parchment.withValues(alpha: 0.9),
+        color: KindlingColors.of(context).parchment.withValues(alpha: 0.9),
         border: Border(
-          top: BorderSide(color: AppColors.cardLight, width: 2),
+          top: BorderSide(color: KindlingColors.of(context).card, width: 2),
         ),
       ),
       child: SafeArea(
@@ -450,9 +453,10 @@ class _ScrollProgressFooter extends StatelessWidget {
                 child: LinearProgressIndicator(
                   value: progress,
                   minHeight: 4,
-                  backgroundColor: AppColors.cardLight,
-                  valueColor:
-                      const AlwaysStoppedAnimation<Color>(AppColors.amber),
+                  backgroundColor: KindlingColors.of(context).card,
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    AppColors.amber,
+                  ),
                 ),
               ),
             ],

@@ -14,6 +14,9 @@ abstract final class AppColors {
   static const Color wrongRose = Color(0xFFE8B4B8);
   static const Color textPrimary = Color(0xFF1A1714);
   static const Color textSecondary = Color(0xFF6B6560);
+
+  /// Secondary body text on [parchmentDark] and [cardDark]. 6.8:1 and 5.9:1.
+  static const Color textSecondaryDark = Color(0xFFA39E96);
   static const Color surfaceLight = Color(0xFFFFFFFF);
   static const Color surfaceDark = Color(0xFF1C1B19);
   static const Color cardLight = Color(0xFFF0EDE6);

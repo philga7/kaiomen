@@ -3,13 +3,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/kindling_colors.dart';
 
 /// Dismissible (Home) or persistent (Profile) guest storage durability nudge.
 class GuestStorageNudgeCard extends StatelessWidget {
-  const GuestStorageNudgeCard({
-    super.key,
-    this.onDismiss,
-  });
+  const GuestStorageNudgeCard({super.key, this.onDismiss});
 
   /// When non-null, shows a dismiss control (Home banner).
   final VoidCallback? onDismiss;
@@ -19,11 +17,11 @@ class GuestStorageNudgeCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Material(
-      color: AppColors.surfaceLight,
+      color: KindlingColors.of(context).surface,
       elevation: 2,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppColors.cardLight, width: 2),
+        side: BorderSide(color: KindlingColors.of(context).card, width: 2),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 16, 8, 16),
@@ -43,7 +41,7 @@ class GuestStorageNudgeCard extends StatelessWidget {
                   child: Text(
                     AppStrings.guestStorageNudgeTitle,
                     style: textTheme.titleMedium?.copyWith(
-                      color: AppColors.textPrimary,
+                      color: KindlingColors.of(context).textPrimary,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -52,9 +50,9 @@ class GuestStorageNudgeCard extends StatelessWidget {
                   IconButton(
                     tooltip: AppStrings.guestStorageNudgeDismiss,
                     onPressed: onDismiss,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.close,
-                      color: AppColors.textSecondary,
+                      color: KindlingColors.of(context).textSecondary,
                     ),
                   ),
               ],
@@ -65,7 +63,7 @@ class GuestStorageNudgeCard extends StatelessWidget {
               child: Text(
                 AppStrings.guestStorageNudgeBody,
                 style: textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textSecondary,
+                  color: KindlingColors.of(context).textSecondary,
                   height: 1.4,
                 ),
               ),

@@ -6,33 +6,41 @@ import 'app_colors.dart';
 abstract final class AppTheme {
   AppTheme._();
 
-  static ThemeData get light {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: AppColors.amber,
-      brightness: Brightness.light,
-    );
-    return ThemeData(
-      useMaterial3: true,
-      colorScheme: colorScheme,
-      primaryColor: AppColors.amber,
-      cardColor: AppColors.cardLight,
-      scaffoldBackgroundColor: AppColors.parchment,
-      textTheme: _textTheme(Brightness.light),
-    );
-  }
+  static ThemeData get light => _build(Brightness.light);
 
-  static ThemeData get dark {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: AppColors.amberLight,
-      brightness: Brightness.dark,
-    );
+  static ThemeData get dark => _build(Brightness.dark);
+
+  static ThemeData _build(Brightness brightness) {
+    final dark = brightness == Brightness.dark;
+    final parchment = dark ? AppColors.parchmentDark : AppColors.parchment;
+    final surface = dark ? AppColors.surfaceDark : AppColors.surfaceLight;
+    final card = dark ? AppColors.cardDark : AppColors.cardLight;
+    final primary = dark ? AppColors.amberLight : AppColors.amber;
+    final onSurface = dark ? AppColors.parchment : AppColors.textPrimary;
+    final onSurfaceVariant = dark
+        ? AppColors.textSecondaryDark
+        : AppColors.textSecondary;
+
+    final colorScheme =
+        ColorScheme.fromSeed(
+          seedColor: primary,
+          brightness: brightness,
+        ).copyWith(
+          primary: primary,
+          onPrimary: AppColors.surfaceLight,
+          surface: surface,
+          onSurface: onSurface,
+          onSurfaceVariant: onSurfaceVariant,
+          outline: card,
+        );
+
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
-      primaryColor: AppColors.amberLight,
-      cardColor: AppColors.cardDark,
-      scaffoldBackgroundColor: AppColors.parchmentDark,
-      textTheme: _textTheme(Brightness.dark),
+      primaryColor: primary,
+      cardColor: card,
+      scaffoldBackgroundColor: parchment,
+      textTheme: _textTheme(brightness),
     );
   }
 

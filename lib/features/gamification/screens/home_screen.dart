@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/kindling_colors.dart';
 import '../../discipline/providers/discipline_provider.dart';
 import '../../settings/providers/guest_storage_nudge_provider.dart';
 import '../../settings/widgets/guest_storage_nudge_card.dart';
@@ -31,7 +32,7 @@ class HomeScreen extends ConsumerWidget {
     final showNudge = ref.watch(showHomeGuestNudgeProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.parchment,
+      backgroundColor: KindlingColors.of(context).parchment,
       appBar: const _HomeAppBar(),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
@@ -68,12 +69,12 @@ class _HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return AppBar(
-      backgroundColor: AppColors.parchment,
+      backgroundColor: KindlingColors.of(context).parchment,
       elevation: 0,
       scrolledUnderElevation: 0,
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(2),
-        child: Container(height: 2, color: AppColors.cardLight),
+        child: Container(height: 2, color: KindlingColors.of(context).card),
       ),
       title: Row(
         children: [
@@ -97,7 +98,7 @@ class _HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
           margin: const EdgeInsets.only(right: 16),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
-            color: AppColors.cardLight,
+            color: KindlingColors.of(context).card,
             borderRadius: BorderRadius.circular(999),
           ),
           child: Row(
@@ -145,6 +146,7 @@ class _StreakSection extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
+                  // Ink chip: dark label plate in both themes.
                   color: AppColors.textPrimary,
                   borderRadius: BorderRadius.circular(999),
                 ),
@@ -170,7 +172,7 @@ class _StreakSection extends StatelessWidget {
                 '${_HomePlaceholder.streakDays} days',
                 overflow: TextOverflow.ellipsis,
                 style: textTheme.headlineLarge?.copyWith(
-                  color: AppColors.textPrimary,
+                  color: KindlingColors.of(context).textPrimary,
                   fontWeight: FontWeight.w800,
                   height: 1,
                 ),
@@ -180,7 +182,7 @@ class _StreakSection extends StatelessWidget {
                 'Sabbath: ${_HomePlaceholder.sabbathDay}',
                 overflow: TextOverflow.ellipsis,
                 style: textTheme.labelSmall?.copyWith(
-                  color: AppColors.textSecondary,
+                  color: KindlingColors.of(context).textSecondary,
                   letterSpacing: 1.5,
                 ),
               ),
@@ -202,10 +204,10 @@ class _XpProgressSection extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
+        color: KindlingColors.of(context).surface,
         borderRadius: BorderRadius.circular(12),
         border: Border(
-          bottom: BorderSide(color: AppColors.cardLight, width: 2),
+          bottom: BorderSide(color: KindlingColors.of(context).card, width: 2),
         ),
       ),
       child: Column(
@@ -218,7 +220,7 @@ class _XpProgressSection extends StatelessWidget {
                     Text(
                       'Rank:',
                       style: textTheme.labelSmall?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: KindlingColors.of(context).textSecondary,
                         letterSpacing: 1,
                       ),
                     ),
@@ -240,7 +242,7 @@ class _XpProgressSection extends StatelessWidget {
               Text(
                 'Next: ${_HomePlaceholder.xpToNext} XP',
                 style: textTheme.labelSmall?.copyWith(
-                  color: AppColors.textSecondary,
+                  color: KindlingColors.of(context).textSecondary,
                   letterSpacing: 1,
                 ),
               ),
@@ -252,7 +254,7 @@ class _XpProgressSection extends StatelessWidget {
             child: LinearProgressIndicator(
               value: _HomePlaceholder.xpProgress,
               minHeight: 8,
-              backgroundColor: AppColors.cardLight,
+              backgroundColor: KindlingColors.of(context).card,
               valueColor: const AlwaysStoppedAnimation<Color>(AppColors.xpGold),
             ),
           ),
@@ -270,11 +272,11 @@ class _BigStoryCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Card(
-      color: AppColors.surfaceLight,
+      color: KindlingColors.of(context).surface,
       elevation: 4,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppColors.cardLight, width: 2),
+        side: BorderSide(color: KindlingColors.of(context).card, width: 2),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -313,8 +315,10 @@ class _BigStoryCard extends StatelessWidget {
                   left: 16,
                   bottom: 16,
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.amber,
                       borderRadius: BorderRadius.circular(4),
@@ -340,7 +344,7 @@ class _BigStoryCard extends StatelessWidget {
                 Text(
                   'The Big Story',
                   style: textTheme.headlineSmall?.copyWith(
-                    color: AppColors.textPrimary,
+                    color: KindlingColors.of(context).textPrimary,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -348,7 +352,7 @@ class _BigStoryCard extends StatelessWidget {
                 Text(
                   'Story ${_HomePlaceholder.bigStoryCurrent} of ${_HomePlaceholder.bigStoryTotal}',
                   style: textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
+                    color: KindlingColors.of(context).textSecondary,
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -357,9 +361,10 @@ class _BigStoryCard extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: _HomePlaceholder.bigStoryProgress,
                     minHeight: 10,
-                    backgroundColor: AppColors.cardLight,
-                    valueColor:
-                        const AlwaysStoppedAnimation<Color>(AppColors.amber),
+                    backgroundColor: KindlingColors.of(context).card,
+                    valueColor: const AlwaysStoppedAnimation<Color>(
+                      AppColors.amber,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -409,11 +414,11 @@ class _DisciplineCard extends ConsumerWidget {
     final chapterPath = _currentChapterPath(ref);
 
     return Card(
-      color: AppColors.surfaceLight,
+      color: KindlingColors.of(context).surface,
       elevation: 4,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppColors.cardLight, width: 2),
+        side: BorderSide(color: KindlingColors.of(context).card, width: 2),
       ),
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -440,7 +445,7 @@ class _DisciplineCard extends ConsumerWidget {
                               'The Discipline',
                               overflow: TextOverflow.ellipsis,
                               style: textTheme.headlineSmall?.copyWith(
-                                color: AppColors.textPrimary,
+                                color: KindlingColors.of(context).textPrimary,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
@@ -460,12 +465,14 @@ class _DisciplineCard extends ConsumerWidget {
                   ),
                 ),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
-                    color: AppColors.parchment,
+                    color: KindlingColors.of(context).parchment,
                     borderRadius: BorderRadius.circular(999),
-                    border: Border.all(color: AppColors.cardLight),
+                    border: Border.all(color: KindlingColors.of(context).card),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -473,13 +480,13 @@ class _DisciplineCard extends ConsumerWidget {
                       Icon(
                         Icons.schedule,
                         size: 14,
-                        color: AppColors.textSecondary,
+                        color: KindlingColors.of(context).textSecondary,
                       ),
                       const SizedBox(width: 4),
                       Text(
                         _HomePlaceholder.disciplineDuration,
                         style: textTheme.labelSmall?.copyWith(
-                          color: AppColors.textPrimary,
+                          color: KindlingColors.of(context).textPrimary,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -492,7 +499,7 @@ class _DisciplineCard extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: AppColors.parchment,
+                color: KindlingColors.of(context).parchment,
                 borderRadius: BorderRadius.circular(8),
                 border: const Border(
                   left: BorderSide(color: AppColors.amber, width: 4),
@@ -501,7 +508,7 @@ class _DisciplineCard extends ConsumerWidget {
               child: Text(
                 _HomePlaceholder.disciplineVerse,
                 style: textTheme.bodyLarge?.copyWith(
-                  color: AppColors.textSecondary,
+                  color: KindlingColors.of(context).textSecondary,
                   fontStyle: FontStyle.italic,
                   height: 1.5,
                 ),
