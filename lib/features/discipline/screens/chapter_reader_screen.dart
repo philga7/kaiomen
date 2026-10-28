@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/kindling_colors.dart';
 import '../../../shared/widgets/passage_text.dart';
 import '../models/bible_text.dart';
 import '../providers/bible_content_provider.dart';
@@ -54,7 +55,7 @@ class _ChapterReaderStatus extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.parchment,
+      backgroundColor: KindlingColors.of(context).parchment,
       body: Column(
         children: [
           _ChapterReaderAppBar(chapterTitle: chapterTitle),
@@ -85,7 +86,7 @@ class _ChapterReaderError extends StatelessWidget {
               AppStrings.chapterLoadError,
               textAlign: TextAlign.center,
               style: textTheme.bodyLarge?.copyWith(
-                color: AppColors.textPrimary,
+                color: KindlingColors.of(context).textPrimary,
               ),
             ),
             const SizedBox(height: 16),
@@ -173,7 +174,7 @@ class _ChapterReaderBodyState extends ConsumerState<_ChapterReaderBody> {
     final isMarkingRead = ref.watch(chapterReaderProvider).isMarkingRead;
 
     return Scaffold(
-      backgroundColor: AppColors.parchment,
+      backgroundColor: KindlingColors.of(context).parchment,
       body: Stack(
         children: [
           Column(
@@ -256,14 +257,16 @@ class _ChapterReaderAppBar extends StatelessWidget
     final textTheme = Theme.of(context).textTheme;
 
     return Material(
-      color: AppColors.parchment.withValues(alpha: 0.95),
+      color: KindlingColors.of(context).parchment.withValues(alpha: 0.95),
       child: SafeArea(
         bottom: false,
         child: Container(
           height: kToolbarHeight,
           padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: AppColors.cardLight)),
+            border: Border(
+              bottom: BorderSide(color: KindlingColors.of(context).card),
+            ),
           ),
           child: Row(
             children: [
@@ -396,11 +399,15 @@ class _ChapterProgressFooter extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        border: Border(top: BorderSide(color: AppColors.cardLight, width: 2)),
+        color: KindlingColors.of(context).surface,
+        border: Border(
+          top: BorderSide(color: KindlingColors.of(context).card, width: 2),
+        ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.textSecondary.withValues(alpha: 0.05),
+            color: KindlingColors.of(
+              context,
+            ).textSecondary.withValues(alpha: 0.05),
             offset: const Offset(0, -4),
             blurRadius: 20,
           ),
@@ -419,7 +426,7 @@ class _ChapterProgressFooter extends StatelessWidget {
                   Text(
                     AppStrings.chapterProgress,
                     style: textTheme.labelSmall?.copyWith(
-                      color: AppColors.textSecondary,
+                      color: KindlingColors.of(context).textSecondary,
                       letterSpacing: 1.5,
                       fontWeight: FontWeight.w600,
                     ),
@@ -439,10 +446,12 @@ class _ChapterProgressFooter extends StatelessWidget {
                 child: Container(
                   height: 12,
                   decoration: BoxDecoration(
-                    color: AppColors.cardLight,
+                    color: KindlingColors.of(context).card,
                     borderRadius: BorderRadius.circular(999),
                     border: Border.all(
-                      color: AppColors.textSecondary.withValues(alpha: 0.2),
+                      color: KindlingColors.of(
+                        context,
+                      ).textSecondary.withValues(alpha: 0.2),
                     ),
                   ),
                   child: Align(

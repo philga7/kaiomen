@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/models/sabbath_day.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/kindling_colors.dart';
 import '../providers/settings_provider.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -14,9 +15,9 @@ class SettingsScreen extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      backgroundColor: AppColors.parchment,
+      backgroundColor: KindlingColors.of(context).parchment,
       appBar: AppBar(
-        backgroundColor: AppColors.parchment,
+        backgroundColor: KindlingColors.of(context).parchment,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
@@ -41,14 +42,18 @@ class SettingsScreen extends ConsumerWidget {
             child: _RhythmCard(
               sabbathDay: settings.sabbathDay,
               notificationTime: settings.notificationTime,
-              onSabbathDaySelected: ref.read(settingsProvider.notifier).setSabbathDay,
+              onSabbathDaySelected: ref
+                  .read(settingsProvider.notifier)
+                  .setSabbathDay,
               onNotificationTimeTap: () async {
                 final picked = await showTimePicker(
                   context: context,
                   initialTime: settings.notificationTime,
                 );
                 if (picked != null) {
-                  ref.read(settingsProvider.notifier).setNotificationTime(picked);
+                  ref
+                      .read(settingsProvider.notifier)
+                      .setNotificationTime(picked);
                 }
               },
             ),
@@ -58,7 +63,9 @@ class SettingsScreen extends ConsumerWidget {
             title: 'Appearance',
             child: _ThemeSelector(
               themeMode: settings.themeMode,
-              onThemeModeSelected: ref.read(settingsProvider.notifier).setThemeMode,
+              onThemeModeSelected: ref
+                  .read(settingsProvider.notifier)
+                  .setThemeMode,
             ),
           ),
           const SizedBox(height: 32),
@@ -93,7 +100,7 @@ class SettingsScreen extends ConsumerWidget {
             'Settings sync when you\'re signed in.',
             textAlign: TextAlign.center,
             style: textTheme.labelSmall?.copyWith(
-              color: AppColors.textSecondary,
+              color: KindlingColors.of(context).textSecondary,
               letterSpacing: 0.5,
             ),
           ),
@@ -119,7 +126,7 @@ class _SettingsSection extends StatelessWidget {
         Text(
           title.toUpperCase(),
           style: textTheme.labelSmall?.copyWith(
-            color: AppColors.textSecondary,
+            color: KindlingColors.of(context).textSecondary,
             letterSpacing: 1.5,
             fontWeight: FontWeight.w600,
           ),
@@ -151,12 +158,14 @@ class _RhythmCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
+        color: KindlingColors.of(context).surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.cardLight),
-        boxShadow: const [
+        border: Border.all(color: KindlingColors.of(context).card),
+        boxShadow: [
           BoxShadow(
-            color: Color(0x1A857467),
+            color: KindlingColors.of(
+              context,
+            ).textSecondary.withValues(alpha: 0.10),
             offset: Offset(0, 4),
             blurRadius: 0,
           ),
@@ -171,13 +180,13 @@ class _RhythmCard extends StatelessWidget {
                 'Sabbath day',
                 style: textTheme.bodyLarge?.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+                  color: KindlingColors.of(context).textPrimary,
                 ),
               ),
               Text(
                 'Rest is vital',
                 style: textTheme.labelSmall?.copyWith(
-                  color: AppColors.textSecondary,
+                  color: KindlingColors.of(context).textSecondary,
                 ),
               ),
             ],
@@ -201,18 +210,22 @@ class _RhythmCard extends StatelessWidget {
             }).toList(),
           ),
           const SizedBox(height: 16),
-          Divider(color: AppColors.cardLight, height: 1),
+          Divider(color: KindlingColors.of(context).card, height: 1),
           const SizedBox(height: 16),
           Row(
             children: [
-              Icon(Icons.schedule, color: AppColors.textSecondary, size: 22),
+              Icon(
+                Icons.schedule,
+                color: KindlingColors.of(context).textSecondary,
+                size: 22,
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   'Daily reminder',
                   style: textTheme.bodyLarge?.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: KindlingColors.of(context).textPrimary,
                   ),
                 ),
               ),
@@ -251,15 +264,17 @@ class _SabbathDayChip extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Material(
-      color: isSelected ? AppColors.amber : AppColors.surfaceLight,
+      color: isSelected ? AppColors.amber : KindlingColors.of(context).surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(8),
         side: BorderSide(
-          color: isSelected ? AppColors.amber : AppColors.cardLight,
+          color: isSelected ? AppColors.amber : KindlingColors.of(context).card,
         ),
       ),
       elevation: isSelected ? 0 : 0,
-      shadowColor: const Color(0x1A857467),
+      shadowColor: KindlingColors.of(
+        context,
+      ).textSecondary.withValues(alpha: 0.10),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(8),
@@ -267,10 +282,12 @@ class _SabbathDayChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: isSelected
               ? null
-              : const BoxDecoration(
+              : BoxDecoration(
                   boxShadow: [
                     BoxShadow(
-                      color: Color(0x1A857467),
+                      color: KindlingColors.of(
+                        context,
+                      ).textSecondary.withValues(alpha: 0.10),
                       offset: Offset(0, 4),
                       blurRadius: 0,
                     ),
@@ -280,7 +297,9 @@ class _SabbathDayChip extends StatelessWidget {
           child: Text(
             label,
             style: textTheme.labelSmall?.copyWith(
-              color: isSelected ? AppColors.surfaceLight : AppColors.textSecondary,
+              color: isSelected
+                  ? AppColors.surfaceLight
+                  : KindlingColors.of(context).textSecondary,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -301,20 +320,22 @@ class _TimePickerButton extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Material(
-      color: AppColors.cardLight,
+      color: KindlingColors.of(context).card,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(8),
-        side: const BorderSide(color: AppColors.cardLight),
+        side: BorderSide(color: KindlingColors.of(context).card),
       ),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(8),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             boxShadow: [
               BoxShadow(
-                color: Color(0x1A857467),
+                color: KindlingColors.of(
+                  context,
+                ).textSecondary.withValues(alpha: 0.10),
                 offset: Offset(0, 4),
                 blurRadius: 0,
               ),
@@ -348,12 +369,14 @@ class _ThemeSelector extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
+        color: KindlingColors.of(context).surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.cardLight),
-        boxShadow: const [
+        border: Border.all(color: KindlingColors.of(context).card),
+        boxShadow: [
           BoxShadow(
-            color: Color(0x1A857467),
+            color: KindlingColors.of(
+              context,
+            ).textSecondary.withValues(alpha: 0.10),
             offset: Offset(0, 4),
             blurRadius: 0,
           ),
@@ -415,20 +438,20 @@ class _ThemeOption extends StatelessWidget {
     final background = isSelected
         ? AppColors.amber
         : isDarkStyle
-            ? AppColors.parchmentDark
-            : AppColors.parchment;
+        ? AppColors.parchmentDark
+        : AppColors.parchment;
     final foreground = isSelected
         ? AppColors.surfaceLight
         : isDarkStyle
-            ? AppColors.surfaceLight
-            : AppColors.textSecondary;
+        ? AppColors.surfaceLight
+        : AppColors.textSecondary;
 
     return Material(
       color: background,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(8),
         side: BorderSide(
-          color: isSelected ? AppColors.amber : AppColors.cardLight,
+          color: isSelected ? AppColors.amber : KindlingColors.of(context).card,
         ),
       ),
       child: InkWell(
@@ -438,10 +461,12 @@ class _ThemeOption extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: isSelected
               ? null
-              : const BoxDecoration(
+              : BoxDecoration(
                   boxShadow: [
                     BoxShadow(
-                      color: Color(0x1A857467),
+                      color: KindlingColors.of(
+                        context,
+                      ).textSecondary.withValues(alpha: 0.10),
                       offset: Offset(0, 4),
                       blurRadius: 0,
                     ),
@@ -487,11 +512,11 @@ class _ReadingPlanCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Material(
-      color: AppColors.surfaceLight,
+      color: KindlingColors.of(context).surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(
-          color: isSelected ? AppColors.amber : AppColors.cardLight,
+          color: isSelected ? AppColors.amber : KindlingColors.of(context).card,
           width: isSelected ? 2 : 1,
         ),
       ),
@@ -504,9 +529,11 @@ class _ReadingPlanCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
             boxShadow: isSelected
                 ? null
-                : const [
+                : [
                     BoxShadow(
-                      color: Color(0x1A857467),
+                      color: KindlingColors.of(
+                        context,
+                      ).textSecondary.withValues(alpha: 0.10),
                       offset: Offset(0, 4),
                       blurRadius: 0,
                     ),
@@ -522,12 +549,14 @@ class _ReadingPlanCard extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: isSelected
                           ? AppColors.amber.withValues(alpha: 0.1)
-                          : AppColors.cardLight,
+                          : KindlingColors.of(context).card,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Icon(
                       icon,
-                      color: isSelected ? AppColors.amber : AppColors.textSecondary,
+                      color: isSelected
+                          ? AppColors.amber
+                          : KindlingColors.of(context).textSecondary,
                     ),
                   ),
                   const SizedBox(width: 16),
@@ -538,7 +567,7 @@ class _ReadingPlanCard extends StatelessWidget {
                         Text(
                           title,
                           style: textTheme.headlineSmall?.copyWith(
-                            color: AppColors.textPrimary,
+                            color: KindlingColors.of(context).textPrimary,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -546,7 +575,7 @@ class _ReadingPlanCard extends StatelessWidget {
                         Text(
                           subtitle,
                           style: textTheme.bodyMedium?.copyWith(
-                            color: AppColors.textSecondary,
+                            color: KindlingColors.of(context).textSecondary,
                           ),
                         ),
                       ],
@@ -562,7 +591,9 @@ class _ReadingPlanCard extends StatelessWidget {
                   isSelected
                       ? Icons.radio_button_checked
                       : Icons.radio_button_unchecked,
-                  color: isSelected ? AppColors.amber : AppColors.cardLight,
+                  color: isSelected
+                      ? AppColors.amber
+                      : KindlingColors.of(context).card,
                 ),
               ),
             ],

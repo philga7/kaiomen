@@ -13,11 +13,11 @@ UI epic is Done. Vertical-slice foundation (KIN-19/17/23/16) is Done. Streak/XP 
 
 | Order | Key | Summary |
 |-------|-----|---------|
-| **1** | [KIN-102](https://informedcrew.atlassian.net/browse/KIN-102) | Dark theme consistent across screens (or pin light until ready) |
+| **1** | [KIN-87](https://informedcrew.atlassian.net/browse/KIN-87) | Browser smoke tests (agent-browser or integration) |
 | — | [KIN-72](https://informedcrew.atlassian.net/browse/KIN-72) | Chore: pin `conventional-changelog-conventionalcommits` to ^9.3.1 (release notes) |
 | — | [KIN-73](https://informedcrew.atlassian.net/browse/KIN-73) | Deferred: enforce CI on main (GitHub Pro); trigger → before first **public web deploy** |
 
-**Next:** KIN-102 (dark theme across screens). [KIN-84](https://informedcrew.atlassian.net/browse/KIN-84) shipped ahead of row 10c (KIN-102) by the 2026-10-28 default, so KIN-102 is the next open row; [KIN-86](https://informedcrew.atlassian.net/browse/KIN-86) stays **Needs Phil**.
+**Next:** KIN-87 (browser smoke tests). [KIN-102](https://informedcrew.atlassian.net/browse/KIN-102) is Done. [KIN-84](https://informedcrew.atlassian.net/browse/KIN-84) shipped before KIN-102 because Phil confirmed that order on 2026-10-27. [KIN-86](https://informedcrew.atlassian.net/browse/KIN-86) stays **Needs Phil**.
 
 Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/browse/KIN-7)–[KIN-9](https://informedcrew.atlassian.net/browse/KIN-9), [KIN-12](https://informedcrew.atlassian.net/browse/KIN-12)) as current work — they are **native-later** ([KIN-89](https://informedcrew.atlassian.net/browse/KIN-89)).
 
@@ -36,9 +36,9 @@ Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/brows
 | 7 | [KIN-80](https://informedcrew.atlassian.net/browse/KIN-80) | Router: onboarding gate + browser URL/back — **Done** | SDD |
 | 8 | [KIN-88](https://informedcrew.atlassian.net/browse/KIN-88) | Ship-loop skill: multi-ticket PRs, DECISIONS/VISION, Atlassian MCP name — **Done** | TDD |
 | 9 | [KIN-89](https://informedcrew.atlassian.net/browse/KIN-89) | Re-baseline store-shaped tickets native-later — **Needs Phil** | SDD |
-| 10 | [KIN-85](https://informedcrew.atlassian.net/browse/KIN-85) | Browser storage durability (persist + guest nudge) — **Done** (this PR) | SDD |
-| 10b | [KIN-101](https://informedcrew.atlassian.net/browse/KIN-101) | Home Discipline card heading overflow at narrow widths — **Done** (this PR) | TDD |
-| 10c | [KIN-102](https://informedcrew.atlassian.net/browse/KIN-102) | Dark theme consistent across screens (or pin light until ready) | SDD |
+| 10 | [KIN-85](https://informedcrew.atlassian.net/browse/KIN-85) | Browser storage durability (persist + guest nudge) — **Done** | SDD |
+| 10b | [KIN-101](https://informedcrew.atlassian.net/browse/KIN-101) | Home Discipline card heading overflow at narrow widths — **Done** | TDD |
+| 10c | [KIN-102](https://informedcrew.atlassian.net/browse/KIN-102) | Dark theme consistent across screens (or pin light until ready) — **Done** | SDD |
 | 11 | [KIN-84](https://informedcrew.atlassian.net/browse/KIN-84) | Faster Bible loading on web (split/lazy-load + cache) — **Done** | SDD |
 | 12 | [KIN-86](https://informedcrew.atlassian.net/browse/KIN-86) | Decision: notifications on web (Web Push vs defer) — **Needs Phil** | TDD |
 | 13 | [KIN-87](https://informedcrew.atlassian.net/browse/KIN-87) | Browser smoke tests (agent-browser or integration) | SDD |

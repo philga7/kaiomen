@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/kindling_colors.dart';
 import '../../settings/providers/guest_storage_nudge_provider.dart';
 import '../../settings/widgets/guest_storage_nudge_card.dart';
 
@@ -17,26 +18,14 @@ abstract final class _ProfilePlaceholder {
   static const int streakDays = 47;
 
   static const List<_Milestone> milestones = [
-    _Milestone(
-      title: 'First Spark',
-      icon: Icons.lightbulb,
-      unlocked: true,
-    ),
+    _Milestone(title: 'First Spark', icon: Icons.lightbulb, unlocked: true),
     _Milestone(
       title: '7-Day Flame',
       icon: Icons.local_fire_department,
       unlocked: true,
     ),
-    _Milestone(
-      title: 'Story 10',
-      icon: Icons.menu_book,
-      unlocked: true,
-    ),
-    _Milestone(
-      title: 'Perfect Quiz',
-      icon: Icons.verified,
-      unlocked: false,
-    ),
+    _Milestone(title: 'Story 10', icon: Icons.menu_book, unlocked: true),
+    _Milestone(title: 'Perfect Quiz', icon: Icons.verified, unlocked: false),
   ];
 
   /// 30-day activity grid (1-indexed day labels with status).
@@ -103,7 +92,7 @@ class ProfileScreen extends ConsumerWidget {
     final showNudge = ref.watch(showProfileGuestNudgeProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.parchment,
+      backgroundColor: KindlingColors.of(context).parchment,
       appBar: const _ProfileAppBar(),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
@@ -136,14 +125,11 @@ class _ProfileAppBar extends StatelessWidget implements PreferredSizeWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return AppBar(
-      backgroundColor: AppColors.parchment,
+      backgroundColor: KindlingColors.of(context).parchment,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: true,
-      leading: const Icon(
-        Icons.local_fire_department,
-        color: AppColors.amber,
-      ),
+      leading: const Icon(Icons.local_fire_department, color: AppColors.amber),
       title: Text(
         'Profile',
         style: textTheme.headlineSmall?.copyWith(
@@ -161,7 +147,7 @@ class _ProfileAppBar extends StatelessWidget implements PreferredSizeWidget {
       ],
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(2),
-        child: Container(height: 2, color: AppColors.cardLight),
+        child: Container(height: 2, color: KindlingColors.of(context).card),
       ),
     );
   }
@@ -184,33 +170,31 @@ class _IdentityHeader extends StatelessWidget {
               height: 96,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.cardLight,
-                border: Border.all(color: AppColors.surfaceLight, width: 4),
-                boxShadow: const [
+                color: KindlingColors.of(context).card,
+                border: Border.all(
+                  color: KindlingColors.of(context).surface,
+                  width: 4,
+                ),
+                boxShadow: [
                   BoxShadow(
-                    color: AppColors.cardLight,
+                    color: KindlingColors.of(context).card,
                     offset: Offset(0, 4),
                   ),
                 ],
               ),
-              child: const Icon(
-                Icons.person,
-                size: 48,
-                color: AppColors.amber,
-              ),
+              child: const Icon(Icons.person, size: 48, color: AppColors.amber),
             ),
             Positioned(
               right: -8,
               bottom: -4,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: AppColors.amber,
                   borderRadius: BorderRadius.circular(999),
-                  boxShadow: const [
+                  boxShadow: [
                     BoxShadow(
-                      color: AppColors.cardLight,
+                      color: KindlingColors.of(context).card,
                       offset: Offset(0, 4),
                     ),
                   ],
@@ -230,7 +214,7 @@ class _IdentityHeader extends StatelessWidget {
         Text(
           _ProfilePlaceholder.displayName,
           style: textTheme.headlineLarge?.copyWith(
-            color: AppColors.textPrimary,
+            color: KindlingColors.of(context).textPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
@@ -243,7 +227,7 @@ class _IdentityHeader extends StatelessWidget {
             Text(
               _ProfilePlaceholder.rank,
               style: textTheme.bodyLarge?.copyWith(
-                color: AppColors.textSecondary,
+                color: KindlingColors.of(context).textSecondary,
               ),
             ),
           ],
@@ -259,22 +243,20 @@ class _XpCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final xpLabel = _ProfilePlaceholder.totalXp
-        .toString()
-        .replaceAllMapped(
-          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-          (m) => '${m[1]},',
-        );
+    final xpLabel = _ProfilePlaceholder.totalXp.toString().replaceAllMapped(
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+      (m) => '${m[1]},',
+    );
 
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
+        color: KindlingColors.of(context).surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.cardLight),
-        boxShadow: const [
+        border: Border.all(color: KindlingColors.of(context).card),
+        boxShadow: [
           BoxShadow(
-            color: AppColors.cardLight,
+            color: KindlingColors.of(context).card,
             offset: Offset(0, 4),
           ),
         ],
@@ -291,7 +273,7 @@ class _XpCard extends StatelessWidget {
                     Text(
                       'Total Experience',
                       style: textTheme.labelSmall?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: KindlingColors.of(context).textSecondary,
                         letterSpacing: 2,
                         fontWeight: FontWeight.w600,
                       ),
@@ -310,7 +292,7 @@ class _XpCard extends StatelessWidget {
               Text(
                 'Next level: ${_ProfilePlaceholder.xpToNext} XP',
                 style: textTheme.labelSmall?.copyWith(
-                  color: AppColors.textSecondary,
+                  color: KindlingColors.of(context).textSecondary,
                 ),
               ),
             ],
@@ -321,9 +303,8 @@ class _XpCard extends StatelessWidget {
             child: LinearProgressIndicator(
               value: _ProfilePlaceholder.levelProgress,
               minHeight: 12,
-              backgroundColor: AppColors.cardLight,
-              valueColor:
-                  const AlwaysStoppedAnimation<Color>(AppColors.amber),
+              backgroundColor: KindlingColors.of(context).card,
+              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.amber),
             ),
           ),
         ],
@@ -348,17 +329,16 @@ class _ActivitySection extends StatelessWidget {
             Text(
               'Activity',
               style: textTheme.headlineSmall?.copyWith(
-                color: AppColors.textPrimary,
+                color: KindlingColors.of(context).textPrimary,
                 fontWeight: FontWeight.bold,
               ),
             ),
             Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: AppColors.parchment,
+                color: KindlingColors.of(context).parchment,
                 borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: AppColors.cardLight),
+                border: Border.all(color: KindlingColors.of(context).card),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -372,7 +352,7 @@ class _ActivitySection extends StatelessWidget {
                   Text(
                     '${_ProfilePlaceholder.streakDays} Days',
                     style: textTheme.labelLarge?.copyWith(
-                      color: AppColors.textPrimary,
+                      color: KindlingColors.of(context).textPrimary,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -400,12 +380,12 @@ class _CalendarCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
+        color: KindlingColors.of(context).surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.cardLight),
-        boxShadow: const [
+        border: Border.all(color: KindlingColors.of(context).card),
+        boxShadow: [
           BoxShadow(
-            color: AppColors.cardLight,
+            color: KindlingColors.of(context).card,
             offset: Offset(0, 4),
           ),
         ],
@@ -420,7 +400,7 @@ class _CalendarCard extends StatelessWidget {
                       label,
                       textAlign: TextAlign.center,
                       style: textTheme.labelSmall?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: KindlingColors.of(context).textSecondary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -444,7 +424,7 @@ class _CalendarCard extends StatelessWidget {
             },
           ),
           const SizedBox(height: 16),
-          const Divider(color: AppColors.cardLight, height: 1),
+          Divider(color: KindlingColors.of(context).card, height: 1),
           const SizedBox(height: 12),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -505,12 +485,12 @@ class _CalendarDayCell extends StatelessWidget {
         );
       case _DayStatus.missed:
         background = Colors.transparent;
-        foreground = AppColors.textSecondary;
-        border = Border.all(color: AppColors.cardLight, width: 2);
+        foreground = KindlingColors.of(context).textSecondary;
+        border = Border.all(color: KindlingColors.of(context).card, width: 2);
       case _DayStatus.empty:
         background = Colors.transparent;
-        foreground = AppColors.cardLight;
-        border = Border.all(color: AppColors.cardLight, width: 2);
+        foreground = KindlingColors.of(context).card;
+        border = Border.all(color: KindlingColors.of(context).card, width: 2);
     }
 
     return DecoratedBox(
@@ -557,7 +537,7 @@ class _LegendItem extends StatelessWidget {
             color: color,
             shape: BoxShape.circle,
             border: bordered
-                ? Border.all(color: AppColors.cardLight, width: 2)
+                ? Border.all(color: KindlingColors.of(context).card, width: 2)
                 : null,
           ),
         ),
@@ -565,7 +545,7 @@ class _LegendItem extends StatelessWidget {
         Text(
           label,
           style: textTheme.labelSmall?.copyWith(
-            color: AppColors.textSecondary,
+            color: KindlingColors.of(context).textSecondary,
           ),
         ),
       ],
@@ -586,7 +566,7 @@ class _MilestonesSection extends StatelessWidget {
         Text(
           'Milestones',
           style: textTheme.headlineSmall?.copyWith(
-            color: AppColors.textPrimary,
+            color: KindlingColors.of(context).textPrimary,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -627,13 +607,13 @@ class _MilestoneCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.surfaceLight,
+          color: KindlingColors.of(context).surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.cardLight),
+          border: Border.all(color: KindlingColors.of(context).card),
           boxShadow: unlocked
-              ? const [
+              ? [
                   BoxShadow(
-                    color: AppColors.cardLight,
+                    color: KindlingColors.of(context).card,
                     offset: Offset(0, 4),
                   ),
                 ]
@@ -646,17 +626,19 @@ class _MilestoneCard extends StatelessWidget {
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                color: AppColors.parchment,
+                color: KindlingColors.of(context).parchment,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: AppColors.cardLight,
+                  color: KindlingColors.of(context).card,
                   width: 2,
                   style: unlocked ? BorderStyle.solid : BorderStyle.solid,
                 ),
               ),
               child: Icon(
                 milestone.icon,
-                color: unlocked ? AppColors.amber : AppColors.cardLight,
+                color: unlocked
+                    ? AppColors.amber
+                    : KindlingColors.of(context).card,
               ),
             ),
             const SizedBox(height: 8),
@@ -665,8 +647,8 @@ class _MilestoneCard extends StatelessWidget {
               textAlign: TextAlign.center,
               style: textTheme.bodyMedium?.copyWith(
                 color: unlocked
-                    ? AppColors.textPrimary
-                    : AppColors.textSecondary,
+                    ? KindlingColors.of(context).textPrimary
+                    : KindlingColors.of(context).textSecondary,
                 fontWeight: FontWeight.w500,
               ),
             ),

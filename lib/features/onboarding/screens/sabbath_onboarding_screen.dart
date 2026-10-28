@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/models/sabbath_day.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/kindling_colors.dart';
 import '../providers/onboarding_provider.dart';
 
 class SabbathOnboardingScreen extends ConsumerStatefulWidget {
@@ -29,7 +30,7 @@ class _SabbathOnboardingScreenState
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      backgroundColor: AppColors.parchment,
+      backgroundColor: KindlingColors.of(context).parchment,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
@@ -45,7 +46,7 @@ class _SabbathOnboardingScreenState
                       Text(
                         'Step 3 of 3',
                         style: textTheme.labelSmall?.copyWith(
-                          color: AppColors.textSecondary,
+                          color: KindlingColors.of(context).textSecondary,
                           letterSpacing: 2,
                           fontWeight: FontWeight.w600,
                         ),
@@ -57,7 +58,7 @@ class _SabbathOnboardingScreenState
                         'Take a rest day.',
                         textAlign: TextAlign.center,
                         style: textTheme.headlineLarge?.copyWith(
-                          color: AppColors.textPrimary,
+                          color: KindlingColors.of(context).textPrimary,
                           fontWeight: FontWeight.bold,
                           height: 1.2,
                         ),
@@ -69,7 +70,7 @@ class _SabbathOnboardingScreenState
                         'tomorrow.',
                         textAlign: TextAlign.center,
                         style: textTheme.bodyLarge?.copyWith(
-                          color: AppColors.textSecondary,
+                          color: KindlingColors.of(context).textSecondary,
                           height: 1.5,
                         ),
                       ),
@@ -86,7 +87,7 @@ class _SabbathOnboardingScreenState
                         child: Text(
                           'No thanks',
                           style: textTheme.labelSmall?.copyWith(
-                            color: AppColors.textSecondary,
+                            color: KindlingColors.of(context).textSecondary,
                             letterSpacing: 1.5,
                             fontWeight: FontWeight.w600,
                           ),
@@ -148,7 +149,9 @@ class _StepIndicator extends StatelessWidget {
             width: 10,
             height: 10,
             decoration: BoxDecoration(
-              color: isActive ? AppColors.streakOrange : AppColors.cardLight,
+              color: isActive
+                  ? AppColors.streakOrange
+                  : KindlingColors.of(context).card,
               shape: BoxShape.circle,
             ),
           ),
@@ -177,7 +180,7 @@ class _IllustrationPlaceholder extends StatelessWidget {
                 colors: [
                   AppColors.sabbathGold.withValues(alpha: 0.55),
                   AppColors.xpGold.withValues(alpha: 0.2),
-                  AppColors.parchment.withValues(alpha: 0),
+                  KindlingColors.of(context).parchment.withValues(alpha: 0),
                 ],
               ),
             ),
@@ -209,9 +212,7 @@ class _DaySelectorRow extends StatelessWidget {
         final isSelected = day == selectedDay;
         return Expanded(
           child: Padding(
-            padding: EdgeInsets.only(
-              right: day != SabbathDay.saturday ? 8 : 0,
-            ),
+            padding: EdgeInsets.only(right: day != SabbathDay.saturday ? 8 : 0),
             child: _DayChip(
               label: day.label,
               isSelected: isSelected,
@@ -246,11 +247,13 @@ class _DayChip extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.streakOrange : AppColors.cardLight,
+            color: isSelected
+                ? AppColors.streakOrange
+                : KindlingColors.of(context).card,
             shape: BoxShape.circle,
             border: isSelected
                 ? null
-                : Border.all(color: AppColors.cardLight, width: 2),
+                : Border.all(color: KindlingColors.of(context).card, width: 2),
           ),
           alignment: Alignment.center,
           child: Text(
@@ -258,7 +261,7 @@ class _DayChip extends StatelessWidget {
             style: textTheme.labelSmall?.copyWith(
               color: isSelected
                   ? AppColors.surfaceLight
-                  : AppColors.textSecondary,
+                  : KindlingColors.of(context).textSecondary,
               fontWeight: FontWeight.w600,
             ),
           ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/kindling_colors.dart';
 import '../providers/onboarding_provider.dart';
 
 enum CommitmentDuration {
@@ -38,7 +39,7 @@ class _CommitmentOnboardingScreenState
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      backgroundColor: AppColors.parchment,
+      backgroundColor: KindlingColors.of(context).parchment,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
@@ -74,7 +75,7 @@ class _CommitmentOnboardingScreenState
                         'Show up for a few minutes a day.',
                         textAlign: TextAlign.center,
                         style: textTheme.headlineMedium?.copyWith(
-                          color: AppColors.textPrimary,
+                          color: KindlingColors.of(context).textPrimary,
                           fontWeight: FontWeight.bold,
                           height: 1.2,
                         ),
@@ -87,7 +88,7 @@ class _CommitmentOnboardingScreenState
                         'safe.',
                         textAlign: TextAlign.center,
                         style: textTheme.bodyLarge?.copyWith(
-                          color: AppColors.textSecondary,
+                          color: KindlingColors.of(context).textSecondary,
                           height: 1.5,
                         ),
                       ),
@@ -130,7 +131,7 @@ class _CommitmentOnboardingScreenState
                 child: Text(
                   'Skip for now',
                   style: textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
+                    color: KindlingColors.of(context).textSecondary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -162,7 +163,7 @@ class _SparkIllustration extends StatelessWidget {
               gradient: RadialGradient(
                 colors: [
                   AppColors.amberLight.withValues(alpha: 0.25),
-                  AppColors.parchment.withValues(alpha: 0),
+                  KindlingColors.of(context).parchment.withValues(alpha: 0),
                 ],
               ),
             ),
@@ -213,17 +214,19 @@ class _CommitmentChip extends StatelessWidget {
         decoration: BoxDecoration(
           color: isSelected
               ? AppColors.amber.withValues(alpha: 0.12)
-              : AppColors.surfaceLight,
+              : KindlingColors.of(context).surface,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? AppColors.amber : AppColors.cardLight,
+            color: isSelected
+                ? AppColors.amber
+                : KindlingColors.of(context).card,
             width: isSelected ? 2 : 1,
           ),
           boxShadow: isSelected
               ? null
-              : const [
+              : [
                   BoxShadow(
-                    color: AppColors.cardLight,
+                    color: KindlingColors.of(context).card,
                     offset: Offset(0, 4),
                   ),
                 ],
@@ -234,17 +237,13 @@ class _CommitmentChip extends StatelessWidget {
               child: Text(
                 label,
                 style: textTheme.bodyLarge?.copyWith(
-                  color: AppColors.textPrimary,
+                  color: KindlingColors.of(context).textPrimary,
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
                 ),
               ),
             ),
             if (isSelected)
-              const Icon(
-                Icons.check_circle,
-                color: AppColors.amber,
-                size: 24,
-              ),
+              const Icon(Icons.check_circle, color: AppColors.amber, size: 24),
           ],
         ),
       ),

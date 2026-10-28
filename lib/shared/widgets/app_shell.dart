@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:kindling/core/constants/app_strings.dart';
 import 'package:kindling/core/constants/breakpoints.dart';
 import 'package:kindling/core/theme/app_colors.dart';
+import 'package:kindling/core/theme/kindling_colors.dart';
 
 class AppShell extends StatelessWidget {
   const AppShell({
@@ -28,17 +29,17 @@ class AppShell extends StatelessWidget {
         final sizeClass = Breakpoints.classify(constraints.maxWidth);
         if (sizeClass == WindowSizeClass.compact) {
           return Scaffold(
-            backgroundColor: AppColors.parchment,
+            backgroundColor: KindlingColors.of(context).parchment,
             body: child,
             bottomNavigationBar: _bottomBar(context),
           );
         }
         return Scaffold(
-          backgroundColor: AppColors.parchment,
+          backgroundColor: KindlingColors.of(context).parchment,
           body: Row(
             children: [
               SafeArea(right: false, child: _rail(context)),
-              const VerticalDivider(width: 1, color: AppColors.cardLight),
+              VerticalDivider(width: 1, color: KindlingColors.of(context).card),
               Expanded(
                 child: Align(
                   alignment: Alignment.topCenter,
@@ -61,16 +62,16 @@ class AppShell extends StatelessWidget {
     final labelStyle = Theme.of(context).textTheme.labelSmall;
     return NavigationBarTheme(
       data: NavigationBarThemeData(
-        backgroundColor: AppColors.parchment,
+        backgroundColor: KindlingColors.of(context).parchment,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: AppColors.cardLight,
+        indicatorColor: KindlingColors.of(context).card,
         iconTheme: _stateProperty<IconThemeData>(
           IconThemeData(color: AppColors.amber),
-          IconThemeData(color: AppColors.textSecondary),
+          IconThemeData(color: KindlingColors.of(context).textSecondary),
         ),
         labelTextStyle: _stateProperty<TextStyle?>(
           labelStyle?.copyWith(color: AppColors.amber),
-          labelStyle?.copyWith(color: AppColors.textSecondary),
+          labelStyle?.copyWith(color: KindlingColors.of(context).textSecondary),
         ),
       ),
       child: NavigationBar(
@@ -90,13 +91,15 @@ class AppShell extends StatelessWidget {
       selectedIndex: currentIndex,
       onDestinationSelected: onDestinationSelected,
       labelType: NavigationRailLabelType.all,
-      backgroundColor: AppColors.parchment,
-      indicatorColor: AppColors.cardLight,
+      backgroundColor: KindlingColors.of(context).parchment,
+      indicatorColor: KindlingColors.of(context).card,
       selectedIconTheme: IconThemeData(color: AppColors.amber),
-      unselectedIconTheme: IconThemeData(color: AppColors.textSecondary),
+      unselectedIconTheme: IconThemeData(
+        color: KindlingColors.of(context).textSecondary,
+      ),
       selectedLabelTextStyle: labelStyle?.copyWith(color: AppColors.amber),
       unselectedLabelTextStyle: labelStyle?.copyWith(
-        color: AppColors.textSecondary,
+        color: KindlingColors.of(context).textSecondary,
       ),
       destinations: [
         for (final d in _destinations)

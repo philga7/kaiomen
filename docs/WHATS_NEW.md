@@ -8,6 +8,8 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-10-28
 
+You can match Kindling to your device, or pick light or dark in Settings. The pages, the navigation, and the reading text follow that choice, including on a wide screen. Your choice stays on this device.
+
 When you open a chapter in Discipline, Kindling loads that book’s text instead of the whole Bible, so the first chapter comes up faster. The scripture is still built into the app. A book you opened recently in this visit opens again without reading its file a second time.
 
 ## 2026-10-27

@@ -57,10 +57,17 @@ void main() {
       }
     });
 
-    test('ROADMAP advances Current next past KIN-84 to KIN-102', () {
+    test('ROADMAP advances Current next past KIN-102 to KIN-87', () {
       final roadmap = File('docs/ROADMAP.md').readAsStringSync();
-      expect(roadmap, contains('**Next:** KIN-102'));
-      expect(roadmap, contains('| **1** | [KIN-102]'));
+      expect(roadmap, contains('**Next:** KIN-87'));
+      expect(roadmap, contains('| **1** | [KIN-87]'));
+      expect(
+        roadmap,
+        contains(
+          'Dark theme consistent across screens (or pin light until ready) — **Done**',
+        ),
+      );
+      expect(roadmap, isNot(contains('(this PR)')));
       expect(
         roadmap,
         contains(

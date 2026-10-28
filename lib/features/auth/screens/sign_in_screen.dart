@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/kindling_colors.dart';
 import '../../onboarding/providers/onboarding_provider.dart';
 import '../providers/auth_provider.dart';
 
@@ -26,7 +27,7 @@ class SignInScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.parchment,
+      backgroundColor: KindlingColors.of(context).parchment,
       body: SafeArea(
         child: Column(
           children: [
@@ -49,7 +50,7 @@ class SignInScreen extends ConsumerWidget {
                       backgroundColor: AppColors.parchmentDark,
                       foregroundColor: AppColors.surfaceLight,
                       borderColor: AppColors.parchmentDark,
-                      shadowColor: AppColors.textSecondary,
+                      shadowColor: KindlingColors.of(context).textSecondary,
                       icon: const Icon(Icons.apple, size: 20),
                       isLoading: isLoading,
                       onPressed: () => handleAuth(
@@ -61,8 +62,8 @@ class SignInScreen extends ConsumerWidget {
                       label: 'Continue with Google',
                       backgroundColor: AppColors.surfaceLight,
                       foregroundColor: AppColors.textPrimary,
-                      borderColor: AppColors.cardLight,
-                      shadowColor: AppColors.cardLight,
+                      borderColor: KindlingColors.of(context).card,
+                      shadowColor: KindlingColors.of(context).card,
                       icon: Icon(
                         Icons.g_mobiledata,
                         size: 24,
@@ -76,17 +77,25 @@ class SignInScreen extends ConsumerWidget {
                     const SizedBox(height: 16),
                     Row(
                       children: [
-                        Expanded(child: Divider(color: AppColors.cardLight)),
+                        Expanded(
+                          child: Divider(
+                            color: KindlingColors.of(context).card,
+                          ),
+                        ),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: Text(
                             'or',
                             style: textTheme.bodySmall?.copyWith(
-                              color: AppColors.textSecondary,
+                              color: KindlingColors.of(context).textSecondary,
                             ),
                           ),
                         ),
-                        Expanded(child: Divider(color: AppColors.cardLight)),
+                        Expanded(
+                          child: Divider(
+                            color: KindlingColors.of(context).card,
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 16),
@@ -94,10 +103,8 @@ class SignInScreen extends ConsumerWidget {
                       onPressed: isLoading
                           ? null
                           : () => handleAuth(
-                                ref
-                                    .read(authProvider.notifier)
-                                    .continueAsGuest(),
-                              ),
+                              ref.read(authProvider.notifier).continueAsGuest(),
+                            ),
                       style: TextButton.styleFrom(
                         foregroundColor: AppColors.amber,
                         minimumSize: const Size.fromHeight(52),
@@ -115,7 +122,9 @@ class SignInScreen extends ConsumerWidget {
                       'By continuing you agree to our Terms & Privacy.',
                       textAlign: TextAlign.center,
                       style: textTheme.labelSmall?.copyWith(
-                        color: AppColors.textSecondary.withValues(alpha: 0.7),
+                        color: KindlingColors.of(
+                          context,
+                        ).textSecondary.withValues(alpha: 0.7),
                       ),
                     ),
                   ],
@@ -147,7 +156,7 @@ class _SignInHero extends StatelessWidget {
             gradient: RadialGradient(
               colors: [
                 AppColors.amber.withValues(alpha: 0.15),
-                AppColors.parchment.withValues(alpha: 0),
+                KindlingColors.of(context).parchment.withValues(alpha: 0),
               ],
             ),
           ),
@@ -158,9 +167,9 @@ class _SignInHero extends StatelessWidget {
               width: 64,
               height: 64,
               decoration: BoxDecoration(
-                color: AppColors.surfaceLight,
+                color: KindlingColors.of(context).surface,
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.cardLight),
+                border: Border.all(color: KindlingColors.of(context).card),
                 boxShadow: [
                   BoxShadow(
                     color: AppColors.amber.withValues(alpha: 0.2),
@@ -178,7 +187,7 @@ class _SignInHero extends StatelessWidget {
             Text(
               'Kindling',
               style: textTheme.headlineMedium?.copyWith(
-                color: AppColors.textPrimary,
+                color: KindlingColors.of(context).textPrimary,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -187,7 +196,7 @@ class _SignInHero extends StatelessWidget {
               'Pick up where you left off.',
               textAlign: TextAlign.center,
               style: textTheme.titleLarge?.copyWith(
-                color: AppColors.textPrimary,
+                color: KindlingColors.of(context).textPrimary,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -196,7 +205,7 @@ class _SignInHero extends StatelessWidget {
               'Sign in to sync your streak, XP, and stories across devices.',
               textAlign: TextAlign.center,
               style: textTheme.bodyLarge?.copyWith(
-                color: AppColors.textSecondary,
+                color: KindlingColors.of(context).textSecondary,
               ),
             ),
           ],
@@ -248,10 +257,7 @@ class _AuthButton extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             boxShadow: [
-              BoxShadow(
-                color: shadowColor,
-                offset: const Offset(0, 4),
-              ),
+              BoxShadow(color: shadowColor, offset: const Offset(0, 4)),
             ],
           ),
           child: isLoading

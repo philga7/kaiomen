@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/kindling_colors.dart';
 
 /// Placeholder values until Riverpod providers are wired in a later pass.
 abstract final class _CompletionPlaceholder {
@@ -21,7 +22,7 @@ class CompletionScreen extends StatelessWidget {
     final size = MediaQuery.sizeOf(context);
 
     return Scaffold(
-      backgroundColor: AppColors.parchment,
+      backgroundColor: KindlingColors.of(context).parchment,
       body: Stack(
         children: [
           // Subtle radial gold glow in the top third
@@ -37,7 +38,7 @@ class CompletionScreen extends StatelessWidget {
                   radius: 0.9,
                   colors: [
                     AppColors.xpGold.withValues(alpha: 0.35),
-                    AppColors.parchment.withValues(alpha: 0),
+                    KindlingColors.of(context).parchment.withValues(alpha: 0),
                   ],
                 ),
               ),
@@ -81,7 +82,7 @@ class CompletionScreen extends StatelessWidget {
                           '${_CompletionPlaceholder.reference}',
                           textAlign: TextAlign.center,
                           style: textTheme.labelSmall?.copyWith(
-                            color: AppColors.textSecondary,
+                            color: KindlingColors.of(context).textSecondary,
                             letterSpacing: 0.5,
                           ),
                         ),
@@ -114,9 +115,9 @@ class _XpAwardCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
       decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
+        color: KindlingColors.of(context).surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.cardLight),
+        border: Border.all(color: KindlingColors.of(context).card),
       ),
       child: Column(
         children: [
@@ -132,7 +133,7 @@ class _XpAwardCard extends StatelessWidget {
           Text(
             '+25 bonus for perfect score',
             style: textTheme.labelSmall?.copyWith(
-              color: AppColors.textSecondary,
+              color: KindlingColors.of(context).textSecondary,
               fontStyle: FontStyle.italic,
             ),
           ),
@@ -167,7 +168,7 @@ class _StreakBadge extends StatelessWidget {
           Text(
             '${_CompletionPlaceholder.streakDays}-day streak',
             style: textTheme.labelLarge?.copyWith(
-              color: AppColors.textPrimary,
+              color: KindlingColors.of(context).textPrimary,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -186,7 +187,7 @@ class _BottomActions extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.parchment.withValues(alpha: 0.9),
+        color: KindlingColors.of(context).parchment.withValues(alpha: 0.9),
       ),
       child: SafeArea(
         top: false,
