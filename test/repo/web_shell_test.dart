@@ -57,10 +57,16 @@ void main() {
       }
     });
 
-    test('ROADMAP advances Current next past KIN-85 to KIN-84', () {
+    test('ROADMAP advances Current next past KIN-84 to KIN-102', () {
       final roadmap = File('docs/ROADMAP.md').readAsStringSync();
-      expect(roadmap, contains('**Next:** KIN-84'));
-      expect(roadmap, contains('| **1** | [KIN-84]'));
+      expect(roadmap, contains('**Next:** KIN-102'));
+      expect(roadmap, contains('| **1** | [KIN-102]'));
+      expect(
+        roadmap,
+        contains(
+          'Faster Bible loading on web (split/lazy-load + cache) — **Done**',
+        ),
+      );
       expect(
         roadmap,
         contains('Browser storage durability (persist + guest nudge) — **Done**'),

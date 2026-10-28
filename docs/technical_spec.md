@@ -115,7 +115,9 @@ lib/
     │   │   ├── story_001_mark_arrival.json
     │   │   └── ... (50 story JSON files)
     │   └── discipline/
-    │       └── web_bible.json       ← Full WEB text, structured by book/chapter
+    │       ├── web_bible.json       ← Source for regeneration (not a runtime asset)
+    │       ├── web_bible_index.json ← Book catalog (runtime)
+    │       └── books/               ← One JSON per book; loader reads a book when a chapter opens
     ├── animations/
     │   ├── streak_fire.json         ← Lottie
     │   ├── xp_burst.json            ← Lottie

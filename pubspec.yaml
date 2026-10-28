@@ -65,5 +65,6 @@ flutter:
 
   assets:
     - assets/content/big_story/
-    - assets/content/discipline/
+    - assets/content/discipline/web_bible_index.json
+    - assets/content/discipline/books/
     - assets/animations/

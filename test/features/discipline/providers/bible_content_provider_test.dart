@@ -14,11 +14,14 @@ const _chapter = BibleChapter(
 class _FakeBibleContentService implements BibleContentService {
   _FakeBibleContentService({this.throwNotFound = false});
 
+  @override
+  final int parsedBookCacheLimit = 3;
+
   final bool throwNotFound;
   final requests = <(String, int)>[];
 
   @override
-  Future<List<BibleBook>> loadBooks() async => const [];
+  Future<List<BibleBookSummary>> loadBooks() async => const [];
 
   @override
   Future<BibleChapter> loadChapter(String bookSlug, int chapter) async {

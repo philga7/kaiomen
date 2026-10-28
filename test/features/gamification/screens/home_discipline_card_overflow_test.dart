@@ -15,20 +15,15 @@ import '../../../support/in_memory_local_store.dart';
 
 class _FakeBibleContentService implements BibleContentService {
   @override
-  Future<List<BibleBook>> loadBooks() async => [
-    BibleBook(
+  final int parsedBookCacheLimit = 3;
+
+  @override
+  Future<List<BibleBookSummary>> loadBooks() async => const [
+    BibleBookSummary(
       slug: 'mark',
       name: 'Mark',
       testament: 'new',
-      chapters: [
-        for (var number = 1; number <= 16; number++)
-          BibleChapter(
-            bookSlug: 'mark',
-            bookName: 'Mark',
-            number: number,
-            verses: const [],
-          ),
-      ],
+      chapterCount: 16,
     ),
   ];
 
@@ -76,10 +71,7 @@ Future<List<String>> _pumpHomeAtWidth(
           // Hide guest nudge so banner copy length is not under test here.
           isGuestUserProvider.overrideWithValue(false),
         ],
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: const HomeScreen(),
-        ),
+        child: MaterialApp(theme: AppTheme.light, home: const HomeScreen()),
       ),
     );
     await tester.pumpAndSettle();

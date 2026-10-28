@@ -4,6 +4,31 @@ Short record of product/engineering choices that agents and humans should not re
 
 ---
 
+## 2026-10-28 — Bible text loads one book at a time
+
+**Status:** Accepted (Phil, 2026-10-28)  
+**Jira:** [KIN-84](https://informedcrew.atlassian.net/browse/KIN-84) (epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75))
+
+### Context
+
+The Discipline reader previously parsed the full bundled `web_bible.json` (~4.7 MB) on first use. On web that blocked the main thread long enough to feel sluggish when opening a chapter.
+
+### Decision
+
+1. **Split format:** `assets/content/discipline/web_bible_index.json` lists books; each book is `assets/content/discipline/books/<slug>.json`. The monolithic `web_bible.json` stays in git as the regeneration source and is **not** a Flutter runtime asset. Regenerate with `dart run tool/split_web_bible.dart`; `test/repo/web_bible_split_test.dart` guards the split.
+2. **Loader:** `loadBooks` reads only the index (catalog). Opening a chapter loads and parses that book’s JSON. The KIN-69 builder pipeline is unchanged.
+3. **Cache:** In-memory LRU of three parsed books. Raw bytes come from the Flutter asset bundle. Bible text is not stored in Hive. A later chapter in a book already in that LRU does not read the file again. A full page reload parses the book again from the asset bytes.
+4. **Parse on the main thread** — no web worker for MVP. Measured on Dart **3.12.2** with `jsonDecode` in a fresh VM process (three runs each): full `web_bible.json` (4,724,453 bytes) **42.50 / 50.37 / 42.29 ms**; Psalms alone (280,115 bytes) **15.35 / 15.73 / 14.84 ms**; Mark alone (91,466 bytes) **8.88 / 9.11 / 8.63 ms**. Warmed in-process median of seven runs after one warmup: full file **24.87 ms**, Psalms **1.29 ms**, Mark **0.35 ms**. Psalms cold (~15 ms) is inside the ~16 ms per-book budget, so **one file per book** (no chapter-level shards).
+5. **Offline:** Book files are bundled, so the app does not fetch Bible text from the network. The Flutter 3.44.5 release build's `flutter_service_worker.js` only unregisters itself and does not precache assets (Flutter has deprecated that worker). This change does not add a cache worker. A refresh with no network is therefore not guaranteed yet; that shell is [KIN-91](https://informedcrew.atlassian.net/browse/KIN-91). Within one visit, the LRU covers the last three books.
+6. **Mobile** uses the same loader. [VISION.md](VISION.md) is unchanged: bundled local text, no network source of truth.
+
+### Consequences
+
+- First chapter open in a visit parses one book. Opening that book again in the same visit skips the file read while it is still one of the three cached books.
+- Lazy-load perf work for web is Done under KIN-84; shell precache policy remains KIN-91.
+
+---
+
 ## 2026-10-27 — Browser storage persistence and guest durability nudge
 
 **Status:** Accepted (Phil, 2026-10-27)  
