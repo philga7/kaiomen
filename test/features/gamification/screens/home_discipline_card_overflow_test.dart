@@ -87,7 +87,7 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  for (final width in [320.0, 360.0, 390.0]) {
+  for (final width in [320.0, 360.0, 390.0, 600.0]) {
     testWidgets('Home has no RenderFlex overflow at ${width}px', (
       tester,
     ) async {
