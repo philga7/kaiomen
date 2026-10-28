@@ -6,13 +6,13 @@ Each `/kin-ship-loop` pull request adds a dated entry for what changed for that 
 
 This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic-release. Nobody hand-edits `CHANGELOG.md` to mirror these notes.
 
+## 2026-10-28
+
+When you open a chapter in Discipline, Kindling loads that book’s text instead of the whole Bible, so the first chapter comes up faster. The scripture is still built into the app. A book you opened recently in this visit opens again without reading its file a second time.
+
 ## 2026-10-27
 
 After welcome, Kindling asks the browser to keep your progress on this device when it can. Guests see a clear reminder on Profile (and later on Home) that local-only reading can disappear—especially in Safari after about a week away—with a path to sign in when accounts are ready. The Discipline card on Home no longer clips its title on narrow phones.
-
-## 2026-10-27
-
-No user-visible change.
 
 ## 2026-10-27 — 0.6.0
 

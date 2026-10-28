@@ -13,11 +13,11 @@ UI epic is Done. Vertical-slice foundation (KIN-19/17/23/16) is Done. Streak/XP 
 
 | Order | Key | Summary |
 |-------|-----|---------|
-| **1** | [KIN-84](https://informedcrew.atlassian.net/browse/KIN-84) | Faster Bible loading on web (split/lazy-load + cache) |
+| **1** | [KIN-102](https://informedcrew.atlassian.net/browse/KIN-102) | Dark theme consistent across screens (or pin light until ready) |
 | — | [KIN-72](https://informedcrew.atlassian.net/browse/KIN-72) | Chore: pin `conventional-changelog-conventionalcommits` to ^9.3.1 (release notes) |
 | — | [KIN-73](https://informedcrew.atlassian.net/browse/KIN-73) | Deferred: enforce CI on main (GitHub Pro); trigger → before first **public web deploy** |
 
-**Next:** KIN-84 (Bible load perf on web).
+**Next:** KIN-102 (dark theme across screens). [KIN-84](https://informedcrew.atlassian.net/browse/KIN-84) shipped ahead of row 10c (KIN-102) by the 2026-10-28 default, so KIN-102 is the next open row; [KIN-86](https://informedcrew.atlassian.net/browse/KIN-86) stays **Needs Phil**.
 
 Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/browse/KIN-7)–[KIN-9](https://informedcrew.atlassian.net/browse/KIN-9), [KIN-12](https://informedcrew.atlassian.net/browse/KIN-12)) as current work — they are **native-later** ([KIN-89](https://informedcrew.atlassian.net/browse/KIN-89)).
 
@@ -39,7 +39,7 @@ Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/brows
 | 10 | [KIN-85](https://informedcrew.atlassian.net/browse/KIN-85) | Browser storage durability (persist + guest nudge) — **Done** (this PR) | SDD |
 | 10b | [KIN-101](https://informedcrew.atlassian.net/browse/KIN-101) | Home Discipline card heading overflow at narrow widths — **Done** (this PR) | TDD |
 | 10c | [KIN-102](https://informedcrew.atlassian.net/browse/KIN-102) | Dark theme consistent across screens (or pin light until ready) | SDD |
-| 11 | [KIN-84](https://informedcrew.atlassian.net/browse/KIN-84) | Faster Bible loading on web (split/lazy-load + cache) | SDD |
+| 11 | [KIN-84](https://informedcrew.atlassian.net/browse/KIN-84) | Faster Bible loading on web (split/lazy-load + cache) — **Done** | SDD |
 | 12 | [KIN-86](https://informedcrew.atlassian.net/browse/KIN-86) | Decision: notifications on web (Web Push vs defer) — **Needs Phil** | TDD |
 | 13 | [KIN-87](https://informedcrew.atlassian.net/browse/KIN-87) | Browser smoke tests (agent-browser or integration) | SDD |
 | 14 | [KIN-83](https://informedcrew.atlassian.net/browse/KIN-83) | Deploy Flutter web to Vercel + PR previews — **Needs Phil**; production **blocked by KIN-58** | SDD |
@@ -71,7 +71,7 @@ Done foundation rows (KIN-19/17/23/16, KIN-70/71, KIN-56/57, KIN-76/77/82/88/90,
 | **Active** | Platform | Web-first responsive app | [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75) | Flutter web enablement; see table above |
 | To Do | 1 — Foundation | Firebase & Security | [KIN-11](https://informedcrew.atlassian.net/browse/KIN-11) | Console + auth providers Done (KIN-56/57); rules (KIN-58) next |
 | **Active** | 1 — Foundation | Data Layer | [KIN-1](https://informedcrew.atlassian.net/browse/KIN-1) | Hive (KIN-17 Done) → providers (KIN-16 Done) → streak/XP (KIN-13/14 Done) → Firestore sync |
-| **Active** | 1 — Foundation | Content Pipeline | [KIN-2](https://informedcrew.atlassian.net/browse/KIN-2) | WEB Bible first; full Big Story is long pole; web load perf KIN-84 |
+| **Active** | 1 — Foundation | Content Pipeline | [KIN-2](https://informedcrew.atlassian.net/browse/KIN-2) | WEB Bible first; full Big Story is long pole; web load perf [KIN-84](https://informedcrew.atlassian.net/browse/KIN-84) Done |
 | Next | 2 — Functional MVP | Authentication | [KIN-3](https://informedcrew.atlassian.net/browse/KIN-3) | Firebase console done (KIN-56/57); web popup/redirect |
 | Later | 3 | Gamification Logic | [KIN-4](https://informedcrew.atlassian.net/browse/KIN-4) | UI/celebration on top of KIN-13/14; Grace Reset offer before `recordReading` → [KIN-98](https://informedcrew.atlassian.net/browse/KIN-98); milestone one-shot → [KIN-100](https://informedcrew.atlassian.net/browse/KIN-100); related [KIN-99](https://informedcrew.atlassian.net/browse/KIN-99) |
 | Later | 3 | Notifications | [KIN-5](https://informedcrew.atlassian.net/browse/KIN-5) | Pending web decision KIN-86; Sabbath suppression remains |
@@ -81,7 +81,7 @@ Done foundation rows (KIN-19/17/23/16, KIN-70/71, KIN-56/57, KIN-76/77/82/88/90,
 ### Content strategy (locked)
 
 - Ship a **vertical slice** (Mark + a few Big Story units) before waiting on GenAI pipeline / theological review for all 50 stories ([KIN-21](https://informedcrew.atlassian.net/browse/KIN-21), [KIN-22](https://informedcrew.atlassian.net/browse/KIN-22)).
-- WEB text stays **bundled local JSON** — never fetch from network in MVP (web may split/lazy-load/cache the asset — [KIN-84](https://informedcrew.atlassian.net/browse/KIN-84)).
+- WEB text stays **bundled local JSON** — never fetch from network in MVP. The app loads one book at a time ([KIN-84](https://informedcrew.atlassian.net/browse/KIN-84) Done).
 - RevenueCat stays inactive (not in epic scope for MVP); `purchases_flutter` removed from pubspec ([KIN-78](https://informedcrew.atlassian.net/browse/KIN-78)).
 
 ## Agent rules of thumb

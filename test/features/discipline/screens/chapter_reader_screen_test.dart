@@ -46,24 +46,19 @@ final _longChapter = BibleChapter(
 class _FakeBibleContentService implements BibleContentService {
   _FakeBibleContentService(this._chapters);
 
+  @override
+  final int parsedBookCacheLimit = 3;
+
   final List<BibleChapter> _chapters;
   final requests = <(String, int)>[];
 
   @override
-  Future<List<BibleBook>> loadBooks() async => [
-    BibleBook(
+  Future<List<BibleBookSummary>> loadBooks() async => const [
+    BibleBookSummary(
       slug: 'mark',
       name: 'Mark',
       testament: 'new',
-      chapters: [
-        for (var number = 1; number <= 16; number++)
-          BibleChapter(
-            bookSlug: 'mark',
-            bookName: 'Mark',
-            number: number,
-            verses: const [],
-          ),
-      ],
+      chapterCount: 16,
     ),
   ];
 

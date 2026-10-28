@@ -1,3 +1,28 @@
+class BibleBookSummary {
+  const BibleBookSummary({
+    required this.slug,
+    required this.name,
+    required this.testament,
+    required this.chapterCount,
+  });
+
+  factory BibleBookSummary.fromJson(Map<String, dynamic> json) {
+    return BibleBookSummary(
+      slug: json['slug'] as String,
+      name: json['name'] as String,
+      testament: json['testament'] as String,
+      chapterCount: (json['chapterCount'] as num).toInt(),
+    );
+  }
+
+  final String slug;
+  final String name;
+
+  /// `old` or `new`, as stored in the asset.
+  final String testament;
+  final int chapterCount;
+}
+
 class BibleVerse {
   const BibleVerse({required this.number, required this.text});
 

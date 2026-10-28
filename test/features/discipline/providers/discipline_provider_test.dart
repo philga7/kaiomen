@@ -12,7 +12,10 @@ import 'package:kindling/features/discipline/providers/discipline_provider.dart'
 
 class _FakeBibleContentService implements BibleContentService {
   @override
-  Future<List<BibleBook>> loadBooks() async => [
+  final int parsedBookCacheLimit = 3;
+
+  @override
+  Future<List<BibleBookSummary>> loadBooks() async => [
     _book('genesis', 'Genesis', 2),
     _book('song-of-solomon', 'Song of Solomon', 2),
     _book('revelation', 'Revelation', 2),
@@ -22,20 +25,12 @@ class _FakeBibleContentService implements BibleContentService {
   Future<BibleChapter> loadChapter(String bookSlug, int chapter) =>
       throw UnimplementedError();
 
-  static BibleBook _book(String slug, String name, int chapterCount) {
-    return BibleBook(
+  static BibleBookSummary _book(String slug, String name, int chapterCount) {
+    return BibleBookSummary(
       slug: slug,
       name: name,
       testament: 'old',
-      chapters: [
-        for (var number = 1; number <= chapterCount; number++)
-          BibleChapter(
-            bookSlug: slug,
-            bookName: name,
-            number: number,
-            verses: const [],
-          ),
-      ],
+      chapterCount: chapterCount,
     );
   }
 }

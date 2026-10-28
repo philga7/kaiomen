@@ -46,7 +46,7 @@ class DisciplineNotifier extends Notifier<DisciplineProgress> {
   }
 
   static ({String bookName, int chapter}) _nextPosition(
-    List<BibleBook> books,
+    List<BibleBookSummary> books,
     int bookIndex,
     int chapter,
   ) {
