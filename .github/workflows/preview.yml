@@ -1,0 +1,123 @@
+name: Preview
+
+on:
+  workflow_call:
+    secrets:
+      VERCEL_KINDLING_TOKEN:
+        required: true
+      VERCEL_ORG_ID:
+        required: true
+      VERCEL_PROJECT_ID:
+        required: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Vercel preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: subosito/flutter-action@v2.23.0
+        with:
+          channel: stable
+          flutter-version: 3.44.5
+          cache: true
+
+      - run: flutter pub get
+
+      - run: flutter build web --release
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - run: npm install -g vercel@65.5.0
+
+      - env:
+          VERCEL_KINDLING_TOKEN: ${{ secrets.VERCEL_KINDLING_TOKEN }}
+        run: vercel pull --yes --environment=preview --token="$VERCEL_KINDLING_TOKEN"
+
+      - env:
+          VERCEL_KINDLING_TOKEN: ${{ secrets.VERCEL_KINDLING_TOKEN }}
+        run: vercel build --token="$VERCEL_KINDLING_TOKEN"
+
+      - id: deploy
+        env:
+          VERCEL_KINDLING_TOKEN: ${{ secrets.VERCEL_KINDLING_TOKEN }}
+        run: |
+          set -euo pipefail
+          url=$(vercel deploy --prebuilt --archive=tgz --yes --environment=preview --token="$VERCEL_KINDLING_TOKEN" | tail -n 1)
+          if [ -z "$url" ]; then
+            echo "Vercel deploy did not return a preview URL" >&2
+            exit 1
+          fi
+          if [[ ! "$url" =~ ^https://[A-Za-z0-9.-]+\.vercel\.app$ ]]; then
+            echo "Vercel deploy URL is not a vercel.app host" >&2
+            exit 1
+          fi
+          printf 'url=%s\n' "$url" >> "$GITHUB_OUTPUT"
+
+      - name: Comment on pull request
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIEW_URL: ${{ steps.deploy.outputs.url }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          body=$(cat <<EOF
+          <!-- kindling-preview -->
+          Preview: ${PREVIEW_URL}
+          **Stable alias:** https://kindling-preview.vercel.app
+          The per-PR URL is behind Vercel Authentication and is guest-only.
+          The stable alias points at whichever preview finished last, not necessarily this pull request.
+          EOF
+          )
+          ids=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- kindling-preview -->"))) | .id')
+          comment_id=
+          if [ -n "$ids" ]; then
+            read -r comment_id <<EOF
+          $ids
+          EOF
+          fi
+          if [ -n "$comment_id" ]; then
+            gh api --method PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${comment_id}" --raw-field body="$body"
+          else
+            gh api --method POST "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" --raw-field body="$body"
+          fi
+
+      # vercel alias calls /v2/user, which 404s for this team token.
+      - name: Point stable alias
+        env:
+          VERCEL_KINDLING_TOKEN: ${{ secrets.VERCEL_KINDLING_TOKEN }}
+          PREVIEW_URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          set -euo pipefail
+          host="${PREVIEW_URL#https://}"
+          host="${host%/}"
+          deployment_id="$(
+            curl -fsS \
+              -H "Authorization: Bearer $VERCEL_KINDLING_TOKEN" \
+              "https://api.vercel.com/v13/deployments/${host}?teamId=${VERCEL_ORG_ID}" \
+              | jq -r '.id'
+          )"
+          test -n "$deployment_id"
+          test "$deployment_id" != "null"
+          curl -fsS -X POST \
+            -H "Authorization: Bearer $VERCEL_KINDLING_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data '{"alias":"kindling-preview.vercel.app"}' \
+            "https://api.vercel.com/v2/deployments/${deployment_id}/aliases?teamId=${VERCEL_ORG_ID}" \
+            >/dev/null

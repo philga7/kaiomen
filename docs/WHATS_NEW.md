@@ -6,6 +6,10 @@ Each `/kin-ship-loop` pull request adds a dated entry for what changed for that 
 
 This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic-release. Nobody hand-edits `CHANGELOG.md` to mirror these notes.
 
+## 2026-10-29
+
+**No user-visible change.**
+
 ## 2026-10-28
 
 You can match Kindling to your device, or pick light or dark in Settings. The pages, the navigation, and the reading text follow that choice, including on a wide screen. Your choice stays on this device.

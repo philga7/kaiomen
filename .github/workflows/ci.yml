@@ -2,6 +2,7 @@ name: CI
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened]
     branches: [main]
   push:
     branches: [main]
@@ -49,3 +50,19 @@ jobs:
 
       - name: Build web
         run: flutter build web --release
+
+  preview:
+    # Only the CI workflow deploys. Release calls ci.yml via workflow_call;
+    # github.workflow is then the caller's name, so this job stays skipped.
+    # Fork pull requests and Dependabot are skipped (no secrets).
+    # Same-repo pull requests and pushes to main deploy a preview.
+    needs: test
+    if: github.workflow == 'CI' && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    uses: ./.github/workflows/preview.yml
+    permissions:
+      contents: read
+      pull-requests: write
+    secrets:
+      VERCEL_KINDLING_TOKEN: ${{ secrets.VERCEL_KINDLING_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}

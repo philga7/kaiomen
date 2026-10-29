@@ -4,6 +4,32 @@ Short record of product/engineering choices that agents and humans should not re
 
 ---
 
+## 2026-10-29 — Preview deploys to Vercel with a stable alias
+
+**Status:** Accepted (Phil, 2026-10-29)  
+**Jira:** [KIN-83](https://informedcrew.atlassian.net/browse/KIN-83) (epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75))
+
+### Context
+
+The 2026-10-22 hosting decision already chose Vercel for the Flutter web app and GitHub Actions for the build. This entry records how preview deploys actually run, including the stable alias and who can open it. Phil's words for the whole grill, including this shape, were "All yes."
+
+### Decision
+
+1. GitHub Actions builds `flutter build web --release` on Flutter 3.44.5 and deploys with the Vercel CLI (`vercel pull --environment=preview`, `vercel build`, `vercel deploy --prebuilt`). Vercel Git builds are off (`git.deploymentEnabled: false`). The build stays on the same Flutter pin as CI, which rules out Vercel building Flutter and rules out a second Flutter version.
+2. The GitHub secret name is `VERCEL_KINDLING_TOKEN`, with `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`. This replaces the `VERCEL_TOKEN` name written in the 2026-10-22 entry. That older entry's bullets stay as written. The new name is the only token secret this workflow reads, so a generic `VERCEL_TOKEN` is not created for Kindling.
+3. Every same-repo pull request gets a preview behind Vercel Authentication. The URL is one sticky comment. Forks are not deployed, because a fork workflow must not receive these secrets. Pushes to `main` also publish a preview, because there is no production deploy yet.
+4. `kindling-preview.vercel.app` is re-pointed at the latest of those previews. Phil unprotects that alias with a Deployment Protection Exception in the Vercel dashboard after the alias exists. Per-PR URLs stay behind Vercel Authentication. This supersedes the 2026-10-22 line that every preview stays behind the login wall: the stable alias is the exception, and it is a public Firebase origin before [KIN-58](https://informedcrew.atlassian.net/browse/KIN-58). A single public origin is what sign-in and later smoke tests can rely on; opening every preview URL would publish the app before the rules exist.
+5. Per-PR URLs are guest-only because Firebase Auth authorized domains take no wildcards. Phil has already added `kindling-preview.vercel.app` to the authorized domains for `kindling-prod-7eded` and to the Apple Services ID for Kindling web. Google and Apple sign-in therefore work on the stable alias and not on a fresh per-PR host.
+6. Production is not in this change. It waits on [KIN-58](https://informedcrew.atlassian.net/browse/KIN-58) and on the domain from [KIN-94](https://informedcrew.atlassian.net/browse/KIN-94). Shipping production from `main` now would put the app on a public origin before security rules and before the production hostname is chosen.
+
+Ruled out: production from `main` in this change, generating a Protection Bypass for Automation secret, unprotecting per-PR URLs, and Vercel Git builds.
+
+### Consequences
+
+Operator steps live in [docs/DEPLOY.md](DEPLOY.md). [KIN-87](https://informedcrew.atlassian.net/browse/KIN-87) can later call the stable alias, using the bypass header only if the exception is removed. Referrer restrictions on the web API key stay an operator step before production. An early Git deployment of this branch became production before the config landed, Vercel Authentication was then set to all deployments, and Phil disconnects Git and deletes those deployments.
+
+---
+
 ## 2026-10-28 — Light and dark theme across the app
 
 **Status:** Accepted (Phil, 2026-10-27)  
