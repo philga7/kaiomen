@@ -25,6 +25,7 @@ WEB Bible text is bundled as local JSON assets — never fetch from the network 
 - `flutter analyze` — static analysis
 - `flutter test` — unit / widget tests
 - `flutter build web --release` — release web compile (CI runs it)
+- `tool/smoke_web.sh [base-url]` — Playwright smoke of that web build (local `build/web` when the URL is omitted)
 - `flutter run` — app (device / simulator / Chrome for web)
 
 Preview deploys are documented in [docs/DEPLOY.md](docs/DEPLOY.md).
@@ -99,7 +100,7 @@ Repo-local skills live under `.cursor/skills/` (see [docs/AGENT_SKILLS.md](docs/
 | `/verify-this` | Prove a falsifiable claim with baseline vs treatment evidence | “Did this fix it?” / verify before Done |
 | `/weekly-review` | Weekly authored-commit synthesis | Status / retro |
 | `/what-did-i-get-done` | Authored-commit summary for a time window | Status updates |
-| `/agent-browser` | Scripted browser CLI (stub skill; install CLI separately) | Flutter web / web surfaces; not primary for native |
+| `/agent-browser` | Kindling web smoke via `tool/smoke_web.sh` (Playwright). The upstream CLI stub is superseded. | Boot, onboarding, a chapter, or a preview URL |
 | `/ios-device-run` | Release build + `devicectl` install/launch on a physical iPhone | Trying the app on a phone; wireless `flutter run` hangs |
 | `/diagnosing-bugs` | Gated debug loop: repro → minimize → fix → regression | Hard bugs / “why is this broken/slow?” |
 | `/skill-creator` | Author/improve skills and run evals | Packaging a workflow for reuse |

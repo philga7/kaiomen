@@ -63,9 +63,9 @@ void main() {
       );
     });
 
-    test('DECISIONS records the 2026-10-29 preview deploy', () {
+    test('DECISIONS records the 2026-10-28 preview deploy', () {
       const heading =
-          '## 2026-10-29 — Preview deploys to Vercel with a stable alias';
+          '## 2026-10-28 — Preview deploys to Vercel with a stable alias';
       expect(decisions, contains(heading));
       final start = decisions.indexOf(heading);
       final end = decisions.indexOf('\n---', start);
@@ -81,32 +81,37 @@ void main() {
       );
     });
 
-    test('WHATS_NEW records no reader-visible change on 2026-10-29', () {
-      const heading = '## 2026-10-29';
+    test('WHATS_NEW keeps the preview note on its ET date', () {
+      const heading = '## 2026-10-28';
       final start = whatsNew.indexOf(heading);
       expect(start, isNot(-1));
       final next = whatsNew.indexOf('\n## ', start + heading.length);
       expect(next, greaterThan(start));
       final section = whatsNew.substring(start, next);
       expect(section, contains('**No user-visible change.**'));
+      expect(whatsNew.indexOf('## 2026-10-29'), lessThan(start));
     });
 
-    test('ROADMAP keeps KIN-87 next and leaves KIN-83 production blocked', () {
-      final currentNext = roadmap
-          .split('## Current next')
-          .last
-          .split('##')
-          .first;
-      expect(currentNext, contains('**Next:** KIN-87'));
-      final row = roadmap
-          .split('\n')
-          .firstWhere(
-            (line) => line.startsWith('| 14 |') && line.contains('KIN-83'),
-          );
-      expect(row, contains('in review'));
-      expect(row, contains('blocked by KIN-58 and KIN-94'));
-      expect(row, isNot(contains('**Done**')));
-    });
+    test(
+      'ROADMAP leaves KIN-83 production blocked and moves next to KIN-92',
+      () {
+        final currentNext = roadmap
+            .split('## Current next')
+            .last
+            .split('##')
+            .first;
+        expect(currentNext, contains('**Next:** KIN-92'));
+        final row = roadmap
+            .split('\n')
+            .firstWhere(
+              (line) => line.startsWith('| 14 |') && line.contains('KIN-83'),
+            );
+        expect(row, contains('previews are on main'));
+        expect(row, contains('blocked by KIN-58 and KIN-94'));
+        expect(row, isNot(contains('**Done**')));
+        expect(row, isNot(contains('in review')));
+      },
+    );
 
     test('AGENTS.md points at the deploy doc', () {
       expect(agents, contains('docs/DEPLOY.md'));

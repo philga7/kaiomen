@@ -13,11 +13,11 @@ UI epic is Done. Vertical-slice foundation (KIN-19/17/23/16) is Done. Streak/XP 
 
 | Order | Key | Summary |
 |-------|-----|---------|
-| **1** | [KIN-87](https://informedcrew.atlassian.net/browse/KIN-87) | Browser smoke tests (agent-browser or integration) |
+| **1** | [KIN-92](https://informedcrew.atlassian.net/browse/KIN-92) | Web accessibility + semantics/meta tags pass |
 | — | [KIN-72](https://informedcrew.atlassian.net/browse/KIN-72) | Chore: pin `conventional-changelog-conventionalcommits` to ^9.3.1 (release notes) |
 | — | [KIN-73](https://informedcrew.atlassian.net/browse/KIN-73) | Deferred: enforce CI on main (GitHub Pro); trigger → before first **public web deploy** |
 
-**Next:** KIN-87 (browser smoke tests). [KIN-102](https://informedcrew.atlassian.net/browse/KIN-102) is Done. [KIN-84](https://informedcrew.atlassian.net/browse/KIN-84) shipped before KIN-102 because Phil confirmed that order on 2026-10-27. [KIN-86](https://informedcrew.atlassian.net/browse/KIN-86) stays **Needs Phil**.
+**Next:** KIN-92 (web accessibility). [KIN-87](https://informedcrew.atlassian.net/browse/KIN-87) browser smoke is in review. [KIN-102](https://informedcrew.atlassian.net/browse/KIN-102) is Done. [KIN-84](https://informedcrew.atlassian.net/browse/KIN-84) shipped before KIN-102 because Phil confirmed that order on 2026-10-27. [KIN-86](https://informedcrew.atlassian.net/browse/KIN-86) stays **Needs Phil**.
 
 Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/browse/KIN-7)–[KIN-9](https://informedcrew.atlassian.net/browse/KIN-9), [KIN-12](https://informedcrew.atlassian.net/browse/KIN-12)) as current work — they are **native-later** ([KIN-89](https://informedcrew.atlassian.net/browse/KIN-89)).
 
@@ -41,8 +41,8 @@ Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/brows
 | 10c | [KIN-102](https://informedcrew.atlassian.net/browse/KIN-102) | Dark theme consistent across screens (or pin light until ready) — **Done** | SDD |
 | 11 | [KIN-84](https://informedcrew.atlassian.net/browse/KIN-84) | Faster Bible loading on web (split/lazy-load + cache) — **Done** | SDD |
 | 12 | [KIN-86](https://informedcrew.atlassian.net/browse/KIN-86) | Decision: notifications on web (Web Push vs defer) — **Needs Phil** | TDD |
-| 13 | [KIN-87](https://informedcrew.atlassian.net/browse/KIN-87) | Browser smoke tests (agent-browser or integration) | SDD |
-| 14 | [KIN-83](https://informedcrew.atlassian.net/browse/KIN-83) | Deploy Flutter web to Vercel + PR previews — preview deploy is in review; production is still blocked by KIN-58 and KIN-94 | SDD |
+| 13 | [KIN-87](https://informedcrew.atlassian.net/browse/KIN-87) | Browser smoke tests (agent-browser or integration) — **In Review** | SDD |
+| 14 | [KIN-83](https://informedcrew.atlassian.net/browse/KIN-83) | Deploy Flutter web to Vercel + PR previews — previews are on main; production is still blocked by KIN-58 and KIN-94 | SDD |
 | 15 | [KIN-94](https://informedcrew.atlassian.net/browse/KIN-94) | Decision: production web URL / custom domain on Vercel (before the KIN-83 production deploy) — **Needs Phil** | TDD |
 | 16 | [KIN-91](https://informedcrew.atlassian.net/browse/KIN-91) | Web performance budget: renderer, bundle size, offline app shell — **Needs Phil** | SDD |
 | 17 | [KIN-92](https://informedcrew.atlassian.net/browse/KIN-92) | Web accessibility + semantics/meta tags pass | SDD |

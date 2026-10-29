@@ -8,8 +8,9 @@ void main() {
     late Map<String, dynamic> config;
 
     setUpAll(() {
-      config = jsonDecode(File('vercel.json').readAsStringSync())
-          as Map<String, dynamic>;
+      config =
+          jsonDecode(File('vercel.json').readAsStringSync())
+              as Map<String, dynamic>;
     });
 
     test('packages the Flutter web build and disables Git builds', () {
@@ -25,25 +26,41 @@ void main() {
       expect(git['deploymentEnabled'], isFalse);
     });
 
-    test('rewrites only unknown paths to index.html', () {
+    test('rewrites extensionless paths and leaves missing assets alone', () {
       final rewrites = config['rewrites'] as List<dynamic>;
       expect(rewrites, hasLength(1));
       final rewrite = rewrites.single as Map<String, dynamic>;
-      expect(rewrite['source'], '/(.*)');
+      expect(rewrite['source'], '/((?!.*\\.).*)');
       expect(rewrite['destination'], '/index.html');
 
-      const assets = [
+      const routes = [
+        '/',
+        '/home',
+        '/profile',
+        '/profile/settings',
+        '/onboarding/welcome',
+        '/chapter/genesis/1',
+        '/story/1',
+        '/discipline',
+        '/sign-in',
+        '/settings',
+      ];
+      const files = [
         '/main.dart.js',
         '/flutter.js',
         '/flutter_bootstrap.js',
         '/flutter_service_worker.js',
         '/version.json',
+        '/assets/nope.json',
         '/assets/AssetManifest.bin',
         '/canvaskit/canvaskit.wasm',
         '/icons/Icon-192.png',
       ];
-      for (final path in assets) {
-        expect(rewrite['source'], isNot(path));
+      for (final path in routes) {
+        expect(_rewritesToShell(path), isTrue, reason: path);
+      }
+      for (final path in files) {
+        expect(_rewritesToShell(path), isFalse, reason: path);
       }
     });
 
@@ -56,8 +73,10 @@ void main() {
       const revalidate =
           r'/:path((?!.*\.[a-f0-9]{8,}\.(?:js|wasm|png|jpg|jpeg|webp|gif|svg|css|bin|json|woff2|otf|ttf)$).*)';
 
-      expect(_cacheControl(headers, immutable),
-          'public, max-age=31536000, immutable');
+      expect(
+        _cacheControl(headers, immutable),
+        'public, max-age=31536000, immutable',
+      );
       expect(_cacheControl(headers, revalidate), 'no-cache');
 
       const revalidated = [
@@ -107,10 +126,15 @@ void main() {
   });
 }
 
+/// Same shape path-to-regexp compiles from `vercel.json`'s rewrite source.
+bool _rewritesToShell(String path) {
+  return RegExp(r'^/((?!.*\.).*)$').hasMatch(path);
+}
+
 String _cacheControl(List<dynamic> headers, String source) {
   final rule = headers.cast<Map<String, dynamic>>().singleWhere(
-        (rule) => rule['source'] == source,
-      );
+    (rule) => rule['source'] == source,
+  );
   final pairs = rule['headers'] as List<dynamic>;
   expect(pairs, hasLength(1));
   final pair = pairs.single as Map<String, dynamic>;

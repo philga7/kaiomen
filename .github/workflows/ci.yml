@@ -66,3 +66,50 @@ jobs:
       VERCEL_KINDLING_TOKEN: ${{ secrets.VERCEL_KINDLING_TOKEN }}
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+  smoke:
+    name: Web smoke
+    needs: preview
+    # Advisory until KIN-73. A Vercel miss or a smoke failure stays off the
+    # required Flutter check. Forks never reach this job: preview is skipped,
+    # and needs.preview.result is then not success.
+    if: github.workflow == 'CI' && needs.preview.result == 'success' && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-build
+          path: build/web
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tool/smoke/package-lock.json
+
+      - name: Install smoke browser
+        working-directory: tool/smoke
+        run: |
+          set -euo pipefail
+          npm ci
+          npx playwright install --with-deps chromium
+          npx playwright install --with-deps webkit || echo "WebKit install failed; Chromium still runs"
+
+      - name: Smoke
+        env:
+          SMOKE_BASE_URL: ${{ needs.preview.outputs.url }}
+          SMOKE_EXPECT_SHA: ${{ needs.preview.outputs.sha }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: tool/smoke_web.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: web-smoke
+          path: tool/smoke/artifacts
+          retention-days: 7
+          if-no-files-found: ignore
