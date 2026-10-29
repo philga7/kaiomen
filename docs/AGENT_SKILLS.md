@@ -103,17 +103,9 @@ Deliberate Kindling edits to copied skills live as patches in `skills-overrides/
 - `flutter-apply-architecture-best-practices` — layering mapped onto Riverpod providers and the feature-first layout instead of `ChangeNotifier` MVVM and `lib/data|domain|ui`.
 - `subagent-driven-development` — end the turn on background subagents (mirrors `.cursor/rules/no-subagent-timers.mdc`).
 
-## Optional: `agent-browser` CLI
+## Web smoke
 
-The skill under `.cursor/skills/agent-browser/` is a stub. For scripted browser verification (including Flutter web), install the CLI in the target environment (do **not** vendor the binary into git):
-
-```bash
-# Example: project-local
-npm i -D agent-browser
-npx agent-browser install   # Chrome for Testing
-```
-
-Or install globally / use `npx agent-browser` per the upstream README. Coexists with Cursor’s `cursor-ide-browser` MCP (IDE tabs vs scripted CLI). For native iOS/Android UI, prefer Flutter integration tests / device tooling over agent-browser.
+`.cursor/skills/agent-browser/` points at `tool/smoke_web.sh`. That command is the Kindling harness. The upstream agent-browser CLI stub is superseded. Do not vendor a browser binary. `tool/smoke/package-lock.json` is the Node lockfile, and CI installs Playwright from it. For native iOS/Android UI, prefer Flutter integration tests / device tooling.
 
 ## Optional: Jev MCP (TypeSafe System One)
 

@@ -141,8 +141,14 @@ void main() {
         }
         expect(preview, isNot(contains('vercel alias set')));
         expect(preview, contains('teamId=\${VERCEL_ORG_ID}'));
-        expect(preview, contains('Authorization: Bearer \$VERCEL_KINDLING_TOKEN'));
-        expect(preview, contains('PREVIEW_URL: \${{ steps.deploy.outputs.url }}'));
+        expect(
+          preview,
+          contains('Authorization: Bearer \$VERCEL_KINDLING_TOKEN'),
+        );
+        expect(
+          preview,
+          contains('PREVIEW_URL: \${{ steps.deploy.outputs.url }}'),
+        );
       },
     );
 
@@ -182,10 +188,41 @@ void main() {
       final comment = preview.indexOf('name: Comment on pull request');
       final alias = preview.indexOf('name: Point stable alias');
       expect(comment, greaterThan(-1));
-      expect(alias, greaterThan(comment));
+      expect(alias, greaterThan(-1));
+      expect(comment, greaterThan(alias));
       final deploy = preview.indexOf('id: deploy');
       expect(deploy, greaterThan(-1));
-      expect(comment, greaterThan(deploy));
+      expect(alias, greaterThan(deploy));
+    });
+
+    test(
+      'Vercel steps can fail without failing the job; the web build cannot',
+      () {
+        expect(preview, contains('continue-on-error: true'));
+        final buildAt = preview.indexOf('flutter build web --release');
+        expect(buildAt, greaterThan(-1));
+        final beforeBuild = preview.substring(buildAt - 180, buildAt);
+        expect(beforeBuild, isNot(contains('continue-on-error')));
+        for (final step in [
+          'vercel pull --yes --environment=preview',
+          'vercel build --token',
+          'vercel deploy --prebuilt',
+          'name: Point stable alias',
+        ]) {
+          final at = preview.indexOf(step);
+          expect(at, greaterThan(-1), reason: step);
+          final window = preview.substring(at - 280, at);
+          expect(window, contains('continue-on-error: true'), reason: step);
+        }
+      },
+    );
+
+    test('publishes the preview URL and stamps version.json', () {
+      expect(preview, contains('tool/write_web_build_sha.sh'));
+      expect(preview, contains('outputs:'));
+      expect(preview, contains('value: \${{ jobs.deploy.outputs.url }}'));
+      expect(preview, contains('name: web-build'));
+      expect(preview, contains('actions/upload-artifact@v4'));
     });
   });
 
@@ -234,10 +271,35 @@ void main() {
       }
     });
 
-    test('still does not deploy or upload artifacts from CI', () {
+    test('the analyze job does not deploy or upload artifacts', () {
       expect(text, isNot(contains('firebase deploy')));
-      expect(text, isNot(contains('upload-artifact')));
       expect(text, isNot(contains('--prod')));
+      final analyze = text.indexOf('name: KIN analyze & test (Flutter)');
+      final preview = text.indexOf('\n  preview:');
+      expect(analyze, greaterThan(-1));
+      expect(preview, greaterThan(analyze));
+      final analyzeJob = text.substring(analyze, preview);
+      expect(analyzeJob, isNot(contains('upload-artifact')));
+      expect(analyzeJob, isNot(contains('continue-on-error')));
+    });
+
+    test('runs an advisory web smoke after preview', () {
+      expect(text, contains('name: Web smoke'));
+      expect(text, contains('needs: preview'));
+      expect(text, contains('continue-on-error: true'));
+      expect(text, contains('tool/smoke_web.sh'));
+      expect(text, contains('VERCEL_AUTOMATION_BYPASS_SECRET'));
+      expect(text, contains('name: web-smoke'));
+      expect(text, isNot(contains('actions: write')));
+      for (final line in lines) {
+        if (line.contains('echo')) {
+          expect(
+            line,
+            isNot(contains('VERCEL_AUTOMATION_BYPASS_SECRET')),
+            reason: line,
+          );
+        }
+      }
     });
   });
 
@@ -259,6 +321,7 @@ void main() {
         expect(section, contains('uses: ./.github/workflows/ci.yml'));
         expect(section, contains('contents: read'));
         expect(section, contains('pull-requests: write'));
+        expect(section, isNot(contains('actions: write')));
       },
     );
   });

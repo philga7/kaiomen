@@ -17,21 +17,22 @@ void main() {
     });
 
     test('manifest.json has Kindling install metadata', () {
-      final manifest = jsonDecode(File('web/manifest.json').readAsStringSync())
-          as Map<String, dynamic>;
+      final manifest =
+          jsonDecode(File('web/manifest.json').readAsStringSync())
+              as Map<String, dynamic>;
       expect(manifest['name'], 'Kindling');
       expect(manifest['short_name'], 'Kindling');
       expect(manifest['display'], 'standalone');
       expect(manifest['start_url'], '.');
       expect(manifest['theme_color'], '#C17D3C');
       expect(manifest['background_color'], '#F7F6F2');
-      expect(manifest['description'], isNot(contains('A new Flutter project.')));
+      expect(
+        manifest['description'],
+        isNot(contains('A new Flutter project.')),
+      );
       final icons = manifest['icons'] as List<dynamic>;
       expect(icons.length, greaterThanOrEqualTo(4));
-      expect(
-        icons.any((i) => (i as Map)['purpose'] == 'maskable'),
-        isTrue,
-      );
+      expect(icons.any((i) => (i as Map)['purpose'] == 'maskable'), isTrue);
     });
 
     test('final brand source exists and interim mark is retired', () {
@@ -57,10 +58,16 @@ void main() {
       }
     });
 
-    test('ROADMAP advances Current next past KIN-102 to KIN-87', () {
+    test('ROADMAP advances Current next past KIN-87 to KIN-92', () {
       final roadmap = File('docs/ROADMAP.md').readAsStringSync();
-      expect(roadmap, contains('**Next:** KIN-87'));
-      expect(roadmap, contains('| **1** | [KIN-87]'));
+      expect(roadmap, contains('**Next:** KIN-92'));
+      expect(roadmap, contains('| **1** | [KIN-92]'));
+      expect(
+        roadmap,
+        contains(
+          'Browser smoke tests (agent-browser or integration) — **In Review**',
+        ),
+      );
       expect(
         roadmap,
         contains(
@@ -76,7 +83,9 @@ void main() {
       );
       expect(
         roadmap,
-        contains('Browser storage durability (persist + guest nudge) — **Done**'),
+        contains(
+          'Browser storage durability (persist + guest nudge) — **Done**',
+        ),
       );
       expect(
         roadmap,
@@ -84,16 +93,16 @@ void main() {
           'Home Discipline card heading overflow at narrow widths — **Done**',
         ),
       );
-      expect(roadmap, contains('Responsive app shell + breakpoints — **Done**'));
+      expect(
+        roadmap,
+        contains('Responsive app shell + breakpoints — **Done**'),
+      );
       expect(
         roadmap,
         contains('Router: onboarding gate + browser URL/back — **Done**'),
       );
       expect(roadmap, isNot(contains('Router gap')));
-      expect(
-        roadmap,
-        contains('Audit native-only plugins for web — **Done**'),
-      );
+      expect(roadmap, contains('Audit native-only plugins for web — **Done**'));
       expect(
         roadmap,
         contains('Brand web shell (index/manifest/icons) — **Done**'),
@@ -103,8 +112,9 @@ void main() {
 
   group('KIN-48 icons', () {
     test('every manifest icon matches its declared size, type and purpose', () {
-      final manifest = jsonDecode(File('web/manifest.json').readAsStringSync())
-          as Map<String, dynamic>;
+      final manifest =
+          jsonDecode(File('web/manifest.json').readAsStringSync())
+              as Map<String, dynamic>;
       final icons = (manifest['icons'] as List<dynamic>)
           .cast<Map<String, dynamic>>();
       expect(icons.length, 4);
@@ -113,11 +123,7 @@ void main() {
         final file = File('web/$src');
         expect(file.existsSync(), isTrue, reason: src);
         final header = _readPngHeader(file);
-        expect(
-          '${header.width}x${header.height}',
-          icon['sizes'],
-          reason: src,
-        );
+        expect('${header.width}x${header.height}', icon['sizes'], reason: src);
         expect(icon['type'], 'image/png', reason: src);
         expect(icon['purpose'], anyOf('any', 'maskable'), reason: src);
       }
@@ -163,10 +169,9 @@ void main() {
           'href="favicon.png"/>',
         ),
       );
-      final refs = RegExp(r'(?:href|src)="([^"]+\.png)"')
-          .allMatches(html)
-          .map((m) => m.group(1)!)
-          .toList();
+      final refs = RegExp(
+        r'(?:href|src)="([^"]+\.png)"',
+      ).allMatches(html).map((m) => m.group(1)!).toList();
       expect(refs, isNotEmpty);
       for (final ref in refs) {
         expect(File('web/$ref').existsSync(), isTrue, reason: ref);

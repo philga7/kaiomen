@@ -4,9 +4,39 @@ Short record of product/engineering choices that agents and humans should not re
 
 ---
 
-## 2026-10-29 — Preview deploys to Vercel with a stable alias
+## 2026-10-29 — Browser smoke for the Flutter web app
 
 **Status:** Accepted (Phil, 2026-10-29)  
+**Jira:** [KIN-87](https://informedcrew.atlassian.net/browse/KIN-87) (epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75))
+
+### Context
+
+The web app could be built in CI and opened by hand. Nothing asserted boot, the onboarding gate, or a chapter in a browser. The stable preview alias is also a moving target: it follows whichever preview finished last, and it is behind Vercel Authentication again.
+
+### Decision
+
+1. **Harness.** One Playwright command, `tool/smoke_web.sh [base-url]`. No URL serves local `build/web` on a port the command chooses. The `/agent-browser` skill points at that command. The upstream agent-browser CLI stub is superseded.
+2. **Target.** CI runs the command after that run's preview deploy. It sends `VERCEL_AUTOMATION_BYPASS_SECRET` only as the `x-vercel-protection-bypass` header, plus `x-vercel-set-bypass-cookie`, inside a fresh browser context. The secret is not a query parameter. There is no HAR and no Playwright trace. When the secret or the preview URL is missing, the command smokes the local build. Before a remote run it reads `/version.json` and stops when `sha` is not this commit.
+3. **Alias.** `kindling-preview.vercel.app` stays behind Vercel Authentication. It is not a public origin. This supersedes point 4 of the 2026-10-28 preview entry, and it supersedes that entry's ruling-out of a Protection Bypass secret. Per-PR URLs stay protected. Smoke uses the run's own URL because a parallel deploy can re-point the alias mid-run.
+4. **What a pass covers.** Boot, the onboarding gate, the `/profile` deep link, Genesis 1 cold and warm at 390px, the light and dark gutter at 1440px, and the host checks (the shell for a deep link, JavaScript for `main.dart.js`, a missing asset not served as HTML). Chromium runs the pass twice, each time in a new context with empty storage. WebKit is best-effort. Semantics are enabled only in the smoke, by clicking `flt-semantics-placeholder`.
+5. **Firebase.** `Firebase.initializeApp` on boot is allowed. An Auth sign-in or a Firestore write fails the smoke. The script does not sign in.
+6. **Hosting.** The SPA rewrite matches extensionless paths, so a missing file such as `/assets/nope.json` is a 404. `version.json` carries the commit `sha`. Cache-Control is recorded for `/`, `main.dart.js`, and one book JSON, and is not changed here.
+7. **CI.** The smoke job is advisory (`continue-on-error`) until [KIN-73](https://informedcrew.atlassian.net/browse/KIN-73). Vercel deploy steps are `continue-on-error` so an outage does not fail the Flutter analyze job. The alias step runs before the preview comment.
+8. **Color guard.** A repo test bans new light-only `AppColors` surface and body tokens under `lib/features`. Existing sample and brand sites stay allowlisted. `app_button.dart` and `app_card.dart` are empty. This pass does not repaint screens.
+9. **Settings writes.** Sabbath day, notification time, reading plan, and the settings single-writer are a separate proposed ticket. They are not [KIN-67](https://informedcrew.atlassian.net/browse/KIN-67).
+
+Screenshots and those response headers are CI artifacts. [VISION.md](VISION.md) is unchanged: web-first, Hive-first, and the two reading tracks are the same.
+
+### Consequences
+
+- Agents run `tool/smoke_web.sh` instead of the old browser stub.
+- The 2026-10-28 preview entry's public-alias exception no longer applies.
+
+---
+
+## 2026-10-28 — Preview deploys to Vercel with a stable alias
+
+**Status:** Accepted (Phil, 2026-10-28). Point 4 and the Protection Bypass ruling are superseded by the 2026-10-29 browser-smoke entry.  
 **Jira:** [KIN-83](https://informedcrew.atlassian.net/browse/KIN-83) (epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75))
 
 ### Context
@@ -18,19 +48,19 @@ The 2026-10-22 hosting decision already chose Vercel for the Flutter web app and
 1. GitHub Actions builds `flutter build web --release` on Flutter 3.44.5 and deploys with the Vercel CLI (`vercel pull --environment=preview`, `vercel build`, `vercel deploy --prebuilt`). Vercel Git builds are off (`git.deploymentEnabled: false`). The build stays on the same Flutter pin as CI, which rules out Vercel building Flutter and rules out a second Flutter version.
 2. The GitHub secret name is `VERCEL_KINDLING_TOKEN`, with `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`. This replaces the `VERCEL_TOKEN` name written in the 2026-10-22 entry. That older entry's bullets stay as written. The new name is the only token secret this workflow reads, so a generic `VERCEL_TOKEN` is not created for Kindling.
 3. Every same-repo pull request gets a preview behind Vercel Authentication. The URL is one sticky comment. Forks are not deployed, because a fork workflow must not receive these secrets. Pushes to `main` also publish a preview, because there is no production deploy yet.
-4. `kindling-preview.vercel.app` is re-pointed at the latest of those previews. Phil unprotects that alias with a Deployment Protection Exception in the Vercel dashboard after the alias exists. Per-PR URLs stay behind Vercel Authentication. This supersedes the 2026-10-22 line that every preview stays behind the login wall: the stable alias is the exception, and it is a public Firebase origin before [KIN-58](https://informedcrew.atlassian.net/browse/KIN-58). A single public origin is what sign-in and later smoke tests can rely on; opening every preview URL would publish the app before the rules exist.
+4. `kindling-preview.vercel.app` is re-pointed at the latest of those previews. On 2026-10-28 the alias was going to be the one public exception, via a Deployment Protection Exception. As of 2026-10-29 the alias is behind Vercel Authentication again, same as per-PR URLs, and it is not a public origin. Automation uses the bypass secret in the 2026-10-29 entry. Per-PR URLs stay behind Vercel Authentication.
 5. Per-PR URLs are guest-only because Firebase Auth authorized domains take no wildcards. Phil has already added `kindling-preview.vercel.app` to the authorized domains for `kindling-prod-7eded` and to the Apple Services ID for Kindling web. Google and Apple sign-in therefore work on the stable alias and not on a fresh per-PR host.
 6. Production is not in this change. It waits on [KIN-58](https://informedcrew.atlassian.net/browse/KIN-58) and on the domain from [KIN-94](https://informedcrew.atlassian.net/browse/KIN-94). Shipping production from `main` now would put the app on a public origin before security rules and before the production hostname is chosen.
 
-Ruled out: production from `main` in this change, generating a Protection Bypass for Automation secret, unprotecting per-PR URLs, and Vercel Git builds.
+Ruled out in this change: production from `main`, unprotecting per-PR URLs, and Vercel Git builds. A Protection Bypass secret was ruled out here and adopted on 2026-10-29 for smoke only.
 
 ### Consequences
 
-Operator steps live in [docs/DEPLOY.md](DEPLOY.md). [KIN-87](https://informedcrew.atlassian.net/browse/KIN-87) can later call the stable alias, using the bypass header only if the exception is removed. Referrer restrictions on the web API key stay an operator step before production. An early Git deployment of this branch became production before the config landed, Vercel Authentication was then set to all deployments, and Phil disconnects Git and deletes those deployments.
+Operator steps live in [docs/DEPLOY.md](DEPLOY.md). Smoke uses the run's own preview URL and the bypass secret, not the stable alias. Referrer restrictions on the web API key stay an operator step before production. An early Git deployment of this branch became production before the config landed, Vercel Authentication was then set to all deployments, and Phil disconnects Git and deletes those deployments.
 
 ---
 
-## 2026-10-28 — Light and dark theme across the app
+## 2026-10-27 — Light and dark theme across the app
 
 **Status:** Accepted (Phil, 2026-10-27)  
 **Jira:** [KIN-102](https://informedcrew.atlassian.net/browse/KIN-102) (epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75))
@@ -44,7 +74,7 @@ Operator steps live in [docs/DEPLOY.md](DEPLOY.md). [KIN-87](https://informedcre
 1. **Theme-aware screens.** Every screen and the shell take surfaces and body text from `KindlingColors`, which follows `ThemeData.brightness`. Light, dark, and system all use the same pairs. The KIN-79 parchment pin on the shell scaffold is removed.
 2. **Palette.** Keep the existing dark tokens: scaffold `parchmentDark` `#171614`, card `cardDark` `#252320`, surface `surfaceDark` `#1C1B19`, primary `amberLight` `#D4956A`. Body text on dark is parchment `#F7F6F2`. Secondary text on dark is the new token `textSecondaryDark` `#A39E96`. Accent colors stay on one hex in both themes (`amber`, `streakOrange`, `xpGold`, `sabbathGold`, `correctGreen`, `wrongRose`).
 3. **Default.** A missing Hive theme value stays `ThemeMode.system`. A saved light or dark value wins.
-4. **Hive.** Appearance reads `UserSettings.theme` synchronously and writes it when the reader changes the control. That read does not block the onboarding gate or the first chapter. Sabbath day, notification time, reading plan, and the settings single-writer stay on KIN-67.
+4. **Hive.** Appearance reads `UserSettings.theme` synchronously and writes it when the reader changes the control. That read does not block the onboarding gate or the first chapter. Sabbath day, notification time, reading plan, and the settings single-writer are a separate ticket proposed with the browser-smoke work. They are not part of KIN-67.
 5. **Browser chrome.** The HTML boot splash and the manifest `theme_color` / `background_color` stay parchment and amber (KIN-81). The Flutter canvas follows the in-app theme.
 6. **Samples that stay literal.** The Settings Light and Dark chips show parchment and `parchmentDark` as pictures of those modes. Apple and Google buttons keep their brand fills. White (or parchment) type on amber, streak orange, and Sabbath gold stays put. The Home "Active" chip stays dark ink with parchment type.
 7. **VISION.md** is unchanged. Web-first, Hive-first, and the two reading tracks are the same.
@@ -57,7 +87,7 @@ Operator steps live in [docs/DEPLOY.md](DEPLOY.md). [KIN-87](https://informedcre
 
 ---
 
-## 2026-10-28 — Bible text loads one book at a time
+## 2026-10-27 — Bible text loads one book at a time
 
 **Status:** Accepted (Phil, 2026-10-27)  
 **Jira:** [KIN-84](https://informedcrew.atlassian.net/browse/KIN-84) (epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75))

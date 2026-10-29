@@ -50,8 +50,12 @@ app.*.map.json
 # Release tooling (semantic-release)
 node_modules/
 
-# Cloud agent install writes this checksum beside the lockfile
+# Cloud agent install writes these checksums beside the lockfiles
 .cursor/.pubspec.lock.sha256
+.cursor/.smoke-lock.sha256
+
+# Playwright smoke screenshots and header dumps
+tool/smoke/artifacts/
 
 # vercel pull writes local project settings and must not be committed
 .vercel

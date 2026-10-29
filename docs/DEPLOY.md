@@ -16,13 +16,13 @@ GitHub Actions builds the web release and the Vercel CLI deploys the prebuilt `b
 
 ## Stable alias
 
-The stable alias is `https://kindling-preview.vercel.app`. Each preview deploy points that alias at the latest preview. The workflow assigns it through the Vercel API. `vercel alias` looks up a user account, and this team token does not have one. After the first deploy claims the alias, add a Deployment Protection Exception for that host (Project → Settings → Deployment Protection → Deployment Protection Exceptions). Per-PR `*.vercel.app` URLs stay protected behind Vercel Authentication.
+The stable alias is `https://kindling-preview.vercel.app`. Each preview deploy points that alias at the latest preview, and the workflow assigns it before the pull-request comment. `vercel alias` looks up a user account, and this team token does not have one, so the workflow calls the deployment alias API instead. The alias follows whichever preview finished last, not necessarily the pull request you have open.
 
-Standard protection (all deployments except custom domains) leaves the production `*.vercel.app` host public. All deployments must stay behind Vercel Authentication until Phil adds the Deployment Protection Exception for `kindling-preview.vercel.app` only.
+The stable alias is behind Vercel Authentication again, the same as per-PR `*.vercel.app` URLs. A Deployment Protection Exception is not the current setup. All deployments stay behind Vercel Authentication.
 
-## Fallback
+## Automation bypass
 
-If that exception is removed later, Protection Bypass for Automation can send `x-vercel-protection-bypass`. This change does not create that secret. KIN-87 is the place that would use it.
+The smoke command from KIN-87 reads the GitHub secret `VERCEL_AUTOMATION_BYPASS_SECRET` and sends it only as the `x-vercel-protection-bypass` header, with `x-vercel-set-bypass-cookie` so the rest of that browser context stays inside the wall. The secret is not in this repo, not in the query string, and not printed. When the secret or the preview URL is missing, `tool/smoke_web.sh` smokes the local `build/web` instead. It checks `version.json` `sha` before smoking a remote URL, and it does not assume the stable alias is this commit.
 
 ## Sign-in
 

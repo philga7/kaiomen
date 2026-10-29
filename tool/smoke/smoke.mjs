@@ -1,0 +1,427 @@
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+
+import { chromium, webkit } from 'playwright';
+import pngjs from 'pngjs';
+
+import { isForbiddenFirebaseRequest } from './classify.mjs';
+import { fetchFollowing } from './fetch.mjs';
+import { startStaticServer } from './server.mjs';
+
+const { PNG } = pngjs;
+
+const root = path.resolve(import.meta.dirname, '../..');
+const artifactsDir =
+  process.env.SMOKE_ARTIFACT_DIR ?? path.join(root, 'tool/smoke/artifacts');
+const bookPath = '/assets/assets/content/discipline/books/genesis.json';
+const lightParchment = [0xf7, 0xf6, 0xf2];
+const darkParchment = [0x17, 0x16, 0x14];
+
+function expectedSha() {
+  if (process.env.SMOKE_EXPECT_SHA) return process.env.SMOKE_EXPECT_SHA;
+  return execFileSync('git', ['rev-parse', 'HEAD'], {
+    cwd: root,
+    encoding: 'utf8',
+  }).trim();
+}
+
+function bypassSecret() {
+  return process.env.VERCEL_AUTOMATION_BYPASS_SECRET ?? '';
+}
+
+function bypassHeaders() {
+  const secret = bypassSecret();
+  if (!secret) return {};
+  return { 'x-vercel-protection-bypass': secret };
+}
+
+function isLocal(base) {
+  const host = new URL(base).hostname;
+  return host === '127.0.0.1' || host === 'localhost';
+}
+
+function fetchResource(base, pathname) {
+  return fetchFollowing(new URL(pathname, base).toString(), bypassHeaders());
+}
+
+function cookieFromSetCookie(header, hostname) {
+  const [pair, ...attrs] = header.split(';').map((part) => part.trim());
+  const eq = pair.indexOf('=');
+  if (eq < 1) return null;
+  const cookie = {
+    name: pair.slice(0, eq),
+    value: pair.slice(eq + 1),
+    domain: hostname,
+    path: '/',
+    secure: true,
+    httpOnly: false,
+    sameSite: 'Lax',
+  };
+  for (const attr of attrs) {
+    const [rawKey, ...rest] = attr.split('=');
+    const key = rawKey.toLowerCase();
+    const attrValue = rest.join('=');
+    if (key === 'path' && attrValue) cookie.path = attrValue;
+    if (key === 'domain' && attrValue) cookie.domain = attrValue.replace(/^\./, '');
+    if (key === 'httponly') cookie.httpOnly = true;
+    if (key === 'secure') cookie.secure = true;
+    if (key === 'samesite') {
+      const site = attrValue.toLowerCase();
+      cookie.sameSite = site === 'none' ? 'None' : site === 'strict' ? 'Strict' : 'Lax';
+    }
+  }
+  return cookie;
+}
+
+async function primeBypassCookie(context, base) {
+  const secret = bypassSecret();
+  if (!secret || isLocal(base)) return;
+  const target = new URL('/', base).toString();
+  const response = await context.request.get(target, {
+    headers: {
+      'x-vercel-protection-bypass': secret,
+      'x-vercel-set-bypass-cookie': 'true',
+    },
+    maxRedirects: 0,
+    failOnStatusCode: false,
+  });
+  const hostname = new URL(base).hostname;
+  const parsed = response
+    .headersArray()
+    .filter((header) => header.name.toLowerCase() === 'set-cookie')
+    .map((header) => cookieFromSetCookie(header.value, hostname))
+    .filter(Boolean);
+  if (parsed.length > 0) await context.addCookies(parsed);
+  const stored = await context.cookies(target);
+  if (stored.length === 0) {
+    throw new Error(`Bypass cookie was not set (HTTP ${response.status()}).`);
+  }
+}
+
+async function confirmBuild(base) {
+  const version = await fetchResource(base, '/version.json');
+  if (version.status !== 200) {
+    throw new Error(`version.json returned ${version.status}`);
+  }
+  if (version.contentType.includes('text/html')) {
+    throw new Error('version.json was served as HTML');
+  }
+  let sha;
+  try {
+    sha = JSON.parse(version.body).sha;
+  } catch {
+    throw new Error('version.json was not JSON');
+  }
+  const expected = expectedSha();
+  if (sha !== expected) {
+    throw new Error(
+      `This URL serves ${sha ?? 'no sha'}, expected ${expected}. Refusing to smoke a different build.`,
+    );
+  }
+}
+
+async function hostChecks(base) {
+  const paths = ['/', '/main.dart.js', bookPath, '/profile', '/assets/nope.json'];
+  const recorded = {};
+  for (const pathname of paths) {
+    recorded[pathname] = await fetchResource(base, pathname);
+  }
+
+  const shell = recorded['/profile'];
+  if (shell.status !== 200 || !shell.contentType.includes('text/html')) {
+    throw new Error(
+      `/profile returned ${shell.status} ${shell.contentType}, expected the app shell`,
+    );
+  }
+  if (!shell.body.includes('flutter') && !shell.body.includes('<html')) {
+    throw new Error('/profile did not return the Flutter shell');
+  }
+
+  const script = recorded['/main.dart.js'];
+  if (script.status !== 200 || !/javascript/i.test(script.contentType)) {
+    throw new Error(
+      `main.dart.js returned ${script.status} ${script.contentType}`,
+    );
+  }
+  if (script.body.trimStart().startsWith('<')) {
+    throw new Error('main.dart.js body is HTML');
+  }
+
+  const book = recorded[bookPath];
+  if (book.status !== 200 || !book.contentType.includes('json')) {
+    throw new Error(
+      `${bookPath} returned ${book.status} ${book.contentType}`,
+    );
+  }
+  if (book.body.trimStart().startsWith('<')) {
+    throw new Error(`${bookPath} body is HTML`);
+  }
+
+  const missing = recorded['/assets/nope.json'];
+  if (missing.status === 200 || missing.contentType.includes('text/html')) {
+    throw new Error(
+      `/assets/nope.json returned ${missing.status} ${missing.contentType}`,
+    );
+  }
+
+  fs.mkdirSync(artifactsDir, { recursive: true });
+  const headers = {};
+  for (const pathname of ['/', '/main.dart.js', bookPath]) {
+    headers[pathname] = {
+      status: recorded[pathname].status,
+      'content-type': recorded[pathname].contentType,
+      'cache-control': recorded[pathname].cacheControl,
+    };
+  }
+  fs.writeFileSync(
+    path.join(artifactsDir, 'headers.json'),
+    `${JSON.stringify(headers, null, 2)}\n`,
+  );
+}
+
+async function enableSemantics(page) {
+  const placeholder = page.locator('flt-semantics-placeholder');
+  await placeholder.waitFor({ state: 'attached', timeout: 90000 });
+  // The placeholder is parked off-screen. A normal click never reaches it.
+  await placeholder.dispatchEvent('click');
+  await page
+    .getByRole('button', { name: /CONTINUE|Continue|Get Started|Light|Dark/ })
+    .first()
+    .waitFor({ state: 'visible', timeout: 30000 });
+}
+
+async function openFresh(page, base, pathname) {
+  await page.goto(new URL(pathname, base).toString(), {
+    waitUntil: 'load',
+    timeout: 120000,
+  });
+  await enableSemantics(page);
+}
+
+function distance(a, b) {
+  return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+}
+
+async function sampleGutter(page) {
+  const buffer = await page.screenshot({ type: 'png' });
+  const png = PNG.sync.read(buffer);
+  const x = Math.max(0, png.width - 24);
+  const y = 120;
+  const index = (png.width * y + x) << 2;
+  return [png.data[index], png.data[index + 1], png.data[index + 2]];
+}
+
+async function expectGutter(page, mode) {
+  const want = mode === 'light' ? lightParchment : darkParchment;
+  const other = mode === 'light' ? darkParchment : lightParchment;
+  let last = null;
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    last = await sampleGutter(page);
+    if (distance(last, want) <= 24 && distance(last, want) < distance(last, other)) {
+      return;
+    }
+    await page.waitForTimeout(250);
+  }
+  throw new Error(`gutter looked like ${last?.join(',')} in ${mode}`);
+}
+
+async function runPass(browser, base, label) {
+  const context = await browser.newContext({
+    // GitHub runners report locale "C", which Flutter rejects at boot.
+    locale: 'en-US',
+    viewport: { width: 390, height: 844 },
+    // The bypass header is same-origin only. Sending it on canvaskit and
+    // font requests is rejected by those hosts' CORS rules, and Flutter
+    // never draws. The cookie from primeBypassCookie covers the preview.
+    serviceWorkers: 'block',
+  });
+  await primeBypassCookie(context, base);
+  const violations = [];
+  let genesisFetches = 0;
+  context.on('request', (request) => {
+    let pathname = '';
+    try {
+      const url = new URL(request.url());
+      pathname = url.pathname;
+      if (pathname.includes('/books/genesis.json')) genesisFetches += 1;
+    } catch {
+      pathname = '';
+    }
+    if (isForbiddenFirebaseRequest(request.url(), request.method())) {
+      let host = 'unknown';
+      try {
+        host = new URL(request.url()).host;
+      } catch {
+        host = 'unknown';
+      }
+      violations.push(`${request.method()} ${host}${pathname}`);
+    }
+  });
+  const page = await context.newPage();
+  const notes = [];
+  page.on('console', (message) => {
+    if (message.type() !== 'error' && message.type() !== 'warning') return;
+    notes.push(`${message.type()}: ${message.text().slice(0, 300)}`);
+  });
+  page.on('pageerror', (error) => {
+    notes.push(`pageerror: ${error.message.slice(0, 300)}`);
+  });
+  page.on('response', (response) => {
+    if (response.status() < 400) return;
+    try {
+      notes.push(`${response.status()} ${new URL(response.url()).pathname}`);
+    } catch {
+      notes.push(`${response.status()} response`);
+    }
+  });
+  try {
+    await hostChecks(base);
+
+    await openFresh(page, base, '/');
+    await page.waitForURL(/\/onboarding\/welcome\/?$/, { timeout: 60000 });
+    if (label.endsWith('-1')) {
+      await page.screenshot({
+        path: path.join(artifactsDir, `${label}-welcome.png`),
+      });
+    }
+
+    await openFresh(page, base, '/profile');
+    await page.waitForURL(/\/onboarding\/welcome\?/, { timeout: 60000 });
+    const from = new URL(page.url()).searchParams.get('from');
+    if (from !== '/profile') {
+      throw new Error(`deep link from was ${from ?? 'missing'}`);
+    }
+
+    await page.getByRole('button', { name: /CONTINUE/ }).click();
+    await page.getByRole('button', { name: /^Continue$/ }).click();
+    await page.getByRole('button', { name: /Get Started/ }).click();
+    await page.waitForURL(/\/profile\/?(\?|$)/, { timeout: 30000 });
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole('tab', { name: 'Discipline' }).click();
+    await page.waitForURL(/\/chapter\/genesis\/1\/?$/, { timeout: 60000 });
+    await page.getByText('In the beginning', { exact: false }).first().waitFor({
+      timeout: 60000,
+    });
+    const coldFetches = genesisFetches;
+    if (coldFetches < 1) {
+      throw new Error('opening Genesis did not request the book file');
+    }
+    if (label.endsWith('-1')) {
+      await page.screenshot({
+        path: path.join(artifactsDir, `${label}-chapter.png`),
+      });
+    }
+
+    await page.getByRole('tab', { name: 'Big Story' }).click();
+    await page.waitForURL(/\/home\/?$/, { timeout: 30000 });
+    await page.getByRole('tab', { name: 'Discipline' }).click();
+    await page.waitForURL(/\/chapter\/genesis\/1\/?$/, { timeout: 60000 });
+    await page.getByText('In the beginning', { exact: false }).first().waitFor({
+      timeout: 30000,
+    });
+    if (genesisFetches !== coldFetches) {
+      throw new Error(
+        `warm open requested Genesis again (${genesisFetches} total, ${coldFetches} after the cold open)`,
+      );
+    }
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openFresh(page, base, '/profile/settings');
+    await page.getByRole('button', { name: /^Light$/ }).click();
+    await expectGutter(page, 'light');
+    if (label.endsWith('-1')) {
+      await page.screenshot({
+        path: path.join(artifactsDir, `${label}-gutter-light.png`),
+      });
+    }
+    await page.getByRole('button', { name: /^Dark$/ }).click();
+    await expectGutter(page, 'dark');
+    if (label.endsWith('-1')) {
+      await page.screenshot({
+        path: path.join(artifactsDir, `${label}-gutter-dark.png`),
+      });
+    }
+
+    if (violations.length > 0) {
+      throw new Error(
+        `Firebase sign-in or write: ${violations.join(', ')}`,
+      );
+    }
+  } catch (error) {
+    fs.mkdirSync(artifactsDir, { recursive: true });
+    await page
+      .screenshot({ path: path.join(artifactsDir, `${label}-failed.png`) })
+      .catch(() => {});
+    const detail = [
+      `url: ${page.url()}`,
+      ...notes.slice(0, 40),
+    ].join('\n');
+    fs.writeFileSync(
+      path.join(artifactsDir, `${label}-failure.txt`),
+      `${detail}\n`,
+    );
+    throw error;
+  } finally {
+    await context.close();
+  }
+}
+
+async function runBrowser(browserType, name, base, { passes }) {
+  const args = ['--disable-dev-shm-usage'];
+  if (name === 'chromium') {
+    // GitHub-hosted runners have no GPU. CanvasKit stays on the HTML splash
+    // until software WebGL is allowed.
+    args.push(
+      '--enable-unsafe-swiftshader',
+      '--use-gl=angle',
+      '--use-angle=swiftshader',
+    );
+  }
+  const browser = await browserType.launch({ args });
+  try {
+    for (let pass = 1; pass <= passes; pass += 1) {
+      console.log(`${name} pass ${pass}`);
+      await runPass(browser, base, `${name}-${pass}`);
+    }
+  } finally {
+    await browser.close();
+  }
+}
+
+async function main() {
+  fs.rmSync(artifactsDir, { recursive: true, force: true });
+  fs.mkdirSync(artifactsDir, { recursive: true });
+  let base = process.env.SMOKE_BASE_URL;
+  let server;
+  if (!base) {
+    server = await startStaticServer(path.join(root, 'build/web'));
+    base = server.url;
+  } else if (!isLocal(base) && !process.env.VERCEL_AUTOMATION_BYPASS_SECRET) {
+    throw new Error(
+      'A remote URL needs VERCEL_AUTOMATION_BYPASS_SECRET. Smoke the local build instead.',
+    );
+  }
+  try {
+    await confirmBuild(base);
+    await runBrowser(chromium, 'chromium', base, { passes: 2 });
+    let webkitNote = 'WebKit pass 1 completed';
+    try {
+      await runBrowser(webkit, 'webkit', base, { passes: 1 });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      webkitNote = `WebKit best-effort skipped: ${message}`;
+      console.log(webkitNote);
+    }
+    fs.writeFileSync(path.join(artifactsDir, 'webkit.txt'), `${webkitNote}\n`);
+  } finally {
+    if (server) await server.close();
+  }
+}
+
+main().catch((error) => {
+  const message = error instanceof Error ? error.message : String(error);
+  console.error(message);
+  process.exit(1);
+});
