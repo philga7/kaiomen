@@ -42,7 +42,7 @@ Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/brows
 | 11 | [KIN-84](https://informedcrew.atlassian.net/browse/KIN-84) | Faster Bible loading on web (split/lazy-load + cache) — **Done** | SDD |
 | 12 | [KIN-86](https://informedcrew.atlassian.net/browse/KIN-86) | Decision: notifications on web (Web Push vs defer) — **Needs Phil** | TDD |
 | 13 | [KIN-87](https://informedcrew.atlassian.net/browse/KIN-87) | Browser smoke tests (agent-browser or integration) | SDD |
-| 14 | [KIN-83](https://informedcrew.atlassian.net/browse/KIN-83) | Deploy Flutter web to Vercel + PR previews — **Needs Phil**; production **blocked by KIN-58** | SDD |
+| 14 | [KIN-83](https://informedcrew.atlassian.net/browse/KIN-83) | Deploy Flutter web to Vercel + PR previews — preview deploy is in review; production is still blocked by KIN-58 and KIN-94 | SDD |
 | 15 | [KIN-94](https://informedcrew.atlassian.net/browse/KIN-94) | Decision: production web URL / custom domain on Vercel (before the KIN-83 production deploy) — **Needs Phil** | TDD |
 | 16 | [KIN-91](https://informedcrew.atlassian.net/browse/KIN-91) | Web performance budget: renderer, bundle size, offline app shell — **Needs Phil** | SDD |
 | 17 | [KIN-92](https://informedcrew.atlassian.net/browse/KIN-92) | Web accessibility + semantics/meta tags pass | SDD |

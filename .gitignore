@@ -52,3 +52,6 @@ node_modules/
 
 # Cloud agent install writes this checksum beside the lockfile
 .cursor/.pubspec.lock.sha256
+
+# vercel pull writes local project settings and must not be committed
+.vercel

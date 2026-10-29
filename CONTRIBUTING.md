@@ -49,7 +49,7 @@ Bot commits `chore(release): … [skip ci]` are intentional so Release does not 
 
 ## Why both CI and Release?
 
-- **CI** (`.github/workflows/ci.yml`, job **KIN analyze & test (Flutter)**): every PR into `main` and every push to `main` — `flutter pub get`, `flutter analyze --fatal-infos`, `flutter test`, `flutter build web --release`. A failed web build fails the job. The build is a compile check only: nothing is uploaded or deployed. No secrets, no signing, no device or emulator, no Firebase calls.
+- **CI** (`.github/workflows/ci.yml`, job **KIN analyze & test (Flutter)**): every PR into `main` and every push to `main` — `flutter pub get`, `flutter analyze --fatal-infos`, `flutter test`, `flutter build web --release`. A failed web build fails the job. That job is a compile check: it uploads nothing. No signing, no device or emulator, no Firebase calls. After it passes, the preview job deploys same-repo pull requests and pushes to `main` with `VERCEL_KINDLING_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID`. See [docs/DEPLOY.md](docs/DEPLOY.md).
 - **Release** (`.github/workflows/release.yml`): after merge to `main` — re-run CI, then `semantic-release`.
 
 Overlap on validation is intentional: a green PR does not skip the final gate before tagging.
@@ -62,7 +62,7 @@ Do not merge while CI is red, pending, or missing (`gh pr checks <n> --watch --f
 |---------|-------|
 | **Source versioning** | semantic-release: `vX.Y.Z` tag, GitHub Release, `CHANGELOG.md`, root `package.json` / `package-lock.json` version |
 | **Store version** | `pubspec.yaml` `version` (`name+build`). Set when a build goes to TestFlight / App Store / Play. semantic-release does not touch it, so the git tag and the store version are independent. |
-| **App builds and store uploads** | Manual (signing, TestFlight, Play Console). CI compiles the web release as a check but never signs, uploads, or deploys it. |
+| **App builds and store uploads** | Manual (signing, TestFlight, Play Console). The analyze job compiles the web release as a check and does not sign or upload it. Preview deploys are the separate preview job; see [docs/DEPLOY.md](docs/DEPLOY.md). |
 | **Firebase** (`firebase.json`, rules, console config) | Deployed by hand with the Firebase CLI / console. Not triggered by the Release workflow. |
 
 `@semantic-release/npm` uses `npmPublish: false`; the root `package.json` exists only to pin release tooling. A release is a labelled point in history, not a rollout. When a store build ships, note the `vX.Y.Z` it was built from in the store release notes.
