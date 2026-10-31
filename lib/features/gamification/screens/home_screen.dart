@@ -20,8 +20,6 @@ abstract final class _HomePlaceholder {
   static const int bigStoryTotal = 50;
   static const double bigStoryProgress = 0.24;
   static const String disciplineDuration = '6 min';
-  static const String disciplineVerse =
-      '"Daughter, your faith has healed you. Go in peace and be freed from your suffering."';
 }
 
 class HomeScreen extends ConsumerWidget {
@@ -146,8 +144,7 @@ class _StreakSection extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  // Ink chip: dark label plate in both themes.
-                  color: AppColors.textPrimary,
+                  color: KindlingColors.of(context).activeChip,
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
@@ -397,13 +394,6 @@ class _BigStoryCard extends StatelessWidget {
   }
 }
 
-String? _currentChapterPath(WidgetRef ref) {
-  final chapterRef = ref.watch(disciplineCurrentChapterProvider).value;
-  return chapterRef == null
-      ? null
-      : '/chapter/${chapterRef.book}/${chapterRef.chapter}';
-}
-
 class _DisciplineCard extends ConsumerWidget {
   const _DisciplineCard();
 
@@ -411,7 +401,7 @@ class _DisciplineCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
     final progress = ref.watch(disciplineProvider);
-    final chapterPath = _currentChapterPath(ref);
+    final teaser = ref.watch(disciplineChapterTeaserProvider).asData?.value;
 
     return Card(
       color: KindlingColors.of(context).surface,
@@ -506,7 +496,7 @@ class _DisciplineCard extends ConsumerWidget {
                 ),
               ),
               child: Text(
-                _HomePlaceholder.disciplineVerse,
+                teaser ?? '',
                 style: textTheme.bodyLarge?.copyWith(
                   color: KindlingColors.of(context).textSecondary,
                   fontStyle: FontStyle.italic,
@@ -516,9 +506,12 @@ class _DisciplineCard extends ConsumerWidget {
             ),
             const SizedBox(height: 24),
             OutlinedButton(
-              onPressed: chapterPath == null
-                  ? null
-                  : () => context.go(chapterPath),
+              onPressed: () => context.go(
+                disciplineChapterPath(
+                  progress,
+                  ref.read(disciplineCurrentChapterProvider).asData?.value,
+                ),
+              ),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.amber,
                 side: const BorderSide(color: AppColors.amber, width: 2),
