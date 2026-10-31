@@ -10,7 +10,28 @@ abstract final class AppStrings {
   static const String backTooltip = 'Back';
   static const String settingsTooltip = 'Settings';
   static const String closeTooltip = 'Close';
+  static const String guestName = 'Guest';
+  static const String continueLabel = 'Continue';
+  static const String sampleStoryTitle = 'The Arrival';
+  static const String sampleStoryPart = 'Part 1: The Protagonist';
+
+  static String storyPosition(int number, int total) =>
+      'Story $number of $total';
+  static const String activePill = 'Active';
+  static const String disciplineDuration = '6 min';
   static const String navBigStory = 'Big Story';
+
+  static String streakDays(int count) => count == 1 ? '1 day' : '$count days';
+
+  static String streakDaysTitle(int count) =>
+      count == 1 ? '1 Day' : '$count Days';
+
+  static String sabbathLine(String dayName) => 'Sabbath: $dayName';
+
+  static String xpAmount(String grouped) => '$grouped XP';
+
+  static String xpDistance(int amount, String? nextTier) =>
+      nextTier == null ? '$amount XP' : '$amount XP to $nextTier';
   static const String navDiscipline = 'Discipline';
   static const String navProfile = 'Profile';
 

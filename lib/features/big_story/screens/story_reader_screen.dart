@@ -223,7 +223,7 @@ class _StoryReaderAppBar extends StatelessWidget
             ),
           ),
           Text(
-            'Story ${sampleStory.number} of ${sampleStory.total} · '
+            '${AppStrings.storyPosition(sampleStory.number, sampleStory.total)} · '
             '${sampleStory.partLabel}',
             style: textTheme.labelSmall?.copyWith(
               color: KindlingColors.of(context).textSecondary,

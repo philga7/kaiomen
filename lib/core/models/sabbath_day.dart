@@ -1,16 +1,17 @@
 enum SabbathDay {
-  sunday('Sun', 'S'),
-  monday('Mon', 'M'),
-  tuesday('Tue', 'T'),
-  wednesday('Wed', 'W'),
-  thursday('Thu', 'T'),
-  friday('Fri', 'F'),
-  saturday('Sat', 'S');
+  sunday('Sun', 'S', 'Sunday'),
+  monday('Mon', 'M', 'Monday'),
+  tuesday('Tue', 'T', 'Tuesday'),
+  wednesday('Wed', 'W', 'Wednesday'),
+  thursday('Thu', 'T', 'Thursday'),
+  friday('Fri', 'F', 'Friday'),
+  saturday('Sat', 'S', 'Saturday');
 
-  const SabbathDay(this.label, this.shortLabel);
+  const SabbathDay(this.label, this.shortLabel, this.fullName);
 
   final String label;
   final String shortLabel;
+  final String fullName;
 }
 
 const int sabbathDisabledStorageValue = -1;
@@ -22,5 +23,5 @@ int sabbathDayToStorage(SabbathDay? day) =>
 /// Out-of-range values (including -1) -> null (disabled).
 SabbathDay? sabbathDayFromStorage(int value) =>
     value >= 0 && value < SabbathDay.values.length
-        ? SabbathDay.values[value]
-        : null;
+    ? SabbathDay.values[value]
+    : null;

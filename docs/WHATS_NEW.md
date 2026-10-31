@@ -6,6 +6,12 @@ Each `/kin-ship-loop` pull request adds a dated entry for what changed for that 
 
 This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic-release. Nobody hand-edits `CHANGELOG.md` to mirror these notes.
 
+## 2026-10-31
+
+Home and the story you open from it now tell the same story. The card says The Arrival, Story 1 of 1, and Continue opens that story. A link to any other story says it could not be opened.
+
+A new reader starts at zero. Home and Profile show Guest, Seeker, 0 XP, and a streak of 0 days. The Active badge stays hidden until a streak begins. The activity calendar has no filled days, and the sample milestones are gone.
+
 ## 2026-10-30
 
 On a wide window, the rest-day step keeps the day choices on the page, above Get Started. Sunday starts selected. That choice is still not saved.

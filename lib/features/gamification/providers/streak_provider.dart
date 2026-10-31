@@ -72,8 +72,12 @@ class StreakNotifier extends AsyncNotifier<StreakSnapshot> {
   @override
   Future<StreakSnapshot> build() async {
     final stats = ref.watch(statsProvider);
-    final now = ref.watch(streakClockProvider)();
+    final clock = ref.watch(streakClockProvider);
+    final now = clock();
     _scheduleDayRolloverRefresh(now);
+    ref.onCancel(_cancelDayRollover);
+    ref.onDispose(_cancelDayRollover);
+    ref.onResume(() => _scheduleDayRolloverRefresh(clock()));
     _clearHeldMilestoneIfStale(stats.streakCount);
     return _snapshotFromStats(stats, now, reachedMilestone: _heldMilestone);
   }
@@ -93,17 +97,30 @@ class StreakNotifier extends AsyncNotifier<StreakSnapshot> {
     }
   }
 
+  Timer? _dayRollover;
+
   /// Rebuild after local midnight so [graceResetAvailable] cannot go stale
   /// while the app stays open across a day boundary.
+  ///
+  /// The timer is cancelled when the last listener leaves, so a disposed
+  /// screen does not leave a pending timer.
   void _scheduleDayRolloverRefresh(DateTime now) {
+    _cancelDayRollover();
     final today = DateUtils.calendarDay(now);
     final nextMidnight = DateTime(today.year, today.month, today.day + 1);
     var delay = nextMidnight.difference(now);
     if (delay.isNegative) {
       delay = Duration.zero;
     }
-    final timer = Timer(delay, ref.invalidateSelf);
-    ref.onDispose(timer.cancel);
+    _dayRollover = Timer(delay, () {
+      _dayRollover = null;
+      ref.invalidateSelf();
+    });
+  }
+
+  void _cancelDayRollover() {
+    _dayRollover?.cancel();
+    _dayRollover = null;
   }
 
   StreakSnapshot _snapshotFromStats(

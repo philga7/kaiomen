@@ -83,10 +83,12 @@ void main() {
       }
     });
 
-    test('ROADMAP advances Current next past KIN-92 to the story follow-up', () {
+    test('ROADMAP advances Current next past the guest-sample fixes', () {
       final roadmap = File('docs/ROADMAP.md').readAsStringSync();
-      expect(roadmap, contains('**Next:** KIN-107'));
-      expect(roadmap, contains('| **1** | [KIN-107]'));
+      expect(roadmap, contains('**Next:** KIN-95'));
+      expect(roadmap, contains('| **1** | [KIN-95]'));
+      expect(roadmap, contains('KIN-107'));
+      expect(roadmap, contains('**In Review**'));
       expect(
         roadmap,
         contains(

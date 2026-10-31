@@ -226,6 +226,57 @@ async function expectGutter(page, mode) {
   throw new Error(`gutter looked like ${last?.join(',')} in ${mode}`);
 }
 
+async function expectVisible(page, text) {
+  const all = page.getByText(text, { exact: false });
+  await all.first().waitFor({ state: 'attached', timeout: 30000 });
+  const count = await all.count();
+  for (let i = 0; i < count; i += 1) {
+    const item = all.nth(i);
+    try {
+      await item.scrollIntoViewIfNeeded({ timeout: 2000 });
+    } catch {
+      // Another copy of this text may be the one on screen.
+    }
+    if (await item.isVisible()) return;
+  }
+  throw new Error(`missing visible text: ${text}`);
+}
+
+async function expectAbsent(page, text) {
+  if ((await page.getByText(text, { exact: true }).count()) > 0) {
+    throw new Error(`expected ${text} to be absent`);
+  }
+}
+
+async function expectGuestZero(page, { streak }) {
+  await expectVisible(page, 'Guest');
+  await expectVisible(page, 'Seeker');
+  await expectVisible(page, '0 XP');
+  await expectVisible(page, '500 XP to Sojourner');
+  await expectVisible(page, streak);
+  await expectAbsent(page, 'Active');
+  await expectAbsent(page, 'Alex S.');
+  await expectAbsent(page, 'Milestones');
+  await expectAbsent(page, 'First Spark');
+  await expectAbsent(page, 'Lvl 14');
+}
+
+async function openSampleFromHome(page) {
+  await expectGuestZero(page, { streak: '0 days' });
+  await expectVisible(page, 'The Arrival');
+  await expectVisible(page, 'Story 1 of 1');
+  await expectAbsent(page, 'Story 12 of 50');
+  const continueButton = page.getByRole('button', { name: 'Continue', exact: true });
+  await continueButton.scrollIntoViewIfNeeded();
+  await continueButton.focus();
+  await page.keyboard.press('Enter');
+  await page.waitForURL(/\/story\/1\/?$/, { timeout: 30000 });
+  await expectVisible(page, 'THE ARRIVAL');
+  await expectVisible(page, 'Story 1 of 1');
+  await page.getByRole('button', { name: 'Back' }).click();
+  await page.waitForURL(/\/home\/?$/, { timeout: 30000 });
+}
+
 async function runPass(browser, base, label) {
   const context = await browser.newContext({
     // GitHub runners report locale "C", which Flutter rejects at boot.
@@ -297,6 +348,7 @@ async function runPass(browser, base, label) {
     await page.getByRole('button', { name: /^Continue$/ }).click();
     await page.getByRole('button', { name: /Get Started/ }).click();
     await page.waitForURL(/\/profile\/?(\?|$)/, { timeout: 30000 });
+    await expectGuestZero(page, { streak: '0 Days' });
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.getByRole('tab', { name: 'Discipline' }).click();
@@ -316,6 +368,7 @@ async function runPass(browser, base, label) {
 
     await page.getByRole('tab', { name: 'Big Story' }).click();
     await page.waitForURL(/\/home\/?$/, { timeout: 30000 });
+    await openSampleFromHome(page);
     await page.getByRole('tab', { name: 'Discipline' }).click();
     await page.waitForURL(/\/chapter\/genesis\/1\/?$/, { timeout: 60000 });
     await page.getByText('In the beginning', { exact: false }).first().waitFor({
@@ -344,11 +397,18 @@ async function runPass(browser, base, label) {
     if (railTabCount !== 3) {
       throw new Error(`expected 3 rail tabs at 1440, found ${railTabCount}`);
     }
+    const focused = [];
     for (const name of ['Big Story', 'Discipline', 'Profile']) {
       const named = page.getByRole('tab', { name, exact: true });
       if ((await named.count()) !== 1) {
         throw new Error(`rail is missing the ${name} tab`);
       }
+      await named.focus();
+      await page.keyboard.press('Enter');
+      focused.push(name);
+    }
+    if (focused.join(',') !== 'Big Story,Discipline,Profile') {
+      throw new Error(`keyboard did not reach the rail tabs: ${focused.join(',')}`);
     }
 
     await openFresh(page, base, '/story/999');

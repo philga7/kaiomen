@@ -1,3 +1,5 @@
+import '../../../core/constants/app_strings.dart';
+
 /// The one Big Story sample until a catalog exists.
 class SampleStory {
   const SampleStory({
@@ -17,8 +19,8 @@ class SampleStory {
 
 const sampleStory = SampleStory(
   id: '1',
-  title: 'The Arrival',
+  title: AppStrings.sampleStoryTitle,
   number: 1,
   total: 1,
-  partLabel: 'Part 1: The Protagonist',
+  partLabel: AppStrings.sampleStoryPart,
 );
