@@ -690,7 +690,15 @@ void main() {
     testWidgets('/story/1 still opens the sample', (tester) async {
       await _pumpApp(tester, location: '/story/1');
       expect(find.text('THE ARRIVAL'), findsOneWidget);
+      expect(find.textContaining('Story 1 of 1'), findsOneWidget);
       expect(find.text(AppStrings.storyLoadError), findsNothing);
+    });
+
+    testWidgets('/story/12 shows not-found', (tester) async {
+      await _pumpApp(tester, location: '/story/12');
+      expect(find.text(AppStrings.storyLoadError), findsOneWidget);
+      expect(find.text('THE ARRIVAL'), findsNothing);
+      expect(find.text(AppStrings.backToHome), findsOneWidget);
     });
   });
 

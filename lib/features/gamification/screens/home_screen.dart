@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/kindling_colors.dart';
+import '../../big_story/data/sample_story.dart';
 import '../../discipline/providers/discipline_provider.dart';
 import '../../settings/providers/guest_storage_nudge_provider.dart';
 import '../../settings/widgets/guest_storage_nudge_card.dart';
@@ -16,9 +17,6 @@ abstract final class _HomePlaceholder {
   static const String rank = 'Sojourner';
   static const int xpToNext = 240;
   static const double xpProgress = 0.65;
-  static const int bigStoryCurrent = 12;
-  static const int bigStoryTotal = 50;
-  static const double bigStoryProgress = 0.24;
   static const String disciplineDuration = '6 min';
 }
 
@@ -347,7 +345,15 @@ class _BigStoryCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Story ${_HomePlaceholder.bigStoryCurrent} of ${_HomePlaceholder.bigStoryTotal}',
+                  sampleStory.title,
+                  style: textTheme.titleMedium?.copyWith(
+                    color: KindlingColors.of(context).textPrimary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Story ${sampleStory.number} of ${sampleStory.total}',
                   style: textTheme.bodyMedium?.copyWith(
                     color: KindlingColors.of(context).textSecondary,
                   ),
@@ -356,7 +362,7 @@ class _BigStoryCard extends StatelessWidget {
                 ClipRRect(
                   borderRadius: BorderRadius.circular(999),
                   child: LinearProgressIndicator(
-                    value: _HomePlaceholder.bigStoryProgress,
+                    value: 0,
                     minHeight: 10,
                     backgroundColor: KindlingColors.of(context).card,
                     valueColor: const AlwaysStoppedAnimation<Color>(
@@ -366,9 +372,7 @@ class _BigStoryCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 20),
                 FilledButton(
-                  onPressed: () => context.push(
-                    '/story/${_HomePlaceholder.bigStoryCurrent}',
-                  ),
+                  onPressed: () => context.push('/story/${sampleStory.id}'),
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.amber,
                     foregroundColor: AppColors.surfaceLight,
