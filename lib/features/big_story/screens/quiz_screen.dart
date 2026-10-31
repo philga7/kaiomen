@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/kindling_colors.dart';
 
@@ -110,6 +111,7 @@ class _QuizScreenState extends State<QuizScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
+          tooltip: AppStrings.closeTooltip,
           icon: const Icon(Icons.close, color: AppColors.amber),
           onPressed: () => Navigator.maybePop(context),
         ),

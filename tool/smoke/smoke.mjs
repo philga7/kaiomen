@@ -186,7 +186,7 @@ async function enableSemantics(page) {
   // The placeholder is parked off-screen. A normal click never reaches it.
   await placeholder.dispatchEvent('click');
   await page
-    .getByRole('button', { name: /CONTINUE|Continue|Get Started|Light|Dark/ })
+    .getByRole('button', { name: /CONTINUE|Continue|Get Started|Light|Dark|Back to home/ })
     .first()
     .waitFor({ state: 'visible', timeout: 30000 });
 }
@@ -338,6 +338,23 @@ async function runPass(browser, base, label) {
     }
     await page.getByRole('button', { name: /^Dark$/ }).click();
     await expectGutter(page, 'dark');
+
+    const railTabs = page.getByRole('tab');
+    const railTabCount = await railTabs.count();
+    if (railTabCount !== 3) {
+      throw new Error(`expected 3 rail tabs at 1440, found ${railTabCount}`);
+    }
+    for (const name of ['Big Story', 'Discipline', 'Profile']) {
+      const named = page.getByRole('tab', { name, exact: true });
+      if ((await named.count()) !== 1) {
+        throw new Error(`rail is missing the ${name} tab`);
+      }
+    }
+
+    await openFresh(page, base, '/story/999');
+    await page.getByText("Couldn't open this story.").waitFor({ timeout: 30000 });
+    await page.getByRole('button', { name: 'Back to home' }).click();
+    await page.waitForURL(/\/home\/?$/, { timeout: 30000 });
     if (label.endsWith('-1')) {
       await page.screenshot({
         path: path.join(artifactsDir, `${label}-gutter-dark.png`),

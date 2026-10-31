@@ -19,7 +19,6 @@ const _allowlist = <String, Set<String>>{
     'color: AppColors.textPrimary.withValues(alpha: 0.3),',
   },
   'lib/features/gamification/screens/home_screen.dart': {
-    'color: AppColors.textPrimary,',
     'color: AppColors.parchment,',
     'AppColors.textPrimary.withValues(alpha: 0.6),',
   },

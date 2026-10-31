@@ -93,14 +93,14 @@ void main() {
     });
 
     test(
-      'ROADMAP leaves KIN-83 production blocked and moves next to KIN-92',
+      'ROADMAP leaves KIN-83 production blocked and moves next to KIN-107',
       () {
         final currentNext = roadmap
             .split('## Current next')
             .last
             .split('##')
             .first;
-        expect(currentNext, contains('**Next:** KIN-92'));
+        expect(currentNext, contains('**Next:** KIN-107'));
         final row = roadmap
             .split('\n')
             .firstWhere(

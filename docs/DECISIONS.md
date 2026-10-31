@@ -4,6 +4,37 @@ Short record of product/engineering choices that agents and humans should not re
 
 ---
 
+## 2026-10-30 — Web accessibility pass and preview-walk fixes
+
+**Status:** Accepted (Phil, 2026-10-30)
+**Jira:** [KIN-92](https://informedcrew.atlassian.net/browse/KIN-92), [KIN-106](https://informedcrew.atlassian.net/browse/KIN-106), [KIN-108](https://informedcrew.atlassian.net/browse/KIN-108), [KIN-110](https://informedcrew.atlassian.net/browse/KIN-110), [KIN-111](https://informedcrew.atlassian.net/browse/KIN-111) (epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75))
+
+### Context
+
+The wide-screen rail was missing from the web accessibility tree. Flutter web leaves semantics off until something clicks `flt-semantics-placeholder`. A preview walk on 2026-10-29 also found the rest-day step overflowing a desktop window, every story id rendering the same sample, a Discipline quote from the wrong chapter, and Begin Reading ignoring a tap while the book index was still loading.
+
+### Decision
+
+1. **Rail.** The wide screen still shows a side column of Big Story, Discipline, and Profile. Flutter web does not put that column in the accessibility tree, including a `NavigationRail` and hand-authored tab nodes in that column. A normal `NavigationBar` does. On a wide window that bar stays in the page, under the content, so a screen reader gets three tabs. The smoke checks those three tabs at 1440.
+2. **Semantics default.** Leave semantics off at boot. Assistive tech and the smoke turn them on. Do not call `SemanticsBinding.ensureSemantics` for every reader.
+3. **Settings highlight.** While `/profile` or `/profile/settings` is the location, the highlighted tab is Profile, including when Settings was opened from the reader. Back still returns to the reader.
+4. **Focus.** Buttons, icon buttons, the rail, and the bar use an amber focus overlay from `AppTheme`. Story map is not a screen, so this pass does not add one. The streak block is the Home section.
+5. **Contrast.** Body pairs that already meet WCAG AA stay. The dark Active chip uses `AppColors.activeChipDark` (`#7A6A5C`): parchment type is about 4.8:1, and the fill is about 3.5:1 against `parchmentDark`. Brand amber, gold, and rose pairs stay the recorded exceptions. [KIN-47](https://informedcrew.atlassian.net/browse/KIN-47) stays open.
+6. **Icon buttons.** Every `IconButton` in `lib/` has a tooltip or a semantics label. A repo test fails when one does not.
+7. **Meta tags.** Title stays Kindling. Description stays "Kindling — a gamified Bible reading app for curious, unchurched Gen Z." Open Graph and Twitter title and description match that. No `og:image`. No canonical URL until [KIN-94](https://informedcrew.atlassian.net/browse/KIN-94). Nothing in `index.html` names a preview host.
+8. **Rest day (KIN-106).** Cap the day circles and center the step at 480px wide so the choice sits above Get Started at 1440x900. Sunday stays the visible initial selection, matching the settings default. This pass does not save the day ([KIN-103](https://informedcrew.atlassian.net/browse/KIN-103)).
+9. **Unknown story (KIN-108).** Only `/story/1` opens the sample. Any other id shows "Couldn't open this story." and Back to home, including after reload. A general not-found page for other unknown routes is not in this pass.
+10. **Discipline quote (KIN-110).** The Home card quotes the first verse of the chapter it shows. The "6 min" chip stays.
+11. **Begin Reading (KIN-111).** The button stays enabled before the book index loads and opens the chapter from the saved book name, so the first tap is not dropped.
+12. **VISION.md** is unchanged. Web-first, Hive-first, and the two reading tracks are the same.
+
+### Consequences
+
+- Home's Continue still points at `/story/12` until [KIN-107](https://informedcrew.atlassian.net/browse/KIN-107). After this pass, that address shows the story not-found state. KIN-107 makes Home and the reader agree on Story 1 of 1.
+- Sample profile stats stay until [KIN-109](https://informedcrew.atlassian.net/browse/KIN-109).
+
+---
+
 ## 2026-10-29 — Browser smoke for the Flutter web app
 
 **Status:** Accepted (Phil, 2026-10-29)  

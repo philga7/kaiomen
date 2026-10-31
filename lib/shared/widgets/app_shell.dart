@@ -12,6 +12,10 @@ class AppShell extends StatelessWidget {
     super.key,
   });
 
+  /// Wide-screen nav. Not a [NavigationRail]: that widget's semantics never
+  /// reach the web accessibility tree, including an explicit overlay.
+  static const railKey = Key('app-rail');
+
   final int currentIndex;
   final ValueChanged<int> onDestinationSelected;
   final Widget child;
@@ -53,12 +57,15 @@ class AppShell extends StatelessWidget {
               ),
             ],
           ),
+          // Flutter web emits tab semantics for NavigationBar and not for the
+          // leading column. The bar is the accessible nav at this width.
+          bottomNavigationBar: _bottomBar(context),
         );
       },
     );
   }
 
-  Widget _bottomBar(BuildContext context) {
+  Widget _bottomBar(BuildContext context, {double? height}) {
     final labelStyle = Theme.of(context).textTheme.labelSmall;
     return NavigationBarTheme(
       data: NavigationBarThemeData(
@@ -75,6 +82,7 @@ class AppShell extends StatelessWidget {
         ),
       ),
       child: NavigationBar(
+        height: height,
         selectedIndex: currentIndex,
         onDestinationSelected: onDestinationSelected,
         destinations: [
@@ -87,24 +95,43 @@ class AppShell extends StatelessWidget {
 
   Widget _rail(BuildContext context) {
     final labelStyle = Theme.of(context).textTheme.labelSmall;
-    return NavigationRail(
-      selectedIndex: currentIndex,
-      onDestinationSelected: onDestinationSelected,
-      labelType: NavigationRailLabelType.all,
-      backgroundColor: KindlingColors.of(context).parchment,
-      indicatorColor: KindlingColors.of(context).card,
-      selectedIconTheme: IconThemeData(color: AppColors.amber),
-      unselectedIconTheme: IconThemeData(
-        color: KindlingColors.of(context).textSecondary,
+    return Material(
+      key: railKey,
+      color: KindlingColors.of(context).parchment,
+      child: SizedBox(
+        width: 80,
+        child: Column(
+          children: [
+            for (var i = 0; i < _destinations.length; i++)
+              Expanded(
+                child: InkWell(
+                  onTap: () => onDestinationSelected(i),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        _destinations[i].icon,
+                        color: i == currentIndex
+                            ? AppColors.amber
+                            : KindlingColors.of(context).textSecondary,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        _destinations[i].label,
+                        textAlign: TextAlign.center,
+                        style: labelStyle?.copyWith(
+                          color: i == currentIndex
+                              ? AppColors.amber
+                              : KindlingColors.of(context).textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
-      selectedLabelTextStyle: labelStyle?.copyWith(color: AppColors.amber),
-      unselectedLabelTextStyle: labelStyle?.copyWith(
-        color: KindlingColors.of(context).textSecondary,
-      ),
-      destinations: [
-        for (final d in _destinations)
-          NavigationRailDestination(icon: Icon(d.icon), label: Text(d.label)),
-      ],
     );
   }
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/kindling_colors.dart';
 import '../../onboarding/providers/onboarding_provider.dart';
@@ -34,6 +35,7 @@ class SignInScreen extends ConsumerWidget {
             Align(
               alignment: Alignment.centerLeft,
               child: IconButton(
+                tooltip: AppStrings.backTooltip,
                 icon: const Icon(Icons.arrow_back, color: AppColors.amber),
                 onPressed: isLoading ? null : () => Navigator.maybePop(context),
               ),

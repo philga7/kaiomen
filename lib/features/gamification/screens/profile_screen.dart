@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/kindling_colors.dart';
 import '../../settings/providers/guest_storage_nudge_provider.dart';
@@ -141,6 +142,7 @@ class _ProfileAppBar extends StatelessWidget implements PreferredSizeWidget {
       ),
       actions: [
         IconButton(
+          tooltip: AppStrings.settingsTooltip,
           icon: const Icon(Icons.settings, color: AppColors.amber),
           onPressed: () => context.push('/profile/settings'),
         ),
