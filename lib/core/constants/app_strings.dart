@@ -5,7 +5,11 @@ abstract final class AppStrings {
       "Couldn't save your progress. Try again.";
   static const String chapterProgress = 'CHAPTER PROGRESS';
   static const String chapterLoadError = "Couldn't open this chapter.";
+  static const String storyLoadError = "Couldn't open this story.";
   static const String backToHome = 'Back to home';
+  static const String backTooltip = 'Back';
+  static const String settingsTooltip = 'Settings';
+  static const String closeTooltip = 'Close';
   static const String navBigStory = 'Big Story';
   static const String navDiscipline = 'Discipline';
   static const String navProfile = 'Profile';

@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/kindling_colors.dart';
+
+/// The one sample unit until a catalog exists. Any other id is not found.
+const _sampleStoryId = '1';
 
 /// Placeholder values until Riverpod providers are wired in a later pass.
 abstract final class _StoryReaderPlaceholder {
@@ -60,7 +64,47 @@ class StoryReaderScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final id = GoRouterState.of(context).pathParameters['id'];
+    if (id != _sampleStoryId) return const _StoryNotFound();
     return const _StoryReaderBody();
+  }
+}
+
+class _StoryNotFound extends StatelessWidget {
+  const _StoryNotFound();
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Scaffold(
+      backgroundColor: KindlingColors.of(context).parchment,
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  AppStrings.storyLoadError,
+                  textAlign: TextAlign.center,
+                  style: textTheme.bodyLarge?.copyWith(
+                    color: KindlingColors.of(context).textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                TextButton(
+                  style: TextButton.styleFrom(foregroundColor: AppColors.amber),
+                  onPressed: () => context.go('/home'),
+                  child: const Text(AppStrings.backToHome),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -169,6 +213,7 @@ class _StoryReaderAppBar extends StatelessWidget
       elevation: 0,
       scrolledUnderElevation: 0,
       leading: IconButton(
+        tooltip: AppStrings.backTooltip,
         icon: const Icon(Icons.arrow_back, color: AppColors.amber),
         onPressed: () => Navigator.maybePop(context),
       ),
@@ -195,6 +240,7 @@ class _StoryReaderAppBar extends StatelessWidget
       ),
       actions: [
         IconButton(
+          tooltip: AppStrings.settingsTooltip,
           icon: const Icon(Icons.settings, color: AppColors.amber),
           onPressed: () {},
         ),
