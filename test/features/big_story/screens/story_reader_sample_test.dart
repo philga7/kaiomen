@@ -1,0 +1,38 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:kindling/core/constants/app_strings.dart';
+import 'package:kindling/features/big_story/screens/story_reader_screen.dart';
+
+void main() {
+  setUpAll(() {
+    GoogleFonts.config.allowRuntimeFetching = false;
+  });
+
+  testWidgets('/story/1 header is The Arrival, Story 1 of 1', (tester) async {
+    tester.view.physicalSize = const Size(390, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final router = GoRouter(
+      initialLocation: '/story/1',
+      routes: [
+        GoRoute(
+          path: '/story/:id',
+          builder: (_, _) => const StoryReaderScreen(),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+
+    expect(find.text('THE ARRIVAL'), findsOneWidget);
+    expect(find.textContaining('Story 1 of 1'), findsOneWidget);
+    expect(find.textContaining('Part 1: The Protagonist'), findsOneWidget);
+    expect(find.textContaining('of 50'), findsNothing);
+    expect(find.text(AppStrings.storyLoadError), findsNothing);
+  });
+}

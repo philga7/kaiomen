@@ -4,16 +4,10 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/kindling_colors.dart';
+import '../data/sample_story.dart';
 
-/// The one sample unit until a catalog exists. Any other id is not found.
-const _sampleStoryId = '1';
-
-/// Placeholder values until Riverpod providers are wired in a later pass.
+/// Passage copy for [sampleStory] until a catalog exists.
 abstract final class _StoryReaderPlaceholder {
-  static const String title = 'The Arrival';
-  static const int storyNumber = 1;
-  static const int storyTotal = 50;
-  static const String partLabel = 'Part 1: The Protagonist';
   static const String introText =
       '"In the quiet moments before the storm, a message of hope begins to '
       'take root. This is where the story of redemption truly starts."';
@@ -65,7 +59,7 @@ class StoryReaderScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final id = GoRouterState.of(context).pathParameters['id'];
-    if (id != _sampleStoryId) return const _StoryNotFound();
+    if (id != sampleStory.id) return const _StoryNotFound();
     return const _StoryReaderBody();
   }
 }
@@ -221,7 +215,7 @@ class _StoryReaderAppBar extends StatelessWidget
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            _StoryReaderPlaceholder.title.toUpperCase(),
+            sampleStory.title.toUpperCase(),
             style: textTheme.labelLarge?.copyWith(
               color: AppColors.amber,
               fontWeight: FontWeight.bold,
@@ -229,9 +223,8 @@ class _StoryReaderAppBar extends StatelessWidget
             ),
           ),
           Text(
-            'Story ${_StoryReaderPlaceholder.storyNumber} of '
-            '${_StoryReaderPlaceholder.storyTotal} · '
-            '${_StoryReaderPlaceholder.partLabel}',
+            'Story ${sampleStory.number} of ${sampleStory.total} · '
+            '${sampleStory.partLabel}',
             style: textTheme.labelSmall?.copyWith(
               color: KindlingColors.of(context).textSecondary,
             ),
