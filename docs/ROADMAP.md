@@ -17,7 +17,7 @@ UI epic is Done. Vertical-slice foundation (KIN-19/17/23/16) is Done. Streak/XP 
 | — | [KIN-72](https://informedcrew.atlassian.net/browse/KIN-72) | Chore: pin `conventional-changelog-conventionalcommits` to ^9.3.1 (release notes) |
 | — | [KIN-73](https://informedcrew.atlassian.net/browse/KIN-73) | Deferred: enforce CI on main (GitHub Pro); trigger → before first **public web deploy** |
 
-**Next:** KIN-95. [KIN-107](https://informedcrew.atlassian.net/browse/KIN-107) and [KIN-109](https://informedcrew.atlassian.net/browse/KIN-109) are in review with [KIN-92](https://informedcrew.atlassian.net/browse/KIN-92), [KIN-106](https://informedcrew.atlassian.net/browse/KIN-106), [KIN-108](https://informedcrew.atlassian.net/browse/KIN-108), [KIN-110](https://informedcrew.atlassian.net/browse/KIN-110), and [KIN-111](https://informedcrew.atlassian.net/browse/KIN-111). [KIN-87](https://informedcrew.atlassian.net/browse/KIN-87) browser smoke is Done. [KIN-102](https://informedcrew.atlassian.net/browse/KIN-102) is Done. [KIN-84](https://informedcrew.atlassian.net/browse/KIN-84) shipped before KIN-102 because Phil confirmed that order on 2026-10-27. [KIN-86](https://informedcrew.atlassian.net/browse/KIN-86) stays **Needs Phil**.
+**Next:** KIN-95. [KIN-106](https://informedcrew.atlassian.net/browse/KIN-106), [KIN-108](https://informedcrew.atlassian.net/browse/KIN-108), [KIN-110](https://informedcrew.atlassian.net/browse/KIN-110), [KIN-111](https://informedcrew.atlassian.net/browse/KIN-111), [KIN-107](https://informedcrew.atlassian.net/browse/KIN-107), and [KIN-109](https://informedcrew.atlassian.net/browse/KIN-109) are Done. [KIN-92](https://informedcrew.atlassian.net/browse/KIN-92) stays **In Review** until a VoiceOver or ChromeVox pass. [KIN-112](https://informedcrew.atlassian.net/browse/KIN-112) is the filed completion-screen follow-up. [KIN-87](https://informedcrew.atlassian.net/browse/KIN-87) browser smoke is Done. [KIN-102](https://informedcrew.atlassian.net/browse/KIN-102) is Done. [KIN-84](https://informedcrew.atlassian.net/browse/KIN-84) shipped before KIN-102 because Phil confirmed that order on 2026-10-27. [KIN-86](https://informedcrew.atlassian.net/browse/KIN-86) stays **Needs Phil**.
 
 Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/browse/KIN-7)–[KIN-9](https://informedcrew.atlassian.net/browse/KIN-9), [KIN-12](https://informedcrew.atlassian.net/browse/KIN-12)) as current work — they are **native-later** ([KIN-89](https://informedcrew.atlassian.net/browse/KIN-89)).
 
@@ -46,12 +46,13 @@ Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/brows
 | 15 | [KIN-94](https://informedcrew.atlassian.net/browse/KIN-94) | Decision: production web URL / custom domain on Vercel (before the KIN-83 production deploy) — **Needs Phil** | TDD |
 | 16 | [KIN-91](https://informedcrew.atlassian.net/browse/KIN-91) | Web performance budget: renderer, bundle size, offline app shell — **Needs Phil** | SDD |
 | 17 | [KIN-92](https://informedcrew.atlassian.net/browse/KIN-92) | Web accessibility + semantics/meta tags pass — **In Review** | SDD |
-| 17b | [KIN-106](https://informedcrew.atlassian.net/browse/KIN-106) | Onboarding step 3 hides the rest-day picker on a desktop window — **In Review** | TDD |
-| 17c | [KIN-108](https://informedcrew.atlassian.net/browse/KIN-108) | An unknown story id has no not-found state — **In Review** | TDD |
-| 17d | [KIN-110](https://informedcrew.atlassian.net/browse/KIN-110) | Discipline card quote is from a different chapter — **In Review** | TDD |
-| 17e | [KIN-111](https://informedcrew.atlassian.net/browse/KIN-111) | Begin Reading ignores the first click — **In Review** | TDD |
-| 17f | [KIN-107](https://informedcrew.atlassian.net/browse/KIN-107) | Home and the story reader show different story numbers — **In Review** | TDD |
-| 17g | [KIN-109](https://informedcrew.atlassian.net/browse/KIN-109) | A fresh guest sees sample profile stats — **In Review** | SDD |
+| 17b | [KIN-106](https://informedcrew.atlassian.net/browse/KIN-106) | Onboarding step 3 hides the rest-day picker on a desktop window — **Done** | TDD |
+| 17c | [KIN-108](https://informedcrew.atlassian.net/browse/KIN-108) | An unknown story id has no not-found state — **Done** | TDD |
+| 17d | [KIN-110](https://informedcrew.atlassian.net/browse/KIN-110) | Discipline card quote is from a different chapter — **Done** | TDD |
+| 17e | [KIN-111](https://informedcrew.atlassian.net/browse/KIN-111) | Begin Reading ignores the first click — **Done** | TDD |
+| 17f | [KIN-107](https://informedcrew.atlassian.net/browse/KIN-107) | Home and the story reader show different story numbers — **Done** | TDD |
+| 17g | [KIN-109](https://informedcrew.atlassian.net/browse/KIN-109) | A fresh guest sees sample profile stats — **Done** | SDD |
+| 17h | [KIN-112](https://informedcrew.atlassian.net/browse/KIN-112) | Completion screen still shows a sample streak and opens Story 2 | TDD |
 | 18 | [KIN-95](https://informedcrew.atlassian.net/browse/KIN-95) | Repo test: relative Markdown links resolve | TDD |
 | 19 | [KIN-96](https://informedcrew.atlassian.net/browse/KIN-96) | CI: fail when committed brand icons are stale vs `tool/brand_icons` (from KIN-48) — **Done** | TDD |
 | 20 | [KIN-97](https://informedcrew.atlassian.net/browse/KIN-97) | Test: fix stale "newest entry" title in `claude_review_workflow_test` (from KIN-48) — **Done** | TDD |
