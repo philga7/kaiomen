@@ -76,3 +76,43 @@ final disciplineCurrentChapterProvider = FutureProvider<ChapterRef>(
   // Bundled asset and Hive-held name: a failed lookup won't fix itself on retry.
   retry: (_, _) => null,
 );
+
+/// First verse of the chapter [disciplineProvider] is on, or null when that
+/// chapter cannot be opened. Home shows this instead of a quote from another book.
+///
+/// Looks the chapter up itself so a missing book does not listen to
+/// [disciplineCurrentChapterProvider]'s error (that error is how `/discipline`
+/// falls back to Home).
+final disciplineChapterTeaserProvider = FutureProvider<String?>((ref) async {
+  final progress = ref.watch(disciplineProvider);
+  final service = ref.watch(bibleContentServiceProvider);
+  try {
+    final books = await service.loadBooks();
+    final index = books.indexWhere((book) => book.name == progress.currentBook);
+    if (index < 0) return null;
+    final chapter = await service.loadChapter(
+      books[index].slug,
+      progress.currentChapter,
+    );
+    if (chapter.verses.isEmpty) return null;
+    return chapter.verses.first.text;
+  } catch (_) {
+    return null;
+  }
+});
+
+/// Path for the current chapter. Uses the loaded slug when the index is ready,
+/// and a name-based slug before that so the first tap is not dropped.
+String disciplineChapterPath(
+  DisciplineProgress progress,
+  ChapterRef? resolved,
+) {
+  if (resolved != null) {
+    return '/chapter/${resolved.book}/${resolved.chapter}';
+  }
+  final slug = progress.currentBook.trim().toLowerCase().replaceAll(
+    RegExp(r'\s+'),
+    '-',
+  );
+  return '/chapter/$slug/${progress.currentChapter}';
+}
