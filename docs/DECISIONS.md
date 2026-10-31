@@ -4,6 +4,28 @@ Short record of product/engineering choices that agents and humans should not re
 
 ---
 
+## 2026-10-31 — One shared story sample and a guest zero state
+
+**Status:** Accepted (Phil, 2026-10-31: "Yes to all; yes 13." and "one shared sample, 1 of 1, /story/1 only, until a real catalog exists.")
+**Jira:** [KIN-107](https://informedcrew.atlassian.net/browse/KIN-107), [KIN-109](https://informedcrew.atlassian.net/browse/KIN-109) (epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75))
+
+### Context
+
+Home said Story 12 of 50 and opened `/story/12`, while the reader said The Arrival, Story 1 of 50. A fresh guest also saw another person's stats: Alex S., 47 days, Lvl 14, and earned milestones. There is still no Big Story catalog and no saved reading history beyond streak and XP.
+
+### Decision
+
+1. **Shared sample (KIN-107).** One const, id `1`, title The Arrival, number 1, total 1, part label "Part 1: The Protagonist". Home and the reader both read it. Only `/story/1` opens it. The Home progress bar stays at 0% until a progress provider exists. The Continue label stays Continue. The part label and the quiz link stay.
+2. **Guest zero state (KIN-109).** Empty Hive shows Guest, Seeker, 0 XP, 500 XP to Sojourner, and a streak of 0. The level chip is the tier name. There is no numeric level. The distance label uses `xpToNextLevel` and the next tier name, so 120 XP reads "380 XP to Sojourner". The Active pill is hidden at 0. The activity grid fills only a stored reading date (`lastReadDate`); a fresh guest has none. The milestone list is removed from the app until KIN-28–31. `user_profile.dart` has no name field, so the label is Guest.
+3. **VISION.md** is unchanged. The product is still two tracks, including a 50-story Big Story once that catalog exists. This pass does not change that direction.
+
+### Consequences
+
+- Home Continue and `/story/1` agree. `/story/12` stays a not-found page.
+- Sample persona copy is gone from `lib/`. Milestones return with the gamification UI, not before.
+
+---
+
 ## 2026-10-30 — Web accessibility pass and preview-walk fixes
 
 **Status:** Accepted (Phil, 2026-10-30)

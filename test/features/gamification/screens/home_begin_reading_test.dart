@@ -37,7 +37,7 @@ void main() {
   testWidgets(
     'Begin Reading opens Genesis 1 on the first tap before the index loads',
     (tester) async {
-      tester.view.physicalSize = const Size(1440, 900);
+      tester.view.physicalSize = const Size(1440, 1200);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
 

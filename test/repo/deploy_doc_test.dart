@@ -92,26 +92,21 @@ void main() {
       expect(whatsNew.indexOf('## 2026-10-29'), lessThan(start));
     });
 
-    test(
-      'ROADMAP leaves KIN-83 production blocked and moves next to KIN-107',
-      () {
-        final currentNext = roadmap
-            .split('## Current next')
-            .last
-            .split('##')
-            .first;
-        expect(currentNext, contains('**Next:** KIN-107'));
-        final row = roadmap
-            .split('\n')
-            .firstWhere(
-              (line) => line.startsWith('| 14 |') && line.contains('KIN-83'),
-            );
-        expect(row, contains('previews are on main'));
-        expect(row, contains('blocked by KIN-58 and KIN-94'));
-        expect(row, isNot(contains('**Done**')));
-        expect(row, isNot(contains('in review')));
-      },
-    );
+    test('ROADMAP marks KIN-83 Done and moves next to KIN-95', () {
+      final currentNext = roadmap
+          .split('## Current next')
+          .last
+          .split('##')
+          .first;
+      expect(currentNext, contains('**Next:** KIN-95'));
+      final row = roadmap
+          .split('\n')
+          .firstWhere(
+            (line) => line.startsWith('| 14 |') && line.contains('KIN-83'),
+          );
+      expect(row, contains('**Done**'));
+      expect(row, contains('KIN-94'));
+    });
 
     test('AGENTS.md points at the deploy doc', () {
       expect(agents, contains('docs/DEPLOY.md'));

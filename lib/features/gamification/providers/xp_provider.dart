@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/app_strings.dart';
 import '../../../core/models/xp_level.dart';
 import '../../../core/utils/xp_calculator.dart';
 import 'stats_provider.dart';
@@ -17,6 +18,30 @@ class XpState {
   final XpLevel level;
   final int xpToNextLevel;
   final double progressToNextLevel;
+
+  /// Title-cased tier, for example `Seeker`.
+  String get tierName => level.displayName;
+
+  /// The tier after [level], or null at Servant.
+  XpLevel? get nextLevel {
+    final index = XpLevel.values.indexOf(level);
+    if (index < 0 || index + 1 >= XpLevel.values.length) return null;
+    return XpLevel.values[index + 1];
+  }
+
+  /// Distance to the next tier, for example `500 XP to Sojourner`.
+  String get distanceToNextLabel =>
+      AppStrings.xpDistance(xpToNextLevel, nextLevel?.displayName);
+
+  /// [totalXp] with thousands separators, plus ` XP`.
+  String get totalXpLabel {
+    final raw = totalXp.toString();
+    final grouped = raw.replaceAllMapped(
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+      (match) => '${match[1]},',
+    );
+    return AppStrings.xpAmount(grouped);
+  }
 
   factory XpState.fromTotalXp(int totalXp) {
     return XpState(
@@ -41,7 +66,9 @@ class XpNotifier extends Notifier<XpState> {
   /// are ignored.
   Future<void> awardXp(int amount) async {
     if (amount <= 0) return;
-    await ref.read(statsProvider.notifier).update(
+    await ref
+        .read(statsProvider.notifier)
+        .update(
           (current) => current.copyWith(totalXp: current.totalXp + amount),
         );
   }
