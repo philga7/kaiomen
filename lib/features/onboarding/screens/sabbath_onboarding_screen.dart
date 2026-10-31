@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -32,97 +34,103 @@ class _SabbathOnboardingScreenState
     return Scaffold(
       backgroundColor: KindlingColors.of(context).parchment,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-          child: Column(
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 16),
-                      const _StepIndicator(currentStep: 3, totalSteps: 3),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Step 3 of 3',
-                        style: textTheme.labelSmall?.copyWith(
-                          color: KindlingColors.of(context).textSecondary,
-                          letterSpacing: 2,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 32),
-                      const _IllustrationPlaceholder(),
-                      const SizedBox(height: 32),
-                      Text(
-                        'Take a rest day.',
-                        textAlign: TextAlign.center,
-                        style: textTheme.headlineLarge?.copyWith(
-                          color: KindlingColors.of(context).textPrimary,
-                          fontWeight: FontWeight.bold,
-                          height: 1.2,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        'Choose one day a week where your streak pauses '
-                        'automatically. No penalty. The story will be here '
-                        'tomorrow.',
-                        textAlign: TextAlign.center,
-                        style: textTheme.bodyLarge?.copyWith(
-                          color: KindlingColors.of(context).textSecondary,
-                          height: 1.5,
-                        ),
-                      ),
-                      const SizedBox(height: 40),
-                      _DaySelectorRow(
-                        selectedDay: _selectedDay,
-                        onDaySelected: (day) {
-                          setState(() => _selectedDay = day);
-                        },
-                      ),
-                      const SizedBox(height: 32),
-                      TextButton(
-                        onPressed: _finish,
-                        child: Text(
-                          'No thanks',
-                          style: textTheme.labelSmall?.copyWith(
-                            color: KindlingColors.of(context).textSecondary,
-                            letterSpacing: 1.5,
-                            fontWeight: FontWeight.w600,
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        children: [
+                          const SizedBox(height: 16),
+                          const _StepIndicator(currentStep: 3, totalSteps: 3),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Step 3 of 3',
+                            style: textTheme.labelSmall?.copyWith(
+                              color: KindlingColors.of(context).textSecondary,
+                              letterSpacing: 2,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              FilledButton(
-                onPressed: _finish,
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.amber,
-                  foregroundColor: AppColors.surfaceLight,
-                  minimumSize: const Size.fromHeight(56),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'Get Started',
-                      style: textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 2,
+                          const SizedBox(height: 32),
+                          const _IllustrationPlaceholder(),
+                          const SizedBox(height: 32),
+                          Text(
+                            'Take a rest day.',
+                            textAlign: TextAlign.center,
+                            style: textTheme.headlineLarge?.copyWith(
+                              color: KindlingColors.of(context).textPrimary,
+                              fontWeight: FontWeight.bold,
+                              height: 1.2,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            'Choose one day a week where your streak pauses '
+                            'automatically. No penalty. The story will be here '
+                            'tomorrow.',
+                            textAlign: TextAlign.center,
+                            style: textTheme.bodyLarge?.copyWith(
+                              color: KindlingColors.of(context).textSecondary,
+                              height: 1.5,
+                            ),
+                          ),
+                          const SizedBox(height: 40),
+                          _DaySelectorRow(
+                            selectedDay: _selectedDay,
+                            onDaySelected: (day) {
+                              setState(() => _selectedDay = day);
+                            },
+                          ),
+                          const SizedBox(height: 32),
+                          TextButton(
+                            onPressed: _finish,
+                            child: Text(
+                              'No thanks',
+                              style: textTheme.labelSmall?.copyWith(
+                                color: KindlingColors.of(context).textSecondary,
+                                letterSpacing: 1.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    const Icon(Icons.local_fire_department, size: 20),
-                  ],
-                ),
+                  ),
+                  FilledButton(
+                    onPressed: _finish,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.amber,
+                      foregroundColor: AppColors.surfaceLight,
+                      minimumSize: const Size.fromHeight(56),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'Get Started',
+                          style: textTheme.labelLarge?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 2,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        const Icon(Icons.local_fire_department, size: 20),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -166,10 +174,10 @@ class _IllustrationPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: 4 / 3,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxHeight: 300),
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxHeight: 200),
+      child: AspectRatio(
+        aspectRatio: 4 / 3,
         child: Center(
           child: Container(
             width: 160,
@@ -205,22 +213,37 @@ class _DaySelectorRow extends StatelessWidget {
   final SabbathDay selectedDay;
   final ValueChanged<SabbathDay> onDaySelected;
 
+  static const double _maxChip = 48;
+  static const double _gap = 8;
+
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: SabbathDay.values.map((day) {
-        final isSelected = day == selectedDay;
-        return Expanded(
-          child: Padding(
-            padding: EdgeInsets.only(right: day != SabbathDay.saturday ? 8 : 0),
-            child: _DayChip(
-              label: day.label,
-              isSelected: isSelected,
-              onTap: () => onDaySelected(day),
-            ),
-          ),
+    final days = SabbathDay.values;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final gaps = _gap * (days.length - 1);
+        final size = math.min(
+          _maxChip,
+          (constraints.maxWidth - gaps) / days.length,
         );
-      }).toList(),
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var i = 0; i < days.length; i++) ...[
+              if (i > 0) const SizedBox(width: _gap),
+              SizedBox(
+                width: size,
+                height: size,
+                child: _DayChip(
+                  label: days[i].label,
+                  isSelected: days[i] == selectedDay,
+                  onTap: () => onDaySelected(days[i]),
+                ),
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 }
@@ -240,30 +263,27 @@ class _DayChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    return AspectRatio(
-      aspectRatio: 1,
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          decoration: BoxDecoration(
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? AppColors.streakOrange
+              : KindlingColors.of(context).card,
+          shape: BoxShape.circle,
+          border: isSelected
+              ? null
+              : Border.all(color: KindlingColors.of(context).card, width: 2),
+        ),
+        alignment: Alignment.center,
+        child: Text(
+          label,
+          style: textTheme.labelSmall?.copyWith(
             color: isSelected
-                ? AppColors.streakOrange
-                : KindlingColors.of(context).card,
-            shape: BoxShape.circle,
-            border: isSelected
-                ? null
-                : Border.all(color: KindlingColors.of(context).card, width: 2),
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            label,
-            style: textTheme.labelSmall?.copyWith(
-              color: isSelected
-                  ? AppColors.surfaceLight
-                  : KindlingColors.of(context).textSecondary,
-              fontWeight: FontWeight.w600,
-            ),
+                ? AppColors.surfaceLight
+                : KindlingColors.of(context).textSecondary,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),
