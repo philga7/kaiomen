@@ -20,6 +20,16 @@ import '../../shared/widgets/app_shell.dart';
 const _welcomeLocation = '/onboarding/welcome';
 const _homeLocation = '/home';
 const _disciplineBranchIndex = 1;
+const _profileBranchIndex = 2;
+
+/// Profile stays highlighted on `/profile` and `/profile/settings`, including
+/// when Settings was pushed over another branch.
+int shellHighlightIndex({required String path, required int branchIndex}) {
+  if (path == '/profile' || path.startsWith('/profile/')) {
+    return _profileBranchIndex;
+  }
+  return branchIndex;
+}
 
 bool _isUnder(String path, String prefix) =>
     path == prefix || path.startsWith('$prefix/');
@@ -75,7 +85,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(
-          currentIndex: shell.currentIndex,
+          currentIndex: shellHighlightIndex(
+            path: state.uri.path,
+            branchIndex: shell.currentIndex,
+          ),
           // Discipline always re-resolves from `/discipline` so it opens the
           // current chapter rather than a stale one restored from its stack.
           onDestinationSelected: (index) => shell.goBranch(

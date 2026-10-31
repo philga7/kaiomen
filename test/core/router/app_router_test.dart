@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kindling/core/constants/app_strings.dart';
 import 'package:kindling/core/router/app_router.dart';
 import 'package:kindling/core/services/bible_content_service.dart';
 import 'package:kindling/core/services/local_store_service.dart';
@@ -130,7 +131,9 @@ int _selectedIndex(WidgetTester tester) =>
     tester.widget<AppShell>(find.byType(AppShell)).currentIndex;
 
 Finder _navDestination(IconData icon) => find.descendant(
-  of: find.byWidgetPredicate((w) => w is NavigationBar || w is NavigationRail),
+  of: find.byWidgetPredicate(
+    (w) => w is NavigationBar || w.key == AppShell.railKey,
+  ),
   matching: find.byIcon(icon),
 );
 
@@ -268,18 +271,18 @@ void main() {
       ) async {
         await _pumpApp(tester, size: size);
 
-        await tester.tap(_navDestination(Icons.person));
+        await tester.tap(_navDestination(Icons.person).first);
         await tester.pumpAndSettle();
         expect(find.byType(ProfileScreen), findsOneWidget);
         expect(_selectedIndex(tester), 2);
 
-        await tester.tap(_navDestination(Icons.local_fire_department));
+        await tester.tap(_navDestination(Icons.local_fire_department).first);
         await tester.pumpAndSettle();
         expect(find.byType(ChapterReaderScreen), findsOneWidget);
         expect(_location, '/chapter/mark/5');
         expect(_selectedIndex(tester), 1);
 
-        await tester.tap(_navDestination(Icons.menu_book));
+        await tester.tap(_navDestination(Icons.menu_book).first);
         await tester.pumpAndSettle();
         expect(find.byType(HomeScreen), findsOneWidget);
         expect(_selectedIndex(tester), 0);
@@ -292,16 +295,19 @@ void main() {
             await _pumpApp(tester, size: size, location: location);
 
             final isNarrow = size == _narrow;
-            expect(find.byType(NavigationBar), findsNWidgets(isNarrow ? 1 : 0));
+            expect(find.byType(NavigationBar), findsOneWidget);
             expect(
-              find.byType(NavigationRail),
+              find.byKey(AppShell.railKey),
               findsNWidgets(isNarrow ? 0 : 1),
             );
+            if (!isNarrow) {
+              expect(find.byType(NavigationBar), findsOneWidget);
+            }
             for (final icon in _tabIcons) {
-              expect(_navDestination(icon), findsOneWidget);
+              expect(_navDestination(icon), findsWidgets);
             }
             // Screens must not add their own bottom nav under the shell's.
-            expect(_scaffoldsWithBottomNav(), findsNWidgets(isNarrow ? 1 : 0));
+            expect(_scaffoldsWithBottomNav(), findsOneWidget);
           },
         );
       }
@@ -435,6 +441,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(SettingsScreen), findsOneWidget);
       expect(_location, '/profile/settings');
+      expect(_selectedIndex(tester), 2);
 
       await tester.tap(find.byIcon(Icons.arrow_back));
       await tester.pumpAndSettle();
@@ -659,6 +666,31 @@ void main() {
 
       expect(find.byType(SabbathOnboardingScreen), findsOneWidget);
       expect(_locationOf(tester, SabbathOnboardingScreen), step);
+    });
+  });
+
+  group('unknown story', () {
+    testWidgets('/story/999 shows not-found, including after a fresh load', (
+      tester,
+    ) async {
+      await _pumpApp(tester, location: '/story/999');
+      expect(find.text(AppStrings.storyLoadError), findsOneWidget);
+      expect(find.text('THE ARRIVAL'), findsNothing);
+      expect(find.text(AppStrings.backToHome), findsOneWidget);
+
+      await _pumpApp(tester, location: '/story/999');
+      expect(find.text(AppStrings.storyLoadError), findsOneWidget);
+
+      await tester.tap(find.text(AppStrings.backToHome));
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(_location, '/home');
+    });
+
+    testWidgets('/story/1 still opens the sample', (tester) async {
+      await _pumpApp(tester, location: '/story/1');
+      expect(find.text('THE ARRIVAL'), findsOneWidget);
+      expect(find.text(AppStrings.storyLoadError), findsNothing);
     });
   });
 

@@ -34,13 +34,29 @@ abstract final class AppTheme {
           outline: card,
         );
 
+    final focus = AppColors.amber.withValues(alpha: 0.32);
+    final focusStyle = ButtonStyle(
+      overlayColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.focused)) return focus;
+        return null;
+      }),
+    );
+
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
       primaryColor: primary,
+      focusColor: focus,
+      hoverColor: AppColors.amber.withValues(alpha: 0.08),
       cardColor: card,
       scaffoldBackgroundColor: parchment,
       textTheme: _textTheme(brightness),
+      filledButtonTheme: FilledButtonThemeData(style: focusStyle),
+      outlinedButtonTheme: OutlinedButtonThemeData(style: focusStyle),
+      textButtonTheme: TextButtonThemeData(style: focusStyle),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(focusColor: focus),
+      ),
     );
   }
 

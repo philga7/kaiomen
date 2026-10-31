@@ -1,3 +1,5 @@
+import 'dart:ui' show SemanticsRole;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kindling/core/constants/app_strings.dart';
@@ -40,10 +42,10 @@ Future<void> _pumpShell(
   );
 }
 
-void _expectAllLabels() {
-  expect(find.text(AppStrings.navBigStory), findsOneWidget);
-  expect(find.text(AppStrings.navDiscipline), findsOneWidget);
-  expect(find.text(AppStrings.navProfile), findsOneWidget);
+void _expectAllLabels({int count = 1}) {
+  expect(find.text(AppStrings.navBigStory), findsNWidgets(count));
+  expect(find.text(AppStrings.navDiscipline), findsNWidgets(count));
+  expect(find.text(AppStrings.navProfile), findsNWidgets(count));
 }
 
 void main() {
@@ -108,12 +110,12 @@ void main() {
 
   for (final size in const [Size(700, 1000), Size(1440, 900)]) {
     testWidgets('${size.width.toInt()}x${size.height.toInt()} shows a '
-        'labelled NavigationRail, no bar', (tester) async {
+        'labelled rail and a zero-height tab bar', (tester) async {
       await _pumpShell(tester, size: size);
 
-      expect(find.byType(NavigationRail), findsOneWidget);
-      expect(find.byType(NavigationBar), findsNothing);
-      _expectAllLabels();
+      expect(find.byKey(AppShell.railKey), findsOneWidget);
+      expect(find.byType(NavigationBar), findsOneWidget);
+      _expectAllLabels(count: 2);
     });
   }
 
@@ -121,8 +123,18 @@ void main() {
     final taps = <int>[];
     await _pumpShell(tester, size: const Size(1440, 900), onSelected: taps.add);
 
-    await tester.tap(find.text(AppStrings.navProfile));
-    await tester.tap(find.text(AppStrings.navBigStory));
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(AppShell.railKey),
+        matching: find.text(AppStrings.navProfile),
+      ),
+    );
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(AppShell.railKey),
+        matching: find.text(AppStrings.navBigStory),
+      ),
+    );
 
     expect(taps, [2, 0]);
   });
@@ -131,7 +143,7 @@ void main() {
       'the rail', (tester) async {
     await _pumpShell(tester, size: const Size(2560, 1440));
 
-    final railRight = tester.getTopRight(find.byType(NavigationRail)).dx;
+    final railRight = tester.getTopRight(find.byKey(AppShell.railKey)).dx;
     final dividerRight = tester.getTopRight(find.byType(VerticalDivider)).dx;
     final childRect = tester.getRect(find.byKey(_childKey));
 
@@ -150,4 +162,38 @@ void main() {
       expect(scaffold.backgroundColor, AppColors.parchmentDark);
     });
   }
+
+  testWidgets('the rail exposes three tab semantics at 1440', (tester) async {
+    final handle = tester.ensureSemantics();
+    try {
+      await _pumpShell(tester, size: const Size(1440, 900));
+
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Semantics &&
+              widget.properties.role == SemanticsRole.tab,
+        ),
+        findsNWidgets(3),
+      );
+      final tabFinder = find.byWidgetPredicate(
+        (widget) =>
+            widget is Semantics && widget.properties.role == SemanticsRole.tab,
+      );
+      for (var i = 0; i < 3; i++) {
+        final rect = tester.getRect(tabFinder.at(i));
+        expect(rect.width, greaterThan(10));
+        expect(rect.height, greaterThan(10));
+      }
+      for (final label in [
+        AppStrings.navBigStory,
+        AppStrings.navDiscipline,
+        AppStrings.navProfile,
+      ]) {
+        expect(find.bySemanticsLabel(label), findsWidgets);
+      }
+    } finally {
+      handle.dispose();
+    }
+  });
 }

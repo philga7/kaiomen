@@ -13,6 +13,10 @@ abstract final class AppColors {
   static const Color correctGreen = Color(0xFF437A22);
   static const Color wrongRose = Color(0xFFE8B4B8);
   static const Color textPrimary = Color(0xFF1A1714);
+
+  /// Dark-page fill for the streak "Active" chip. Parchment type on this
+  /// fill is about 4.8:1, and the fill is about 3.5:1 against [parchmentDark].
+  static const Color activeChipDark = Color(0xFF7A6A5C);
   static const Color textSecondary = Color(0xFF6B6560);
 
   /// Secondary body text on [parchmentDark] and [cardDark]. 6.8:1 and 5.9:1.

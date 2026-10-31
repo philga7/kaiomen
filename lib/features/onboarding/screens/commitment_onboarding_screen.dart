@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/kindling_colors.dart';
 import '../providers/onboarding_provider.dart';
@@ -48,6 +49,7 @@ class _CommitmentOnboardingScreenState
               Row(
                 children: [
                   IconButton(
+                    tooltip: AppStrings.backTooltip,
                     icon: const Icon(Icons.arrow_back, color: AppColors.amber),
                     onPressed: () => context.pop(),
                   ),

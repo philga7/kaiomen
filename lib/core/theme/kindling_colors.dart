@@ -26,4 +26,9 @@ class KindlingColors {
 
   Color get textSecondary =>
       _dark ? AppColors.textSecondaryDark : AppColors.textSecondary;
+
+  /// Streak "Active" chip. Dark ink on the light page, [AppColors.activeChipDark]
+  /// on the dark page so the fill stays visible.
+  Color get activeChip =>
+      _dark ? AppColors.activeChipDark : AppColors.textPrimary;
 }

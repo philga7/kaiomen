@@ -6,6 +6,18 @@ Each `/kin-ship-loop` pull request adds a dated entry for what changed for that 
 
 This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic-release. Nobody hand-edits `CHANGELOG.md` to mirror these notes.
 
+## 2026-10-30
+
+On a wide window, the rest-day step keeps the day choices on the page, above Get Started. Sunday starts selected. That choice is still not saved.
+
+A story link that is not the sample story says it could not be opened, and offers a way back home.
+
+The Discipline card on Home quotes the first verse of the chapter it names.
+
+Begin Reading opens that chapter on the first tap, even while the book list is still loading.
+
+On a wide window, Big Story, Discipline, and Profile can be reached with a screen reader. Buttons that are only an icon have a name. In the dark theme, the streak's Active label keeps a visible background. The page title and short description are ready for a link preview.
+
 ## 2026-10-29
 
 **No user-visible change.**

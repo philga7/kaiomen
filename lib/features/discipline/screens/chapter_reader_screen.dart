@@ -271,6 +271,7 @@ class _ChapterReaderAppBar extends StatelessWidget
           child: Row(
             children: [
               IconButton(
+                tooltip: AppStrings.backTooltip,
                 icon: const Icon(
                   Icons.arrow_back_ios_new,
                   color: AppColors.amber,
@@ -315,6 +316,7 @@ class _ChapterReaderAppBar extends StatelessWidget
                 ),
               ),
               IconButton(
+                tooltip: AppStrings.settingsTooltip,
                 icon: const Icon(Icons.settings, color: AppColors.amber),
                 onPressed: () => context.push('/profile/settings'),
               ),

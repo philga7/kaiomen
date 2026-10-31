@@ -9,7 +9,32 @@ void main() {
     test('index.html brands Kindling with AppColors theme-color', () {
       final html = File('web/index.html').readAsStringSync();
       expect(html, contains('<title>Kindling</title>'));
+      expect(
+        html,
+        contains(
+          'name="description" content="Kindling — a gamified Bible reading app for curious, unchurched Gen Z."',
+        ),
+      );
       expect(html, contains('name="theme-color" content="#C17D3C"'));
+      expect(html, contains('property="og:title" content="Kindling"'));
+      expect(
+        html,
+        contains(
+          'property="og:description" content="Kindling — a gamified Bible reading app for curious, unchurched Gen Z."',
+        ),
+      );
+      expect(html, contains('property="og:type" content="website"'));
+      expect(html, contains('name="twitter:card" content="summary"'));
+      expect(html, contains('name="twitter:title" content="Kindling"'));
+      expect(
+        html,
+        contains(
+          'name="twitter:description" content="Kindling — a gamified Bible reading app for curious, unchurched Gen Z."',
+        ),
+      );
+      expect(html, isNot(contains('og:image')));
+      expect(html, isNot(contains('rel="canonical"')));
+      expect(html, isNot(contains('vercel.app')));
       expect(html, contains('kindling-boot'));
       expect(html, contains('apple-touch-icon'));
       expect(html, isNot(contains('A new Flutter project.')));
@@ -58,16 +83,17 @@ void main() {
       }
     });
 
-    test('ROADMAP advances Current next past KIN-87 to KIN-92', () {
+    test('ROADMAP advances Current next past KIN-92 to the story follow-up', () {
       final roadmap = File('docs/ROADMAP.md').readAsStringSync();
-      expect(roadmap, contains('**Next:** KIN-92'));
-      expect(roadmap, contains('| **1** | [KIN-92]'));
+      expect(roadmap, contains('**Next:** KIN-107'));
+      expect(roadmap, contains('| **1** | [KIN-107]'));
       expect(
         roadmap,
         contains(
-          'Browser smoke tests (agent-browser or integration) — **In Review**',
+          'Browser smoke tests (agent-browser or integration) — **Done**',
         ),
       );
+      expect(roadmap, isNot(contains('browser smoke is in review')));
       expect(
         roadmap,
         contains(
