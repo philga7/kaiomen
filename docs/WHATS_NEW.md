@@ -6,6 +6,10 @@ Each `/kin-ship-loop` pull request adds a dated entry for what changed for that 
 
 This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic-release. Nobody hand-edits `CHANGELOG.md` to mirror these notes.
 
+## 2026-11-01
+
+**No user-visible change.**
+
 ## 2026-10-31
 
 Home and the story you open from it now tell the same story. The card says The Arrival, Story 1 of 1, and Continue opens that story. A link to any other story says it could not be opened.

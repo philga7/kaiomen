@@ -56,6 +56,11 @@ Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/brows
 | 18 | [KIN-95](https://informedcrew.atlassian.net/browse/KIN-95) | Repo test: relative Markdown links resolve | TDD |
 | 19 | [KIN-96](https://informedcrew.atlassian.net/browse/KIN-96) | CI: fail when committed brand icons are stale vs `tool/brand_icons` (from KIN-48) — **Done** | TDD |
 | 20 | [KIN-97](https://informedcrew.atlassian.net/browse/KIN-97) | Test: fix stale "newest entry" title in `claude_review_workflow_test` (from KIN-48) — **Done** | TDD |
+| 21 | [KIN-113](https://informedcrew.atlassian.net/browse/KIN-113) | claude.yml answers each @claude mention with exactly one run — **In Review** | config |
+| 22 | [KIN-114](https://informedcrew.atlassian.net/browse/KIN-114) | Flutter ready before Claude builds; pull requests opened as claude[bot] — **In Review** | config |
+| 23 | [KIN-115](https://informedcrew.atlassian.net/browse/KIN-115) | CLAUDE.md builder rules — **In Review** | TDD |
+| 24 | [KIN-116](https://informedcrew.atlassian.net/browse/KIN-116) | main requires approval of the last push — **In Review** (ruleset API is 403 until GitHub Pro; steps are in the PR) | config |
+| 25 | [KIN-117](https://informedcrew.atlassian.net/browse/KIN-117) | Smoke the Claude builder with a one-line docs issue — **In Progress** (Phil runs it after merge) | config |
 | — | [KIN-93](https://informedcrew.atlassian.net/browse/KIN-93) | Web analytics events (GA4) for KIN-6 — under KIN-6, after KIN-77 | SDD |
 
 Done foundation rows (KIN-19/17/23/16, KIN-70/71, KIN-56/57, KIN-76/77/82/88/90, KIN-13/14, KIN-79/80) live in git history and Jira; the KIN-75 table above is the web-first checklist.
