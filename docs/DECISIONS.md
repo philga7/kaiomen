@@ -4,6 +4,38 @@ Short record of product/engineering choices that agents and humans should not re
 
 ---
 
+## 2026-11-01 — Claude builds small TDD tickets; Cursor keeps SDD
+
+**Status:** Accepted (Phil, 2026-11-01 10:10 PM ET: "Yes to all." That covers grill items 1, 2, 6, and 8. At 10:11 PM ET, one by one: 3 yes, 4 yes, 5 yes, 7 yes.)
+**Jira:** [KIN-113](https://informedcrew.atlassian.net/browse/KIN-113), [KIN-114](https://informedcrew.atlassian.net/browse/KIN-114), [KIN-115](https://informedcrew.atlassian.net/browse/KIN-115), [KIN-116](https://informedcrew.atlassian.net/browse/KIN-116), [KIN-117](https://informedcrew.atlassian.net/browse/KIN-117) (epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75))
+
+### Context
+
+Claude can review a pull request. It could not build from a GitHub issue, and an `@claude` mention on a pull request lived on the review workflow. Small TDD tickets should be able to go to Claude. Larger, multi-area work stays with Cursor. A green Claude branch must not be able to land on `main` without Phil's approval.
+
+### Decision
+
+Phil's answers, quoted:
+
+1. **Where the job lives.** Phil: "Yes." `claude.yml` owns every `@claude` mention. `claude-review.yml` keeps only the automatic review job, which runs on `pull_request`.
+2. **Who can start a run.** Phil: "Yes." `issues` opened and assigned, plus `issue_comment` and `pull_request_review_comment`, only when the text contains `@claude` and `author_association` is OWNER or MEMBER. One concurrency group per issue or pull request, so one mention is one run. Bots do not start a run.
+3. **Credential.** Phil: "Yes." The build job reuses `secrets.CLAUDE_CODE_OAUTH_TOKEN` by name. No new secret. The value is never echoed.
+4. **Permissions and author.** Phil: "Yes." The build job gets `contents: write`, `pull-requests: write`, `issues: write`, and `id-token: write`. It opens the pull request with the Claude app token, so the author is `claude[bot]`. No personal token, and `GITHUB_TOKEN` is not used as Phil.
+5. **Tools.** Phil: "Yes." Claude may run `flutter analyze`, `flutter test`, `gh pr create`, git add/commit/push on its own branch, and file edits. Claude may not merge, approve, use curl, npx, or npm, run `flutter pub add` or `flutter pub upgrade`, push to `main`, run `flutter build web`, or read `VERCEL_*` secrets. CI runs the web build.
+6. **Model and time.** Phil: "Yes." The model is `claude-sonnet-5-5`, the same as review. The build job times out at 30 minutes.
+7. **Ruleset.** Phil: "Yes." `main` should require one approval of the most recent reviewable push, keep **KIN analyze & test (Flutter)** required, and add no bypass actors. This agent could not read or write the ruleset: `gh api repos/philga7/kindling/rulesets` and the branch-rules API return `403` (`Upgrade to GitHub Pro or make this repository public`). [CONTRIBUTING.md](../CONTRIBUTING.md) already records that rulesets are not enforced on this plan. The click-steps for Phil are in the pull request. No bypass actor was added.
+8. **CI on Claude's pull requests.** Phil: "Yes." The Flutter check runs on `claude[bot]` pull requests the same way it runs on Cursor pull requests. Preview and smoke stay limited to same-repo pull requests. Nothing changes about how `VERCEL_AUTOMATION_BYPASS_SECRET` is sent, or which hosts receive it.
+
+The 2026-10-22 review decision still holds for automatic review. Its mention-on-the-review-workflow line is replaced by item 1 here.
+
+### Consequences
+
+- Small TDD work can be a GitHub issue that starts with `@claude`. Cursor still does SDD and multi-area work.
+- [KIN-117](https://informedcrew.atlassian.net/browse/KIN-117) is the smoke issue Phil runs after merge. This change does not open that issue.
+- Until a ruleset exists, Phil's ship request remains the merge gate, same as today. [KIN-73](https://informedcrew.atlassian.net/browse/KIN-73) is still the Pro-gated CI enforcement ticket. The approval rule belongs on that future ruleset, with no new bypass actors.
+
+---
+
 ## 2026-10-31 — One shared story sample and a guest zero state
 
 **Status:** Accepted (Phil, 2026-10-31: "Yes to all; yes 13." and "one shared sample, 1 of 1, /story/1 only, until a real catalog exists.")
@@ -447,10 +479,10 @@ PRs reached squash-merge with only CI (`flutter analyze --fatal-infos`, `flutter
 ### Decision
 
 1. `CLAUDE.md` "When reviewing a PR" is the review contract.
-2. `.github/workflows/claude-review.yml` runs `anthropics/claude-code-action@v1` on `pull_request` opened / synchronize / reopened / ready_for_review (draft PRs are skipped) and on `@claude` mentions in pull request conversation and review comments.
+2. `.github/workflows/claude-review.yml` runs `anthropics/claude-code-action@v1` on `pull_request` opened / synchronize / reopened / ready_for_review (draft PRs are skipped). `@claude` mentions moved to `claude.yml` on 2026-11-01.
 3. Auth is `claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}` only — a repo secret, never committed.
 4. The model is pinned to `claude-sonnet-5-5` via `claude_args --model`.
-5. Both jobs only comment: the automatic review and `@claude` mentions (a question-and-answer path) never approve, merge, push, or commit. Both jobs share the same `--allowedTools` and `--disallowedTools`; the review prompt also forbids it.
+5. The automatic review job only comments. It never approves, merges, pushes, or commits. Its prompt and `--disallowedTools` say so. What an `@claude` mention may do is the 2026-11-01 decision.
 6. A push to the PR re-runs the review.
 
 Ship order: open PR → automatic Claude Code review → resolve findings (re-review runs on push) → Phil's ship request → squash-merge (rebase-merge for multi-ticket PRs) with CI green → Jira Done → ROADMAP. **Never merge without Phil's ship request.**
