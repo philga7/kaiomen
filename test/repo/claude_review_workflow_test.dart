@@ -20,43 +20,25 @@ void main() {
       expect(text, isNot(contains('anthropic_api_key')));
     });
 
-    test('pins the model on both jobs', () {
+    test('pins the review model once', () {
       final count = '--model claude-sonnet-5-5'.allMatches(workflow()).length;
 
-      expect(count, 2);
+      expect(count, 1);
     });
 
-    test('triggers on PR updates and PR comments', () {
+    test('triggers on pull request updates only', () {
       final lines = workflow().split('\n');
 
-      for (final trigger in [
-        '  pull_request:',
-        '    types: [opened, synchronize, reopened, ready_for_review]',
-        '  issue_comment:',
-        '  pull_request_review_comment:',
-      ]) {
-        expect(lines, contains(trigger));
-      }
-    });
-
-    test('mention job runs only on @claude in non-draft PR comments', () {
-      final lines = workflow().split('\n').map((line) => line.trim()).toList();
-      final mentionName = lines.indexOf('name: claude-mention');
-
-      expect(mentionName, isNot(-1));
-      expect(lines.sublist(mentionName + 1, mentionName + 12), [
-        'if: |',
-        '(',
-        "github.event_name == 'issue_comment' &&",
-        'github.event.issue.pull_request &&',
-        "contains(github.event.comment.body, '@claude') &&",
-        'github.event.issue.draft != true',
-        ') || (',
-        "github.event_name == 'pull_request_review_comment' &&",
-        "contains(github.event.comment.body, '@claude') &&",
-        'github.event.pull_request.draft == false',
-        ')',
-      ]);
+      expect(
+        lines,
+        containsAll([
+          '  pull_request:',
+          '    types: [opened, synchronize, reopened, ready_for_review]',
+        ]),
+      );
+      expect(lines, isNot(contains('  issue_comment:')));
+      expect(lines, isNot(contains('  pull_request_review_comment:')));
+      expect(lines, isNot(contains('  issues:')));
     });
 
     test('review job skips draft PRs', () {
@@ -72,14 +54,14 @@ void main() {
     });
 
     test(
-      'both jobs allow only inline comments and gh pr comment/diff/view',
+      'the review job allows only inline comments and gh pr comment/diff/view',
       () {
         final lines = workflow().split('\n').map((line) => line.trim());
         const allowed =
             '--allowedTools "mcp__github_inline_comment__create_inline_comment,'
             'Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"';
 
-        expect(lines.where((line) => line == allowed).length, 2);
+        expect(lines.where((line) => line == allowed).length, 1);
       },
     );
 
@@ -105,16 +87,19 @@ void main() {
       expect(text, contains('gh pr comment'));
     });
 
-    test('both jobs disallow pushing, committing, merging, and reviewing', () {
-      final lines = workflow().split('\n').map((line) => line.trim());
-      const disallowed =
-          '--disallowedTools "Bash(git push:*),Bash(git commit:*),'
-          'Bash(gh pr merge:*),Bash(gh pr review:*)"';
+    test(
+      'the review job disallows pushing, committing, merging, and reviewing',
+      () {
+        final lines = workflow().split('\n').map((line) => line.trim());
+        const disallowed =
+            '--disallowedTools "Bash(git push:*),Bash(git commit:*),'
+            'Bash(gh pr merge:*),Bash(gh pr review:*)"';
 
-      expect(lines.where((line) => line == disallowed).length, 2);
-    });
+        expect(lines.where((line) => line == disallowed).length, 1);
+      },
+    );
 
-    test('both jobs time out; review cancels superseded runs', () {
+    test('the review job times out and cancels superseded runs', () {
       final lines = workflow().split('\n');
 
       for (final line in [
@@ -127,7 +112,7 @@ void main() {
       }
       expect(
         lines.where((line) => line == '    timeout-minutes: 15').length,
-        2,
+        1,
       );
     });
   });
