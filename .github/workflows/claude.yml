@@ -5,6 +5,8 @@ name: Claude
 # It does not listen to issues, issue_comment, or pull_request_review_comment.
 # One mention starts one run: this file has one job, and that job's
 # concurrency group is the issue or pull request number.
+# The job installs the same Flutter pin as ci.yml, then opens the pull
+# request with the Claude app token so the author is claude[bot].
 
 on:
   issues:
@@ -13,14 +15,6 @@ on:
     types: [created]
   pull_request_review_comment:
     types: [created]
-
-# The review workflow keeps contents: read. Write scopes land on the build
-# job in the Flutter setup change; this file does not grant them yet.
-permissions:
-  contents: read
-  pull-requests: write
-  issues: write
-  id-token: write
 
 jobs:
   build:
@@ -44,6 +38,11 @@ jobs:
       )
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
     concurrency:
       group: claude-build-${{ github.event.issue.number || github.event.pull_request.number }}
       cancel-in-progress: false
@@ -52,13 +51,34 @@ jobs:
         with:
           fetch-depth: 1
 
+      - uses: subosito/flutter-action@v2.23.0
+        with:
+          channel: stable
+          flutter-version: 3.44.5
+          cache: true
+
+      - name: Install packages
+        run: flutter pub get
+
       - uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Keep tag mode when prompt is set. Tag mode creates the branch and
+          # commits as claude[bot] with the app token. Do not pass github_token
+          # or a personal token. A prompt without track_progress switches an
+          # issue to agent mode, which does not create that branch.
+          track_progress: true
           prompt: |
-            This run is the only @claude mention for this event. Read CLAUDE.md.
-            Answer the mention. Do not merge, approve, or push.
+            The steps above that say to post a "Create a PR" compare link are wrong for this repo.
+            After the branch is pushed, open the pull request yourself. Run `gh pr create`.
+            Do not post a compare link. Do not ask a person to open the pull request.
+            Do not pass a personal access token or GITHUB_TOKEN. The action app token is already
+            the credential. The pull request author stays claude[bot].
+            Never merge, approve, or enable auto-merge. Never push to main.
+            Read CLAUDE.md and follow "When building from an issue".
+            Do not read, print, or send any secret, including VERCEL_AUTOMATION_BYPASS_SECRET.
+            Do not run flutter build web. CI does that.
           claude_args: |
             --model claude-sonnet-5-5
-            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
-            --disallowedTools "Bash(git push:*),Bash(git commit:*),Bash(gh pr merge:*),Bash(gh pr review:*)"
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(flutter analyze:*),Bash(flutter analyze),Bash(flutter test:*),Bash(flutter test),Bash(gh pr create:*),Bash(gh pr view:*),Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(git add:*),Bash(git commit:*),Bash(git push:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*)"
+            --disallowedTools "Bash(gh pr merge:*),Bash(gh pr review:*),Bash(curl:*),Bash(npx:*),Bash(npm:*),Bash(flutter pub add:*),Bash(flutter pub upgrade:*),Bash(flutter build web:*),Bash(flutter build web),Bash(git push origin main),Bash(git push origin main:*),Bash(git push -u origin main),Bash(git push -u origin main:*),Bash(git push origin HEAD:main),Bash(git push origin HEAD:main:*),Bash(git push --force),Bash(git push --force:*),Bash(git push -f),Bash(git push -f:*),Bash(git push --force-with-lease),Bash(git push --force-with-lease:*),Bash(gh secret:*)"
