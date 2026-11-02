@@ -75,3 +75,16 @@ Claude reports findings. It never approves or merges.
 - ROADMAP/DECISIONS/VISION updated when the change touches them; follow-up KIN tickets proposed.
 - Every PR updates `docs/WHATS_NEW.md` with a dated entry for the reader-visible change, or states **No user-visible change.** Leave generated `CHANGELOG.md` alone.
 - No secrets, `.env`, Firebase private keys or service-account JSON.
+
+## When building from an issue
+
+AGENTS.md invariants still win. This section is how Claude builds when an issue mentions @claude. "When reviewing a PR" still applies when the run is a review.
+
+- Open the pull request yourself with `gh pr create`. Never merge. Never approve.
+- Write the failing test first, then make it pass. A docs-only issue may waive the failing test first when it says so.
+- Run `flutter analyze --fatal-infos` and `flutter test`. Paste the pass/fail summary in the PR body.
+- The PR title is a Conventional Commit with the KIN key. The body says `Closes #<issue>`.
+- Update `docs/WHATS_NEW.md` per the ship-loop rule, or write **No user-visible change.**
+- Never read, print, or send `VERCEL_AUTOMATION_BYPASS_SECRET` or any secret.
+- No Firebase writes. No network Bible fetch.
+- Stay within the issue's scope. Propose anything else in the PR body.
