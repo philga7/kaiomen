@@ -6,12 +6,12 @@ Short record of product/engineering choices that agents and humans should not re
 
 ## 2026-11-01 — Claude builds small TDD tickets; Cursor keeps SDD
 
-**Status:** Accepted (Phil, 2026-11-01 10:10 PM ET: "Yes to all." That covers grill items 1, 2, 6, and 8. At 10:11 PM ET, one by one: 3 yes, 4 yes, 5 yes, 7 yes.)
-**Jira:** [KIN-113](https://informedcrew.atlassian.net/browse/KIN-113), [KIN-114](https://informedcrew.atlassian.net/browse/KIN-114), [KIN-115](https://informedcrew.atlassian.net/browse/KIN-115), [KIN-116](https://informedcrew.atlassian.net/browse/KIN-116), [KIN-117](https://informedcrew.atlassian.net/browse/KIN-117) (epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75))
+**Status:** Accepted (Phil, 2026-11-01 10:10 PM ET: "Yes to all." That covers grill items 1, 2, 6, and 8. At 10:11 PM ET, one by one: 3 yes, 4 yes, 5 yes, 7 yes. Item 7 was revised on 2026-11-03: the merge gate is process, not a ruleset.)
+**Jira:** [KIN-113](https://informedcrew.atlassian.net/browse/KIN-113), [KIN-114](https://informedcrew.atlassian.net/browse/KIN-114), [KIN-115](https://informedcrew.atlassian.net/browse/KIN-115), [KIN-116](https://informedcrew.atlassian.net/browse/KIN-116), [KIN-117](https://informedcrew.atlassian.net/browse/KIN-117), [KIN-119](https://informedcrew.atlassian.net/browse/KIN-119) (epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75))
 
 ### Context
 
-Claude can review a pull request. It could not build from a GitHub issue, and an `@claude` mention on a pull request lived on the review workflow. Small TDD tickets should be able to go to Claude. Larger, multi-area work stays with Cursor. A green Claude branch must not be able to land on `main` without Phil's approval.
+Claude can review a pull request. It could not build from a GitHub issue, and an `@claude` mention on a pull request lived on the review workflow. Small TDD tickets should be able to go to Claude. Larger, multi-area work stays with Cursor. A green branch must not land on `main` until Phil says "ship it".
 
 ### Decision
 
@@ -23,7 +23,7 @@ Phil's answers, quoted:
 4. **Permissions and author.** Phil: "Yes." The build job gets `contents: write`, `pull-requests: write`, `issues: write`, and `id-token: write`. It opens the pull request with the Claude app token, so the author is `claude[bot]`. No personal token, and `GITHUB_TOKEN` is not used as Phil.
 5. **Tools.** Phil: "Yes." Claude may run `flutter analyze`, `flutter test`, `gh pr create`, git add/commit/push on its own branch, and file edits. Claude may not merge, approve, use curl, npx, or npm, run `flutter pub add` or `flutter pub upgrade`, push to `main`, run `flutter build web`, or read `VERCEL_*` secrets. CI runs the web build.
 6. **Model and time.** Phil: "Yes." The model is `claude-sonnet-5-5`, the same as review. The build job times out at 30 minutes.
-7. **Ruleset.** Phil: "Yes." `main` should require one approval of the most recent reviewable push, keep **KIN analyze & test (Flutter)** required, and add no bypass actors. This agent could not read or write the ruleset: `gh api repos/philga7/kindling/rulesets` and the branch-rules API return `403` (`Upgrade to GitHub Pro or make this repository public`). [CONTRIBUTING.md](../CONTRIBUTING.md) already records that rulesets are not enforced on this plan. The click-steps for Phil are in the pull request. No bypass actor was added.
+7. **Merge gate.** Phil, 2026-11-03: no GitHub Pro. The repo is private on GitHub Free, so there are no rulesets and nothing on the repo can block a merge. The gate is process, the same as informed-news. A builder (Cursor or @claude) opens the pull request and never merges. kindling Bot checks CI, the test plan, and the acceptance criteria, and brings Phil the link. Merge only when Phil says "ship it" and the required checks are green. No GitHub approval is required. Claude pull requests squash. Cursor pull requests rebase. After the merge, the GitHub issue is closed and Jira is moved to Done. Anything under `.github/workflows` goes to Cursor, not Claude. This replaces the ruleset plan from earlier the same day, and the 2026-10-22 rule that single-ticket pull requests squash and multi-ticket pull requests rebase.
 8. **CI on Claude's pull requests.** Phil: "Yes." The Flutter check runs on `claude[bot]` pull requests the same way it runs on Cursor pull requests. Preview and smoke stay limited to same-repo pull requests. Nothing changes about how `VERCEL_AUTOMATION_BYPASS_SECRET` is sent, or which hosts receive it.
 
 The 2026-10-22 review decision still holds for automatic review. Its mention-on-the-review-workflow line is replaced by item 1 here.
@@ -32,7 +32,7 @@ The 2026-10-22 review decision still holds for automatic review. Its mention-on-
 
 - Small TDD work can be a GitHub issue that starts with `@claude`. Cursor still does SDD and multi-area work.
 - [KIN-117](https://informedcrew.atlassian.net/browse/KIN-117) is the smoke issue Phil runs after merge. This change does not open that issue.
-- Until a ruleset exists, Phil's ship request remains the merge gate, same as today. [KIN-73](https://informedcrew.atlassian.net/browse/KIN-73) is still the Pro-gated CI enforcement ticket. The approval rule belongs on that future ruleset, with no new bypass actors.
+- The merge gate is that process. [KIN-73](https://informedcrew.atlassian.net/browse/KIN-73) stays deferred. This decision adds no ruleset and no bypass actor.
 
 ---
 
@@ -434,7 +434,7 @@ Related KIN tickets often ship together, but the ship loop assumed one ticket pe
 ### Decision
 
 1. A PR may ship several KIN tickets the user named together. Each ticket gets exactly one Conventional Commit, and the PR title names every key.
-2. Multi-ticket PRs rebase-merge; single-ticket PRs squash-merge.
+2. Multi-ticket PRs rebase-merge; single-ticket PRs squash-merge. Superseded 2026-11-03: Claude pull requests squash and Cursor pull requests rebase.
 3. After a PR is opened, the automatic Claude Code review runs and its findings are resolved before the PR is called ready. Agents never merge without Phil's ship request.
 4. When a ship changes a decision, `DECISIONS.md` (and `VISION.md` if direction changes) is updated in the same PR.
 
@@ -485,7 +485,7 @@ PRs reached squash-merge with only CI (`flutter analyze --fatal-infos`, `flutter
 5. The automatic review job only comments. It never approves, merges, pushes, or commits. Its prompt and `--disallowedTools` say so. What an `@claude` mention may do is the 2026-11-01 decision.
 6. A push to the PR re-runs the review.
 
-Ship order: open PR → automatic Claude Code review → resolve findings (re-review runs on push) → Phil's ship request → squash-merge (rebase-merge for multi-ticket PRs) with CI green → Jira Done → ROADMAP. **Never merge without Phil's ship request.**
+Ship order: open PR → automatic Claude Code review → resolve findings (re-review runs on push) → Phil's ship request → merge with CI green (Claude pull requests squash, Cursor pull requests rebase) → Jira Done → ROADMAP. **Never merge without Phil's ship request.**
 
 ### Consequences
 
