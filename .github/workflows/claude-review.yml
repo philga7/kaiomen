@@ -36,7 +36,7 @@ jobs:
           # Action docs: comma-separated bot usernames, e.g. dependabot[bot].
           # Only this automatic review job. cursor[bot] reviews Cursor agent
           # PRs. @claude mentions are not a trigger on this workflow.
-          allowed_bots: "cursor[bot]"
+          allowed_bots: "cursor[bot],claude[bot]"
           prompt: |
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.pull_request.number }}

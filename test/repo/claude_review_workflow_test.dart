@@ -7,6 +7,16 @@ void main() {
       File('.github/workflows/claude-review.yml').readAsStringSync();
 
   group('claude-review.yml', () {
+    test('allows exactly cursor[bot] and claude[bot], never a star', () {
+      final match = RegExp(r'allowed_bots:\s*"([^"]*)"').firstMatch(workflow());
+
+      expect(match, isNotNull);
+      final bots = match!.group(1)!.split(',').map((bot) => bot.trim()).toList()
+        ..sort();
+      expect(bots, ['claude[bot]', 'cursor[bot]']);
+      expect(match.group(1), isNot(contains('*')));
+    });
+
     test('uses claude-code-action with OAuth token auth only', () {
       final text = workflow();
 
