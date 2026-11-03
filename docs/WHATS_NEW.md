@@ -2,7 +2,7 @@
 
 Plain-English notes for someone who uses Kindling. Newest first.
 
-Each `/kin-ship-loop` pull request adds a dated entry for what changed for that reader, or writes **No user-visible change.**
+Each [`/kin-ship-loop`](../.cursor/skills/kin-ship-loop/SKILL.md) pull request adds a dated entry for what changed for that reader, or writes **No user-visible change.**
 
 This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic-release. Nobody hand-edits `CHANGELOG.md` to mirror these notes.
 
