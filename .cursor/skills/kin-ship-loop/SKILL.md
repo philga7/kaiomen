@@ -138,7 +138,7 @@ Focus on why/what, not implementation. Do not invent architecture in the ticket 
    1. **CI green** — invoke `/fix-ci` and/or the `ci-watcher` agent (do not improvise a parallel check ritual). Required check: **KIN analyze & test (Flutter)** must be present and passing.
    2. **Link the green run before ticking CI** — from `gh pr checks` / `gh run view`, record the passing GitHub Actions run URL in the ship notes (and the PR body test-plan CI item). Do **not** mark the CI test-plan box until that green run link is present.
    3. Red, pending, or missing CI: **do not merge**, not even when asked. Report the failing step, fix via `/fix-ci`, and re-run. No `--admin`, no override.
-   4. Only when green and linked: `gh pr merge <n> --squash --delete-branch` with a conventional squash title (multi-ticket PRs: see below).
+   4. Only when green and linked: a Cursor pull request merges with `gh pr merge <n> --rebase --delete-branch`. A Claude pull request merges with `gh pr merge <n> --squash --delete-branch`. Multi-ticket Cursor pull requests stay rebase so each ticket's commit reaches `main`.
 8. `git checkout main && git pull --ff-only origin main`
 9. The Release workflow tags and publishes a GitHub Release if a commit subject landing on `main` is `feat`/`fix`/`perf`. A release is not a store build or a Firebase deploy (see CONTRIBUTING.md § Release ≠ deploy).
 
@@ -149,7 +149,7 @@ When one PR ships several KIN tickets (a batch the user named together):
 - **Commits:** exactly one commit per ticket, each a Conventional Commit with its own key (`docs(KIN-76): …`, `ci(KIN-82): …`). Squash SDD task commits per ticket before pushing.
 - **Title:** a Conventional Commit that names every KIN key, e.g. `docs(KIN-76, KIN-82, KIN-88): …`. Use the highest-bump type among the commits.
 - **Body:** one Summary section per ticket with its Approach line, one Test plan that includes `- [ ] docs/WHATS_NEW.md has a new entry for the reader-visible change, or states **No user-visible change.**`, and a `Closes KIN-N` line per completed ticket.
-- **Merge** (on Phil's ship request, CI green): `gh pr merge <n> --rebase --delete-branch`, so each ticket's commit reaches `main` and semantic-release reads every subject. Squashing would collapse the batch into one commit.
+- **Merge** (on Phil's ship request, CI green): a Cursor pull request uses `gh pr merge <n> --rebase --delete-branch`, so each ticket's commit reaches `main` and semantic-release reads every subject. A Claude pull request squashes. Squashing a Cursor batch would collapse it into one commit.
 - **Jira:** In Progress on every key at start; after merge, Done on every key and one PR-link comment per key.
 
 ### 4. Close the Jira item
@@ -180,7 +180,7 @@ When one PR ships several KIN tickets (a batch the user named together):
 → In Progress → plan/branch → SDD → follow-up Jira gate → `docs/WHATS_NEW.md` (or **No user-visible change.**) → (when asked) open PR → resolve Claude Code review findings → stop; do not merge.
 
 **Phil:** “Merge the PR to main”  
-→ (if gate not done yet, run it first) → CI green and linked → squash-merge (rebase-merge for multi-ticket PRs) → pull main → Done on each KIN key → remove SDD plan → push cleanup.
+→ (if gate not done yet, run it first) → CI green and linked → Cursor pull requests rebase, Claude pull requests squash → pull main → Done on each KIN key → remove SDD plan → push cleanup.
 
 **User:** “Close KIN-5”  
 → confirm children Done → Done on epic.

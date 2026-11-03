@@ -80,5 +80,6 @@ jobs:
             Do not run flutter build web. CI does that.
           claude_args: |
             --model claude-sonnet-5-5
+            --max-turns 100
             --allowedTools "Read,Edit,Write,Glob,Grep,Bash(flutter analyze:*),Bash(flutter analyze),Bash(flutter test:*),Bash(flutter test),Bash(gh pr create:*),Bash(gh pr view:*),Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(git add:*),Bash(git commit:*),Bash(git push:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*)"
             --disallowedTools "Bash(gh pr merge:*),Bash(gh pr review:*),Bash(curl:*),Bash(npx:*),Bash(npm:*),Bash(flutter pub add:*),Bash(flutter pub upgrade:*),Bash(flutter build web:*),Bash(flutter build web),Bash(git push origin main),Bash(git push origin main:*),Bash(git push -u origin main),Bash(git push -u origin main:*),Bash(git push origin HEAD:main),Bash(git push origin HEAD:main:*),Bash(git push --force),Bash(git push --force:*),Bash(git push -f),Bash(git push -f:*),Bash(git push --force-with-lease),Bash(git push --force-with-lease:*),Bash(gh secret:*)"

@@ -57,8 +57,9 @@ flutter run -d chrome
 - Each ticket states an Approach line: `/tdd` when the change touches one module or seam, adds no new public interfaces or dependencies, and is about 3 tasks or fewer; otherwise `/subagent-driven-development` with a plan in `.cursor/plans/`. An explicit `Approach:` line in the ticket or prompt overrides.
 - One Conventional Commit per ticket (`type(KIN-N): …`). A multi-ticket PR carries one commit per ticket, and its title names every KIN key.
 - PR body: Summary, ticked Test plan, CI run link, `Closes KIN-N`.
-- PR flow: open PR → Claude Code reviews → resolve findings (re-review on push) → Phil's ship request → squash-merge (rebase-merge for multi-ticket PRs) with CI green → Jira Done → ROADMAP.
+- PR flow: open PR → Claude Code reviews → resolve findings (re-review on push) → Phil says "ship it" with required checks green → Claude pull requests squash, Cursor pull requests rebase → Jira Done → ROADMAP.
 - **Never merge without Phil's ship request.**
+- Never merge PRs or push to main. Open a PR and stop; Phil decides when it merges.
 
 ## When reviewing a PR
 
@@ -80,7 +81,9 @@ Claude reports findings. It never approves or merges.
 
 AGENTS.md invariants still win. This section is how Claude builds when an issue mentions @claude. "When reviewing a PR" still applies when the run is a review.
 
+- Never merge PRs or push to main. Open a PR and stop; Phil decides when it merges.
 - Open the pull request yourself with `gh pr create`. Never merge. Never approve.
+- Anything under `.github/workflows` goes to Cursor, not Claude.
 - Write the failing test first, then make it pass. A docs-only issue may waive the failing test first when it says so.
 - Run `flutter analyze --fatal-infos` and `flutter test`. Paste the pass/fail summary in the PR body.
 - The PR title is a Conventional Commit with the KIN key. The body says `Closes #<issue>`.
