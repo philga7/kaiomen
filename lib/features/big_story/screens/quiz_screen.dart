@@ -7,23 +7,36 @@ import '../../../core/theme/kindling_colors.dart';
 
 /// Placeholder quiz data until Riverpod providers are wired in a later pass.
 abstract final class _QuizPlaceholder {
-  static const int currentQuestion = 1;
-  static const int totalQuestions = 2;
-
-  static const _SampleQuestion question = _SampleQuestion(
-    text: 'What came down on Jesus when he was baptized?',
-    reference: 'Matthew 3:16',
-    options: [
-      _QuizOption(label: 'A', text: 'A dove'),
-      _QuizOption(label: 'B', text: 'Fire'),
-      _QuizOption(label: 'C', text: 'A cloud'),
-      _QuizOption(label: 'D', text: 'An angel'),
-    ],
-    correctIndex: 0,
-    explanation: '"The Holy Spirit descended like a dove."',
-    wrongMessage:
-        'Not quite — that\'s okay! Every answer is a chance to learn.',
-  );
+  static const List<_SampleQuestion> questions = [
+    _SampleQuestion(
+      text: 'What came down on Jesus when he was baptized?',
+      reference: 'Matthew 3:16',
+      options: [
+        _QuizOption(label: 'A', text: 'A dove'),
+        _QuizOption(label: 'B', text: 'Fire'),
+        _QuizOption(label: 'C', text: 'A cloud'),
+        _QuizOption(label: 'D', text: 'An angel'),
+      ],
+      correctIndex: 0,
+      explanation: '"The Holy Spirit descended like a dove."',
+      wrongMessage:
+          'Not quite — that\'s okay! Every answer is a chance to learn.',
+    ),
+    _SampleQuestion(
+      text: 'Who baptized Jesus in the Jordan River?',
+      reference: 'Mark 1:9',
+      options: [
+        _QuizOption(label: 'A', text: 'Peter'),
+        _QuizOption(label: 'B', text: 'John'),
+        _QuizOption(label: 'C', text: 'Andrew'),
+        _QuizOption(label: 'D', text: 'James'),
+      ],
+      correctIndex: 1,
+      explanation: '"Jesus was baptized by John in the Jordan."',
+      wrongMessage:
+          'Not quite — that\'s okay! Every answer is a chance to learn.',
+    ),
+  ];
 }
 
 class _SampleQuestion {
@@ -64,8 +77,11 @@ class _QuizScreenState extends State<QuizScreen> {
   int? _selectedIndex;
   int? _pressedIndex;
   bool _hasAnswered = false;
+  int _questionIndex = 0;
+  int _correctCount = 0;
 
-  _SampleQuestion get _question => _QuizPlaceholder.question;
+  List<_SampleQuestion> get _questions => _QuizPlaceholder.questions;
+  _SampleQuestion get _question => _questions[_questionIndex];
 
   void _onOptionTap(int index) {
     if (_hasAnswered) return;
@@ -73,14 +89,23 @@ class _QuizScreenState extends State<QuizScreen> {
       _selectedIndex = index;
       _pressedIndex = null;
       _hasAnswered = true;
+      if (index == _question.correctIndex) _correctCount++;
     });
   }
 
   void _onNextQuestion() {
-    // Single sample question for now — advance to completion.
-    // Multi-question flow will replace this in a later pass.
+    if (_questionIndex < _questions.length - 1) {
+      setState(() {
+        _questionIndex++;
+        _selectedIndex = null;
+        _pressedIndex = null;
+        _hasAnswered = false;
+      });
+      return;
+    }
     final storyId = GoRouterState.of(context).pathParameters['id'] ?? '1';
-    context.go('/completion/$storyId');
+    final perfect = _correctCount == _questions.length;
+    context.go('/completion/$storyId${perfect ? '?perfect=1' : ''}');
   }
 
   _OptionVisualState _optionState(int index) {
@@ -136,8 +161,8 @@ class _QuizScreenState extends State<QuizScreen> {
               padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
               children: [
                 _ProgressSection(
-                  current: _QuizPlaceholder.currentQuestion,
-                  total: _QuizPlaceholder.totalQuestions,
+                  current: _questionIndex + 1,
+                  total: _questions.length,
                 ),
                 const SizedBox(height: 40),
                 Text(

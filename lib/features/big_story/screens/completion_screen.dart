@@ -23,6 +23,8 @@ class CompletionScreen extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final size = MediaQuery.sizeOf(context);
     final stats = ref.watch(statsProvider);
+    final perfect =
+        GoRouterState.of(context).uri.queryParameters['perfect'] == '1';
     final streak =
         ref.watch(streakProvider).value?.streakCount ?? stats.streakCount;
 
@@ -92,7 +94,7 @@ class CompletionScreen extends ConsumerWidget {
                           ),
                         ),
                         const SizedBox(height: 32),
-                        const _XpAwardCard(),
+                        _XpAwardCard(perfect: perfect),
                         const SizedBox(height: 16),
                         _StreakBadge(streakDays: streak),
                       ],
@@ -110,7 +112,9 @@ class CompletionScreen extends ConsumerWidget {
 }
 
 class _XpAwardCard extends StatelessWidget {
-  const _XpAwardCard();
+  const _XpAwardCard({required this.perfect});
+
+  final bool perfect;
 
   @override
   Widget build(BuildContext context) {
@@ -134,14 +138,16 @@ class _XpAwardCard extends StatelessWidget {
               height: 1,
             ),
           ),
-          const SizedBox(height: 8),
-          Text(
-            '+25 bonus for perfect score',
-            style: textTheme.labelSmall?.copyWith(
-              color: KindlingColors.of(context).textSecondary,
-              fontStyle: FontStyle.italic,
+          if (perfect) ...[
+            const SizedBox(height: 8),
+            Text(
+              '+25 bonus for perfect score',
+              style: textTheme.labelSmall?.copyWith(
+                color: KindlingColors.of(context).textSecondary,
+                fontStyle: FontStyle.italic,
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );
