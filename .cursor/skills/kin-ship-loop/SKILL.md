@@ -45,6 +45,16 @@ Same spirit as SDD: do **not** push to a shared branch or open a PR unless the u
 
 **Also ask first:** creating new KIN issues from review leftovers — propose, wait for confirm, then file (see § Follow-up Jira gate).
 
+## Builder tag and split
+
+- Every KIN ticket names one builder before work starts: **Cursor** or **Claude**.
+- A batch includes a split proposal: which keys go to which builder. Wait for Phil before starting another builder's keys.
+- Do not put another builder's ticket in this pull request.
+
+## Merge gate (KIN-119)
+
+Builders never merge. A builder (Cursor or @claude) opens the pull request and stops. Merge only when Phil says "ship it" and the required checks are green. There is no ruleset and no GitHub Pro requirement. kindling Bot checks CI, the test plan, and the acceptance criteria, and brings Phil the link. Claude pull requests squash. Cursor pull requests rebase.
+
 ## Atlassian defaults
 
 - MCP: `user-Atlassian-MCP-Server` (user-level) or `project-0-kindling-Atlassian-MCP-Server` (the project server from `.cursor/mcp.json`, which Cursor prefixes with `project-0-kindling-`). Use whichever the session lists; both reach the same site. After editing `.cursor/mcp.json`, reload MCP and re-auth if tools show `needsAuth`.
@@ -64,7 +74,7 @@ gate ticket ready
   → (user) push + open PR
   → automatic Claude Code review
   → resolve findings (re-review runs on push)
-  → Phil's ship request
+  → Phil's ship request ("ship it", checks green)
   → merge with CI green + delete branch
   → Done
   → delete SDD plan from main
@@ -134,7 +144,7 @@ Focus on why/what, not implementation. Do not invent architecture in the ticket 
      - [ ] docs/WHATS_NEW.md has a new entry for the reader-visible change, or states **No user-visible change.**
 5. Opening the PR starts **automatic Claude Code review** (`.github/workflows/claude-review.yml`, against the "When reviewing a PR" section of `CLAUDE.md`). It posts findings as PR comments and never approves, merges, pushes, or commits. Draft PRs are skipped; each push (`synchronize`) re-runs it. A PR that changes the workflow file itself is not reviewed until that change is on `main`.
 6. After opening the PR, let the Claude Code review run and resolve its findings before calling the PR ready; never merge. Fix what is right, push, and let the review re-run; reply on findings you decline with the reason. Merging happens only on Phil's explicit ship request (next step).
-7. **Never merge without Phil's ship request.** When Phil asks to **merge**, gate on CI first:
+7. **Builders never merge.** Never merge without Phil's ship request. That request is Phil's words "ship it" with the required checks green (see Merge gate). When Phil says "ship it", gate on CI first:
    1. **CI green** — invoke `/fix-ci` and/or the `ci-watcher` agent (do not improvise a parallel check ritual). Required check: **KIN analyze & test (Flutter)** must be present and passing.
    2. **Link the green run before ticking CI** — from `gh pr checks` / `gh run view`, record the passing GitHub Actions run URL in the ship notes (and the PR body test-plan CI item). Do **not** mark the CI test-plan box until that green run link is present.
    3. Red, pending, or missing CI: **do not merge**, not even when asked. Report the failing step, fix via `/fix-ci`, and re-run. No `--admin`, no override.
@@ -170,7 +180,9 @@ When one PR ships several KIN tickets (a batch the user named together):
 | Done after the merge Phil requested | No |
 | Resolve Claude Code review findings before calling the PR ready | No |
 | Push/PR without user ask | Yes — stop and ask |
-| Merge without Phil's ship request | Yes — never merge |
+| Merge without Phil's ship request | Yes — builders never merge |
+| Merge without Phil's "ship it" and green checks | Yes — builders never merge |
+| Start another builder's keys without a split Phil accepted | Yes — stop |
 | CI green via `/fix-ci` / `ci-watcher`; green run linked before ticking CI; merge with red/pending/missing | Yes — never merge |
 | Plan delete after merge | No (unless user says keep it) |
 
@@ -179,7 +191,7 @@ When one PR ships several KIN tickets (a batch the user named together):
 **User:** “Do KIN-12 via /subagent-driven-development”  
 → In Progress → plan/branch → SDD → follow-up Jira gate → `docs/WHATS_NEW.md` (or **No user-visible change.**) → (when asked) open PR → resolve Claude Code review findings → stop; do not merge.
 
-**Phil:** “Merge the PR to main”  
+**Phil:** “ship it”  
 → (if gate not done yet, run it first) → CI green and linked → Cursor pull requests rebase, Claude pull requests squash → pull main → Done on each KIN key → remove SDD plan → push cleanup.
 
 **User:** “Close KIN-5”  

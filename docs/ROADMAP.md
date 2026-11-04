@@ -13,11 +13,11 @@ UI epic is Done. Vertical-slice foundation (KIN-19/17/23/16) is Done. Streak/XP 
 
 | Order | Key | Summary |
 |-------|-----|---------|
-| **1** | [KIN-95](https://informedcrew.atlassian.net/browse/KIN-95) | Repo test: relative Markdown links resolve |
 | — | [KIN-72](https://informedcrew.atlassian.net/browse/KIN-72) | Chore: pin `conventional-changelog-conventionalcommits` to ^9.3.1 (release notes) |
-| — | [KIN-73](https://informedcrew.atlassian.net/browse/KIN-73) | Deferred: enforce CI on main (GitHub Pro); trigger → before first **public web deploy** |
+| — | [KIN-73](https://informedcrew.atlassian.net/browse/KIN-73) | Deferred: no GitHub Pro ruleset; the merge gate is process ([KIN-119](https://informedcrew.atlassian.net/browse/KIN-119)). Still before the first **public web deploy** |
+| — | [KIN-105](https://informedcrew.atlassian.net/browse/KIN-105) | Repo test that a called workflow stays inside the caller's permissions — **To Do** (no epic) |
 
-**Next:** KIN-95. [KIN-106](https://informedcrew.atlassian.net/browse/KIN-106), [KIN-108](https://informedcrew.atlassian.net/browse/KIN-108), [KIN-110](https://informedcrew.atlassian.net/browse/KIN-110), [KIN-111](https://informedcrew.atlassian.net/browse/KIN-111), [KIN-107](https://informedcrew.atlassian.net/browse/KIN-107), and [KIN-109](https://informedcrew.atlassian.net/browse/KIN-109) are Done. [KIN-92](https://informedcrew.atlassian.net/browse/KIN-92) stays **In Review** until a VoiceOver or ChromeVox pass. [KIN-112](https://informedcrew.atlassian.net/browse/KIN-112) is the filed completion-screen follow-up. [KIN-87](https://informedcrew.atlassian.net/browse/KIN-87) browser smoke is Done. [KIN-102](https://informedcrew.atlassian.net/browse/KIN-102) is Done. [KIN-84](https://informedcrew.atlassian.net/browse/KIN-84) shipped before KIN-102 because Phil confirmed that order on 2026-10-27. [KIN-86](https://informedcrew.atlassian.net/browse/KIN-86) stays **Needs Phil**.
+**Next:** none in KIN-75. [KIN-95](https://informedcrew.atlassian.net/browse/KIN-95) is **Done**. [KIN-112](https://informedcrew.atlassian.net/browse/KIN-112) is **Done** in this change. [KIN-118](https://informedcrew.atlassian.net/browse/KIN-118) and [KIN-119](https://informedcrew.atlassian.net/browse/KIN-119) are **Done**. [KIN-92](https://informedcrew.atlassian.net/browse/KIN-92) stays **In Review** until a VoiceOver or ChromeVox pass. Nothing else in KIN-75 is ready to pick: [KIN-86](https://informedcrew.atlassian.net/browse/KIN-86), [KIN-89](https://informedcrew.atlassian.net/browse/KIN-89), [KIN-91](https://informedcrew.atlassian.net/browse/KIN-91), and [KIN-94](https://informedcrew.atlassian.net/browse/KIN-94) are **Needs Phil**, [KIN-104](https://informedcrew.atlassian.net/browse/KIN-104) is blocked on KIN-58 and KIN-94, and KIN-92 waits on that manual screen-reader pass. Next candidates outside KIN-75, not picked: [KIN-103](https://informedcrew.atlassian.net/browse/KIN-103), [KIN-67](https://informedcrew.atlassian.net/browse/KIN-67)/[KIN-68](https://informedcrew.atlassian.net/browse/KIN-68), [KIN-58](https://informedcrew.atlassian.net/browse/KIN-58), [KIN-105](https://informedcrew.atlassian.net/browse/KIN-105), [KIN-24](https://informedcrew.atlassian.net/browse/KIN-24)–[KIN-27](https://informedcrew.atlassian.net/browse/KIN-27).
 
 Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/browse/KIN-7)–[KIN-9](https://informedcrew.atlassian.net/browse/KIN-9), [KIN-12](https://informedcrew.atlassian.net/browse/KIN-12)) as current work — they are **native-later** ([KIN-89](https://informedcrew.atlassian.net/browse/KIN-89)).
 
@@ -52,8 +52,8 @@ Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/brows
 | 17e | [KIN-111](https://informedcrew.atlassian.net/browse/KIN-111) | Begin Reading ignores the first click — **Done** | TDD |
 | 17f | [KIN-107](https://informedcrew.atlassian.net/browse/KIN-107) | Home and the story reader show different story numbers — **Done** | TDD |
 | 17g | [KIN-109](https://informedcrew.atlassian.net/browse/KIN-109) | A fresh guest sees sample profile stats — **Done** | SDD |
-| 17h | [KIN-112](https://informedcrew.atlassian.net/browse/KIN-112) | Completion screen still shows a sample streak and opens Story 2 | TDD |
-| 18 | [KIN-95](https://informedcrew.atlassian.net/browse/KIN-95) | Repo test: relative Markdown links resolve | TDD |
+| 17h | [KIN-112](https://informedcrew.atlassian.net/browse/KIN-112) | Completion screen still shows a sample streak and opens Story 2 — **Done** | TDD |
+| 18 | [KIN-95](https://informedcrew.atlassian.net/browse/KIN-95) | Repo test: relative Markdown links resolve — **Done** | TDD |
 | 19 | [KIN-96](https://informedcrew.atlassian.net/browse/KIN-96) | CI: fail when committed brand icons are stale vs `tool/brand_icons` (from KIN-48) — **Done** | TDD |
 | 20 | [KIN-97](https://informedcrew.atlassian.net/browse/KIN-97) | Test: fix stale "newest entry" title in `claude_review_workflow_test` (from KIN-48) — **Done** | TDD |
 | 21 | [KIN-113](https://informedcrew.atlassian.net/browse/KIN-113) | claude.yml answers each @claude mention with exactly one run — **Done** | config |
@@ -61,8 +61,9 @@ Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/brows
 | 23 | [KIN-115](https://informedcrew.atlassian.net/browse/KIN-115) | CLAUDE.md builder rules — **Done** | TDD |
 | 24 | [KIN-116](https://informedcrew.atlassian.net/browse/KIN-116) | main requires approval of the last push — **Done** (gate replaced by KIN-119) | config |
 | 25 | [KIN-117](https://informedcrew.atlassian.net/browse/KIN-117) | Smoke the Claude builder with a one-line docs issue — **Done** | config |
-| 26 | [KIN-118](https://informedcrew.atlassian.net/browse/KIN-118) | let Claude Review run on PRs opened by claude[bot] — **In Review** | TDD |
-| 27 | [KIN-119](https://informedcrew.atlassian.net/browse/KIN-119) | merge gate is process, not a ruleset — **In Review** | TDD |
+| 26 | [KIN-118](https://informedcrew.atlassian.net/browse/KIN-118) | let Claude Review run on PRs opened by claude[bot] — **Done** | TDD |
+| 27 | [KIN-119](https://informedcrew.atlassian.net/browse/KIN-119) | merge gate is process, not a ruleset — **Done** | TDD |
+| 28 | [KIN-104](https://informedcrew.atlassian.net/browse/KIN-104) | Production deploy of Flutter web from main — **To Do**, blocked on [KIN-58](https://informedcrew.atlassian.net/browse/KIN-58) and [KIN-94](https://informedcrew.atlassian.net/browse/KIN-94) | SDD |
 | — | [KIN-93](https://informedcrew.atlassian.net/browse/KIN-93) | Web analytics events (GA4) for KIN-6 — under KIN-6, after KIN-77 | SDD |
 
 Done foundation rows (KIN-19/17/23/16, KIN-70/71, KIN-56/57, KIN-76/77/82/88/90, KIN-13/14, KIN-79/80) live in git history and Jira; the KIN-75 table above is the web-first checklist.
@@ -76,6 +77,7 @@ Done foundation rows (KIN-19/17/23/16, KIN-70/71, KIN-56/57, KIN-76/77/82/88/90,
 | C | [KIN-18](https://informedcrew.atlassian.net/browse/KIN-18) + [KIN-58](https://informedcrew.atlassian.net/browse/KIN-58) | Firestore sync (web offline persistence) + security rules — rules before the public Vercel deploy |
 | D | [KIN-67](https://informedcrew.atlassian.net/browse/KIN-67) / [KIN-68](https://informedcrew.atlassian.net/browse/KIN-68) | Hive hardening — must land before first **public web deploy** |
 | E | [KIN-69](https://informedcrew.atlassian.net/browse/KIN-69) | WEB builder validation hardening — before the asset is regenerated |
+| F | [KIN-103](https://informedcrew.atlassian.net/browse/KIN-103) | Save Sabbath day, notification time, and reading plan to Hive — **To Do** (epic [KIN-1](https://informedcrew.atlassian.net/browse/KIN-1)) |
 
 ## Sequence (build order)
 

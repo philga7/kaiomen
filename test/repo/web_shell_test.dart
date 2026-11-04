@@ -85,8 +85,9 @@ void main() {
 
     test('ROADMAP advances Current next past the guest-sample fixes', () {
       final roadmap = File('docs/ROADMAP.md').readAsStringSync();
-      expect(roadmap, contains('**Next:** KIN-95'));
-      expect(roadmap, contains('| **1** | [KIN-95]'));
+      expect(roadmap, contains('**Next:** none in KIN-75'));
+      expect(roadmap, contains('[KIN-95]'));
+      expect(roadmap, contains('is **Done**'));
       expect(roadmap, contains('KIN-107'));
       expect(roadmap, contains('**In Review**'));
       expect(

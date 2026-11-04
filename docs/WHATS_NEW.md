@@ -8,7 +8,9 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-11-04
 
-**No user-visible change.**
+After a story, the completion screen shows your real streak, including 0 days when you are just starting, and a button back home. It no longer shows a 47-day streak or a second story.
+
+On Home, The Big Story button says Start. It says Continue only after that story has progress. Progress is not saved yet, so the button says Start.
 
 ## 2026-11-03
 

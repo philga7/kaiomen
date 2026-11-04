@@ -33,6 +33,15 @@ void main() {
       expect(text, contains('[docs/VISION.md]'));
     });
 
+    test('requires a builder tag, a split, and the process merge gate', () {
+      expect(text, contains('## Builder tag and split'));
+      expect(text, contains('**Cursor** or **Claude**'));
+      expect(text, contains('split proposal'));
+      expect(text, contains('Builders never merge'));
+      expect(text, contains('ship it'));
+      expect(text, contains('required checks are green'));
+    });
+
     test('waits for Claude Code review and never merges on its own', () {
       final block = loopBlock();
       const steps = [
