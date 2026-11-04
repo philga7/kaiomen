@@ -266,9 +266,9 @@ async function openSampleFromHome(page) {
   await expectVisible(page, 'The Arrival');
   await expectVisible(page, 'Story 1 of 1');
   await expectAbsent(page, 'Story 12 of 50');
-  const continueButton = page.getByRole('button', { name: 'Continue', exact: true });
-  await continueButton.scrollIntoViewIfNeeded();
-  await continueButton.focus();
+  const startButton = page.getByRole('button', { name: 'Start', exact: true });
+  await startButton.scrollIntoViewIfNeeded();
+  await startButton.focus();
   await page.keyboard.press('Enter');
   await page.waitForURL(/\/story\/1\/?$/, { timeout: 30000 });
   await expectVisible(page, 'THE ARRIVAL');

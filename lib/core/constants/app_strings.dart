@@ -12,6 +12,8 @@ abstract final class AppStrings {
   static const String closeTooltip = 'Close';
   static const String guestName = 'Guest';
   static const String continueLabel = 'Continue';
+  static const String startLabel = 'Start';
+  static const String returnHome = 'Return Home';
   static const String sampleStoryTitle = 'The Arrival';
   static const String sampleStoryPart = 'Part 1: The Protagonist';
 

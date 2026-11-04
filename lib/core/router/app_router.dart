@@ -50,7 +50,7 @@ String? appRedirect(Uri location, {required bool onboardingComplete}) {
 
 /// Navigation flow (Big Story):
 /// home --push--> story/:id --push--> quiz/:id --go--> completion/:id
-///   completion --go--> home  |  completion --go--> story/:nextId
+///   completion --go--> home
 ///
 /// Onboarding:
 /// welcome --push--> commitment --push--> sabbath --go--> home
