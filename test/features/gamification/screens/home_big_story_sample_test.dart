@@ -53,7 +53,7 @@ void main() {
   });
 
   testWidgets(
-    'the Big Story card shows The Arrival as Story 1 of 1 and Continue opens it',
+    'the Big Story card shows The Arrival as Story 1 of 1 and Start opens it',
     (tester) async {
       tester.view.physicalSize = const Size(390, 900);
       tester.view.devicePixelRatio = 1;
@@ -109,8 +109,9 @@ void main() {
       );
       expect(bar.value, 0);
 
-      await tester.ensureVisible(find.text('Continue'));
-      await tester.tap(find.text('Continue'));
+      expect(find.text('Continue'), findsNothing);
+      await tester.ensureVisible(find.text('Start'));
+      await tester.tap(find.text('Start'));
       await tester.pumpAndSettle();
 
       expect(find.text('opened /story/1'), findsOneWidget);

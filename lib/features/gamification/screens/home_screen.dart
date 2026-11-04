@@ -315,6 +315,12 @@ class _XpProgressSection extends ConsumerWidget {
   }
 }
 
+/// The bar stays at 0 until Big Story progress is saved.
+const _bigStoryProgress = 0.0;
+
+String _bigStoryActionLabel(double progress) =>
+    progress > 0 ? AppStrings.continueLabel : AppStrings.startLabel;
+
 class _BigStoryCard extends StatelessWidget {
   const _BigStoryCard();
 
@@ -432,7 +438,7 @@ class _BigStoryCard extends StatelessWidget {
                 ClipRRect(
                   borderRadius: BorderRadius.circular(999),
                   child: LinearProgressIndicator(
-                    value: 0,
+                    value: _bigStoryProgress,
                     minHeight: 10,
                     backgroundColor: KindlingColors.of(context).card,
                     valueColor: const AlwaysStoppedAnimation<Color>(
@@ -452,7 +458,7 @@ class _BigStoryCard extends StatelessWidget {
                     ),
                   ),
                   child: Text(
-                    AppStrings.continueLabel,
+                    _bigStoryActionLabel(_bigStoryProgress),
                     style: textTheme.labelLarge?.copyWith(
                       fontWeight: FontWeight.bold,
                       letterSpacing: 1.5,

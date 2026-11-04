@@ -1,25 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/kindling_colors.dart';
+import '../../gamification/providers/stats_provider.dart';
+import '../../gamification/providers/streak_provider.dart';
+import '../data/sample_story.dart';
 
-/// Placeholder values until Riverpod providers are wired in a later pass.
+/// Reward copy until a real completion award exists.
 abstract final class _CompletionPlaceholder {
-  static const String storyName = 'The Arrival';
   static const String reference = 'Mark 1:1–20';
   static const int xpAwarded = 50;
-  static const int streakDays = 47;
-  static const int nextStoryNumber = 2;
 }
 
-class CompletionScreen extends StatelessWidget {
+class CompletionScreen extends ConsumerWidget {
   const CompletionScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
     final size = MediaQuery.sizeOf(context);
+    final stats = ref.watch(statsProvider);
+    final streak =
+        ref.watch(streakProvider).value?.streakCount ?? stats.streakCount;
 
     return Scaffold(
       backgroundColor: KindlingColors.of(context).parchment,
@@ -78,7 +83,7 @@ class CompletionScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          '${_CompletionPlaceholder.storyName} · '
+                          '${sampleStory.title} · '
                           '${_CompletionPlaceholder.reference}',
                           textAlign: TextAlign.center,
                           style: textTheme.labelSmall?.copyWith(
@@ -89,7 +94,7 @@ class CompletionScreen extends StatelessWidget {
                         const SizedBox(height: 32),
                         const _XpAwardCard(),
                         const SizedBox(height: 16),
-                        const _StreakBadge(),
+                        _StreakBadge(streakDays: streak),
                       ],
                     ),
                   ),
@@ -144,7 +149,9 @@ class _XpAwardCard extends StatelessWidget {
 }
 
 class _StreakBadge extends StatelessWidget {
-  const _StreakBadge();
+  const _StreakBadge({required this.streakDays});
+
+  final int streakDays;
 
   @override
   Widget build(BuildContext context) {
@@ -166,7 +173,7 @@ class _StreakBadge extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Text(
-            '${_CompletionPlaceholder.streakDays}-day streak',
+            AppStrings.streakDays(streakDays),
             style: textTheme.labelLarge?.copyWith(
               color: KindlingColors.of(context).textPrimary,
               fontWeight: FontWeight.bold,
@@ -193,56 +200,23 @@ class _BottomActions extends StatelessWidget {
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              FilledButton(
-                onPressed: () => context.go(
-                  '/story/${_CompletionPlaceholder.nextStoryNumber}',
-                ),
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.amber,
-                  foregroundColor: AppColors.surfaceLight,
-                  minimumSize: const Size.fromHeight(52),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'Continue to Story ${_CompletionPlaceholder.nextStoryNumber}',
-                      style: textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1.5,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    const Icon(Icons.arrow_forward, size: 20),
-                  ],
-                ),
+          child: OutlinedButton(
+            onPressed: () => context.go('/home'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.amber,
+              side: BorderSide.none,
+              minimumSize: const Size.fromHeight(48),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
               ),
-              const SizedBox(height: 8),
-              OutlinedButton(
-                onPressed: () => context.go('/home'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.amber,
-                  side: BorderSide.none,
-                  minimumSize: const Size.fromHeight(48),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: Text(
-                  'Return Home',
-                  style: textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.5,
-                  ),
-                ),
+            ),
+            child: Text(
+              AppStrings.returnHome,
+              style: textTheme.labelLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+                letterSpacing: 1.5,
               ),
-            ],
+            ),
           ),
         ),
       ),
