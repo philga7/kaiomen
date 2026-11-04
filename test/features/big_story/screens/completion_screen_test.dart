@@ -68,7 +68,7 @@ void main() {
 
 GoRouter _router() {
   return GoRouter(
-    initialLocation: '/completion/1',
+    initialLocation: '/completion/1?perfect=1',
     routes: [
       GoRoute(
         path: '/completion/:id',

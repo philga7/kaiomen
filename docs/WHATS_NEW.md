@@ -8,6 +8,8 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-11-04
 
+The quiz now moves on to question 2 after you answer question 1, and the story only completes after the last question. The "+25 bonus for perfect score" appears only when you get every question right.
+
 After a story, the completion screen shows your real streak, including 0 days when you are just starting, and a button back home. It no longer shows a 47-day streak or a second story.
 
 On Home, The Big Story button says Start. It says Continue only after that story has progress. Progress is not saved yet, so the button says Start.
