@@ -92,13 +92,15 @@ void main() {
       expect(whatsNew.indexOf('## 2026-10-29'), lessThan(start));
     });
 
-    test('ROADMAP marks KIN-83 Done and moves next to KIN-95', () {
+    test('ROADMAP marks KIN-83 Done and leaves no KIN-75 item as next', () {
       final currentNext = roadmap
           .split('## Current next')
           .last
           .split('##')
           .first;
-      expect(currentNext, contains('**Next:** KIN-95'));
+      expect(currentNext, contains('**Next:** none in KIN-75'));
+      expect(currentNext, contains('[KIN-95]'));
+      expect(currentNext, contains('is **Done**'));
       final row = roadmap
           .split('\n')
           .firstWhere(

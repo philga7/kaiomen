@@ -4,6 +4,35 @@ Short record of product/engineering choices that agents and humans should not re
 
 ---
 
+## 2026-11-04 — Completion goes home, and Home says Start at 0%
+
+**Status:** Accepted (Phil, 2026-11-04 5:04 PM ET: "Yes to all.")
+**Jira:** [KIN-112](https://informedcrew.atlassian.net/browse/KIN-112) (epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75))
+
+### Context
+
+The completion screen still showed a sample 47-day streak and a button to Story 2. Story 2 is not the shared sample, so that button opened a not-found page. Home's Big Story button still said Continue while the bar sat at 0% and nothing saved Big Story progress. The 2026-10-31 decision had left that label as Continue until this ticket.
+
+### Decision
+
+Phil's words for each question below, quoted: "Yes to all."
+
+1. **Next story.** One button, label Return Home, route `/home`. No `/story/2`, and no reopen of `/story/1`.
+2. **Streak.** Show the real streak from the streak provider, including 0 for a fresh guest, using the same `AppStrings.streakDays` copy as Home (`0 days`, `1 day`, `2 days`). Do not keep a separate "N-day streak" string.
+3. **Start vs Continue.** The labels are Start and Continue. Started means the Big Story bar is above 0%. At 0% the button says Start. Continue appears only after that. This replaces the 2026-10-31 line that the Continue label stays Continue. Do not build progress storage in this change. Continue cannot show until that storage exists.
+4. **Smoke.** This change stays on widget tests. No new completion or Home smoke cases. Existing smoke still runs, and it stays advisory.
+5. **Ship-loop rider.** `.cursor/skills/kin-ship-loop/SKILL.md` requires a Cursor or Claude tag per ticket, a split proposal, and the KIN-119 wording: builders never merge; Phil's "ship it" with checks green.
+6. **Roadmap.** KIN-118 and KIN-119 are marked Done here, matching Jira. Jira itself is not moved by that edit.
+7. **Sample XP.** The completion screen's +50 XP and +25 bonus for a perfect score stay. They are a follow-up, not this change.
+
+### Consequences
+
+- [VISION.md](VISION.md) is unchanged. The product is still a 50-story Big Story once a catalog exists. This pass does not change that direction.
+- Home says Start for every reader until Big Story progress is saved.
+- The sample reward lines remain on the completion screen.
+
+---
+
 ## 2026-11-01 — Claude builds small TDD tickets; Cursor keeps SDD
 
 **Status:** Accepted (Phil, 2026-11-01 10:10 PM ET: "Yes to all." That covers grill items 1, 2, 6, and 8. At 10:11 PM ET, one by one: 3 yes, 4 yes, 5 yes, 7 yes. Item 7 was revised on 2026-11-03: the merge gate is process, not a ruleset.)
@@ -47,13 +76,13 @@ Home said Story 12 of 50 and opened `/story/12`, while the reader said The Arriv
 
 ### Decision
 
-1. **Shared sample (KIN-107).** One const, id `1`, title The Arrival, number 1, total 1, part label "Part 1: The Protagonist". Home and the reader both read it. Only `/story/1` opens it. The Home progress bar stays at 0% until a progress provider exists. The Continue label stays Continue. The part label and the quiz link stay.
+1. **Shared sample (KIN-107).** One const, id `1`, title The Arrival, number 1, total 1, part label "Part 1: The Protagonist". Home and the reader both read it. Only `/story/1` opens it. The Home progress bar stays at 0% until a progress provider exists. The Continue label stayed Continue until the 2026-11-04 decision (KIN-112), which says Start at 0%. The part label and the quiz link stay.
 2. **Guest zero state (KIN-109).** Empty Hive shows Guest, Seeker, 0 XP, 500 XP to Sojourner, and a streak of 0. The level chip is the tier name. There is no numeric level. The distance label uses `xpToNextLevel` and the next tier name, so 120 XP reads "380 XP to Sojourner". The Active pill is hidden at 0. The activity grid fills only a stored reading date (`lastReadDate`); a fresh guest has none. The milestone list is removed from the app until KIN-28–31. `user_profile.dart` has no name field, so the label is Guest.
 3. **VISION.md** is unchanged. The product is still two tracks, including a 50-story Big Story once that catalog exists. This pass does not change that direction.
 
 ### Consequences
 
-- Home Continue and `/story/1` agree. `/story/12` stays a not-found page.
+- Home and `/story/1` agree. `/story/12` stays a not-found page. The Home action label is Start at 0% as of 2026-11-04.
 - Sample persona copy is gone from `lib/`. Milestones return with the gamification UI, not before.
 
 ---

@@ -99,7 +99,7 @@ void main() {
           .split('\n')
           .where((line) => line.contains('[$key]'))
           .join('\n');
-      expect(row, contains('**In Review**'), reason: key);
+      expect(row, contains('**Done**'), reason: key);
     }
 
     final start = whatsNew.indexOf('## 2026-11-03');
