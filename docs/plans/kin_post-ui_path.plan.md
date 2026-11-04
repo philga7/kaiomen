@@ -31,16 +31,16 @@ isProject: false
 ## Current state (code vs Jira)
 
 ### UI: largely complete
-All major screens exist in [`lib/`](lib/) with Stitch design refs in [`design_refs/`](design_refs/):
+All major screens exist in [`lib/`](../../lib/) with Stitch design refs in [`design_refs/`](../../design_refs/):
 
 | Screen | Route | Status |
 |--------|-------|--------|
 | Home | `/home` | Placeholder data |
 | Big Story reader / quiz / completion | `/story/:id`, `/quiz/:id`, `/completion/:id` | Placeholder data |
-| Onboarding (Welcome, Commitment, Sabbath) | `/onboarding/*` | Built; **not gated on launch** (`/` → `/home` in [`app_router.dart`](lib/core/router/app_router.dart)) |
-| Sign-In | `/sign-in` | UI only; [`auth_provider.dart`](lib/features/auth/providers/auth_provider.dart) stubs |
+| Onboarding (Welcome, Commitment, Sabbath) | `/onboarding/*` | Built; **not gated on launch** (`/` → `/home` in [`app_router.dart`](../../lib/core/router/app_router.dart)) |
+| Sign-In | `/sign-in` | UI only; [`auth_provider.dart`](../../lib/features/auth/providers/auth_provider.dart) stubs |
 | Profile | `/profile` | Placeholder XP/calendar |
-| Settings | `/settings` | UI only; Hive TODOs in [`settings_provider.dart`](lib/features/settings/providers/settings_provider.dart) |
+| Settings | `/settings` | UI only; Hive TODOs in [`settings_provider.dart`](../../lib/features/settings/providers/settings_provider.dart) |
 | Chapter Reader (Discipline) | `/chapter/:book/:chapter` | Hardcoded Mark 5 verses |
 
 ### Jira: UI epic done; everything else open
@@ -74,11 +74,11 @@ flowchart TD
   UI --> missing
 ```
 
-- **No [`lib/core/services/`](lib/core/services/)** — violates project rule ("never access Firebase from widgets"). Auth/settings/discipline stubs live in feature providers with TODOs.
+- **No [`lib/core/services/`](../../lib/core/services/)** — violates project rule ("never access Firebase from widgets"). Auth/settings/discipline stubs live in feature providers with TODOs.
 - **No bundled content** — `pubspec.yaml` declares `assets/content/big_story/` and `assets/animations/` but the repo has **no asset files**. All scripture/story text is inline placeholders.
-- **Hive** initialized in [`main.dart`](lib/main.dart) but no schema, adapters, or read/write ([KIN-17](https://informedcrew.atlassian.net/browse/KIN-17)).
+- **Hive** initialized in [`main.dart`](../../lib/main.dart) but no schema, adapters, or read/write ([KIN-17](https://informedcrew.atlassian.net/browse/KIN-17)).
 - **Gamification** is visual only — Home/Profile show static streak/XP; no StreakProvider/XPProvider ([KIN-13](https://informedcrew.atlassian.net/browse/KIN-13), [KIN-14](https://informedcrew.atlassian.net/browse/KIN-14)).
-- **Lottie** dependency present; completion screen has explicit TODO for confetti ([`completion_screen.dart`](lib/features/big_story/screens/completion_screen.dart)).
+- **Lottie** dependency present; completion screen has explicit TODO for confetti ([`completion_screen.dart`](../../lib/features/big_story/screens/completion_screen.dart)).
 
 **Verdict:** UI scaffolding is complete enough to stop screen-building. The product is **not** feature-complete — it is a **navigable prototype** awaiting data, auth, persistence, and business logic.
 
@@ -109,15 +109,15 @@ Prioritize **making one vertical slice real** (read Mark 5 → mark read → see
 
 | Epic | Stories | Delivers |
 |------|---------|----------|
-| [KIN-3](https://informedcrew.atlassian.net/browse/KIN-3) Auth | KIN-24–27 | `AuthService` + wire [`auth_provider`](lib/features/auth/providers/auth_provider.dart); guest → upgrade path |
+| [KIN-3](https://informedcrew.atlassian.net/browse/KIN-3) Auth | KIN-24–27 | `AuthService` + wire [`auth_provider`](../../lib/features/auth/providers/auth_provider.dart); guest → upgrade path |
 | KIN-1 (continuation) | Wire providers into screens | Replace `_HomePlaceholder`, `_ProfilePlaceholder`, etc. |
 | App routing (implicit gap) | — | First launch → onboarding; settings persist; sign-in optional but sync-ready |
 
 **Integration targets:**
-- [`chapter_reader_screen.dart`](lib/features/discipline/screens/chapter_reader_screen.dart) → `DisciplineProvider` + WEB JSON loader
-- [`story_reader_screen.dart`](lib/features/big_story/screens/story_reader_screen.dart) / quiz / completion → `BigStoryProvider`
-- [`home_screen.dart`](lib/features/gamification/screens/home_screen.dart) / [`profile_screen.dart`](lib/features/gamification/screens/profile_screen.dart) → `StreakProvider` + `XPProvider`
-- [`settings_provider.dart`](lib/features/settings/providers/settings_provider.dart) → Hive + Firestore `users/{uid}/settings`
+- [`chapter_reader_screen.dart`](../../lib/features/discipline/screens/chapter_reader_screen.dart) → `DisciplineProvider` + WEB JSON loader
+- [`story_reader_screen.dart`](../../lib/features/big_story/screens/story_reader_screen.dart) / quiz / completion → `BigStoryProvider`
+- [`home_screen.dart`](../../lib/features/gamification/screens/home_screen.dart) / [`profile_screen.dart`](../../lib/features/gamification/screens/profile_screen.dart) → `StreakProvider` + `XPProvider`
+- [`settings_provider.dart`](../../lib/features/settings/providers/settings_provider.dart) → Hive + Firestore `users/{uid}/settings`
 
 ### Phase 3 — Gamification depth + notifications
 
