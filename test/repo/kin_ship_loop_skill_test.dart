@@ -25,7 +25,8 @@ void main() {
       expect(text, contains('### Multi-ticket PRs'));
       expect(text, contains('names every KIN key'));
       expect(text, contains('one commit per ticket'));
-      expect(text, contains('gh pr merge <n> --rebase --delete-branch'));
+      expect(text, contains('gh pr merge <n> --squash --delete-branch'));
+      expect(text, isNot(contains('gh pr merge <n> --rebase --delete-branch')));
     });
 
     test('requires DECISIONS and VISION sync when decisions change', () {

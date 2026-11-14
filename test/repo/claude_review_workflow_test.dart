@@ -7,13 +7,13 @@ void main() {
       File('.github/workflows/claude-review.yml').readAsStringSync();
 
   group('claude-review.yml', () {
-    test('allows exactly cursor[bot] and claude[bot], never a star', () {
+    test('allows exactly cursor[bot], claude[bot], and github-actions[bot], never a star', () {
       final match = RegExp(r'allowed_bots:\s*"([^"]*)"').firstMatch(workflow());
 
       expect(match, isNotNull);
       final bots = match!.group(1)!.split(',').map((bot) => bot.trim()).toList()
         ..sort();
-      expect(bots, ['claude[bot]', 'cursor[bot]']);
+      expect(bots, ['claude[bot]', 'cursor[bot]', 'github-actions[bot]']);
       expect(match.group(1), isNot(contains('*')));
     });
 
@@ -31,9 +31,11 @@ void main() {
     });
 
     test('pins the review model once', () {
-      final count = '--model claude-sonnet-5-5'.allMatches(workflow()).length;
+      final text = workflow();
+      final opusCount = '--model claude-opus-5-5'.allMatches(text).length;
 
-      expect(count, 1);
+      expect(opusCount, 1);
+      expect(text, isNot(contains('claude-sonnet-5-5')));
     });
 
     test('triggers on pull request updates only', () {
@@ -46,6 +48,12 @@ void main() {
           '    types: [opened, synchronize, reopened, ready_for_review]',
         ]),
       );
+      expect(lines.join('\n'), isNot(contains('edited')));
+      final typesLine = lines.firstWhere(
+        (line) => line.trim().startsWith('types:'),
+        orElse: () => '',
+      );
+      expect(typesLine, isNot(contains('edited')));
       expect(lines, isNot(contains('  issue_comment:')));
       expect(lines, isNot(contains('  pull_request_review_comment:')));
       expect(lines, isNot(contains('  issues:')));
@@ -64,12 +72,11 @@ void main() {
     });
 
     test(
-      'the review job allows only inline comments and gh pr comment/diff/view',
+      'the review job allows only inline comments and gh pr/issue view tools',
       () {
         final lines = workflow().split('\n').map((line) => line.trim());
         const allowed =
-            '--allowedTools "mcp__github_inline_comment__create_inline_comment,'
-            'Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"';
+            '--allowedTools "Read,mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh issue view:*)"';
 
         expect(lines.where((line) => line == allowed).length, 1);
       },
@@ -81,29 +88,39 @@ void main() {
       for (final permission in [
         'contents: read',
         'pull-requests: write',
-        'issues: write',
         'id-token: write',
       ]) {
         expect(text, contains(permission));
       }
+      expect(text, isNot(contains('issues: write')));
       expect(text, isNot(contains('contents: write')));
     });
 
-    test('review prompt forbids approving and points at CLAUDE.md', () {
+    test('additional_permissions block scopes app token overrides', () {
       final text = workflow();
 
+      expect(text, contains('additional_permissions:'));
+      expect(text, contains('contents: read'));
+      expect(text, contains('pull_requests: write'));
+      expect(text, contains('issues: read'));
+    });
+
+    test('review prompt two-pass with acceptance criteria and CLAUDE.md', () {
+      final text = workflow();
+
+      expect(text, contains('Pass 1'));
+      expect(text, contains('Pass 2'));
+      expect(text, contains('do not invent criteria'));
       expect(text, contains('When reviewing a PR'));
-      expect(text.toLowerCase(), contains('never approve'));
       expect(text, contains('gh pr comment'));
     });
 
     test(
-      'the review job disallows pushing, committing, merging, and reviewing',
+      'the review job disallows pushing, committing, merging, and editing',
       () {
         final lines = workflow().split('\n').map((line) => line.trim());
         const disallowed =
-            '--disallowedTools "Bash(git push:*),Bash(git commit:*),'
-            'Bash(gh pr merge:*),Bash(gh pr review:*)"';
+            '--disallowedTools "Edit,Write,NotebookEdit,Bash(git add),Bash(git add:*),Bash(git commit),Bash(git commit:*),Bash(git push),Bash(git push:*),Bash(gh pr merge:*),Bash(gh pr review:*),Bash(gh pr edit),Bash(gh pr edit:*),Bash(gh issue comment:*),Bash(gh issue create:*)"';
 
         expect(lines.where((line) => line == disallowed).length, 1);
       },

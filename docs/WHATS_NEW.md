@@ -6,6 +6,10 @@ Each [`/kin-ship-loop`](../.cursor/skills/kin-ship-loop/SKILL.md) pull request a
 
 This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic-release. Nobody hand-edits `CHANGELOG.md` to mirror these notes.
 
+## 2026-11-14
+
+**No user-visible change.**
+
 ## 2026-11-04
 
 The quiz now moves on to question 2 after you answer question 1, and the story only completes after the last question. The "+25 bonus for perfect score" appears only when you get every question right.
