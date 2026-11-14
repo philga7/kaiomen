@@ -2,19 +2,30 @@ name: Claude
 
 # @claude mentions start this workflow's build job only.
 # claude-review.yml listens to pull_request and runs the automatic review.
-# It does not listen to issues, issue_comment, or pull_request_review_comment.
+# It does not listen to issues, issue_comment, pull_request_review, or
+# pull_request_review_comment.
 # One mention starts one run: this file has one job, and that job's
 # concurrency group is the issue or pull request number.
 # The job installs the same Flutter pin as ci.yml, then opens the pull
 # request with the Claude app token so the author is claude[bot].
+# Issues fire on opened only. There is no draft guard.
 
 on:
   issues:
-    types: [opened, assigned]
+    types: [opened]
   issue_comment:
     types: [created]
   pull_request_review_comment:
     types: [created]
+  pull_request_review:
+    types: [submitted]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  id-token: write
+  actions: read
 
 jobs:
   build:
@@ -22,19 +33,21 @@ jobs:
     if: |
       (
         github.event_name == 'issues' &&
-        (github.event.action == 'opened' || github.event.action == 'assigned') &&
-        contains(github.event.issue.body || '', '@claude') &&
-        contains(fromJSON('["OWNER","MEMBER"]'), github.event.issue.author_association)
+        github.event.action == 'opened' &&
+        contains(github.event.issue.body, '@claude') &&
+        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association)
       ) || (
         github.event_name == 'issue_comment' &&
-        contains(github.event.comment.body || '', '@claude') &&
-        contains(fromJSON('["OWNER","MEMBER"]'), github.event.comment.author_association) &&
-        github.event.issue.draft != true
+        contains(github.event.comment.body, '@claude') &&
+        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
       ) || (
         github.event_name == 'pull_request_review_comment' &&
-        contains(github.event.comment.body || '', '@claude') &&
-        contains(fromJSON('["OWNER","MEMBER"]'), github.event.comment.author_association) &&
-        github.event.pull_request.draft == false
+        contains(github.event.comment.body, '@claude') &&
+        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+      ) || (
+        github.event_name == 'pull_request_review' &&
+        contains(github.event.review.body, '@claude') &&
+        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.review.author_association)
       )
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -43,6 +56,7 @@ jobs:
       pull-requests: write
       issues: write
       id-token: write
+      actions: read
     concurrency:
       group: claude-build-${{ github.event.issue.number || github.event.pull_request.number }}
       cancel-in-progress: false
@@ -63,6 +77,8 @@ jobs:
       - uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          additional_permissions: |
+            actions: read
           # Keep tag mode when prompt is set. Tag mode creates the branch and
           # commits as claude[bot] with the app token. Do not pass github_token
           # or a personal token. A prompt without track_progress switches an
@@ -74,12 +90,16 @@ jobs:
             Do not post a compare link. Do not ask a person to open the pull request.
             Do not pass a personal access token or GITHUB_TOKEN. The action app token is already
             the credential. The pull request author stays claude[bot].
-            Never merge, approve, or enable auto-merge. Never push to main.
+            Follow-up commits on this branch: run `git add`, `git commit`, then `git push origin HEAD` or `git push -u origin HEAD`.
+            Do not run a bare `git push`. Do not add flags. Never push to main. Never force-push. Never delete a remote branch.
+            `gh pr edit` may change only this pull request's title and body.
+            Never merge, approve, or enable auto-merge.
             Read CLAUDE.md and follow "When building from an issue".
             Do not read, print, or send any secret, including VERCEL_AUTOMATION_BYPASS_SECRET.
             Do not run flutter build web. CI does that.
           claude_args: |
             --model claude-sonnet-5-5
             --max-turns 100
-            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(flutter analyze:*),Bash(flutter analyze),Bash(flutter test:*),Bash(flutter test),Bash(gh pr create:*),Bash(gh pr view:*),Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(git add:*),Bash(git commit:*),Bash(git push:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*)"
-            --disallowedTools "Bash(gh pr merge:*),Bash(gh pr review:*),Bash(curl:*),Bash(npx:*),Bash(npm:*),Bash(flutter pub add:*),Bash(flutter pub upgrade:*),Bash(flutter build web:*),Bash(flutter build web),Bash(git push origin main),Bash(git push origin main:*),Bash(git push -u origin main),Bash(git push -u origin main:*),Bash(git push origin HEAD:main),Bash(git push origin HEAD:main:*),Bash(git push --force),Bash(git push --force:*),Bash(git push -f),Bash(git push -f:*),Bash(git push --force-with-lease),Bash(git push --force-with-lease:*),Bash(gh secret:*)"
+            --append-system-prompt "open a PR, never merge, follow CLAUDE.md. After the branch is pushed, Run `gh pr create`. Do not post a compare link. The author stays claude[bot]. Do not pass a personal access token. Follow-up commits on this branch use git add, git commit, then git push origin HEAD or git push -u origin HEAD, with no flags. Do not run a bare git push. Never push main, never force-push, and never delete a remote branch. gh pr edit may change only this pull request title and body."
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(flutter analyze:*),Bash(flutter analyze),Bash(flutter test:*),Bash(flutter test),Bash(gh pr create:*),Bash(gh pr edit),Bash(gh pr edit:*),Bash(gh pr view:*),Bash(gh pr comment:*),Bash(gh pr checks:*),Bash(gh pr diff:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(gh run view:*),Bash(gh run list:*),Bash(git add),Bash(git add:*),Bash(git commit),Bash(git commit:*),Bash(git push origin HEAD),Bash(git push -u origin HEAD),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*)"
+            --disallowedTools "Bash(git push),Bash(git push origin main),Bash(git push origin main:*),Bash(git push -u origin main),Bash(git push -u origin main:*),Bash(git push origin HEAD:main),Bash(git push origin HEAD:main:*),Bash(git push --force),Bash(git push --force:*),Bash(git push -f),Bash(git push -f:*),Bash(git push --force-with-lease),Bash(git push --force-with-lease:*),Bash(git push origin --force),Bash(git push origin --force:*),Bash(git push origin -f),Bash(git push origin -f:*),Bash(git push origin +main),Bash(git push origin +main:*),Bash(git push origin HEAD:refs/heads/main),Bash(git push origin HEAD:refs/heads/main:*),Bash(git push origin HEAD --force),Bash(git push origin HEAD --force:*),Bash(git push -u origin HEAD --force),Bash(git push -u origin HEAD --force:*),Bash(git push --delete),Bash(git push --delete:*),Bash(gh pr merge:*),Bash(gh pr review:*),Bash(gh issue create:*),Bash(curl:*),Bash(wget:*),Bash(npx:*),Bash(npm:*),Bash(flutter pub add:*),Bash(flutter pub upgrade:*),Bash(flutter build web:*),Bash(flutter build web),Bash(gh secret:*)"

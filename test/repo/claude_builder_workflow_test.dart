@@ -6,7 +6,12 @@ void main() {
   final jobs = _workflowJobs();
 
   test('exactly one job matches an @claude mention per event type', () {
-    const events = ['issues', 'issue_comment', 'pull_request_review_comment'];
+    const events = [
+      'issues',
+      'issue_comment',
+      'pull_request_review_comment',
+      'pull_request_review',
+    ];
 
     for (final event in events) {
       final matches = jobs.where((job) => job.matchesMention(event)).toList();
@@ -34,10 +39,10 @@ void main() {
     final build = jobs.singleWhere((job) => job.file == 'claude.yml');
     final text = File('.github/workflows/claude.yml').readAsStringSync();
 
-    expect(build.ifText, contains('["OWNER","MEMBER"]'));
-    expect(build.ifText, isNot(contains('COLLABORATOR')));
+    expect(build.ifText, contains('["OWNER","MEMBER","COLLABORATOR"]'));
     expect(build.ifText, contains("'opened'"));
-    expect(build.ifText, contains("'assigned'"));
+    expect(build.ifText, isNot(contains("'assigned'")));
+    expect(build.ifText, isNot(contains('draft')));
     expect(text, contains('timeout-minutes: 30'));
     expect(text, contains('--model claude-sonnet-5-5'));
     expect(

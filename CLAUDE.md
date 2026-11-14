@@ -57,7 +57,7 @@ flutter run -d chrome
 - Each ticket states an Approach line: `/tdd` when the change touches one module or seam, adds no new public interfaces or dependencies, and is about 3 tasks or fewer; otherwise `/subagent-driven-development` with a plan in `.cursor/plans/`. An explicit `Approach:` line in the ticket or prompt overrides.
 - One Conventional Commit per ticket (`type(KIN-N): …`). A multi-ticket PR carries one commit per ticket, and its title names every KIN key.
 - PR body: Summary, ticked Test plan, CI run link, `Closes KIN-N`.
-- PR flow: open PR → Claude Code reviews → resolve findings (re-review on push) → Phil says "ship it" with required checks green → Claude pull requests squash, Cursor pull requests rebase → Jira Done → ROADMAP.
+- PR flow: open PR → Claude Code reviews → resolve findings (re-review on push) → Phil says "ship it" with required checks green → merge with `gh pr merge <n> --squash --delete-branch` (Cursor and Claude builders) → Jira Done → ROADMAP.
 - **Never merge without Phil's ship request.**
 - Never merge PRs or push to main. Open a PR and stop; Phil decides when it merges.
 
@@ -65,8 +65,12 @@ flutter run -d chrome
 
 Claude reports findings. It never approves or merges.
 
+**Pass 1 — acceptance criteria.** Read the linked issue and the whole pull request body. If neither states acceptance criteria, say so and invent none. Report whether the diff meets each stated criterion.
+
+**Pass 2 — repo checklist.** Apply the bullets below.
+
 - Approach fits the ticket: `/tdd` when the change touches one module or seam, adds no new public interfaces or dependencies, and is about 3 tasks or fewer; otherwise SDD with a plan in `.cursor/plans/`. An explicit `Approach:` line in the ticket or prompt overrides.
-- PR title is a Conventional Commit naming every KIN key it ships; the branch has exactly one commit per ticket.
+- PR title is a Conventional Commit naming every KIN key it ships; the branch has exactly one commit per ticket. The **PR title** check enforces that shape on open, edit, synchronize, and reopen.
 - CI **KIN analyze & test (Flutter)** (analyze `--fatal-infos`, tests, web build when present) is green or still running; flag a failed run, or a missing run link once CI has finished.
 - Every test-plan item is ticked and backed by a test or run, except the CI item, which may be pending until CI finishes (then it needs the run link).
 - Hive-first: no UI path awaits Firestore; Firebase calls only in `lib/core/services/` (bootstrap in `lib/main.dart` and `lib/firebase_options.dart` excepted); `AsyncNotifierProvider` for Firebase ops.

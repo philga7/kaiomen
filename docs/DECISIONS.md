@@ -4,6 +4,32 @@ Short record of product/engineering choices that agents and humans should not re
 
 ---
 
+## 2026-11-13 — Opus reviews, Sonnet builds, a PR-title check, squash-only merges
+
+**Status:** Accepted (Phil, 2026-11-13)
+**Jira:** [KIN-124](https://informedcrew.atlassian.net/browse/KIN-124) (epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75))
+
+### Context
+
+Automatic PR review and the Claude builder job shared one Sonnet model. Review quality benefits from Opus while builds should stay on Sonnet for speed and cost. PR titles were not checked automatically, so bad squash titles could reach `main` and confuse semantic-release. The 2026-11-03 split (Claude squash, Cursor rebase) added merge friction; squash-only simplifies the gate and matches how semantic-release reads the squash subject.
+
+### Decision
+
+1. **Models.** Automatic review uses `claude-opus-5-5`. Builds stay `claude-sonnet-5-5`.
+2. **Review job.** Two passes, comments only. Allowed bots: `cursor[bot],claude[bot],github-actions[bot]`, never `*`. The review workflow does not run on `edited`.
+3. **PR title check.** A workflow named `PR title` runs on pull request open, edit, synchronize, and reopen. A Node script validates the title; the workflow passes it only via `PR_TITLE`.
+4. **Builder workflow (`claude.yml`).** Drops `issues: assigned` and draft guards. Adds `pull_request_review` submitted and `COLLABORATOR` author association, plus `actions: read`. Follow-up commits push only `git push origin HEAD` or `git push -u origin HEAD`.
+5. **Squash-only merges.** Every pull request merges with `gh pr merge <n> --squash --delete-branch`. The squash title is what semantic-release reads, so it carries the bump type and every KIN key. Multi-ticket branches still use one commit per ticket; the squash title names every key. This supersedes the 2026-11-03 split (Claude squash, Cursor rebase) and the 2026-10-22 rule that single-ticket pull requests squash and multi-ticket pull requests rebase.
+6. **Ruleset.** No ruleset in this change. Phil may add one later by hand (0 approvals, last-push approval off, squash-only, `PR title` required). [KIN-73](https://informedcrew.atlassian.net/browse/KIN-73) stays deferred.
+7. **VISION.md** is unchanged.
+
+### Consequences
+
+- [CLAUDE.md](../CLAUDE.md) "When reviewing a PR" opens with the two-pass order. [CONTRIBUTING.md](../CONTRIBUTING.md) and [kin-ship-loop](../.cursor/skills/kin-ship-loop/SKILL.md) document squash-only merges.
+- Historical merge-gate sentences that say "Claude pull requests squash" and "Cursor pull requests rebase" stay in this file for audit; they carry "Superseded 2026-11-13: every pull request squashes." where noted below.
+
+---
+
 ## 2026-11-04 — Completion goes home, and Home says Start at 0%
 
 **Status:** Accepted (Phil, 2026-11-04 5:04 PM ET: "Yes to all.")
@@ -52,7 +78,7 @@ Phil's answers, quoted:
 4. **Permissions and author.** Phil: "Yes." The build job gets `contents: write`, `pull-requests: write`, `issues: write`, and `id-token: write`. It opens the pull request with the Claude app token, so the author is `claude[bot]`. No personal token, and `GITHUB_TOKEN` is not used as Phil.
 5. **Tools.** Phil: "Yes." Claude may run `flutter analyze`, `flutter test`, `gh pr create`, git add/commit/push on its own branch, and file edits. Claude may not merge, approve, use curl, npx, or npm, run `flutter pub add` or `flutter pub upgrade`, push to `main`, run `flutter build web`, or read `VERCEL_*` secrets. CI runs the web build.
 6. **Model and time.** Phil: "Yes." The model is `claude-sonnet-5-5`, the same as review. The build job times out at 30 minutes.
-7. **Merge gate.** Phil, 2026-11-03: no GitHub Pro. The repo is private on GitHub Free, so there are no rulesets and nothing on the repo can block a merge. The gate is process, the same as informed-news. A builder (Cursor or @claude) opens the pull request and never merges. kindling Bot checks CI, the test plan, and the acceptance criteria, and brings Phil the link. Merge only when Phil says "ship it" and the required checks are green. No GitHub approval is required. Claude pull requests squash. Cursor pull requests rebase. After the merge, the GitHub issue is closed and Jira is moved to Done. Anything under `.github/workflows` goes to Cursor, not Claude. This replaces the ruleset plan from earlier the same day, and the 2026-10-22 rule that single-ticket pull requests squash and multi-ticket pull requests rebase.
+7. **Merge gate.** Phil, 2026-11-03: no GitHub Pro. The repo is private on GitHub Free, so there are no rulesets and nothing on the repo can block a merge. The gate is process, the same as informed-news. A builder (Cursor or @claude) opens the pull request and never merges. kindling Bot checks CI, the test plan, and the acceptance criteria, and brings Phil the link. Merge only when Phil says "ship it" and the required checks are green. No GitHub approval is required. Claude pull requests squash. Cursor pull requests rebase. Superseded 2026-11-13: every pull request squashes. After the merge, the GitHub issue is closed and Jira is moved to Done. Anything under `.github/workflows` goes to Cursor, not Claude. This replaces the ruleset plan from earlier the same day, and the 2026-10-22 rule that single-ticket pull requests squash and multi-ticket pull requests rebase. Superseded 2026-11-13: every pull request squashes.
 8. **CI on Claude's pull requests.** Phil: "Yes." The Flutter check runs on `claude[bot]` pull requests the same way it runs on Cursor pull requests. Preview and smoke stay limited to same-repo pull requests. Nothing changes about how `VERCEL_AUTOMATION_BYPASS_SECRET` is sent, or which hosts receive it.
 
 The 2026-10-22 review decision still holds for automatic review. Its mention-on-the-review-workflow line is replaced by item 1 here.
@@ -463,7 +489,7 @@ Related KIN tickets often ship together, but the ship loop assumed one ticket pe
 ### Decision
 
 1. A PR may ship several KIN tickets the user named together. Each ticket gets exactly one Conventional Commit, and the PR title names every key.
-2. Multi-ticket PRs rebase-merge; single-ticket PRs squash-merge. Superseded 2026-11-03: Claude pull requests squash and Cursor pull requests rebase.
+2. Multi-ticket PRs rebase-merge; single-ticket PRs squash-merge. Superseded 2026-11-03: Claude pull requests squash and Cursor pull requests rebase. Superseded 2026-11-13: every pull request squashes.
 3. After a PR is opened, the automatic Claude Code review runs and its findings are resolved before the PR is called ready. Agents never merge without Phil's ship request.
 4. When a ship changes a decision, `DECISIONS.md` (and `VISION.md` if direction changes) is updated in the same PR.
 
@@ -514,7 +540,7 @@ PRs reached squash-merge with only CI (`flutter analyze --fatal-infos`, `flutter
 5. The automatic review job only comments. It never approves, merges, pushes, or commits. Its prompt and `--disallowedTools` say so. What an `@claude` mention may do is the 2026-11-01 decision.
 6. A push to the PR re-runs the review.
 
-Ship order: open PR → automatic Claude Code review → resolve findings (re-review runs on push) → Phil's ship request → merge with CI green (Claude pull requests squash, Cursor pull requests rebase) → Jira Done → ROADMAP. **Never merge without Phil's ship request.**
+Ship order: open PR → automatic Claude Code review → resolve findings (re-review runs on push) → Phil's ship request → merge with CI green (Claude pull requests squash, Cursor pull requests rebase). Superseded 2026-11-13: every pull request squashes. → Jira Done → ROADMAP. **Never merge without Phil's ship request.**
 
 ### Consequences
 
