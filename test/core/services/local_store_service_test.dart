@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
 import 'package:kindling/core/services/local_store_service.dart';
 import 'package:kindling/features/big_story/models/big_story_progress.dart';
+import 'package:kindling/features/big_story/models/quiz_result.dart';
 import 'package:kindling/features/discipline/models/discipline_progress.dart';
 import 'package:kindling/features/gamification/models/user_stats.dart';
 import 'package:kindling/features/settings/models/user_settings.dart';
@@ -28,6 +29,11 @@ void main() {
     completedStories: [0],
     quizScores: {0: 2},
   );
+  const quizResults = QuizResultRecord(
+    byStory: {
+      '1': StoryQuizResult(correctCount: 2, questionCount: 2, xpAwarded: 75),
+    },
+  );
   const discipline = DisciplineProgress(
     currentBook: 'John',
     currentChapter: 3,
@@ -39,6 +45,7 @@ void main() {
     await store.writeSettings(settings);
     await store.writeBigStoryProgress(bigStory);
     await store.writeDisciplineProgress(discipline);
+    await store.writeQuizResults(quizResults);
   }
 
   void expectAllWritten() {
@@ -46,6 +53,8 @@ void main() {
     expect(store.readSettings().toMap(), settings.toMap());
     expect(store.readBigStoryProgress().toMap(), bigStory.toMap());
     expect(store.readDisciplineProgress().toMap(), discipline.toMap());
+    expect(store.readQuizResults().toMap(), quizResults.toMap());
+    expect(store.readBigStoryProgress().quizScores, {0: 2});
   }
 
   setUp(() async {
@@ -70,6 +79,7 @@ void main() {
       store.readDisciplineProgress().toMap(),
       const DisciplineProgress().toMap(),
     );
+    expect(store.readQuizResults().toMap(), const QuizResultRecord().toMap());
   });
 
   test('writes are returned by subsequent reads', () async {

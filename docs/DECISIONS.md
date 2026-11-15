@@ -4,6 +4,33 @@ Short record of product/engineering choices that agents and humans should not re
 
 ---
 
+## 2026-11-14 — Quiz XP comes from the saved score
+
+**Status:** Accepted (Phil, 2026-11-14, Saturday night ET)
+**Jira:** [KIN-121](https://informedcrew.atlassian.net/browse/KIN-121), [KIN-122](https://informedcrew.atlassian.net/browse/KIN-122) (epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75))
+
+### Context
+
+The completion screen always painted +50 XP, and it learned about a perfect score from `?perfect=1` on the URL. Nothing wrote that score, and Home and Profile stayed at 0 XP. `XPCalculator` already defined 50 for a finish, 25 more for a perfect quiz, and an unused 10 for the first story of the day.
+
+### Decision
+
+Phil's words, quoted. For Q1–3, Q5–7, and A1–A3: "Yes to all of the agent's recommendations on Q1–3, Q5–7 and A1–A3." For Q4, on its own: "Q4: show the saved result for that story and ignore ?perfect=; with no saved result, show no XP lines and award nothing; no redirect."
+
+1. **XP amounts.** Finishing pays 50. Every question correct pays 25 more (75 total). A miss pays 50. The card keeps both lines. The first-story-of-day 10 stays unused.
+2. **Retakes.** The saved score is the best correct count. A retake pays only the positive difference. A tie or a worse score pays nothing and does not replace the saved best.
+3. **Refresh and direct links.** `/completion/:id` shows the saved result for that story and ignores `?perfect=`. With no saved result it shows no XP lines and awards nothing. It does not redirect.
+4. **Big Story progress.** Finishing the quiz does not mark the story started or finished. Home stays at 0% and Start until a separate progress story exists.
+5. **Where it is stored.** Best results live in Hive box `quiz_results`, type id 4, record key `current`. That does not use `BigStoryProgress.quizScores` (type id 2). XP is added only through the existing XP provider.
+6. **Who awards.** The quiz-finish write calls `awardXp` once. The completion screen only displays the saved result.
+
+### Consequences
+
+- This replaces the 2026-11-04 line that the sample +50 and +25 stay as a follow-up. Those lines now follow the saved result.
+- [VISION.md](VISION.md) is unchanged. The amounts and the retake rule do not change the product direction.
+
+---
+
 ## 2026-11-13 — Opus reviews, Sonnet builds, a PR-title check, squash-only merges
 
 **Status:** Accepted (Phil, 2026-11-13)

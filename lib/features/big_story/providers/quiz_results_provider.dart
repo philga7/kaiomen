@@ -1,0 +1,75 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/services/local_store_service.dart';
+import '../../../core/utils/xp_calculator.dart';
+import '../../gamification/providers/xp_provider.dart';
+import '../models/quiz_result.dart';
+
+/// XP for finishing a quiz once: 50, plus 25 when every question is correct.
+///
+/// The first-story-of-day bonus stays unused.
+int xpForQuizFinish({required int correctCount, required int questionCount}) {
+  final perfect = questionCount > 0 && correctCount == questionCount;
+  return XPCalculator.storySessionXp +
+      (perfect ? XPCalculator.perfectQuizBonusXp : 0);
+}
+
+/// Saved best quiz result per story. Awards XP only through [xpProvider].
+class QuizResultsNotifier extends Notifier<QuizResultRecord> {
+  @override
+  QuizResultRecord build() =>
+      ref.watch(localStoreServiceProvider).readQuizResults();
+
+  /// Saves the best score for [storyId] and pays only the positive XP difference.
+  Future<void> recordFinish({
+    required String storyId,
+    required int correctCount,
+    required int questionCount,
+  }) async {
+    final previous = state[storyId];
+    final int bestCorrect;
+    final int bestQuestions;
+    if (previous == null || correctCount > previous.correctCount) {
+      bestCorrect = correctCount;
+      bestQuestions = questionCount;
+    } else {
+      bestCorrect = previous.correctCount;
+      bestQuestions = previous.questionCount;
+    }
+    final owed = xpForQuizFinish(
+      correctCount: bestCorrect,
+      questionCount: bestQuestions,
+    );
+    final already = previous?.xpAwarded ?? 0;
+    final award = owed > already ? owed - already : 0;
+    final next = state.withStory(
+      storyId,
+      StoryQuizResult(
+        correctCount: bestCorrect,
+        questionCount: bestQuestions,
+        xpAwarded: already + award,
+      ),
+    );
+    final store = ref.read(localStoreServiceProvider);
+    final saved = state;
+    await store.writeQuizResults(next);
+    try {
+      if (award > 0) {
+        await ref.read(xpProvider.notifier).awardXp(award);
+      }
+    } catch (error, stack) {
+      try {
+        await store.writeQuizResults(saved);
+      } catch (_) {
+        // The score row may still say it was paid. Keep the XP error.
+      }
+      Error.throwWithStackTrace(error, stack);
+    }
+    state = next;
+  }
+}
+
+final quizResultsProvider =
+    NotifierProvider<QuizResultsNotifier, QuizResultRecord>(
+      QuizResultsNotifier.new,
+    );

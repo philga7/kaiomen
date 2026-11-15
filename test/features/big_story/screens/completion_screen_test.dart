@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:kindling/core/services/local_store_service.dart';
 import 'package:kindling/core/theme/app_theme.dart';
+import 'package:kindling/features/big_story/models/quiz_result.dart';
 import 'package:kindling/features/big_story/screens/completion_screen.dart';
 import 'package:kindling/features/gamification/models/user_stats.dart';
 import 'package:kindling/features/gamification/providers/streak_provider.dart';
@@ -23,7 +24,19 @@ void main() {
       final router = _router();
       addTearDown(router.dispose);
 
-      await _pump(tester, router);
+      await _pump(
+        tester,
+        router,
+        quizResults: const QuizResultRecord(
+          byStory: {
+            '1': StoryQuizResult(
+              correctCount: 2,
+              questionCount: 2,
+              xpAwarded: 75,
+            ),
+          },
+        ),
+      );
 
       expect(find.textContaining('47'), findsNothing);
       expect(find.textContaining('Story 2'), findsNothing);
@@ -40,6 +53,45 @@ void main() {
       expect(find.textContaining('opened /story/'), findsNothing);
     },
   );
+
+  testWidgets('a hand-typed perfect flag shows no XP lines and pays nothing', (
+    tester,
+  ) async {
+    final router = _router();
+    addTearDown(router.dispose);
+    final store = InMemoryLocalStore(
+      settings: const UserSettings(onboardingComplete: true),
+    );
+
+    await _pump(tester, router, store: store);
+
+    expect(find.text('Story Complete!'), findsOneWidget);
+    expect(find.text('+50 XP'), findsNothing);
+    expect(find.text('+25 bonus for perfect score'), findsNothing);
+    expect(store.readStats().totalXp, 0);
+  });
+
+  testWidgets('a saved miss ignores a hand-typed perfect flag', (tester) async {
+    final router = _router();
+    addTearDown(router.dispose);
+
+    await _pump(
+      tester,
+      router,
+      quizResults: const QuizResultRecord(
+        byStory: {
+          '1': StoryQuizResult(
+            correctCount: 1,
+            questionCount: 2,
+            xpAwarded: 50,
+          ),
+        },
+      ),
+    );
+
+    expect(find.text('+50 XP'), findsOneWidget);
+    expect(find.text('+25 bonus for perfect score'), findsNothing);
+  });
 
   testWidgets('a fresh guest sees a streak of 0 days', (tester) async {
     final router = _router();
@@ -87,15 +139,19 @@ Future<void> _pump(
   WidgetTester tester,
   GoRouter router, {
   UserStats stats = const UserStats(),
+  QuizResultRecord quizResults = const QuizResultRecord(),
+  InMemoryLocalStore? store,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         localStoreServiceProvider.overrideWithValue(
-          InMemoryLocalStore(
-            settings: const UserSettings(onboardingComplete: true),
-            stats: stats,
-          ),
+          store ??
+              InMemoryLocalStore(
+                settings: const UserSettings(onboardingComplete: true),
+                stats: stats,
+                quizResults: quizResults,
+              ),
         ),
         streakClockProvider.overrideWithValue(() => DateTime(2026, 11, 4)),
       ],

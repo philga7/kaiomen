@@ -1,40 +1,40 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/kindling_colors.dart';
+import '../providers/quiz_results_provider.dart';
 
-/// Placeholder quiz data until Riverpod providers are wired in a later pass.
+/// Placeholder questions until a story catalog exists.
 abstract final class _QuizPlaceholder {
   static const List<_SampleQuestion> questions = [
     _SampleQuestion(
-      text: 'What came down on Jesus when he was baptized?',
-      reference: 'Matthew 3:16',
+      text: AppStrings.quizQuestion1,
+      reference: AppStrings.quizQuestion1Reference,
       options: [
-        _QuizOption(label: 'A', text: 'A dove'),
-        _QuizOption(label: 'B', text: 'Fire'),
-        _QuizOption(label: 'C', text: 'A cloud'),
-        _QuizOption(label: 'D', text: 'An angel'),
+        _QuizOption(label: 'A', text: AppStrings.quizOptionDove),
+        _QuizOption(label: 'B', text: AppStrings.quizOptionFire),
+        _QuizOption(label: 'C', text: AppStrings.quizOptionCloud),
+        _QuizOption(label: 'D', text: AppStrings.quizOptionAngel),
       ],
       correctIndex: 0,
-      explanation: '"The Holy Spirit descended like a dove."',
-      wrongMessage:
-          'Not quite — that\'s okay! Every answer is a chance to learn.',
+      explanation: AppStrings.quizQuestion1Explanation,
+      wrongMessage: AppStrings.quizWrongMessage,
     ),
     _SampleQuestion(
-      text: 'Who baptized Jesus in the Jordan River?',
-      reference: 'Mark 1:9',
+      text: AppStrings.quizQuestion2,
+      reference: AppStrings.quizQuestion2Reference,
       options: [
-        _QuizOption(label: 'A', text: 'Peter'),
-        _QuizOption(label: 'B', text: 'John'),
-        _QuizOption(label: 'C', text: 'Andrew'),
-        _QuizOption(label: 'D', text: 'James'),
+        _QuizOption(label: 'A', text: AppStrings.quizOptionPeter),
+        _QuizOption(label: 'B', text: AppStrings.quizOptionJohn),
+        _QuizOption(label: 'C', text: AppStrings.quizOptionAndrew),
+        _QuizOption(label: 'D', text: AppStrings.quizOptionJames),
       ],
       correctIndex: 1,
-      explanation: '"Jesus was baptized by John in the Jordan."',
-      wrongMessage:
-          'Not quite — that\'s okay! Every answer is a chance to learn.',
+      explanation: AppStrings.quizQuestion2Explanation,
+      wrongMessage: AppStrings.quizWrongMessage,
     ),
   ];
 }
@@ -66,19 +66,21 @@ class _QuizOption {
 
 enum _OptionVisualState { normal, selected, correct, wrong }
 
-class QuizScreen extends StatefulWidget {
+class QuizScreen extends ConsumerStatefulWidget {
   const QuizScreen({super.key});
 
   @override
-  State<QuizScreen> createState() => _QuizScreenState();
+  ConsumerState<QuizScreen> createState() => _QuizScreenState();
 }
 
-class _QuizScreenState extends State<QuizScreen> {
+class _QuizScreenState extends ConsumerState<QuizScreen> {
   int? _selectedIndex;
   int? _pressedIndex;
   bool _hasAnswered = false;
   int _questionIndex = 0;
   int _correctCount = 0;
+  bool _finishing = false;
+  String? _saveError;
 
   List<_SampleQuestion> get _questions => _QuizPlaceholder.questions;
   _SampleQuestion get _question => _questions[_questionIndex];
@@ -93,7 +95,8 @@ class _QuizScreenState extends State<QuizScreen> {
     });
   }
 
-  void _onNextQuestion() {
+  Future<void> _onNextQuestion() async {
+    if (_finishing) return;
     if (_questionIndex < _questions.length - 1) {
       setState(() {
         _questionIndex++;
@@ -103,9 +106,29 @@ class _QuizScreenState extends State<QuizScreen> {
       });
       return;
     }
+    setState(() {
+      _finishing = true;
+      _saveError = null;
+    });
     final storyId = GoRouterState.of(context).pathParameters['id'] ?? '1';
-    final perfect = _correctCount == _questions.length;
-    context.go('/completion/$storyId${perfect ? '?perfect=1' : ''}');
+    try {
+      await ref
+          .read(quizResultsProvider.notifier)
+          .recordFinish(
+            storyId: storyId,
+            correctCount: _correctCount,
+            questionCount: _questions.length,
+          );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _finishing = false;
+        _saveError = AppStrings.quizSaveError;
+      });
+      return;
+    }
+    if (!mounted) return;
+    context.go('/completion/$storyId');
   }
 
   _OptionVisualState _optionState(int index) {
@@ -141,7 +164,7 @@ class _QuizScreenState extends State<QuizScreen> {
           onPressed: () => Navigator.maybePop(context),
         ),
         title: Text(
-          'Daily Quiz',
+          AppStrings.dailyQuizTitle,
           style: textTheme.titleMedium?.copyWith(
             color: AppColors.amber,
             fontWeight: FontWeight.bold,
@@ -210,7 +233,8 @@ class _QuizScreenState extends State<QuizScreen> {
               ],
             ),
           ),
-          if (_hasAnswered) _NextQuestionBar(onPressed: _onNextQuestion),
+          if (_hasAnswered)
+            _NextQuestionBar(onPressed: _onNextQuestion, errorText: _saveError),
         ],
       ),
     );
@@ -233,7 +257,7 @@ class _ProgressSection extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Question $current of $total',
+              AppStrings.questionProgress(current, total),
               style: textTheme.labelSmall?.copyWith(
                 color: KindlingColors.of(context).textSecondary,
                 letterSpacing: 2,
@@ -402,9 +426,10 @@ class _AnswerOptionCard extends StatelessWidget {
 }
 
 class _NextQuestionBar extends StatelessWidget {
-  const _NextQuestionBar({required this.onPressed});
+  const _NextQuestionBar({required this.onPressed, this.errorText});
 
-  final VoidCallback onPressed;
+  final Future<void> Function() onPressed;
+  final String? errorText;
 
   @override
   Widget build(BuildContext context) {
@@ -421,30 +446,46 @@ class _NextQuestionBar extends StatelessWidget {
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
-          child: FilledButton(
-            onPressed: onPressed,
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.amber,
-              foregroundColor: AppColors.surfaceLight,
-              minimumSize: const Size.fromHeight(52),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
+          child: Column(
+            children: [
+              if (errorText != null) ...[
                 Text(
-                  'Next Question',
-                  style: textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 2,
+                  errorText!,
+                  textAlign: TextAlign.center,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: AppColors.wrongRose,
                   ),
                 ),
-                const SizedBox(width: 8),
-                const Icon(Icons.arrow_forward, size: 20),
+                const SizedBox(height: 12),
               ],
-            ),
+              FilledButton(
+                onPressed: () {
+                  onPressed();
+                },
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.amber,
+                  foregroundColor: AppColors.surfaceLight,
+                  minimumSize: const Size.fromHeight(52),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      AppStrings.nextQuestion,
+                      style: textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 2,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Icon(Icons.arrow_forward, size: 20),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),

@@ -8,8 +8,10 @@ import '../../../core/theme/kindling_colors.dart';
 import '../../gamification/providers/stats_provider.dart';
 import '../../gamification/providers/streak_provider.dart';
 import '../data/sample_story.dart';
+import '../providers/quiz_results_provider.dart';
 
-/// Reward copy until a real completion award exists.
+/// Passage reference until a story catalog exists. The XP lines come from
+/// the saved quiz result.
 abstract final class _CompletionPlaceholder {
   static const String reference = 'Mark 1:1–20';
   static const int xpAwarded = 50;
@@ -23,8 +25,8 @@ class CompletionScreen extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final size = MediaQuery.sizeOf(context);
     final stats = ref.watch(statsProvider);
-    final perfect =
-        GoRouterState.of(context).uri.queryParameters['perfect'] == '1';
+    final storyId = GoRouterState.of(context).pathParameters['id'] ?? '1';
+    final result = ref.watch(quizResultsProvider)[storyId];
     final streak =
         ref.watch(streakProvider).value?.streakCount ?? stats.streakCount;
 
@@ -94,8 +96,10 @@ class CompletionScreen extends ConsumerWidget {
                           ),
                         ),
                         const SizedBox(height: 32),
-                        _XpAwardCard(perfect: perfect),
-                        const SizedBox(height: 16),
+                        if (result != null) ...[
+                          _XpAwardCard(perfect: result.perfect),
+                          const SizedBox(height: 16),
+                        ],
                         _StreakBadge(streakDays: streak),
                       ],
                     ),
@@ -141,7 +145,7 @@ class _XpAwardCard extends StatelessWidget {
           if (perfect) ...[
             const SizedBox(height: 8),
             Text(
-              '+25 bonus for perfect score',
+              AppStrings.perfectScoreBonus,
               style: textTheme.labelSmall?.copyWith(
                 color: KindlingColors.of(context).textSecondary,
                 fontStyle: FontStyle.italic,

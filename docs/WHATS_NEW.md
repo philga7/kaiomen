@@ -8,7 +8,7 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-11-14
 
-**No user-visible change.**
+Finishing the quiz now adds experience points. Home and Profile show the new total, including after you reload the page. A perfect quiz adds a little more than a quiz with a miss. Doing the same quiz again does not add points you already earned.
 
 ## 2026-11-04
 

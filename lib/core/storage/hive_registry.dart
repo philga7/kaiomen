@@ -7,6 +7,7 @@ abstract final class HiveTypeIds {
   static const int userSettings = 1;
   static const int bigStoryProgress = 2;
   static const int disciplineProgress = 3;
+  static const int quizResults = 4;
 }
 
 abstract final class HiveBoxNames {
@@ -14,6 +15,7 @@ abstract final class HiveBoxNames {
   static const String settings = 'settings';
   static const String bigStoryProgress = 'big_story_progress';
   static const String disciplineProgress = 'discipline_progress';
+  static const String quizResults = 'quiz_results';
 }
 
 /// Idempotent — safe to call more than once (tests, hot restart).
@@ -22,6 +24,7 @@ void registerHiveAdapters() {
   _register(UserSettingsAdapter());
   _register(BigStoryProgressAdapter());
   _register(DisciplineProgressAdapter());
+  _register(QuizResultRecordAdapter());
 }
 
 void _register<T>(TypeAdapter<T> adapter) {

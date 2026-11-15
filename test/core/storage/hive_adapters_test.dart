@@ -5,6 +5,7 @@ import 'package:hive/hive.dart';
 import 'package:kindling/core/models/sabbath_day.dart';
 import 'package:kindling/core/storage/hive_registry.dart';
 import 'package:kindling/features/big_story/models/big_story_progress.dart';
+import 'package:kindling/features/big_story/models/quiz_result.dart';
 import 'package:kindling/features/discipline/models/discipline_progress.dart';
 import 'package:kindling/features/gamification/models/user_stats.dart';
 import 'package:kindling/features/settings/models/user_settings.dart';
@@ -37,6 +38,9 @@ void main() {
     expect(Hive.isAdapterRegistered(HiveTypeIds.userSettings), isTrue);
     expect(Hive.isAdapterRegistered(HiveTypeIds.bigStoryProgress), isTrue);
     expect(Hive.isAdapterRegistered(HiveTypeIds.disciplineProgress), isTrue);
+    expect(Hive.isAdapterRegistered(HiveTypeIds.quizResults), isTrue);
+    expect(HiveTypeIds.quizResults, 4);
+    expect(HiveBoxNames.quizResults, 'quiz_results');
   });
 
   test('UserStats survives close and reopen', () async {
@@ -97,6 +101,19 @@ void main() {
       expect(read?.toMap(), progress.toMap());
     },
   );
+
+  test('QuizResultRecord survives close and reopen', () async {
+    const record = QuizResultRecord(
+      byStory: {
+        '1': StoryQuizResult(correctCount: 2, questionCount: 2, xpAwarded: 75),
+      },
+    );
+
+    final read = await roundTrip(HiveBoxNames.quizResults, record);
+
+    expect(read?.toMap(), record.toMap());
+    expect(read?['1']?.perfect, isTrue);
+  });
 
   test('DisciplineProgress survives close and reopen', () async {
     const progress = DisciplineProgress(
