@@ -4,9 +4,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
 import 'package:kindling/core/services/local_store_service.dart';
+import 'package:kindling/features/big_story/models/quiz_result.dart';
 import 'package:kindling/features/big_story/providers/quiz_results_provider.dart';
 import 'package:kindling/features/gamification/providers/stats_provider.dart';
 import 'package:kindling/features/gamification/providers/xp_provider.dart';
+import 'package:kindling/features/settings/models/user_settings.dart';
+
+import '../../../support/in_memory_local_store.dart';
+
+class _FailQuizWrite extends InMemoryLocalStore {
+  _FailQuizWrite()
+    : super(settings: const UserSettings(onboardingComplete: true));
+
+  var failQuizWrite = true;
+
+  @override
+  Future<void> writeQuizResults(QuizResultRecord results) {
+    if (failQuizWrite) return Future.error(StateError('disk full'));
+    return super.writeQuizResults(results);
+  }
+}
 
 void main() {
   late Directory tempDir;
@@ -92,6 +109,31 @@ void main() {
     expect(container.read(statsProvider).totalXp, 75);
     expect(container.read(quizResultsProvider)['1']?.correctCount, 2);
     expect(container.read(quizResultsProvider)['1']?.perfect, isTrue);
+  });
+
+  test('a failed score write pays nothing and a retry pays once', () async {
+    final store = _FailQuizWrite();
+    final container = ProviderContainer(
+      overrides: [localStoreServiceProvider.overrideWithValue(store)],
+    );
+    addTearDown(container.dispose);
+
+    expect(
+      () => container
+          .read(quizResultsProvider.notifier)
+          .recordFinish(storyId: '1', correctCount: 2, questionCount: 2),
+      throwsStateError,
+    );
+    expect(store.readStats().totalXp, 0);
+    expect(store.readQuizResults()['1'], isNull);
+
+    store.failQuizWrite = false;
+    await container
+        .read(quizResultsProvider.notifier)
+        .recordFinish(storyId: '1', correctCount: 2, questionCount: 2);
+
+    expect(store.readStats().totalXp, 75);
+    expect(store.readQuizResults()['1']?.xpAwarded, 75);
   });
 
   test('a new container after reload shows the saved XP', () async {

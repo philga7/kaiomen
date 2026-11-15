@@ -42,9 +42,6 @@ class QuizResultsNotifier extends Notifier<QuizResultRecord> {
     );
     final already = previous?.xpAwarded ?? 0;
     final award = owed > already ? owed - already : 0;
-    if (award > 0) {
-      await ref.read(xpProvider.notifier).awardXp(award);
-    }
     final next = state.withStory(
       storyId,
       StoryQuizResult(
@@ -53,7 +50,16 @@ class QuizResultsNotifier extends Notifier<QuizResultRecord> {
         xpAwarded: already + award,
       ),
     );
-    await ref.read(localStoreServiceProvider).writeQuizResults(next);
+    final store = ref.read(localStoreServiceProvider);
+    await store.writeQuizResults(next);
+    try {
+      if (award > 0) {
+        await ref.read(xpProvider.notifier).awardXp(award);
+      }
+    } catch (error) {
+      await store.writeQuizResults(state);
+      Error.throwWithStackTrace(error, StackTrace.current);
+    }
     state = next;
   }
 }

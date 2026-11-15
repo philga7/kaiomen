@@ -49,6 +49,7 @@ abstract final class AppStrings {
   static const String dailyQuizTitle = 'Daily Quiz';
   static const String nextQuestion = 'Next Question';
   static const String perfectScoreBonus = '+25 bonus for perfect score';
+  static const String quizSaveError = "Couldn't save this score. Try again.";
   static const String quizWrongMessage =
       "Not quite — that's okay! Every answer is a chance to learn.";
 

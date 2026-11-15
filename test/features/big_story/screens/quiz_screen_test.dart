@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:kindling/core/services/local_store_service.dart';
 import 'package:kindling/core/theme/app_theme.dart';
+import 'package:kindling/core/constants/app_strings.dart';
+import 'package:kindling/features/big_story/models/quiz_result.dart';
 import 'package:kindling/features/big_story/screens/completion_screen.dart';
 import 'package:kindling/features/big_story/screens/quiz_screen.dart';
 import 'package:kindling/features/settings/models/user_settings.dart';
@@ -12,6 +14,19 @@ import 'package:kindling/features/settings/models/user_settings.dart';
 import '../../../support/in_memory_local_store.dart';
 
 const _bonus = '+25 bonus for perfect score';
+
+class _FailQuizWrite extends InMemoryLocalStore {
+  _FailQuizWrite()
+    : super(settings: const UserSettings(onboardingComplete: true));
+
+  var failQuizWrite = true;
+
+  @override
+  Future<void> writeQuizResults(QuizResultRecord results) {
+    if (failQuizWrite) return Future.error(StateError('disk full'));
+    return super.writeQuizResults(results);
+  }
+}
 
 void main() {
   setUpAll(() {
@@ -75,6 +90,30 @@ void main() {
     expect(store.readStats().totalXp, 50);
     expect(store.readQuizResults()['1']?.correctCount, 1);
     expect(store.readQuizResults()['1']?.xpAwarded, 50);
+  });
+
+  testWidgets('a failed save stays on the question and a retry can finish', (
+    tester,
+  ) async {
+    final router = _router();
+    addTearDown(router.dispose);
+    final store = _FailQuizWrite();
+    await _pump(tester, router, store);
+
+    await _answerAndNext(tester, 'A dove');
+    await _answerCorrectlyAndFinish(tester);
+
+    expect(find.text('Question 2 of 2'), findsOneWidget);
+    expect(find.text(AppStrings.quizSaveError), findsOneWidget);
+    expect(find.text('Story Complete!'), findsNothing);
+    expect(store.readStats().totalXp, 0);
+
+    store.failQuizWrite = false;
+    await tester.tap(find.text('Next Question'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Story Complete!'), findsOneWidget);
+    expect(store.readStats().totalXp, 75);
   });
 
   testWidgets('a better retake pays only the perfect-score difference', (

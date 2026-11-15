@@ -80,6 +80,7 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
   int _questionIndex = 0;
   int _correctCount = 0;
   bool _finishing = false;
+  String? _saveError;
 
   List<_SampleQuestion> get _questions => _QuizPlaceholder.questions;
   _SampleQuestion get _question => _questions[_questionIndex];
@@ -105,15 +106,27 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
       });
       return;
     }
-    _finishing = true;
+    setState(() {
+      _finishing = true;
+      _saveError = null;
+    });
     final storyId = GoRouterState.of(context).pathParameters['id'] ?? '1';
-    await ref
-        .read(quizResultsProvider.notifier)
-        .recordFinish(
-          storyId: storyId,
-          correctCount: _correctCount,
-          questionCount: _questions.length,
-        );
+    try {
+      await ref
+          .read(quizResultsProvider.notifier)
+          .recordFinish(
+            storyId: storyId,
+            correctCount: _correctCount,
+            questionCount: _questions.length,
+          );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _finishing = false;
+        _saveError = AppStrings.quizSaveError;
+      });
+      return;
+    }
     if (!mounted) return;
     context.go('/completion/$storyId');
   }
@@ -220,7 +233,8 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
               ],
             ),
           ),
-          if (_hasAnswered) _NextQuestionBar(onPressed: _onNextQuestion),
+          if (_hasAnswered)
+            _NextQuestionBar(onPressed: _onNextQuestion, errorText: _saveError),
         ],
       ),
     );
@@ -412,9 +426,10 @@ class _AnswerOptionCard extends StatelessWidget {
 }
 
 class _NextQuestionBar extends StatelessWidget {
-  const _NextQuestionBar({required this.onPressed});
+  const _NextQuestionBar({required this.onPressed, this.errorText});
 
   final Future<void> Function() onPressed;
+  final String? errorText;
 
   @override
   Widget build(BuildContext context) {
@@ -431,32 +446,46 @@ class _NextQuestionBar extends StatelessWidget {
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
-          child: FilledButton(
-            onPressed: () {
-              onPressed();
-            },
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.amber,
-              foregroundColor: AppColors.surfaceLight,
-              minimumSize: const Size.fromHeight(52),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
+          child: Column(
+            children: [
+              if (errorText != null) ...[
                 Text(
-                  AppStrings.nextQuestion,
-                  style: textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 2,
+                  errorText!,
+                  textAlign: TextAlign.center,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: AppColors.wrongRose,
                   ),
                 ),
-                const SizedBox(width: 8),
-                const Icon(Icons.arrow_forward, size: 20),
+                const SizedBox(height: 12),
               ],
-            ),
+              FilledButton(
+                onPressed: () {
+                  onPressed();
+                },
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.amber,
+                  foregroundColor: AppColors.surfaceLight,
+                  minimumSize: const Size.fromHeight(52),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      AppStrings.nextQuestion,
+                      style: textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 2,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Icon(Icons.arrow_forward, size: 20),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),

@@ -10,10 +10,6 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 Finishing the quiz now adds experience points. Home and Profile show the new total, including after you reload the page. A perfect quiz adds a little more than a quiz with a miss. Doing the same quiz again does not add points you already earned.
 
-## 2026-11-14
-
-**No user-visible change.**
-
 ## 2026-11-04
 
 The quiz now moves on to question 2 after you answer question 1, and the story only completes after the last question. The "+25 bonus for perfect score" appears only when you get every question right.
