@@ -150,9 +150,45 @@ void main() {
       expect(dark, contains('#kindling-boot'));
       // AppColors.parchmentDark
       expect(dark, contains('#171614'));
-      // AppColors.parchment / textPrimary stay in the light defaults.
-      expect(html, contains('#F7F6F2'));
-      expect(html, contains('#1A1714'));
+      // Dark overlay values stay as shipped in KIN-129.
+      expect(dark, contains('background-color: #171614;'));
+      expect(
+        dark,
+        contains(
+          'radial-gradient(ellipse at 50% 35%, #252320 0%, #171614 55%, #1C1B19 100%)',
+        ),
+      );
+      expect(dark, contains('color: #F7F6F2;'));
+      expect(dark, contains('color: #D4956A;'));
+      expect(dark, contains('color: #A39E96;'));
+    });
+
+    test('light defaults pin the exact boot overlay values', () {
+      final html = File('web/index.html').readAsStringSync();
+      final styleStart = html.indexOf('<style>');
+      final darkStart = html.indexOf('@media (prefers-color-scheme: dark)');
+      expect(styleStart, isNonNegative);
+      expect(darkStart, greaterThan(styleStart));
+      final light = html.substring(styleStart, darkStart);
+      // AppColors.parchment page background.
+      expect(light, contains('background-color: #F7F6F2;'));
+      expect(
+        light,
+        contains(
+          'background: radial-gradient(ellipse at 50% 35%, '
+          '#F0EDE6 0%, #F7F6F2 55%, #EDE9E0 100%);',
+        ),
+      );
+      // AppColors.textPrimary
+      expect(light, contains('color: #1A1714;'));
+      // Brand and hint text.
+      expect(light, contains('color: #C17D3C;'));
+      expect(light, contains('color: #6B6560;'));
+    });
+
+    test('index.html declares color-scheme light dark', () {
+      final html = File('web/index.html').readAsStringSync();
+      expect(html, contains('<meta name="color-scheme" content="light dark">'));
     });
   });
 

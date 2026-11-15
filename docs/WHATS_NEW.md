@@ -8,6 +8,8 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-11-15
 
+**No user-visible change.** (Loading-screen tests are tighter, and the page now tells the browser it supports light and dark.)
+
 If your device is set to dark mode, Kindling's loading screen is now dark too. It no longer flashes a bright page before the app appears. Light mode looks the same as before.
 
 When you retake a quiz and it does not earn any new points, the completion screen now says "Already earned. This retake didn't add XP." instead of showing the +50 or +25 lines.
