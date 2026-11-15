@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/kindling_colors.dart';
+import '../../gamification/providers/streak_provider.dart';
 import '../data/sample_story.dart';
 
 /// Passage copy for [sampleStory] until a catalog exists.
@@ -387,11 +389,11 @@ class _PassageDivider extends StatelessWidget {
   }
 }
 
-class _ContinueSection extends StatelessWidget {
+class _ContinueSection extends ConsumerWidget {
   const _ContinueSection();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
 
     return Padding(
@@ -399,9 +401,12 @@ class _ContinueSection extends StatelessWidget {
       child: Column(
         children: [
           FilledButton(
-            onPressed: () {
+            onPressed: () async {
               final storyId =
                   GoRouterState.of(context).pathParameters['id'] ?? '1';
+              // Reaching the end of the story counts as a day's reading.
+              await ref.read(streakProvider.notifier).recordReading();
+              if (!context.mounted) return;
               context.push('/quiz/$storyId');
             },
             style: FilledButton.styleFrom(

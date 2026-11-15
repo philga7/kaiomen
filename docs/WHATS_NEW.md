@@ -8,6 +8,8 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-11-15
 
+Finishing a story or a Bible chapter now counts as a day of reading. Your streak goes from 0 to 1 days on the completion screen and on Home, and it is still there after you reload. Reading again the same day does not add another day, and doing a quiz on its own does not count.
+
 When a quiz retake raises your best score to perfect, the completion screen now shows only the +25 XP that retake added, not +50 XP and the perfect-score bonus line again. Your total was already correct.
 
 **No user-visible change.** (Loading-screen tests are tighter, and the page now tells the browser it supports light and dark.)

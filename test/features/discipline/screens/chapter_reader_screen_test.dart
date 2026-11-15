@@ -9,6 +9,8 @@ import 'package:kindling/features/discipline/models/bible_text.dart';
 import 'package:kindling/features/discipline/models/discipline_progress.dart';
 import 'package:kindling/features/discipline/providers/bible_content_provider.dart';
 import 'package:kindling/features/discipline/screens/chapter_reader_screen.dart';
+import 'package:kindling/features/gamification/models/user_stats.dart';
+import 'package:kindling/features/settings/models/user_settings.dart';
 
 const _mark5 = BibleChapter(
   bookSlug: 'mark',
@@ -76,6 +78,18 @@ class _FakeBibleContentService implements BibleContentService {
 
 class _InMemoryLocalStore implements LocalStoreService {
   DisciplineProgress _discipline = const DisciplineProgress();
+  UserStats stats = const UserStats();
+
+  @override
+  UserSettings readSettings() => const UserSettings();
+
+  @override
+  UserStats readStats() => stats;
+
+  @override
+  Future<void> writeStats(UserStats value) async {
+    stats = value;
+  }
 
   @override
   DisciplineProgress readDisciplineProgress() => _discipline;
@@ -250,6 +264,7 @@ void main() {
 
     expect(find.text('home'), findsOneWidget);
     expect(store.readDisciplineProgress().completedChapters, ['Mark_5']);
+    expect(store.stats.streakCount, 1);
   });
 
   testWidgets('a failed save stays on the chapter and says so', (tester) async {
