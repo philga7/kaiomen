@@ -48,6 +48,7 @@ class QuizResultsNotifier extends Notifier<QuizResultRecord> {
         correctCount: bestCorrect,
         questionCount: bestQuestions,
         xpAwarded: already + award,
+        lastAward: award,
       ),
     );
     final store = ref.read(localStoreServiceProvider);

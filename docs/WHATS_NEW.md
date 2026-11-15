@@ -10,6 +10,8 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 If your device is set to dark mode, Kindling's loading screen is now dark too. It no longer flashes a bright page before the app appears. Light mode looks the same as before.
 
+When you retake a quiz and it does not earn any new points, the completion screen now says "Already earned. This retake didn't add XP." instead of showing the +50 or +25 lines.
+
 ## 2026-11-14
 
 Finishing the quiz now adds experience points. Home and Profile show the new total, including after you reload the page. A perfect quiz adds a little more than a quiz with a miss. Doing the same quiz again does not add points you already earned.
