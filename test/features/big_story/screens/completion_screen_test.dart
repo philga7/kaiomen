@@ -93,6 +93,61 @@ void main() {
     expect(find.text('+25 bonus for perfect score'), findsNothing);
   });
 
+  for (final c in [('worse retake', 2, 2, 75), ('tied retake', 1, 2, 50)]) {
+    testWidgets('a ${c.$1} that paid 0 shows the already-earned line', (
+      tester,
+    ) async {
+      final router = _router();
+      addTearDown(router.dispose);
+
+      await _pump(
+        tester,
+        router,
+        quizResults: QuizResultRecord(
+          byStory: {
+            '1': StoryQuizResult(
+              correctCount: c.$2,
+              questionCount: c.$3,
+              xpAwarded: c.$4,
+              lastAward: 0,
+            ),
+          },
+        ),
+      );
+
+      expect(
+        find.text("Already earned. This retake didn't add XP."),
+        findsOneWidget,
+      );
+      expect(find.text('+50 XP'), findsNothing);
+      expect(find.text('+25 bonus for perfect score'), findsNothing);
+    });
+  }
+
+  testWidgets('a first paying finish keeps the XP lines', (tester) async {
+    final router = _router();
+    addTearDown(router.dispose);
+
+    await _pump(
+      tester,
+      router,
+      quizResults: const QuizResultRecord(
+        byStory: {
+          '1': StoryQuizResult(
+            correctCount: 2,
+            questionCount: 2,
+            xpAwarded: 75,
+            lastAward: 75,
+          ),
+        },
+      ),
+    );
+
+    expect(find.text('+50 XP'), findsOneWidget);
+    expect(find.text('+25 bonus for perfect score'), findsOneWidget);
+    expect(find.textContaining('Already earned'), findsNothing);
+  });
+
   testWidgets('a fresh guest sees a streak of 0 days', (tester) async {
     final router = _router();
     addTearDown(router.dispose);
