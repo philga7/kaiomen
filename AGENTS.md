@@ -70,6 +70,8 @@ Repo-local skills live under `.cursor/skills/` (see [docs/AGENT_SKILLS.md](docs/
 4. **Ship:** `/kin-ship-loop` — In Progress → (chosen approach) → `docs/WHATS_NEW.md` (or **No user-visible change.**) → PR/merge when asked → Done → delete SDD plan.
 5. **Product invariants still win** (Hive-first, services for Firebase, no v1 social/leaderboards). Keep throwaway prototypes off the default product entry routes.
 
+Claude TDD pull requests update `docs/WHATS_NEW.md` themselves. When one is behind `origin/main` or conflicts with it, do not mention @claude. Claude cannot fetch, merge, or force-push. The project bot launches a short Cursor cloud agent that rebases the existing branch onto `origin/main`, keeps every What's New entry from both sides, changes no behavior, and pushes with `git push --force-with-lease` (never a bare `--force`; stop if the lease fails). That push starts CI and the Opus review ([KIN-135](https://informedcrew.atlassian.net/browse/KIN-135)). `docs/ROADMAP.md`, `docs/DECISIONS.md`, `docs/VISION.md`, and repo skills are updated in a Cursor catch-up pull request, once per wave. Repo skills win over `.cursor/rules/`.
+
 ### Skill cheat sheet
 
 | Invoke | Does | When |
