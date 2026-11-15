@@ -51,6 +51,21 @@ Same spirit as SDD: do **not** push to a shared branch or open a PR unless the u
 - A batch includes a split proposal: which keys go to which builder. Wait for Phil before starting another builder's keys.
 - Do not put another builder's ticket in this pull request.
 
+## Claude branches and the docs catch-up
+
+When a Claude pull request is behind `origin/main` or conflicts with it, do not mention @claude. Claude cannot fetch, merge, or force-push.
+
+The project bot launches a short Cursor cloud agent. That agent:
+
+1. Rebases the existing branch onto `origin/main`.
+2. Keeps every [docs/WHATS_NEW.md](../../../docs/WHATS_NEW.md) entry from both sides.
+3. Changes no behavior.
+4. Pushes with `git push --force-with-lease`. Never a bare `--force`. If the lease fails, it stops.
+
+That push comes from Cursor, so CI and the Opus review run on the new head. Point the pull request's CI link at that run. This is [KIN-135](https://informedcrew.atlassian.net/browse/KIN-135). It does not change `.github/workflows` and it does not add a token.
+
+Claude TDD pull requests update [docs/WHATS_NEW.md](../../../docs/WHATS_NEW.md) themselves. [docs/ROADMAP.md](../../../docs/ROADMAP.md), [docs/DECISIONS.md](../../../docs/DECISIONS.md), [docs/VISION.md](../../../docs/VISION.md), and the repo skills are updated in a separate Cursor catch-up pull request, once per wave. That catch-up is one Conventional Commit whose scope lists the keys the wave shipped, and it does not edit What's New again. Claude does not edit the roadmap, the decision log, the vision, or the skills. Repo skills stay the source of truth over `.cursor/rules/`.
+
 ## Merge gate (KIN-119)
 
 Builders never merge. A builder (Cursor or @claude) opens the pull request and stops. Merge only when Phil says "ship it" and the required checks are green. There is no ruleset and no GitHub Pro requirement. kindling Bot checks CI, the test plan, and the acceptance criteria, and brings Phil the link. Every pull request merges with `gh pr merge <n> --squash --delete-branch`.
@@ -94,7 +109,7 @@ gate ticket ready
    - An explicit `Approach:` line in the prompt always overrides this rule.
 5. If using SDD: write/commit the SDD plan under `.cursor/plans/`; run `scripts/sdd-workspace` + ledger.
 6. Execute the chosen approach until final review is clean. Obey **no-subagent-timers**.
-7. **What's new** (required, same branch as the code, before push). Add one dated entry to [docs/WHATS_NEW.md](../../../docs/WHATS_NEW.md) for what changed for a Kindling reader, or write **No user-visible change.** Plain words: no commit types, ticket jargon, or code names. Newest first. The heading is `## YYYY-MM-DD` (date only, one per PR), then an optional one-line lead and short bullets. Every ship-loop PR adds an entry. An internal-only PR writes **No user-visible change.** instead of skipping. Leave `CHANGELOG.md` and the release config alone. Do not hand-edit `CHANGELOG.md` to mirror these notes.
+7. **What's new** (required, same branch as the code, before push). Add one dated entry to [docs/WHATS_NEW.md](../../../docs/WHATS_NEW.md) for what changed for a Kindling reader, or write **No user-visible change.** Plain words: no commit types, ticket jargon, or code names. Newest first. The heading is `## YYYY-MM-DD` (date only, one per PR), then an optional one-line lead and short bullets. Every ship-loop PR that changes the product adds an entry in the file. An internal-only pull request writes **No user-visible change.** in that file. A Claude TDD pull request writes the entry itself. A Cursor wave catch-up does not edit the file. It states **No user-visible change.** in the pull request body, because the Claude pull requests already wrote the reader notes. Leave `CHANGELOG.md` and the release config alone. Do not hand-edit `CHANGELOG.md` to mirror these notes.
 
 ### 2. Follow-up Jira gate (before ship)
 
@@ -107,8 +122,8 @@ After SDD final review is clean (or a focused build is ready to ship), **before*
    - Infra / process / TestFlight-blocking gaps found while shipping
 2. Present a short list: proposed issue type (Bug / Task / Story / Feature), parent epic (stay on the active vertical-slice / phase epic; do not open polish/ship epics KIN-7–9 / KIN-12 until Phases 1–2 are substantially complete unless the user reorders), one-line summary, and why — or explicitly **None**.
 3. **Do not create issues until the user confirms** which items (all / some / none).
-4. After confirmation: create in **KIN** only, link **Relates** to the shipped key, update [docs/ROADMAP.md](../../../docs/ROADMAP.md) (and `AGENTS.md` / kin roadmap pointers when Current next changes). Prefer committing those docs on the feat branch before PR; if discovered after merge, include them in the plan-delete cleanup commit on `main`.
-5. **Decisions sync:** if the work makes or changes a product or engineering decision (platform, CI policy, review process, scope), add or update the entry in [docs/DECISIONS.md](../../../docs/DECISIONS.md) in the same PR. Update [docs/VISION.md](../../../docs/VISION.md) only when the decision changes product direction. Jira stays the status source of truth; if ROADMAP and Jira disagree, Jira wins and ROADMAP is fixed in the same PR.
+4. After confirmation: create in **KIN** only, link **Relates** to the shipped key, update [docs/ROADMAP.md](../../../docs/ROADMAP.md) (and `AGENTS.md` / kin roadmap pointers when Current next changes). Prefer committing those docs on the feat branch before PR; if discovered after merge, include them in the plan-delete cleanup commit on `main`. On a Claude TDD pull request, leave the roadmap, decisions, vision, and skills for the Cursor catch-up, once per wave.
+5. **Decisions sync:** if the work makes or changes a product or engineering decision (platform, CI policy, review process, scope), add or update the entry in [docs/DECISIONS.md](../../../docs/DECISIONS.md) in the same PR. Update [docs/VISION.md](../../../docs/VISION.md) only when the decision changes product direction. Jira stays the status source of truth; if ROADMAP and Jira disagree, Jira wins and ROADMAP is fixed in the same PR. On a Claude TDD pull request, leave the roadmap, decisions, vision, and skills for the Cursor catch-up, once per wave.
 
 Skipping the *ask* is the defect. “None” after an honest triage is success.
 
@@ -135,7 +150,7 @@ Focus on why/what, not implementation. Do not invent architecture in the ticket 
 ### 3. Ship to GitHub (only when asked)
 
 1. Ensure working tree is clean of secrets (never commit Firebase private keys, `.env`, service-account JSON, or other credentials).
-2. Confirm [docs/WHATS_NEW.md](../../../docs/WHATS_NEW.md) has a new dated entry on this branch for the reader-visible change, or states **No user-visible change.** It is written in step 7, on the same branch as the code, before push. Leave `CHANGELOG.md` and the release config alone.
+2. Confirm [docs/WHATS_NEW.md](../../../docs/WHATS_NEW.md) has a new dated entry on this branch for the reader-visible change, or states **No user-visible change.** It is written in step 7, on the same branch as the code, before push. A Cursor catch-up pull request leaves that file as the Claude TDD pull requests wrote it. Leave `CHANGELOG.md` and the release config alone.
 3. `git push -u origin HEAD`.
 4. `gh pr create` with:
    - Title: a Conventional Commit referencing KIN-N (`feat(KIN-N): …`, `fix(KIN-N): …`). The squash title decides the release bump ([CONTRIBUTING.md](../../../CONTRIBUTING.md#squash-merges-and-semantic-release)).
@@ -174,7 +189,7 @@ When one PR ships several KIN tickets (a batch the user named together):
 |------|--------|
 | In Progress at start of build | No |
 | Follow-up Jira gate ask (propose or None) | No |
-| `docs/WHATS_NEW.md` entry on the same branch before push, or **No user-visible change.** | No |
+| `docs/WHATS_NEW.md` entry on the same branch before push, or **No user-visible change.** A Cursor wave catch-up does not edit it again | No |
 | Hand-edit CHANGELOG.md for the reader-facing note | Yes — leave it to semantic-release |
 | Create follow-ups without user confirm | Yes — stop and ask |
 | Done after the merge Phil requested | No |

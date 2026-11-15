@@ -4,6 +4,95 @@ Short record of product/engineering choices that agents and humans should not re
 
 ---
 
+## 2026-11-15 — Cursor catch-up records the roadmap; Claude writes What's New
+
+**Status:** Accepted (Phil, 2026-11-15, this wave's catch-up)
+**Jira:** [KIN-126](https://informedcrew.atlassian.net/browse/KIN-126), [KIN-129](https://informedcrew.atlassian.net/browse/KIN-129) (epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75)). The same split applies to later Claude TDD waves.
+
+### Context
+
+Claude's TDD pull requests can edit the app, the tests, and `docs/WHATS_NEW.md`. They leave the roadmap, the decision log, the vision, and the repo skills alone. Those files are how the next agent chooses work, and they were falling behind the board after each Claude wave.
+
+### Decision
+
+1. **What's New.** A Claude TDD pull request updates `docs/WHATS_NEW.md` on its own branch, including **No user-visible change.** when that is the truth.
+2. **Catch-up.** `docs/ROADMAP.md`, `docs/DECISIONS.md`, `docs/VISION.md`, and the repo skills (`.cursor/skills/`, `CLAUDE.md`, `AGENTS.md`) are updated in a separate Cursor pull request, once per wave. That pull request does not edit What's New again.
+3. **VISION.md** changes only when a decision changes product direction. Repo skills stay the source of truth over `.cursor/rules/`.
+
+### Consequences
+
+- [VISION.md](VISION.md) is unchanged by the KIN-126 / KIN-129 wave. The two reading tracks, web-first, and Hive-first stay as they are.
+
+---
+
+## 2026-11-15 — A Cursor agent rebases a stale Claude branch
+
+**Status:** Accepted (Phil, 2026-11-15: match informed-news, with no token change and no workflow change)
+**Jira:** [KIN-135](https://informedcrew.atlassian.net/browse/KIN-135) (no epic). Discovered on [PR #55](https://github.com/philga7/kindling/pull/55) ([KIN-129](https://informedcrew.atlassian.net/browse/KIN-129)).
+
+### Context
+
+Claude cannot fetch, merge, or force-push. On PR #55 it merged `main` into the branch, and the app-token push did not start the workflows. An empty Cursor commit was used once to restart checks. That workaround is retired.
+
+### Decision
+
+Phil, 2026-11-15. When a Claude pull request is behind `origin/main` or conflicts with it:
+
+1. **Do not ask @claude.** Claude cannot fetch, merge, or force-push, so another mention will not update the branch.
+2. **Cursor rebases.** The project bot launches a short Cursor cloud agent. It rebases the existing branch onto `origin/main`. It keeps every `docs/WHATS_NEW.md` entry from both sides. It changes no behavior.
+3. **The push.** The agent pushes with `git push --force-with-lease`. Never a bare `--force`. If the lease fails, it stops.
+4. **Checks.** That push comes from Cursor, so CI and the Opus review run on the new head. The run that counts is the one on that head.
+
+No new token. Nothing under `.github/workflows` changes. This is the whole of KIN-135.
+
+### Consequences
+
+- A CI link from before the rebase is stale. The pull request body points at the run on the rebased head.
+- The 2026-11-01 line that the Flutter check runs on `claude[bot]` pull requests still stands for a pull request those checks already see. Updating a branch that has fallen behind is this Cursor rebase, not a Claude merge.
+
+---
+
+## 2026-11-15 — The boot overlay follows the system color scheme
+
+**Status:** Accepted (Phil, 2026-11-15)
+**Jira:** [KIN-129](https://informedcrew.atlassian.net/browse/KIN-129) (epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75)). The saved theme stays on [KIN-103](https://informedcrew.atlassian.net/browse/KIN-103) (epic [KIN-1](https://informedcrew.atlassian.net/browse/KIN-1)).
+
+### Context
+
+`web/index.html` paints a boot overlay before Flutter starts. The page can read `prefers-color-scheme`. It has no way to read the theme saved in Hive.
+
+### Decision
+
+1. **System setting.** The overlay follows `prefers-color-scheme` only. A dark system setting gets a dark overlay. A light system setting gets a light overlay. Shipped in PR #55 (`61a979c`).
+2. **Saved theme.** A reader who saved Light while the device is dark still sees a dark overlay, then the app turns light. That case belongs to [KIN-103](https://informedcrew.atlassian.net/browse/KIN-103), once the saved theme is available to the page. KIN-129 leaves it there.
+
+### Consequences
+
+- [VISION.md](VISION.md) is unchanged. Theme choice stays a setting. This entry covers the moment before Flutter paints.
+
+---
+
+## 2026-11-15 — Reopening completion describes the last finish
+
+**Status:** Accepted (Phil, 2026-11-15)
+**Jira:** [KIN-126](https://informedcrew.atlassian.net/browse/KIN-126) (epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75))
+
+### Context
+
+After a retake that pays nothing, the completion screen says "Already earned. This retake didn't add XP." and hides the +50 and +25 lines. That sentence is stored with the saved result as the last award. Opening the screen again shows the same sentence, because the screen describes the last finish.
+
+### Decision
+
+Phil, 2026-11-15: keep the current behavior. The completion screen describes the last finish, so reopening it after a zero-pay retake still shows "Already earned. This retake didn't add XP." No further code change.
+
+### Consequences
+
+- This refines the 2026-11-14 rule that `/completion/:id` shows the saved result. The saved result includes the last award, so a later visit still shows the already-earned line.
+- A first finish that pays 50 or 75 is unchanged.
+- [VISION.md](VISION.md) is unchanged.
+
+---
+
 ## 2026-11-14 — Quiz XP comes from the saved score
 
 **Status:** Accepted (Phil, 2026-11-14, Saturday night ET)
@@ -27,6 +116,7 @@ Phil's words, quoted. For Q1–3, Q5–7, and A1–A3: "Yes to all of the agent'
 ### Consequences
 
 - This replaces the 2026-11-04 line that the sample +50 and +25 stay as a follow-up. Those lines now follow the saved result.
+- Reopening that screen after a zero-pay retake is decided on 2026-11-15: it keeps "Already earned. This retake didn't add XP.", because the screen describes the last finish.
 - [VISION.md](VISION.md) is unchanged. The amounts and the retake rule do not change the product direction.
 
 ---
