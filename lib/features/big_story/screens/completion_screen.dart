@@ -99,7 +99,7 @@ class CompletionScreen extends ConsumerWidget {
                         if (result != null) ...[
                           _XpAwardCard(
                             perfect: result.perfect,
-                            paidNothing: result.lastAward == 0,
+                            lastAward: result.lastAward,
                           ),
                           const SizedBox(height: 16),
                         ],
@@ -119,16 +119,23 @@ class CompletionScreen extends ConsumerWidget {
 }
 
 class _XpAwardCard extends StatelessWidget {
-  const _XpAwardCard({required this.perfect, required this.paidNothing});
+  const _XpAwardCard({required this.perfect, required this.lastAward});
 
   final bool perfect;
 
-  /// A retake that paid 0 shows the already-earned line instead of XP.
-  final bool paidNothing;
+  /// XP the latest finish credited. Null on records saved before that field.
+  /// 0 shows the already-earned line; a retake that upgrades to perfect
+  /// credits only the 25 difference, so only that is shown.
+  final int? lastAward;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final award = lastAward;
+    final paidNothing = award == 0;
+    final upgradeOnly = award != null && award > 0 && award < 50;
+    final shownXp = upgradeOnly ? award : _CompletionPlaceholder.xpAwarded;
+    final showBonus = perfect && !upgradeOnly;
 
     return Container(
       width: double.infinity,
@@ -151,14 +158,14 @@ class _XpAwardCard extends StatelessWidget {
             )
           else ...[
             Text(
-              '+${_CompletionPlaceholder.xpAwarded} XP',
+              '+$shownXp XP',
               style: textTheme.displaySmall?.copyWith(
                 color: AppColors.xpGold,
                 fontWeight: FontWeight.w800,
                 height: 1,
               ),
             ),
-            if (perfect) ...[
+            if (showBonus) ...[
               const SizedBox(height: 8),
               Text(
                 AppStrings.perfectScoreBonus,
