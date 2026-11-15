@@ -139,6 +139,23 @@ void main() {
     });
   });
 
+  group('KIN-129 boot overlay dark mode', () {
+    test('boot overlay is not light-only under prefers-color-scheme: dark', () {
+      final html = File('web/index.html').readAsStringSync();
+      final start = html.indexOf('@media (prefers-color-scheme: dark)');
+      expect(start, isNonNegative, reason: 'missing dark media query');
+      final end = html.indexOf('</style>', start);
+      final dark = html.substring(start, end);
+      expect(dark, contains('html, body'));
+      expect(dark, contains('#kindling-boot'));
+      // AppColors.parchmentDark
+      expect(dark, contains('#171614'));
+      // AppColors.parchment / textPrimary stay in the light defaults.
+      expect(html, contains('#F7F6F2'));
+      expect(html, contains('#1A1714'));
+    });
+  });
+
   group('KIN-48 icons', () {
     test('every manifest icon matches its declared size, type and purpose', () {
       final manifest =
