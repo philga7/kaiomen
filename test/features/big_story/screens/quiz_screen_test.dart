@@ -156,7 +156,11 @@ void main() {
     await _answerAndNext(tester, 'Fire');
     await _answerCorrectlyAndFinish(tester);
 
-    expect(find.text(_bonus), findsOneWidget);
+    expect(find.text(_bonus), findsNothing);
+    expect(
+      find.text("Already earned. This retake didn't add XP."),
+      findsOneWidget,
+    );
     expect(store.readStats().totalXp, 75);
     expect(store.readQuizResults()['1']?.correctCount, 2);
   });

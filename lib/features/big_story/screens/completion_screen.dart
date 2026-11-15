@@ -97,7 +97,10 @@ class CompletionScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 32),
                         if (result != null) ...[
-                          _XpAwardCard(perfect: result.perfect),
+                          _XpAwardCard(
+                            perfect: result.perfect,
+                            paidNothing: result.lastAward == 0,
+                          ),
                           const SizedBox(height: 16),
                         ],
                         _StreakBadge(streakDays: streak),
@@ -116,9 +119,12 @@ class CompletionScreen extends ConsumerWidget {
 }
 
 class _XpAwardCard extends StatelessWidget {
-  const _XpAwardCard({required this.perfect});
+  const _XpAwardCard({required this.perfect, required this.paidNothing});
 
   final bool perfect;
+
+  /// A retake that paid 0 shows the already-earned line instead of XP.
+  final bool paidNothing;
 
   @override
   Widget build(BuildContext context) {
@@ -134,23 +140,34 @@ class _XpAwardCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Text(
-            '+${_CompletionPlaceholder.xpAwarded} XP',
-            style: textTheme.displaySmall?.copyWith(
-              color: AppColors.xpGold,
-              fontWeight: FontWeight.w800,
-              height: 1,
-            ),
-          ),
-          if (perfect) ...[
-            const SizedBox(height: 8),
+          if (paidNothing)
             Text(
-              AppStrings.perfectScoreBonus,
-              style: textTheme.labelSmall?.copyWith(
-                color: KindlingColors.of(context).textSecondary,
-                fontStyle: FontStyle.italic,
+              AppStrings.retakeAlreadyEarned,
+              textAlign: TextAlign.center,
+              style: textTheme.titleMedium?.copyWith(
+                color: KindlingColors.of(context).textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
+            )
+          else ...[
+            Text(
+              '+${_CompletionPlaceholder.xpAwarded} XP',
+              style: textTheme.displaySmall?.copyWith(
+                color: AppColors.xpGold,
+                fontWeight: FontWeight.w800,
+                height: 1,
               ),
             ),
+            if (perfect) ...[
+              const SizedBox(height: 8),
+              Text(
+                AppStrings.perfectScoreBonus,
+                style: textTheme.labelSmall?.copyWith(
+                  color: KindlingColors.of(context).textSecondary,
+                  fontStyle: FontStyle.italic,
+                ),
+              ),
+            ],
           ],
         ],
       ),

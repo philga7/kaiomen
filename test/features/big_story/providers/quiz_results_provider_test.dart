@@ -105,6 +105,39 @@ void main() {
     expect(store.readBigStoryProgress().quizScores, isEmpty);
   });
 
+  test('lastAward records what each finish paid', () async {
+    final container = createContainer();
+    final notifier = container.read(quizResultsProvider.notifier);
+    await notifier.recordFinish(
+      storyId: '1',
+      correctCount: 1,
+      questionCount: 2,
+    );
+    expect(container.read(quizResultsProvider)['1']?.lastAward, 50);
+    await notifier.recordFinish(
+      storyId: '1',
+      correctCount: 1,
+      questionCount: 2,
+    );
+    expect(container.read(quizResultsProvider)['1']?.lastAward, 0);
+    expect(container.read(quizResultsProvider)['1']?.xpAwarded, 50);
+    await notifier.recordFinish(
+      storyId: '1',
+      correctCount: 2,
+      questionCount: 2,
+    );
+    expect(container.read(quizResultsProvider)['1']?.lastAward, 25);
+  });
+
+  test('an old saved record without last_award reads as unknown', () {
+    final result = StoryQuizResult.fromMap(const {
+      'correct_count': 1,
+      'question_count': 2,
+      'xp_awarded': 50,
+    });
+    expect(result.lastAward, isNull);
+  });
+
   test('a worse retake does not replace the best or pay again', () async {
     final container = createContainer();
     final notifier = container.read(quizResultsProvider.notifier);
