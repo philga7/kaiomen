@@ -6,6 +6,10 @@ Each [`/kin-ship-loop`](../.cursor/skills/kin-ship-loop/SKILL.md) pull request a
 
 This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic-release. Nobody hand-edits `CHANGELOG.md` to mirror these notes.
 
+## 2026-11-15
+
+If your device is set to dark mode, Kindling's loading screen is now dark too. It no longer flashes a bright page before the app appears. Light mode looks the same as before.
+
 ## 2026-11-14
 
 Finishing the quiz now adds experience points. Home and Profile show the new total, including after you reload the page. A perfect quiz adds a little more than a quiz with a miss. Doing the same quiz again does not add points you already earned.
