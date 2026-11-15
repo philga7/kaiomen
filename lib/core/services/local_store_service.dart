@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive/hive.dart';
 
 import '../../features/big_story/models/big_story_progress.dart';
+import '../../features/big_story/models/quiz_result.dart';
 import '../../features/discipline/models/discipline_progress.dart';
 import '../../features/gamification/models/user_stats.dart';
 import '../../features/settings/models/user_settings.dart';
@@ -20,6 +21,7 @@ class LocalStoreService {
       Hive.openBox<UserSettings>(HiveBoxNames.settings),
       Hive.openBox<BigStoryProgress>(HiveBoxNames.bigStoryProgress),
       Hive.openBox<DisciplineProgress>(HiveBoxNames.disciplineProgress),
+      Hive.openBox<QuizResultRecord>(HiveBoxNames.quizResults),
     ]);
   }
 
@@ -30,6 +32,8 @@ class LocalStoreService {
       Hive.box<BigStoryProgress>(HiveBoxNames.bigStoryProgress);
   Box<DisciplineProgress> get _discipline =>
       Hive.box<DisciplineProgress>(HiveBoxNames.disciplineProgress);
+  Box<QuizResultRecord> get _quizResults =>
+      Hive.box<QuizResultRecord>(HiveBoxNames.quizResults);
 
   UserStats readStats() => _stats.get(recordKey) ?? const UserStats();
 
@@ -52,6 +56,12 @@ class LocalStoreService {
 
   Future<void> writeDisciplineProgress(DisciplineProgress progress) =>
       _discipline.put(recordKey, progress);
+
+  QuizResultRecord readQuizResults() =>
+      _quizResults.get(recordKey) ?? const QuizResultRecord();
+
+  Future<void> writeQuizResults(QuizResultRecord results) =>
+      _quizResults.put(recordKey, results);
 }
 
 final localStoreServiceProvider = Provider<LocalStoreService>(

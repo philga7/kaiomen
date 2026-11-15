@@ -1,4 +1,6 @@
 import 'package:kindling/core/services/local_store_service.dart';
+import 'package:kindling/features/big_story/models/big_story_progress.dart';
+import 'package:kindling/features/big_story/models/quiz_result.dart';
 import 'package:kindling/features/discipline/models/discipline_progress.dart';
 import 'package:kindling/features/gamification/models/user_stats.dart';
 import 'package:kindling/features/settings/models/user_settings.dart';
@@ -9,6 +11,8 @@ class InMemoryLocalStore implements LocalStoreService {
   InMemoryLocalStore({
     this.settings = const UserSettings(),
     this.stats = const UserStats(),
+    this.quizResults = const QuizResultRecord(),
+    this.bigStoryProgress = const BigStoryProgress(),
     String currentBook = 'Mark',
     int currentChapter = 5,
   }) : _discipline = DisciplineProgress(
@@ -18,6 +22,8 @@ class InMemoryLocalStore implements LocalStoreService {
 
   UserSettings settings;
   UserStats stats;
+  QuizResultRecord quizResults;
+  BigStoryProgress bigStoryProgress;
   DisciplineProgress _discipline;
 
   @override
@@ -42,6 +48,22 @@ class InMemoryLocalStore implements LocalStoreService {
   @override
   Future<void> writeDisciplineProgress(DisciplineProgress progress) async {
     _discipline = progress;
+  }
+
+  @override
+  BigStoryProgress readBigStoryProgress() => bigStoryProgress;
+
+  @override
+  Future<void> writeBigStoryProgress(BigStoryProgress progress) async {
+    bigStoryProgress = progress;
+  }
+
+  @override
+  QuizResultRecord readQuizResults() => quizResults;
+
+  @override
+  Future<void> writeQuizResults(QuizResultRecord results) async {
+    quizResults = results;
   }
 
   @override

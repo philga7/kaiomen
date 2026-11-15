@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/kindling_colors.dart';
+import '../providers/quiz_results_provider.dart';
 
 /// Placeholder quiz data until Riverpod providers are wired in a later pass.
 abstract final class _QuizPlaceholder {
@@ -66,19 +68,20 @@ class _QuizOption {
 
 enum _OptionVisualState { normal, selected, correct, wrong }
 
-class QuizScreen extends StatefulWidget {
+class QuizScreen extends ConsumerStatefulWidget {
   const QuizScreen({super.key});
 
   @override
-  State<QuizScreen> createState() => _QuizScreenState();
+  ConsumerState<QuizScreen> createState() => _QuizScreenState();
 }
 
-class _QuizScreenState extends State<QuizScreen> {
+class _QuizScreenState extends ConsumerState<QuizScreen> {
   int? _selectedIndex;
   int? _pressedIndex;
   bool _hasAnswered = false;
   int _questionIndex = 0;
   int _correctCount = 0;
+  bool _finishing = false;
 
   List<_SampleQuestion> get _questions => _QuizPlaceholder.questions;
   _SampleQuestion get _question => _questions[_questionIndex];
@@ -93,7 +96,8 @@ class _QuizScreenState extends State<QuizScreen> {
     });
   }
 
-  void _onNextQuestion() {
+  Future<void> _onNextQuestion() async {
+    if (_finishing) return;
     if (_questionIndex < _questions.length - 1) {
       setState(() {
         _questionIndex++;
@@ -103,7 +107,16 @@ class _QuizScreenState extends State<QuizScreen> {
       });
       return;
     }
+    _finishing = true;
     final storyId = GoRouterState.of(context).pathParameters['id'] ?? '1';
+    await ref
+        .read(quizResultsProvider.notifier)
+        .recordFinish(
+          storyId: storyId,
+          correctCount: _correctCount,
+          questionCount: _questions.length,
+        );
+    if (!mounted) return;
     final perfect = _correctCount == _questions.length;
     context.go('/completion/$storyId${perfect ? '?perfect=1' : ''}');
   }
@@ -404,7 +417,7 @@ class _AnswerOptionCard extends StatelessWidget {
 class _NextQuestionBar extends StatelessWidget {
   const _NextQuestionBar({required this.onPressed});
 
-  final VoidCallback onPressed;
+  final Future<void> Function() onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -422,7 +435,9 @@ class _NextQuestionBar extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
           child: FilledButton(
-            onPressed: onPressed,
+            onPressed: () {
+              onPressed();
+            },
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.amber,
               foregroundColor: AppColors.surfaceLight,

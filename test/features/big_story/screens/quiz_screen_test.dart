@@ -23,7 +23,7 @@ void main() {
   ) async {
     final router = _router();
     addTearDown(router.dispose);
-    await _pump(tester, router);
+    await _pump(tester, router, _store());
 
     expect(find.text('Question 1 of 2'), findsOneWidget);
     await tester.tap(find.text('A dove'));
@@ -42,13 +42,18 @@ void main() {
   ) async {
     final router = _router();
     addTearDown(router.dispose);
-    await _pump(tester, router);
+    final store = _store();
+    await _pump(tester, router, store);
 
     await _answerAndNext(tester, 'A dove');
     await _answerCorrectlyAndFinish(tester);
 
     expect(find.text('Story Complete!'), findsOneWidget);
+    expect(find.text('+50 XP'), findsOneWidget);
     expect(find.text(_bonus), findsOneWidget);
+    expect(store.readStats().totalXp, 75);
+    expect(store.readQuizResults()['1']?.correctCount, 2);
+    expect(store.readQuizResults()['1']?.xpAwarded, 75);
   });
 
   testWidgets('a wrong answer completes without the perfect bonus', (
@@ -56,13 +61,63 @@ void main() {
   ) async {
     final router = _router();
     addTearDown(router.dispose);
-    await _pump(tester, router);
+    final store = _store();
+    await _pump(tester, router, store);
 
     await _answerAndNext(tester, 'Fire'); // wrong on question 1
     await _answerCorrectlyAndFinish(tester);
 
     expect(find.text('Story Complete!'), findsOneWidget);
+    expect(find.text('+50 XP'), findsOneWidget);
     expect(find.text(_bonus), findsNothing);
+    expect(store.readStats().totalXp, 50);
+    expect(store.readQuizResults()['1']?.correctCount, 1);
+    expect(store.readQuizResults()['1']?.xpAwarded, 50);
+  });
+
+  testWidgets('a better retake pays only the perfect-score difference', (
+    tester,
+  ) async {
+    final router = _router();
+    addTearDown(router.dispose);
+    final store = _store();
+    await _pump(tester, router, store);
+
+    await _answerAndNext(tester, 'Fire');
+    await _answerCorrectlyAndFinish(tester);
+    expect(store.readStats().totalXp, 50);
+
+    router.go('/quiz/1');
+    await tester.pumpAndSettle();
+    await _answerAndNext(tester, 'A dove');
+    await _answerCorrectlyAndFinish(tester);
+
+    expect(find.text(_bonus), findsOneWidget);
+    expect(store.readStats().totalXp, 75);
+    expect(store.readQuizResults()['1']?.correctCount, 2);
+    expect(store.readQuizResults()['1']?.xpAwarded, 75);
+  });
+
+  testWidgets('a worse retake keeps the best score and pays nothing more', (
+    tester,
+  ) async {
+    final router = _router();
+    addTearDown(router.dispose);
+    final store = _store();
+    await _pump(tester, router, store);
+
+    await _answerAndNext(tester, 'A dove');
+    await _answerCorrectlyAndFinish(tester);
+    expect(store.readStats().totalXp, 75);
+
+    router.go('/quiz/1');
+    await tester.pumpAndSettle();
+    await _answerAndNext(tester, 'Fire');
+    await _answerCorrectlyAndFinish(tester);
+
+    expect(find.text(_bonus), findsOneWidget);
+    expect(store.readStats().totalXp, 75);
+    expect(store.readQuizResults()['1']?.correctCount, 2);
   });
 }
 
@@ -95,16 +150,20 @@ GoRouter _router() {
   );
 }
 
-Future<void> _pump(WidgetTester tester, GoRouter router) async {
+InMemoryLocalStore _store() {
+  return InMemoryLocalStore(
+    settings: const UserSettings(onboardingComplete: true),
+  );
+}
+
+Future<void> _pump(
+  WidgetTester tester,
+  GoRouter router,
+  InMemoryLocalStore store,
+) async {
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [
-        localStoreServiceProvider.overrideWithValue(
-          InMemoryLocalStore(
-            settings: const UserSettings(onboardingComplete: true),
-          ),
-        ),
-      ],
+      overrides: [localStoreServiceProvider.overrideWithValue(store)],
       child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
     ),
   );

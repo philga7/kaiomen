@@ -1,6 +1,7 @@
 import 'package:hive/hive.dart';
 
 import '../../features/big_story/models/big_story_progress.dart';
+import '../../features/big_story/models/quiz_result.dart';
 import '../../features/discipline/models/discipline_progress.dart';
 import '../../features/gamification/models/user_stats.dart';
 import '../../features/settings/models/user_settings.dart';
@@ -45,6 +46,19 @@ class BigStoryProgressAdapter extends TypeAdapter<BigStoryProgress> {
 
   @override
   void write(BinaryWriter writer, BigStoryProgress obj) =>
+      writer.writeMap(obj.toMap());
+}
+
+class QuizResultRecordAdapter extends TypeAdapter<QuizResultRecord> {
+  @override
+  final int typeId = HiveTypeIds.quizResults;
+
+  @override
+  QuizResultRecord read(BinaryReader reader) =>
+      QuizResultRecord.fromMap(Map<String, dynamic>.from(reader.readMap()));
+
+  @override
+  void write(BinaryWriter writer, QuizResultRecord obj) =>
       writer.writeMap(obj.toMap());
 }
 
