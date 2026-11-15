@@ -6,11 +6,25 @@ import 'package:hive/hive.dart';
 import 'package:kindling/core/services/local_store_service.dart';
 import 'package:kindling/features/big_story/models/quiz_result.dart';
 import 'package:kindling/features/big_story/providers/quiz_results_provider.dart';
+import 'package:kindling/features/gamification/models/user_stats.dart';
 import 'package:kindling/features/gamification/providers/stats_provider.dart';
 import 'package:kindling/features/gamification/providers/xp_provider.dart';
 import 'package:kindling/features/settings/models/user_settings.dart';
 
 import '../../../support/in_memory_local_store.dart';
+
+class _FailXpWrite extends InMemoryLocalStore {
+  _FailXpWrite()
+    : super(settings: const UserSettings(onboardingComplete: true));
+
+  var failStatsWrite = true;
+
+  @override
+  Future<void> writeStats(UserStats value) {
+    if (failStatsWrite) return Future.error(StateError('disk full'));
+    return super.writeStats(value);
+  }
+}
 
 class _FailQuizWrite extends InMemoryLocalStore {
   _FailQuizWrite()
@@ -118,8 +132,8 @@ void main() {
     );
     addTearDown(container.dispose);
 
-    expect(
-      () => container
+    await expectLater(
+      container
           .read(quizResultsProvider.notifier)
           .recordFinish(storyId: '1', correctCount: 2, questionCount: 2),
       throwsStateError,
@@ -135,6 +149,34 @@ void main() {
     expect(store.readStats().totalXp, 75);
     expect(store.readQuizResults()['1']?.xpAwarded, 75);
   });
+
+  test(
+    'a failed XP write rolls the score back and a retry pays once',
+    () async {
+      final store = _FailXpWrite();
+      final container = ProviderContainer(
+        overrides: [localStoreServiceProvider.overrideWithValue(store)],
+      );
+      addTearDown(container.dispose);
+
+      await expectLater(
+        container
+            .read(quizResultsProvider.notifier)
+            .recordFinish(storyId: '1', correctCount: 2, questionCount: 2),
+        throwsStateError,
+      );
+      expect(store.readStats().totalXp, 0);
+      expect(store.readQuizResults()['1'], isNull);
+
+      store.failStatsWrite = false;
+      await container
+          .read(quizResultsProvider.notifier)
+          .recordFinish(storyId: '1', correctCount: 2, questionCount: 2);
+
+      expect(store.readStats().totalXp, 75);
+      expect(store.readQuizResults()['1']?.xpAwarded, 75);
+    },
+  );
 
   test('a new container after reload shows the saved XP', () async {
     final first = ProviderContainer();

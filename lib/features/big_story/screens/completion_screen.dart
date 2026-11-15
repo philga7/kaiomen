@@ -10,7 +10,8 @@ import '../../gamification/providers/streak_provider.dart';
 import '../data/sample_story.dart';
 import '../providers/quiz_results_provider.dart';
 
-/// Reward copy until a real completion award exists.
+/// Passage reference until a story catalog exists. The XP lines come from
+/// the saved quiz result.
 abstract final class _CompletionPlaceholder {
   static const String reference = 'Mark 1:1–20';
   static const int xpAwarded = 50;

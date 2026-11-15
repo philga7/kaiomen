@@ -51,14 +51,19 @@ class QuizResultsNotifier extends Notifier<QuizResultRecord> {
       ),
     );
     final store = ref.read(localStoreServiceProvider);
+    final saved = state;
     await store.writeQuizResults(next);
     try {
       if (award > 0) {
         await ref.read(xpProvider.notifier).awardXp(award);
       }
-    } catch (error) {
-      await store.writeQuizResults(state);
-      Error.throwWithStackTrace(error, StackTrace.current);
+    } catch (error, stack) {
+      try {
+        await store.writeQuizResults(saved);
+      } catch (_) {
+        // The score row may still say it was paid. Keep the XP error.
+      }
+      Error.throwWithStackTrace(error, stack);
     }
     state = next;
   }
