@@ -51,6 +51,7 @@ void main() {
     expect(find.text('Story Complete!'), findsOneWidget);
     expect(find.text('+50 XP'), findsOneWidget);
     expect(find.text(_bonus), findsOneWidget);
+    expect(router.state.uri.queryParameters.containsKey('perfect'), isFalse);
     expect(store.readStats().totalXp, 75);
     expect(store.readQuizResults()['1']?.correctCount, 2);
     expect(store.readQuizResults()['1']?.xpAwarded, 75);
@@ -70,6 +71,7 @@ void main() {
     expect(find.text('Story Complete!'), findsOneWidget);
     expect(find.text('+50 XP'), findsOneWidget);
     expect(find.text(_bonus), findsNothing);
+    expect(router.state.uri.queryParameters.containsKey('perfect'), isFalse);
     expect(store.readStats().totalXp, 50);
     expect(store.readQuizResults()['1']?.correctCount, 1);
     expect(store.readQuizResults()['1']?.xpAwarded, 50);

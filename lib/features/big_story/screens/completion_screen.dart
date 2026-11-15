@@ -144,7 +144,7 @@ class _XpAwardCard extends StatelessWidget {
           if (perfect) ...[
             const SizedBox(height: 8),
             Text(
-              '+25 bonus for perfect score',
+              AppStrings.perfectScoreBonus,
               style: textTheme.labelSmall?.copyWith(
                 color: KindlingColors.of(context).textSecondary,
                 fontStyle: FontStyle.italic,

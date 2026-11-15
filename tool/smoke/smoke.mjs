@@ -180,23 +180,25 @@ async function hostChecks(base) {
   );
 }
 
-async function enableSemantics(page) {
+async function enableSemantics(page, readyButton) {
   const placeholder = page.locator('flt-semantics-placeholder');
   await placeholder.waitFor({ state: 'attached', timeout: 90000 });
   // The placeholder is parked off-screen. A normal click never reaches it.
   await placeholder.dispatchEvent('click');
   await page
-    .getByRole('button', { name: /CONTINUE|Continue|Get Started|Light|Dark|Back to home/ })
+    .getByRole('button', {
+      name: readyButton ?? /CONTINUE|Continue|Get Started|Light|Dark|Back to home/,
+    })
     .first()
     .waitFor({ state: 'visible', timeout: 30000 });
 }
 
-async function openFresh(page, base, pathname) {
+async function openFresh(page, base, pathname, readyButton) {
   await page.goto(new URL(pathname, base).toString(), {
     waitUntil: 'load',
     timeout: 120000,
   });
-  await enableSemantics(page);
+  await enableSemantics(page, readyButton);
 }
 
 function distance(a, b) {
@@ -275,6 +277,80 @@ async function openSampleFromHome(page) {
   await expectVisible(page, 'Story 1 of 1');
   await page.getByRole('button', { name: 'Back' }).click();
   await page.waitForURL(/\/home\/?$/, { timeout: 30000 });
+}
+
+async function finishQuizForXp(browser, base) {
+  const context = await browser.newContext({
+    locale: 'en-US',
+    viewport: { width: 390, height: 844 },
+    serviceWorkers: 'block',
+  });
+  await primeBypassCookie(context, base);
+  const violations = [];
+  context.on('request', (request) => {
+    let pathname = '';
+    try {
+      pathname = new URL(request.url()).pathname;
+    } catch {
+      pathname = '';
+    }
+    if (isForbiddenFirebaseRequest(request.url(), request.method())) {
+      let host = 'unknown';
+      try {
+        host = new URL(request.url()).host;
+      } catch {
+        host = 'unknown';
+      }
+      violations.push(`${request.method()} ${host}${pathname}`);
+    }
+  });
+  const page = await context.newPage();
+  try {
+    await openFresh(page, base, '/');
+    await page.waitForURL(/\/onboarding\/welcome\/?$/, { timeout: 60000 });
+    await page.getByRole('button', { name: /CONTINUE/ }).click();
+    await page.getByRole('button', { name: /^Continue$/ }).click();
+    await page.getByRole('button', { name: /Get Started/ }).click();
+    await page.waitForURL(/\/home\/?$/, { timeout: 30000 });
+    await expectVisible(page, '0 XP');
+    await expectVisible(page, 'Start');
+
+    await openFresh(page, base, '/quiz/1', /A dove/);
+    await page.waitForURL(/\/quiz\/1\/?$/, { timeout: 30000 });
+
+    await page.getByRole('button', { name: /A dove/ }).click();
+    await page.getByRole('button', { name: 'Next Question' }).click();
+    await page.getByRole('button', { name: /John/ }).click();
+    await page.getByRole('button', { name: 'Next Question' }).click();
+    await page.waitForURL(/\/completion\/1\/?$/, { timeout: 30000 });
+    if (new URL(page.url()).searchParams.has('perfect')) {
+      throw new Error(`completion URL still carries a perfect flag: ${page.url()}`);
+    }
+    await expectVisible(page, '+25 bonus for perfect score');
+    await page.getByRole('button', { name: 'Return Home' }).click();
+    await page.waitForURL(/\/home\/?$/, { timeout: 30000 });
+    await expectVisible(page, '75 XP');
+    await expectVisible(page, 'Start');
+    if (violations.length > 0) {
+      throw new Error(`Firebase sign-in or write: ${violations.join(', ')}`);
+    }
+  } catch (error) {
+    fs.mkdirSync(artifactsDir, { recursive: true });
+    await page
+      .screenshot({ path: path.join(artifactsDir, 'quiz-xp-failed.png') })
+      .catch(() => {});
+    const buttons = await page
+      .getByRole('button')
+      .allInnerTexts()
+      .catch(() => []);
+    fs.writeFileSync(
+      path.join(artifactsDir, 'quiz-xp-failure.txt'),
+      `${page.url()}\n${buttons.join(' | ')}\n${error}\n`,
+    );
+    throw error;
+  } finally {
+    await context.close();
+  }
 }
 
 async function runPass(browser, base, label) {
@@ -420,6 +496,8 @@ async function runPass(browser, base, label) {
         path: path.join(artifactsDir, `${label}-gutter-dark.png`),
       });
     }
+
+    await finishQuizForXp(browser, base);
 
     if (violations.length > 0) {
       throw new Error(

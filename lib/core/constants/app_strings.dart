@@ -45,4 +45,32 @@ abstract final class AppStrings {
       'is a reminder, not a promise that anything is saved forever.';
   static const String guestStorageNudgeCta = 'Go to sign in';
   static const String guestStorageNudgeDismiss = 'Not now';
+
+  static const String dailyQuizTitle = 'Daily Quiz';
+  static const String nextQuestion = 'Next Question';
+  static const String perfectScoreBonus = '+25 bonus for perfect score';
+  static const String quizWrongMessage =
+      "Not quite — that's okay! Every answer is a chance to learn.";
+
+  static String questionProgress(int current, int total) =>
+      'Question $current of $total';
+
+  static const String quizQuestion1 =
+      'What came down on Jesus when he was baptized?';
+  static const String quizQuestion1Reference = 'Matthew 3:16';
+  static const String quizQuestion1Explanation =
+      '"The Holy Spirit descended like a dove."';
+  static const String quizOptionDove = 'A dove';
+  static const String quizOptionFire = 'Fire';
+  static const String quizOptionCloud = 'A cloud';
+  static const String quizOptionAngel = 'An angel';
+
+  static const String quizQuestion2 = 'Who baptized Jesus in the Jordan River?';
+  static const String quizQuestion2Reference = 'Mark 1:9';
+  static const String quizQuestion2Explanation =
+      '"Jesus was baptized by John in the Jordan."';
+  static const String quizOptionPeter = 'Peter';
+  static const String quizOptionJohn = 'John';
+  static const String quizOptionAndrew = 'Andrew';
+  static const String quizOptionJames = 'James';
 }

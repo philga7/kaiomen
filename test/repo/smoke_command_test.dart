@@ -25,6 +25,8 @@ void main() {
     expect(command, isNot(contains('echo \$VERCEL_AUTOMATION_BYPASS_SECRET')));
 
     expect(smoke, contains('passes: 2'));
+    expect(smoke, contains('finishQuizForXp'));
+    expect(smoke, contains('75 XP'));
     expect(smoke, contains('newContext'));
     expect(smoke, contains('x-vercel-protection-bypass'));
     expect(smoke, contains('x-vercel-set-bypass-cookie'));

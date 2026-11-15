@@ -7,36 +7,34 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/kindling_colors.dart';
 import '../providers/quiz_results_provider.dart';
 
-/// Placeholder quiz data until Riverpod providers are wired in a later pass.
+/// Placeholder questions until a story catalog exists.
 abstract final class _QuizPlaceholder {
   static const List<_SampleQuestion> questions = [
     _SampleQuestion(
-      text: 'What came down on Jesus when he was baptized?',
-      reference: 'Matthew 3:16',
+      text: AppStrings.quizQuestion1,
+      reference: AppStrings.quizQuestion1Reference,
       options: [
-        _QuizOption(label: 'A', text: 'A dove'),
-        _QuizOption(label: 'B', text: 'Fire'),
-        _QuizOption(label: 'C', text: 'A cloud'),
-        _QuizOption(label: 'D', text: 'An angel'),
+        _QuizOption(label: 'A', text: AppStrings.quizOptionDove),
+        _QuizOption(label: 'B', text: AppStrings.quizOptionFire),
+        _QuizOption(label: 'C', text: AppStrings.quizOptionCloud),
+        _QuizOption(label: 'D', text: AppStrings.quizOptionAngel),
       ],
       correctIndex: 0,
-      explanation: '"The Holy Spirit descended like a dove."',
-      wrongMessage:
-          'Not quite — that\'s okay! Every answer is a chance to learn.',
+      explanation: AppStrings.quizQuestion1Explanation,
+      wrongMessage: AppStrings.quizWrongMessage,
     ),
     _SampleQuestion(
-      text: 'Who baptized Jesus in the Jordan River?',
-      reference: 'Mark 1:9',
+      text: AppStrings.quizQuestion2,
+      reference: AppStrings.quizQuestion2Reference,
       options: [
-        _QuizOption(label: 'A', text: 'Peter'),
-        _QuizOption(label: 'B', text: 'John'),
-        _QuizOption(label: 'C', text: 'Andrew'),
-        _QuizOption(label: 'D', text: 'James'),
+        _QuizOption(label: 'A', text: AppStrings.quizOptionPeter),
+        _QuizOption(label: 'B', text: AppStrings.quizOptionJohn),
+        _QuizOption(label: 'C', text: AppStrings.quizOptionAndrew),
+        _QuizOption(label: 'D', text: AppStrings.quizOptionJames),
       ],
       correctIndex: 1,
-      explanation: '"Jesus was baptized by John in the Jordan."',
-      wrongMessage:
-          'Not quite — that\'s okay! Every answer is a chance to learn.',
+      explanation: AppStrings.quizQuestion2Explanation,
+      wrongMessage: AppStrings.quizWrongMessage,
     ),
   ];
 }
@@ -117,8 +115,7 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
           questionCount: _questions.length,
         );
     if (!mounted) return;
-    final perfect = _correctCount == _questions.length;
-    context.go('/completion/$storyId${perfect ? '?perfect=1' : ''}');
+    context.go('/completion/$storyId');
   }
 
   _OptionVisualState _optionState(int index) {
@@ -154,7 +151,7 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
           onPressed: () => Navigator.maybePop(context),
         ),
         title: Text(
-          'Daily Quiz',
+          AppStrings.dailyQuizTitle,
           style: textTheme.titleMedium?.copyWith(
             color: AppColors.amber,
             fontWeight: FontWeight.bold,
@@ -246,7 +243,7 @@ class _ProgressSection extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Question $current of $total',
+              AppStrings.questionProgress(current, total),
               style: textTheme.labelSmall?.copyWith(
                 color: KindlingColors.of(context).textSecondary,
                 letterSpacing: 2,
@@ -450,7 +447,7 @@ class _NextQuestionBar extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  'Next Question',
+                  AppStrings.nextQuestion,
                   style: textTheme.labelLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                     letterSpacing: 2,
