@@ -133,7 +133,8 @@ void main() {
     await _answerAndNext(tester, 'A dove');
     await _answerCorrectlyAndFinish(tester);
 
-    expect(find.text(_bonus), findsOneWidget);
+    expect(find.text('+25 XP'), findsOneWidget);
+    expect(find.text(_bonus), findsNothing);
     expect(store.readStats().totalXp, 75);
     expect(store.readQuizResults()['1']?.correctCount, 2);
     expect(store.readQuizResults()['1']?.xpAwarded, 75);

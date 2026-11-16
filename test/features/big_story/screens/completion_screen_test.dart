@@ -148,6 +148,56 @@ void main() {
     expect(find.textContaining('Already earned'), findsNothing);
   });
 
+  testWidgets('an upgrade-to-perfect retake shows only the 25 it credited', (
+    tester,
+  ) async {
+    final router = _router();
+    addTearDown(router.dispose);
+
+    await _pump(
+      tester,
+      router,
+      quizResults: const QuizResultRecord(
+        byStory: {
+          '1': StoryQuizResult(
+            correctCount: 2,
+            questionCount: 2,
+            xpAwarded: 75,
+            lastAward: 25,
+          ),
+        },
+      ),
+    );
+
+    expect(find.text('+25 XP'), findsOneWidget);
+    expect(find.text('+50 XP'), findsNothing);
+    expect(find.text('+25 bonus for perfect score'), findsNothing);
+    expect(find.textContaining('Already earned'), findsNothing);
+  });
+
+  testWidgets('a first finish that paid 50 shows +50 XP', (tester) async {
+    final router = _router();
+    addTearDown(router.dispose);
+
+    await _pump(
+      tester,
+      router,
+      quizResults: const QuizResultRecord(
+        byStory: {
+          '1': StoryQuizResult(
+            correctCount: 1,
+            questionCount: 2,
+            xpAwarded: 50,
+            lastAward: 50,
+          ),
+        },
+      ),
+    );
+
+    expect(find.text('+50 XP'), findsOneWidget);
+    expect(find.text('+25 bonus for perfect score'), findsNothing);
+  });
+
   testWidgets('a fresh guest sees a streak of 0 days', (tester) async {
     final router = _router();
     addTearDown(router.dispose);

@@ -8,6 +8,8 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-11-15
 
+When a quiz retake raises your best score to perfect, the completion screen now shows only the +25 XP that retake added, not +50 XP and the perfect-score bonus line again. Your total was already correct.
+
 **No user-visible change.** (Loading-screen tests are tighter, and the page now tells the browser it supports light and dark.)
 
 If your device is set to dark mode, Kindling's loading screen is now dark too. It no longer flashes a bright page before the app appears. Light mode looks the same as before.
