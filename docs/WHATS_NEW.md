@@ -6,6 +6,10 @@ Each [`/kin-ship-loop`](../.cursor/skills/kin-ship-loop/SKILL.md) pull request a
 
 This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic-release. Nobody hand-edits `CHANGELOG.md` to mirror these notes.
 
+## 2026-11-17
+
+**No user-visible change.** (Android Firebase client config updated.)
+
 ## 2026-11-15
 
 Finishing a story or a Bible chapter now counts as a day of reading. Your streak goes from 0 to 1 days on the completion screen and on Home, and it is still there after you reload. Reading again the same day does not add another day, and doing a quiz on its own does not count.
