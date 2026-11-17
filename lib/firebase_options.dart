@@ -47,7 +47,7 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyDcz3ZAc3FU5F5F2HYSsWLzzolB0fPtn00',
+    apiKey: 'AIzaSyAFWTRxcTmj0e_jP2SL_yaObdO0qP1GfLs',
     appId: '1:8133713019:android:4358873483cc0a933616de',
     messagingSenderId: '8133713019',
     projectId: 'kindling-prod-7eded',
@@ -60,7 +60,8 @@ class DefaultFirebaseOptions {
     messagingSenderId: '8133713019',
     projectId: 'kindling-prod-7eded',
     storageBucket: 'kindling-prod-7eded.firebasestorage.app',
-    iosClientId: '8133713019-48i3ak2khi5ucfk6fsugrv337dhr1fc1.apps.googleusercontent.com',
+    iosClientId:
+        '8133713019-48i3ak2khi5ucfk6fsugrv337dhr1fc1.apps.googleusercontent.com',
     iosBundleId: 'com.sandiebeach.kindling',
   );
 
@@ -73,5 +74,4 @@ class DefaultFirebaseOptions {
     storageBucket: 'kindling-prod-7eded.firebasestorage.app',
     measurementId: 'G-X4TXTDRZG7',
   );
-
 }
