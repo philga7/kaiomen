@@ -32,6 +32,15 @@ Preview deploys are documented in [docs/DEPLOY.md](docs/DEPLOY.md).
 
 CI runs `flutter analyze --fatal-infos`, `flutter test`, and `flutter build web --release` on every PR; commit conventions and releases are in [CONTRIBUTING.md](CONTRIBUTING.md). Non-draft PRs also get an automatic Claude Code review against [CLAUDE.md](CLAUDE.md) (comments only; see [DECISIONS.md](docs/DECISIONS.md)).
 
+## Work hours
+
+- No agent activity on this project Monday to Friday, 9:00am to 6:00pm America/New_York. The zone handles daylight saving; do not use a fixed UTC offset.
+- Activity means commits, pushes, branches, opening or editing PRs and issues, PR or issue comments, reviews, merges, Jira writes, and starting scheduled or cloud agent runs.
+- If a run starts inside the window, check the time first and stop without acting: no comment, no commit, no Jira write. Do not queue the work yourself; Phil restarts it after hours.
+- Merges happen only after 6:00pm ET on weekdays, or at weekends, because a merge to `main` starts semantic-release and the preview deploy.
+- Phil can override for a specific action by saying so explicitly.
+- No workflow enforces this yet. Enforcement is a separate Cursor ticket.
+
 ## Agent responsibilities
 
 ### Code generation
