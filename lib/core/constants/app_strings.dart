@@ -40,7 +40,8 @@ abstract final class AppStrings {
   static const String guestStorageNudgeTitle = 'Keep your progress';
   static const String guestStorageNudgeBody =
       'Right now your streak and reading live only on this device. Some '
-      'browsers (especially Safari) can clear that after about a week away. '
+      'browsers (especially Safari) can clear that after about a week away.';
+  static const String guestStorageNudgeSignInSentence =
       'Sign in when you are ready — accounts are not hooked up yet, so this '
       'is a reminder, not a promise that anything is saved forever.';
   static const String guestStorageNudgeCta = 'Go to sign in';

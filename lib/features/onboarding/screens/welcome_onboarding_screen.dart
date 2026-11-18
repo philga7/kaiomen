@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/constants/app_flags.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/kindling_colors.dart';
 import '../providers/onboarding_provider.dart';
 
-class WelcomeOnboardingScreen extends StatelessWidget {
+class WelcomeOnboardingScreen extends ConsumerWidget {
   const WelcomeOnboardingScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final signInEnabled = ref.watch(signInEnabledProvider);
     final textTheme = Theme.of(context).textTheme;
     final from = GoRouterState.of(context).uri.queryParameters['from'];
 
@@ -89,18 +92,20 @@ class WelcomeOnboardingScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
-              TextButton(
-                onPressed: () =>
-                    context.push(onboardingStepLocation('/sign-in', from)),
-                child: Text(
-                  'I already have an account',
-                  style: textTheme.labelSmall?.copyWith(
-                    color: KindlingColors.of(context).textSecondary,
-                    fontWeight: FontWeight.w600,
+              if (signInEnabled) ...[
+                const SizedBox(height: 16),
+                TextButton(
+                  onPressed: () =>
+                      context.push(onboardingStepLocation('/sign-in', from)),
+                  child: Text(
+                    'I already have an account',
+                    style: textTheme.labelSmall?.copyWith(
+                      color: KindlingColors.of(context).textSecondary,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-              ),
+              ],
             ],
           ),
         ),

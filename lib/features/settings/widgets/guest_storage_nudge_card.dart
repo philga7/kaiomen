@@ -1,19 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/constants/app_flags.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/kindling_colors.dart';
 
 /// Dismissible (Home) or persistent (Profile) guest storage durability nudge.
-class GuestStorageNudgeCard extends StatelessWidget {
+class GuestStorageNudgeCard extends ConsumerWidget {
   const GuestStorageNudgeCard({super.key, this.onDismiss});
 
   /// When non-null, shows a dismiss control (Home banner).
   final VoidCallback? onDismiss;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final signInEnabled = ref.watch(signInEnabledProvider);
     final textTheme = Theme.of(context).textTheme;
 
     return Material(
@@ -61,21 +64,26 @@ class GuestStorageNudgeCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: Text(
-                AppStrings.guestStorageNudgeBody,
+                signInEnabled
+                    ? '${AppStrings.guestStorageNudgeBody} '
+                          '${AppStrings.guestStorageNudgeSignInSentence}'
+                    : AppStrings.guestStorageNudgeBody,
                 style: textTheme.bodyMedium?.copyWith(
                   color: KindlingColors.of(context).textSecondary,
                   height: 1.4,
                 ),
               ),
             ),
-            const SizedBox(height: 12),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton(
-                onPressed: () => context.push('/sign-in'),
-                child: const Text(AppStrings.guestStorageNudgeCta),
+            if (signInEnabled) ...[
+              const SizedBox(height: 12),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  onPressed: () => context.push('/sign-in'),
+                  child: const Text(AppStrings.guestStorageNudgeCta),
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ),

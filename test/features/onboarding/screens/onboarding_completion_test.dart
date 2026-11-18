@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kindling/core/constants/app_flags.dart';
 import 'package:kindling/core/router/app_router.dart';
 import 'package:kindling/core/services/local_store_service.dart';
 import 'package:kindling/features/auth/screens/sign_in_screen.dart';
@@ -28,7 +29,11 @@ String get _location => _container
 String _locationOf(WidgetTester tester, Type screen) =>
     GoRouterState.of(tester.element(find.byType(screen))).uri.toString();
 
-Future<void> _pumpAt(WidgetTester tester, String location) async {
+Future<void> _pumpAt(
+  WidgetTester tester,
+  String location, {
+  bool signInEnabled = false,
+}) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -47,7 +52,10 @@ Future<void> _pumpAt(WidgetTester tester, String location) async {
 
   _store = InMemoryLocalStore();
   _container = ProviderContainer(
-    overrides: [localStoreServiceProvider.overrideWithValue(_store)],
+    overrides: [
+      localStoreServiceProvider.overrideWithValue(_store),
+      signInEnabledProvider.overrideWithValue(signInEnabled),
+    ],
   );
   addTearDown(_container.dispose);
 
@@ -151,7 +159,11 @@ void main() {
     testWidgets('welcome "I already have an account" keeps from', (
       tester,
     ) async {
-      await _pumpAt(tester, '/onboarding/welcome?from=%2Fprofile');
+      await _pumpAt(
+        tester,
+        '/onboarding/welcome?from=%2Fprofile',
+        signInEnabled: true,
+      );
 
       await _tapText(tester, 'I already have an account');
 
@@ -168,7 +180,7 @@ void main() {
       testWidgets('"$label" completes onboarding and goes home', (
         tester,
       ) async {
-        await _pumpAt(tester, '/sign-in');
+        await _pumpAt(tester, '/sign-in', signInEnabled: true);
 
         await _tapText(tester, label);
 
@@ -177,7 +189,11 @@ void main() {
       });
 
       testWidgets('"$label" goes to a valid from target', (tester) async {
-        await _pumpAt(tester, '/sign-in?from=%2Fprofile');
+        await _pumpAt(
+          tester,
+          '/sign-in?from=%2Fprofile',
+          signInEnabled: true,
+        );
 
         await _tapText(tester, label);
 
@@ -189,7 +205,11 @@ void main() {
     testWidgets('an onboarding from target falls back to /home', (
       tester,
     ) async {
-      await _pumpAt(tester, '/sign-in?from=%2Fonboarding%2Fsabbath');
+      await _pumpAt(
+        tester,
+        '/sign-in?from=%2Fonboarding%2Fsabbath',
+        signInEnabled: true,
+      );
 
       await _tapText(tester, 'Continue as guest');
 
