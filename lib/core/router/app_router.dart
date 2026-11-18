@@ -16,6 +16,7 @@ import '../../features/onboarding/screens/sabbath_onboarding_screen.dart';
 import '../../features/onboarding/screens/welcome_onboarding_screen.dart';
 import '../../features/settings/screens/settings_screen.dart';
 import '../../shared/widgets/app_shell.dart';
+import '../constants/app_flags.dart';
 
 const _welcomeLocation = '/onboarding/welcome';
 const _homeLocation = '/home';
@@ -37,9 +38,18 @@ bool _isUnder(String path, String prefix) =>
 /// Top-level gate. Before onboarding, everything outside `/onboarding/*` and
 /// `/sign-in` goes to Welcome carrying the original location (path + query)
 /// as `from`; `/` and `/home` carry none. After onboarding, `/onboarding/*`
-/// goes to `/home`. Returns null to leave [location] alone.
-String? appRedirect(Uri location, {required bool onboardingComplete}) {
+/// goes to `/home`. While [signInEnabled] is false, `/sign-in` goes to Welcome
+/// before onboarding and to `/home` after. Returns null to leave [location]
+/// alone.
+String? appRedirect(
+  Uri location, {
+  required bool onboardingComplete,
+  bool signInEnabled = AppFlags.signInEnabled,
+}) {
   final path = location.path;
+  if (!signInEnabled && _isUnder(path, '/sign-in')) {
+    return onboardingComplete ? _homeLocation : _welcomeLocation;
+  }
   final inOnboarding = _isUnder(path, '/onboarding');
   if (onboardingComplete) return inOnboarding ? _homeLocation : null;
   if (inOnboarding || _isUnder(path, '/sign-in')) return null;
@@ -75,6 +85,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) => appRedirect(
       state.uri,
       onboardingComplete: ref.read(onboardingProvider),
+      signInEnabled: ref.read(signInEnabledProvider),
     ),
     onException: (context, state, router) => router.go(_homeLocation),
     routes: [

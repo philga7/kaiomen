@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kindling/core/constants/app_flags.dart';
 import 'package:kindling/core/constants/app_strings.dart';
 import 'package:kindling/core/router/app_router.dart';
 import 'package:kindling/core/services/bible_content_service.dart';
@@ -89,6 +90,7 @@ Future<void> _pumpApp(
   String location = '/home',
   Size size = _narrow,
   InMemoryLocalStore? store,
+  bool signInEnabled = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -111,6 +113,7 @@ Future<void> _pumpApp(
   // refresh does; the key forces the previous tree to unmount.
   _container = ProviderContainer(
     overrides: [
+      signInEnabledProvider.overrideWithValue(signInEnabled),
       bibleContentServiceProvider.overrideWithValue(_FakeBibleContentService()),
       localStoreServiceProvider.overrideWithValue(store ?? _onboardedStore()),
     ],
@@ -200,6 +203,7 @@ void main() {
           store: _onboardedStore(
             onboarded: !location.startsWith('/onboarding/'),
           ),
+          signInEnabled: true,
         );
 
         expect(find.byType(screen), findsOneWidget);
@@ -591,7 +595,7 @@ void main() {
       tester,
     ) async {
       final store = _onboardedStore(onboarded: false);
-      await _pumpApp(tester, location: '/', store: store);
+      await _pumpApp(tester, location: '/', store: store, signInEnabled: true);
 
       await _tapText(tester, 'I already have an account');
       expect(find.byType(SignInScreen), findsOneWidget);
@@ -612,10 +616,48 @@ void main() {
         tester,
         location: '/sign-in',
         store: _onboardedStore(onboarded: false),
+        signInEnabled: true,
       );
 
       expect(find.byType(SignInScreen), findsOneWidget);
       expect(_location, '/sign-in');
+    });
+
+    testWidgets('Welcome shows no sign-in entry while sign-in is disabled', (
+      tester,
+    ) async {
+      await _pumpApp(
+        tester,
+        location: '/',
+        store: _onboardedStore(onboarded: false),
+      );
+
+      expect(find.byType(WelcomeOnboardingScreen), findsOneWidget);
+      expect(find.text('I already have an account'), findsNothing);
+    });
+
+    testWidgets('/sign-in goes to Welcome before onboarding when disabled', (
+      tester,
+    ) async {
+      await _pumpApp(
+        tester,
+        location: '/sign-in',
+        store: _onboardedStore(onboarded: false),
+      );
+
+      expect(find.byType(SignInScreen), findsNothing);
+      expect(find.byType(WelcomeOnboardingScreen), findsOneWidget);
+      expect(_location, '/onboarding/welcome');
+    });
+
+    testWidgets('/sign-in goes to Home after onboarding when disabled', (
+      tester,
+    ) async {
+      await _pumpApp(tester, location: '/sign-in');
+
+      expect(find.byType(SignInScreen), findsNothing);
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(_location, '/home');
     });
 
     testWidgets('onboarding routes bounce an onboarded user to /home', (

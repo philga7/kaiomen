@@ -1,8 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kindling/core/router/app_router.dart';
 
-String? _redirect(String location, {required bool onboardingComplete}) =>
-    appRedirect(Uri.parse(location), onboardingComplete: onboardingComplete);
+String? _redirect(
+  String location, {
+  required bool onboardingComplete,
+  bool signInEnabled = true,
+}) => appRedirect(
+  Uri.parse(location),
+  onboardingComplete: onboardingComplete,
+  signInEnabled: signInEnabled,
+);
 
 void main() {
   group('appRedirect before onboarding', () {
@@ -58,6 +65,24 @@ void main() {
     ]) {
       test('$location is left alone', () {
         expect(_redirect(location, onboardingComplete: true), isNull);
+      });
+    }
+  });
+
+  group('appRedirect with sign-in disabled', () {
+    for (final location in ['/sign-in', '/sign-in?from=%2Fprofile']) {
+      test('$location -> Welcome before onboarding', () {
+        expect(
+          _redirect(location, onboardingComplete: false, signInEnabled: false),
+          '/onboarding/welcome',
+        );
+      });
+
+      test('$location -> /home after onboarding', () {
+        expect(
+          _redirect(location, onboardingComplete: true, signInEnabled: false),
+          '/home',
+        );
       });
     }
   });

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:kindling/core/constants/app_flags.dart';
 import 'package:kindling/core/constants/app_strings.dart';
 import 'package:kindling/core/services/bible_content_service.dart';
 import 'package:kindling/core/services/local_store_service.dart';
@@ -87,6 +88,7 @@ Future<void> _pumpHome(
   WidgetTester tester,
   InMemoryLocalStore store, {
   bool isGuest = true,
+  bool signInEnabled = true,
   Size size = const Size(390, 844),
 }) async {
   tester.view.physicalSize = size;
@@ -111,6 +113,7 @@ Future<void> _pumpHome(
           _FakeBibleContentService(),
         ),
         isGuestUserProvider.overrideWithValue(isGuest),
+        signInEnabledProvider.overrideWithValue(signInEnabled),
       ],
       child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
     ),
@@ -184,5 +187,41 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('sign-in'), findsOneWidget);
+  });
+
+  testWidgets(
+    'with sign-in disabled the nudge has no sign-in CTA or sentence',
+    (tester) async {
+      final store = _SeededDisciplineStore(
+        completedChapters: const ['Mark_1', 'Mark_2', 'Mark_3'],
+      );
+      await _pumpHome(tester, store, signInEnabled: false);
+
+      expect(find.text(AppStrings.guestStorageNudgeTitle), findsOneWidget);
+      expect(find.text(AppStrings.guestStorageNudgeBody), findsOneWidget);
+      expect(find.text(AppStrings.guestStorageNudgeCta), findsNothing);
+      expect(
+        find.textContaining(AppStrings.guestStorageNudgeSignInSentence),
+        findsNothing,
+      );
+
+      await tester.tap(find.byTooltip(AppStrings.guestStorageNudgeDismiss));
+      await tester.pumpAndSettle();
+      expect(find.text(AppStrings.guestStorageNudgeTitle), findsNothing);
+    },
+  );
+
+  testWidgets('with sign-in enabled the nudge keeps the sign-in sentence', (
+    tester,
+  ) async {
+    final store = _SeededDisciplineStore(
+      completedChapters: const ['Mark_1', 'Mark_2', 'Mark_3'],
+    );
+    await _pumpHome(tester, store);
+
+    expect(
+      find.textContaining(AppStrings.guestStorageNudgeSignInSentence),
+      findsOneWidget,
+    );
   });
 }
