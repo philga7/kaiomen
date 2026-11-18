@@ -6,6 +6,10 @@ Each [`/kin-ship-loop`](../.cursor/skills/kin-ship-loop/SKILL.md) pull request a
 
 This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic-release. Nobody hand-edits `CHANGELOG.md` to mirror these notes.
 
+## 2026-11-18
+
+**No user-visible change.** (Deny-all Firestore rules added.)
+
 ## 2026-11-17
 
 Sign-in is hidden for now, because accounts are not hooked up yet. The Welcome screen no longer offers "I already have an account", and the storage reminder on Home and Profile no longer points to a sign-in button. Your reading still lives on this device, and the reminder about that stays. Everything else works as before.
