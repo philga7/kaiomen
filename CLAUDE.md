@@ -51,6 +51,7 @@ flutter run -d chrome
 
 ## Ship-loop conventions
 
+- Work hours: no agent activity Monday to Friday, 9:00am to 6:00pm America/New_York. See `AGENTS.md` `## Work hours`.
 - Full ritual: `.cursor/skills/kin-ship-loop/SKILL.md`. Repo skills win over `.cursor/rules/`.
 - On the same branch as the code, before push, add a dated entry to `docs/WHATS_NEW.md` for what changed for a Kindling reader, or write **No user-visible change.** Leave generated `CHANGELOG.md` to semantic-release.
 - Claude TDD pull requests write that What's New entry themselves. `docs/ROADMAP.md`, `docs/DECISIONS.md`, `docs/VISION.md`, and repo skills wait for a Cursor catch-up pull request, once per wave. Claude does not edit those files. The catch-up does not edit What's New again.
@@ -64,6 +65,8 @@ flutter run -d chrome
 - Never merge PRs or push to main. Open a PR and stop; Phil decides when it merges.
 
 ## When reviewing a PR
+
+First check the time in America/New_York. Inside the AGENTS.md work-hours window, stop without acting.
 
 Claude reports findings. It never approves or merges.
 
@@ -84,6 +87,8 @@ Claude reports findings. It never approves or merges.
 - No secrets, `.env`, Firebase private keys or service-account JSON.
 
 ## When building from an issue
+
+First check the time in America/New_York. Inside the AGENTS.md work-hours window, stop without acting.
 
 AGENTS.md invariants still win. This section is how Claude builds when an issue mentions @claude. "When reviewing a PR" still applies when the run is a review.
 

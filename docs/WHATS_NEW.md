@@ -10,6 +10,8 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 Sign-in is hidden for now, because accounts are not hooked up yet. The Welcome screen no longer offers "I already have an account", and the storage reminder on Home and Profile no longer points to a sign-in button. Your reading still lives on this device, and the reminder about that stays. Everything else works as before.
 
+**No user-visible change.** (Agent work-hours rule recorded.)
+
 **No user-visible change.** (Unused Firebase messaging, remote config, and analytics packages removed.)
 
 **No user-visible change.** (Android Firebase client config updated.)
