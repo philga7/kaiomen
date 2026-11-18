@@ -8,6 +8,8 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-11-17
 
+**No user-visible change.** (Unused Firebase messaging, remote config, and analytics packages removed.)
+
 **No user-visible change.** (Android Firebase client config updated.)
 
 ## 2026-11-15
