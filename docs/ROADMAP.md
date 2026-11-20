@@ -17,7 +17,7 @@ UI epic is Done. Vertical-slice foundation (KIN-19/17/23/16) is Done. Streak/XP 
 | — | [KIN-73](https://informedcrew.atlassian.net/browse/KIN-73) | Deferred: no GitHub Pro ruleset; the merge gate is process ([KIN-119](https://informedcrew.atlassian.net/browse/KIN-119)). Still before the first **public web deploy** |
 | — | [KIN-105](https://informedcrew.atlassian.net/browse/KIN-105) | Repo test that a called workflow stays inside the caller's permissions — **To Do** (no epic) |
 
-**Next:** none in KIN-75. Nothing there is agent-ready. [KIN-95](https://informedcrew.atlassian.net/browse/KIN-95) is **Done**. [KIN-120](https://informedcrew.atlassian.net/browse/KIN-120), [KIN-121](https://informedcrew.atlassian.net/browse/KIN-121), [KIN-122](https://informedcrew.atlassian.net/browse/KIN-122), [KIN-124](https://informedcrew.atlassian.net/browse/KIN-124), [KIN-126](https://informedcrew.atlassian.net/browse/KIN-126), [KIN-129](https://informedcrew.atlassian.net/browse/KIN-129), and [KIN-135](https://informedcrew.atlassian.net/browse/KIN-135) are **Done**. [KIN-134](https://informedcrew.atlassian.net/browse/KIN-134) is **In Progress** (Claude, small). [KIN-92](https://informedcrew.atlassian.net/browse/KIN-92) stays **In Review** until a VoiceOver or ChromeVox pass. [KIN-86](https://informedcrew.atlassian.net/browse/KIN-86), [KIN-89](https://informedcrew.atlassian.net/browse/KIN-89), [KIN-91](https://informedcrew.atlassian.net/browse/KIN-91), and [KIN-94](https://informedcrew.atlassian.net/browse/KIN-94) are **Needs Phil**. [KIN-104](https://informedcrew.atlassian.net/browse/KIN-104) is blocked on KIN-58 and KIN-94. Candidates outside KIN-75, not picked: [KIN-103](https://informedcrew.atlassian.net/browse/KIN-103) (saved settings, plus the boot overlay following the saved theme), [KIN-15](https://informedcrew.atlassian.net/browse/KIN-15), [KIN-67](https://informedcrew.atlassian.net/browse/KIN-67)/[KIN-68](https://informedcrew.atlassian.net/browse/KIN-68), [KIN-58](https://informedcrew.atlassian.net/browse/KIN-58), [KIN-105](https://informedcrew.atlassian.net/browse/KIN-105), [KIN-24](https://informedcrew.atlassian.net/browse/KIN-24)–[KIN-27](https://informedcrew.atlassian.net/browse/KIN-27).
+**Next:** none in KIN-75. Nothing there is agent-ready. [KIN-95](https://informedcrew.atlassian.net/browse/KIN-95) is **Done**. [KIN-120](https://informedcrew.atlassian.net/browse/KIN-120), [KIN-121](https://informedcrew.atlassian.net/browse/KIN-121), [KIN-122](https://informedcrew.atlassian.net/browse/KIN-122), [KIN-124](https://informedcrew.atlassian.net/browse/KIN-124), [KIN-126](https://informedcrew.atlassian.net/browse/KIN-126), [KIN-129](https://informedcrew.atlassian.net/browse/KIN-129), and [KIN-135](https://informedcrew.atlassian.net/browse/KIN-135) are **Done**. [KIN-134](https://informedcrew.atlassian.net/browse/KIN-134) is **Done**. [KIN-92](https://informedcrew.atlassian.net/browse/KIN-92) stays **In Review** until a VoiceOver or ChromeVox pass. [KIN-86](https://informedcrew.atlassian.net/browse/KIN-86), [KIN-89](https://informedcrew.atlassian.net/browse/KIN-89), and [KIN-91](https://informedcrew.atlassian.net/browse/KIN-91) are **Needs Phil**. [KIN-94](https://informedcrew.atlassian.net/browse/KIN-94) has a recorded host (`kindling.informedcrew.com`) and stays **To Do** because the Apple Services ID is still open for [KIN-24](https://informedcrew.atlassian.net/browse/KIN-24). Before go-live, the open production-cut work is [KIN-103](https://informedcrew.atlassian.net/browse/KIN-103), then [KIN-137](https://informedcrew.atlassian.net/browse/KIN-137). [KIN-58](https://informedcrew.atlassian.net/browse/KIN-58) is **Done**. Candidates outside that cut, not picked: [KIN-15](https://informedcrew.atlassian.net/browse/KIN-15), [KIN-67](https://informedcrew.atlassian.net/browse/KIN-67)/[KIN-68](https://informedcrew.atlassian.net/browse/KIN-68), [KIN-105](https://informedcrew.atlassian.net/browse/KIN-105), [KIN-24](https://informedcrew.atlassian.net/browse/KIN-24)–[KIN-27](https://informedcrew.atlassian.net/browse/KIN-27).
 
 Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/browse/KIN-7)–[KIN-9](https://informedcrew.atlassian.net/browse/KIN-9), [KIN-12](https://informedcrew.atlassian.net/browse/KIN-12)) as current work — they are **native-later** ([KIN-89](https://informedcrew.atlassian.net/browse/KIN-89)).
 
@@ -43,7 +43,7 @@ Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/brows
 | 12 | [KIN-86](https://informedcrew.atlassian.net/browse/KIN-86) | Decision: notifications on web (Web Push vs defer) — **Needs Phil** | TDD |
 | 13 | [KIN-87](https://informedcrew.atlassian.net/browse/KIN-87) | Browser smoke tests (agent-browser or integration) — **Done** | SDD |
 | 14 | [KIN-83](https://informedcrew.atlassian.net/browse/KIN-83) | Deploy Flutter web to Vercel + PR previews — **Done**. Production URL stays [KIN-94](https://informedcrew.atlassian.net/browse/KIN-94) | SDD |
-| 15 | [KIN-94](https://informedcrew.atlassian.net/browse/KIN-94) | Decision: production web URL / custom domain on Vercel (before the KIN-83 production deploy) — **Needs Phil** | TDD |
+| 15 | [KIN-94](https://informedcrew.atlassian.net/browse/KIN-94) | Production host `kindling.informedcrew.com` (decision 2026-11-17). DNS, certificate, and the Firebase authorized domain are done. Jira stays **To Do**: the Apple Services ID belongs to [KIN-24](https://informedcrew.atlassian.net/browse/KIN-24) | TDD |
 | 16 | [KIN-91](https://informedcrew.atlassian.net/browse/KIN-91) | Web performance budget: renderer, bundle size, offline app shell — **Needs Phil** | SDD |
 | 17 | [KIN-92](https://informedcrew.atlassian.net/browse/KIN-92) | Web accessibility + semantics/meta tags pass — **In Review** | SDD |
 | 17b | [KIN-106](https://informedcrew.atlassian.net/browse/KIN-106) | Onboarding step 3 hides the rest-day picker on a desktop window — **Done** | TDD |
@@ -58,7 +58,7 @@ Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/brows
 | 17k | [KIN-122](https://informedcrew.atlassian.net/browse/KIN-122) | Move the perfect-score flag from the URL into the quiz provider — **Done** | SDD |
 | 17l | [KIN-126](https://informedcrew.atlassian.net/browse/KIN-126) | Show an "already earned" line when a retake pays nothing — **Done** | TDD |
 | 17m | [KIN-129](https://informedcrew.atlassian.net/browse/KIN-129) | Boot overlay follows the system color scheme — **Done** | TDD |
-| 17n | [KIN-134](https://informedcrew.atlassian.net/browse/KIN-134) | Pin the light boot-overlay values and add a color-scheme meta tag — **In Progress** (Claude, small; no epic parent) | TDD |
+| 17n | [KIN-134](https://informedcrew.atlassian.net/browse/KIN-134) | Pin the light boot-overlay values and add a color-scheme meta tag — **Done** | TDD |
 | 18 | [KIN-95](https://informedcrew.atlassian.net/browse/KIN-95) | Repo test: relative Markdown links resolve — **Done** | TDD |
 | 19 | [KIN-96](https://informedcrew.atlassian.net/browse/KIN-96) | CI: fail when committed brand icons are stale vs `tool/brand_icons` (from KIN-48) — **Done** | TDD |
 | 20 | [KIN-97](https://informedcrew.atlassian.net/browse/KIN-97) | Test: fix stale "newest entry" title in `claude_review_workflow_test` (from KIN-48) — **Done** | TDD |
@@ -71,10 +71,31 @@ Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/brows
 | 27 | [KIN-119](https://informedcrew.atlassian.net/browse/KIN-119) | merge gate is process, not a ruleset — **Done** | TDD |
 | 27b | [KIN-124](https://informedcrew.atlassian.net/browse/KIN-124) | Claude workflow parity (Opus review, PR-title check, squash-only merges) — **Done** | SDD |
 | 27c | [KIN-135](https://informedcrew.atlassian.net/browse/KIN-135) | A Cursor agent rebases a stale Claude branch onto main and pushes with `--force-with-lease` — **Done** (no workflow change) | docs |
-| 28 | [KIN-104](https://informedcrew.atlassian.net/browse/KIN-104) | Production deploy of Flutter web from main — **To Do**, blocked on [KIN-58](https://informedcrew.atlassian.net/browse/KIN-58) and [KIN-94](https://informedcrew.atlassian.net/browse/KIN-94) | SDD |
+| 28 | [KIN-104](https://informedcrew.atlassian.net/browse/KIN-104) | Production deploy from the tagged release — see the [KIN-140](https://informedcrew.atlassian.net/browse/KIN-140) cut below. Jira **To Do**. Held until `PRODUCTION_DEPLOY` is true | SDD |
 | — | [KIN-93](https://informedcrew.atlassian.net/browse/KIN-93) | Web analytics events (GA4) for KIN-6 — under KIN-6, after KIN-77 | SDD |
 
 [KIN-123](https://informedcrew.atlassian.net/browse/KIN-123) (word-study spike) is **To Do** and deferred until after production ([KIN-104](https://informedcrew.atlassian.net/browse/KIN-104)). It is not part of this table.
+
+### Production (web) ([KIN-140](https://informedcrew.atlassian.net/browse/KIN-140)) — cut order
+
+Guest-only and Hive-local. The sample Big Story ships. Firestore sync does not. Jira's order:
+
+| Order | Key | Summary | Approach |
+|-------|-----|---------|----------|
+| 1 | [KIN-94](https://informedcrew.atlassian.net/browse/KIN-94) | Host `kindling.informedcrew.com` — decision recorded. Jira **To Do** (Apple Services ID stays with [KIN-24](https://informedcrew.atlassian.net/browse/KIN-24)). DNS, certificate, authorized domain, and the API-key referrer restriction are done | TDD |
+| 2 | [KIN-58](https://informedcrew.atlassian.net/browse/KIN-58) | Deny-all rules deployed to `kindling-prod-7eded` on 2026-11-19 — **Done**. Per-user rules are [KIN-18](https://informedcrew.atlassian.net/browse/KIN-18), before any client write | SDD |
+| 3 | [KIN-103](https://informedcrew.atlassian.net/browse/KIN-103) | Save Sabbath day, notification time, and reading plan to Hive — **To Do**. Required before go-live. Not in the production-deploy pull request | SDD |
+| 4 | [KIN-137](https://informedcrew.atlassian.net/browse/KIN-137) | After "No thanks", Home still shows "Sabbath: Sunday" — **To Do**. Required before go-live. Not in the production-deploy pull request | SDD |
+| 5 | [KIN-138](https://informedcrew.atlassian.net/browse/KIN-138) | `version.json` reports the 0.x tag, and a preview reports that latest tag with build number 0 — code is in the production-deploy pull request. Jira **To Do** | TDD |
+| 6 | [KIN-141](https://informedcrew.atlassian.net/browse/KIN-141) | Hide the stubbed Apple and Google sign-in buttons — **Done** | TDD |
+| 7 | [KIN-104](https://informedcrew.atlassian.net/browse/KIN-104) | Deploy production from the tagged release to `kindling.informedcrew.com`, separate from the preview alias. The job runs only when `PRODUCTION_DEPLOY` is true. Jira **To Do** | SDD |
+| — | [KIN-142](https://informedcrew.atlassian.net/browse/KIN-142) | Weekday work-hours rule is in `AGENTS.md` and `CLAUDE.md`. The decision log entry lands with this catch-up. Jira **In Progress** | docs |
+| — | [KIN-143](https://informedcrew.atlassian.net/browse/KIN-143) | Unused Firebase messaging, remote config, and analytics packages removed — **Done** | TDD |
+| — | [KIN-144](https://informedcrew.atlassian.net/browse/KIN-144) | Drop unused `flutter_local_notifications` — **Backlog** (deferred) | TDD |
+| — | [KIN-145](https://informedcrew.atlassian.net/browse/KIN-145) | Web smoke runner pinned to `ubuntu-24.04` — code is in the production-deploy pull request. Jira **To Do**. No epic today; parent should be [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75), with [KIN-87](https://informedcrew.atlassian.net/browse/KIN-87) and [KIN-128](https://informedcrew.atlassian.net/browse/KIN-128). Unpin once Playwright supports 26.04 | TDD |
+| — | [KIN-134](https://informedcrew.atlassian.net/browse/KIN-134) | Light boot-overlay pins — **Done** (no epic) | TDD |
+
+[KIN-67](https://informedcrew.atlassian.net/browse/KIN-67) and [KIN-68](https://informedcrew.atlassian.net/browse/KIN-68) stay optional Hive hardening before the host is public.
 
 Done foundation rows (KIN-19/17/23/16, KIN-70/71, KIN-56/57, KIN-76/77/82/88/90, KIN-13/14, KIN-79/80) live in git history and Jira; the KIN-75 table above is the web-first checklist.
 
@@ -84,10 +105,11 @@ Done foundation rows (KIN-19/17/23/16, KIN-70/71, KIN-56/57, KIN-76/77/82/88/90,
 |-------|-----|---------|
 | A | [KIN-24](https://informedcrew.atlassian.net/browse/KIN-24)–[KIN-27](https://informedcrew.atlassian.net/browse/KIN-27) | AuthService + wire sign-in (web: popup/redirect; guest→account = durability) |
 | B | [KIN-15](https://informedcrew.atlassian.net/browse/KIN-15) / Big Story slice | BigStoryProvider + a few story JSON units before full 50 |
-| C | [KIN-18](https://informedcrew.atlassian.net/browse/KIN-18) + [KIN-58](https://informedcrew.atlassian.net/browse/KIN-58) | Firestore sync (web offline persistence) + security rules — rules before the public Vercel deploy |
+| C | [KIN-18](https://informedcrew.atlassian.net/browse/KIN-18) | Firestore sync. Deny-all rules ([KIN-58](https://informedcrew.atlassian.net/browse/KIN-58)) are **Done**. Replace them with per-user rules before any client write |
 | D | [KIN-67](https://informedcrew.atlassian.net/browse/KIN-67) / [KIN-68](https://informedcrew.atlassian.net/browse/KIN-68) | Hive hardening — must land before first **public web deploy** |
 | E | [KIN-69](https://informedcrew.atlassian.net/browse/KIN-69) | WEB builder validation hardening — before the asset is regenerated |
-| F | [KIN-103](https://informedcrew.atlassian.net/browse/KIN-103) | Save Sabbath day, notification time, and reading plan to Hive. The boot overlay should follow that saved theme; [KIN-129](https://informedcrew.atlassian.net/browse/KIN-129) covers the system setting only — **To Do** (epic [KIN-1](https://informedcrew.atlassian.net/browse/KIN-1)) |
+| F | [KIN-127](https://informedcrew.atlassian.net/browse/KIN-127) | Save Big Story progress so Home leaves 0% and says Continue — **To Do**, after production (epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75)) |
+| G | [KIN-103](https://informedcrew.atlassian.net/browse/KIN-103) / [KIN-137](https://informedcrew.atlassian.net/browse/KIN-137) | Settings persistence and the "No thanks" rest-day bug. Both are **To Do** under [KIN-140](https://informedcrew.atlassian.net/browse/KIN-140) and required before go-live. The boot overlay should follow the saved theme; [KIN-129](https://informedcrew.atlassian.net/browse/KIN-129) covers the system setting only |
 
 ## Sequence (build order)
 
@@ -95,7 +117,7 @@ Done foundation rows (KIN-19/17/23/16, KIN-70/71, KIN-56/57, KIN-76/77/82/88/90,
 |--------|-------|------|-----|--------|
 | Done | UI | Remaining Screens | [KIN-10](https://informedcrew.atlassian.net/browse/KIN-10) | Screen shells + nav; children KIN-51–55 Done |
 | **Active** | Platform | Web-first responsive app | [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75) | Flutter web enablement; see table above |
-| To Do | 1 — Foundation | Firebase & Security | [KIN-11](https://informedcrew.atlassian.net/browse/KIN-11) | Console + auth providers Done (KIN-56/57); rules (KIN-58) next |
+| To Do | 1 — Foundation | Firebase & Security | [KIN-11](https://informedcrew.atlassian.net/browse/KIN-11) | Console + auth providers Done (KIN-56/57). Deny-all rules ([KIN-58](https://informedcrew.atlassian.net/browse/KIN-58)) are **Done**. Per-user rules wait for [KIN-18](https://informedcrew.atlassian.net/browse/KIN-18) |
 | To Do | 1 — Foundation | Data Layer | [KIN-1](https://informedcrew.atlassian.net/browse/KIN-1) | Hive (KIN-17 Done) → providers (KIN-16 Done) → streak/XP (KIN-13/14 Done) → Firestore sync |
 | To Do | 1 — Foundation | Content Pipeline | [KIN-2](https://informedcrew.atlassian.net/browse/KIN-2) | WEB Bible first; full Big Story is long pole; web load perf [KIN-84](https://informedcrew.atlassian.net/browse/KIN-84) Done |
 | Next | 2 — Functional MVP | Authentication | [KIN-3](https://informedcrew.atlassian.net/browse/KIN-3) | Firebase console done (KIN-56/57); web popup/redirect |

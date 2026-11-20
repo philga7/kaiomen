@@ -4,6 +4,52 @@ Short record of product/engineering choices that agents and humans should not re
 
 ---
 
+## 2026-11-20 — Production host, tagged deploy, and version.json
+
+**Status:** Accepted (Phil, 2026-11-17 for the host and the trigger; 2026-11-20 for the version source, the preview rule, the hold, rollback, and the auth wall)
+**Jira:** [KIN-94](https://informedcrew.atlassian.net/browse/KIN-94), [KIN-104](https://informedcrew.atlassian.net/browse/KIN-104), [KIN-138](https://informedcrew.atlassian.net/browse/KIN-138), epic [KIN-140](https://informedcrew.atlassian.net/browse/KIN-140)
+
+### Context
+
+Previews already deploy to `kindling-preview.vercel.app`. `pubspec.yaml` is still `1.0.0+1` because [KIN-70](https://informedcrew.atlassian.net/browse/KIN-70) left that line to the store and deploy process. semantic-release commits `CHANGELOG.md`, `package.json`, and `package-lock.json` only. The latest tag is `v0.12.0`.
+
+### Decision
+
+Phil, 2026-11-17 and 2026-11-20:
+
+1. **Host.** Production is `kindling.informedcrew.com`. It is separate from the preview alias. DNS, the certificate, the Firebase authorized domain, and the API-key referrer restriction are done. The Apple Services ID stays with [KIN-24](https://informedcrew.atlassian.net/browse/KIN-24). [KIN-94](https://informedcrew.atlassian.net/browse/KIN-94) stays open for that leftover.
+2. **Trigger.** Production deploys from the semantic-release job in `.github/workflows/release.yml` when that run creates a `v*` tag. A push to `main` still publishes a preview. It does not deploy production. `preview.yml` and `ci.yml` stay preview-only. `git.deploymentEnabled` stays false.
+3. **Hold.** The production job also requires the repository variable `PRODUCTION_DEPLOY` to be `true`. It stays unset until Phil says go, and only after [KIN-103](https://informedcrew.atlassian.net/browse/KIN-103) and [KIN-137](https://informedcrew.atlassian.net/browse/KIN-137) are on `main`. A pull request titled `ci(...)` does not cut a tag.
+4. **Version.** A tagged build passes `--build-name` from the tag and `--build-number=0`. `pubspec.yaml` stays `1.0.0+1`. A preview reports the latest reachable `v*` tag, build number `0`, and that commit's sha. `version.json` keeps `app_name`, `package_name`, `version`, `build_number`, and `sha`.
+5. **Rollback.** `vercel rollback` (or Instant Rollback) points `kindling.informedcrew.com` at the previous production deployment. It does not move the preview alias.
+6. **Wall.** This change does not turn off Vercel Authentication. All deployments stay behind the wall. The production host becomes public only when Phil says so later. The preview alias stays behind the wall.
+
+### Consequences
+
+- The first tagged release after this lands does not go live on its own.
+- QA tells a preview from a release by the sha. Both can show the same `0.x` version until the next tag.
+
+---
+
+## 2026-11-17 — No agent activity on weekday work hours
+
+**Status:** Accepted (Phil). Recorded in `AGENTS.md` and `CLAUDE.md` already; this entry is the decision-log catch-up. Jira [KIN-142](https://informedcrew.atlassian.net/browse/KIN-142) is still **In Progress**.
+**Jira:** [KIN-142](https://informedcrew.atlassian.net/browse/KIN-142) (epic [KIN-140](https://informedcrew.atlassian.net/browse/KIN-140))
+
+### Context
+
+Agents were committing, pushing, and commenting during the workday. Claude does not edit this file, so the rule lived in `AGENTS.md` and `CLAUDE.md` without a decision entry.
+
+### Decision
+
+No agent activity Monday to Friday, 9:00am to 6:00pm America/New_York. The zone handles daylight saving. Activity includes commits, pushes, branches, opening or editing pull requests and issues, comments, reviews, merges, Jira writes, and starting scheduled or cloud agent runs. Reading is allowed. A run that starts inside the window stops without acting. Merges happen only after 6:00pm ET on weekdays, or on weekends. Phil can override a specific action by saying so. No workflow enforces this yet.
+
+### Consequences
+
+- Repo skills and `AGENTS.md` remain the procedure. This entry is the record of the choice.
+
+---
+
 ## 2026-11-15 — Cursor catch-up records the roadmap; Claude writes What's New
 
 **Status:** Accepted (Phil, 2026-11-15, this wave's catch-up)
