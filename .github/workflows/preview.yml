@@ -38,6 +38,9 @@ jobs:
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
 
       - uses: subosito/flutter-action@v2.23.0
         with:
@@ -47,13 +50,23 @@ jobs:
 
       - run: flutter pub get
 
-      - id: flutter_build
-        run: flutter build web --release
-
-      - id: sha
+      - id: version
         run: |
           set -euo pipefail
-          tool/write_web_build_sha.sh "$GITHUB_SHA"
+          version="$(tool/web_release_version.sh)"
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
+      - id: flutter_build
+        env:
+          WEB_BUILD_VERSION: ${{ steps.version.outputs.version }}
+        run: flutter build web --release --build-name="$WEB_BUILD_VERSION" --build-number=0
+
+      - id: sha
+        env:
+          WEB_BUILD_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          tool/write_web_build_sha.sh "$GITHUB_SHA" "$WEB_BUILD_VERSION" 0
           printf 'sha=%s\n' "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4
