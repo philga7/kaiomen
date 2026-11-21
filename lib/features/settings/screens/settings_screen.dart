@@ -5,6 +5,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/models/sabbath_day.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/kindling_colors.dart';
+import '../models/user_settings.dart';
 import '../providers/settings_provider.dart';
 
 class SettingsScreen extends ConsumerWidget {

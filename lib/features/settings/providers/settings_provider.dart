@@ -5,12 +5,10 @@ import '../../../core/models/sabbath_day.dart';
 import '../../../core/services/local_store_service.dart';
 import '../models/user_settings.dart';
 
-enum ReadingPlan { bigStory, discipline }
-
 class SettingsState {
   const SettingsState({
     this.sabbathDay = SabbathDay.sunday,
-    this.notificationTime = const TimeOfDay(hour: 8, minute: 0),
+    this.notificationTime = const TimeOfDay(hour: 7, minute: 0), // = defaultNotificationTime
     this.themeMode = ThemeMode.system,
     this.readingPlan = ReadingPlan.bigStory,
   });
@@ -36,45 +34,54 @@ class SettingsState {
 }
 
 class SettingsNotifier extends Notifier<SettingsState> {
-  Future<void> _themeWrites = Future<void>.value();
+  Future<void> _writes = Future<void>.value();
 
   @override
   SettingsState build() {
     final stored = ref.watch(localStoreServiceProvider).readSettings();
-    return SettingsState(themeMode: _themeModeFrom(stored.theme));
+    return SettingsState(
+      themeMode: _themeModeFrom(stored.theme),
+      // A stored null (no rest day) shows as Sunday until KIN-137 makes this nullable.
+      sabbathDay: stored.sabbathDay ?? SabbathDay.sunday,
+      notificationTime: _parseTime(stored.notificationTime),
+      readingPlan: stored.readingPlan,
+    );
   }
 
   void setSabbathDay(SabbathDay day) {
     state = state.copyWith(sabbathDay: day);
-    // TODO: persist to Hive settings.sabbath_day
+    _queueWrite((latest) => latest.copyWith(sabbathDay: day));
   }
 
   void setNotificationTime(TimeOfDay time) {
     state = state.copyWith(notificationTime: time);
-    // TODO: persist to Hive settings.notification_time
+    final formatted = _formatTime(time);
+    _queueWrite((latest) => latest.copyWith(notificationTime: formatted));
   }
 
   void setThemeMode(ThemeMode mode) {
     state = state.copyWith(themeMode: mode);
     final preference = _preferenceFrom(mode);
-    _themeWrites = _themeWrites.then((_) => _persistTheme(preference));
-  }
-
-  Future<void> _persistTheme(ThemePreference preference) async {
-    final store = ref.read(localStoreServiceProvider);
-    final latest = store.readSettings();
-    try {
-      await store.writeSettings(latest.copyWith(theme: preference));
-    } catch (error, stackTrace) {
-      FlutterError.reportError(
-        FlutterErrorDetails(exception: error, stack: stackTrace),
-      );
-    }
+    _queueWrite((latest) => latest.copyWith(theme: preference));
   }
 
   void setReadingPlan(ReadingPlan plan) {
     state = state.copyWith(readingPlan: plan);
-    // TODO: persist to Hive settings.reading_plan
+    _queueWrite((latest) => latest.copyWith(readingPlan: plan));
+  }
+
+  /// Serializes writes; each reads the latest settings and changes one field.
+  void _queueWrite(UserSettings Function(UserSettings latest) change) {
+    _writes = _writes.then((_) async {
+      final store = ref.read(localStoreServiceProvider);
+      try {
+        await store.writeSettings(change(store.readSettings()));
+      } catch (error, stackTrace) {
+        FlutterError.reportError(
+          FlutterErrorDetails(exception: error, stack: stackTrace),
+        );
+      }
+    });
   }
 }
 
@@ -96,4 +103,18 @@ ThemePreference _preferenceFrom(ThemeMode mode) {
     ThemeMode.light => ThemePreference.light,
     ThemeMode.dark => ThemePreference.dark,
   };
+}
+
+String _formatTime(TimeOfDay time) =>
+    '${time.hour.toString().padLeft(2, '0')}:'
+    '${time.minute.toString().padLeft(2, '0')}';
+
+TimeOfDay _parseTime(String raw) {
+  final match = RegExp(r'^(\d{2}):(\d{2})$').firstMatch(raw);
+  if (match != null) {
+    final hour = int.parse(match.group(1)!);
+    final minute = int.parse(match.group(2)!);
+    if (hour < 24 && minute < 60) return TimeOfDay(hour: hour, minute: minute);
+  }
+  return _parseTime(defaultNotificationTime);
 }

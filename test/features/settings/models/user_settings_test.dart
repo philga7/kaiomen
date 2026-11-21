@@ -13,6 +13,7 @@ void main() {
     'onboarding_complete': false,
     'storage_persist_result': 'unknown',
     'guest_nudge_home_dismissed_at': null,
+    'reading_plan': 'bigStory',
   };
 
   test('defaults encode to the expected map', () {
@@ -27,6 +28,7 @@ void main() {
       theme: ThemePreference.dark,
       notificationTone: NotificationTone.standard,
       onboardingComplete: true,
+      readingPlan: ReadingPlan.discipline,
     );
     final map = settings.toMap();
 
@@ -152,5 +154,16 @@ void main() {
     ).copyWith(clearGuestNudgeHomeDismissedAt: true);
 
     expect(settings.guestNudgeHomeDismissedAt, isNull);
+  });
+
+  test('reading_plan round-trips and falls back to bigStory', () {
+    final map = const UserSettings(readingPlan: ReadingPlan.discipline).toMap();
+    expect(map['reading_plan'], 'discipline');
+    expect(UserSettings.fromMap(map).readingPlan, ReadingPlan.discipline);
+    expect(UserSettings.fromMap({}).readingPlan, ReadingPlan.bigStory);
+    expect(
+      UserSettings.fromMap({'reading_plan': 'nope'}).readingPlan,
+      ReadingPlan.bigStory,
+    );
   });
 }
