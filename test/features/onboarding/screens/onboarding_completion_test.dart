@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kindling/core/constants/app_flags.dart';
+import 'package:kindling/core/models/sabbath_day.dart';
 import 'package:kindling/core/router/app_router.dart';
 import 'package:kindling/core/services/local_store_service.dart';
 import 'package:kindling/features/auth/screens/sign_in_screen.dart';
@@ -111,6 +112,18 @@ void main() {
         expect(_location, '/home');
       });
     }
+  });
+
+  group('Sabbath pick', () {
+    testWidgets('"Get Started" saves the chosen day', (tester) async {
+      await _pumpAt(tester, '/onboarding/sabbath');
+
+      await _tapText(tester, SabbathDay.wednesday.label);
+      await _tapText(tester, 'Get Started');
+
+      expect(_store.settings.sabbathDay, SabbathDay.wednesday);
+      expect(_store.settings.onboardingComplete, isTrue);
+    });
   });
 
   group('carrying from', () {

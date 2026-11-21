@@ -6,16 +6,22 @@ enum ThemePreference { system, light, dark }
 
 enum NotificationTone { gentle, standard }
 
+enum ReadingPlan { bigStory, discipline }
+
+/// The one default reminder time, 24-hour `HH:mm`.
+const String defaultNotificationTime = '07:00';
+
 class UserSettings {
   const UserSettings({
     this.sabbathDay = SabbathDay.sunday,
     this.notificationEnabled = true,
-    this.notificationTime = '07:00',
+    this.notificationTime = defaultNotificationTime,
     this.theme = ThemePreference.system,
     this.notificationTone = NotificationTone.gentle,
     this.onboardingComplete = false,
     this.storagePersistResult = StoragePersistResult.unknown,
     this.guestNudgeHomeDismissedAt,
+    this.readingPlan = ReadingPlan.bigStory,
   });
 
   factory UserSettings.fromMap(Map<String, dynamic> map) {
@@ -26,7 +32,7 @@ class UserSettings {
           ? SabbathDay.sunday
           : sabbathDayFromStorage(sabbathValue),
       notificationEnabled: map['notification_enabled'] as bool? ?? true,
-      notificationTime: map['notification_time'] as String? ?? '07:00',
+      notificationTime: map['notification_time'] as String? ?? defaultNotificationTime,
       theme: ThemePreference.values.asNameMap()[map['theme']] ??
           ThemePreference.system,
       notificationTone:
@@ -38,6 +44,8 @@ class UserSettings {
               StoragePersistResult.unknown,
       guestNudgeHomeDismissedAt:
           dismissedRaw == null ? null : DateTime.tryParse(dismissedRaw),
+      readingPlan: ReadingPlan.values.asNameMap()[map['reading_plan']] ??
+          ReadingPlan.bigStory,
     );
   }
 
@@ -54,6 +62,7 @@ class UserSettings {
 
   /// When the Home guest-storage banner was last dismissed (UTC recommended).
   final DateTime? guestNudgeHomeDismissedAt;
+  final ReadingPlan readingPlan;
 
   Map<String, dynamic> toMap() {
     return {
@@ -66,6 +75,7 @@ class UserSettings {
       'storage_persist_result': storagePersistResult.name,
       'guest_nudge_home_dismissed_at':
           guestNudgeHomeDismissedAt?.toUtc().toIso8601String(),
+      'reading_plan': readingPlan.name,
     };
   }
 
@@ -80,6 +90,7 @@ class UserSettings {
     StoragePersistResult? storagePersistResult,
     DateTime? guestNudgeHomeDismissedAt,
     bool clearGuestNudgeHomeDismissedAt = false,
+    ReadingPlan? readingPlan,
   }) {
     return UserSettings(
       sabbathDay: clearSabbathDay ? null : sabbathDay ?? this.sabbathDay,
@@ -93,6 +104,7 @@ class UserSettings {
       guestNudgeHomeDismissedAt: clearGuestNudgeHomeDismissedAt
           ? null
           : guestNudgeHomeDismissedAt ?? this.guestNudgeHomeDismissedAt,
+      readingPlan: readingPlan ?? this.readingPlan,
     );
   }
 }

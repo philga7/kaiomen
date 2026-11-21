@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/models/sabbath_day.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/kindling_colors.dart';
+import '../../settings/providers/settings_provider.dart';
 import '../providers/onboarding_provider.dart';
 
 class SabbathOnboardingScreen extends ConsumerStatefulWidget {
@@ -104,7 +105,12 @@ class _SabbathOnboardingScreenState
                     ),
                   ),
                   FilledButton(
-                    onPressed: _finish,
+                    onPressed: () {
+                      ref
+                          .read(settingsProvider.notifier)
+                          .setSabbathDay(_selectedDay);
+                      _finish();
+                    },
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.amber,
                       foregroundColor: AppColors.surfaceLight,
