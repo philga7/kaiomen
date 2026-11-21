@@ -75,7 +75,11 @@ jobs:
     # and needs.preview.result is then not success.
     if: github.workflow == 'CI' && needs.preview.result == 'success' && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     continue-on-error: true
-    runs-on: ubuntu-latest
+    # ubuntu-latest is 26.04, which Playwright cannot install Chromium on.
+    # Unpin to ubuntu-latest once Playwright supports 26.04.
+    # The analyze, preview, and release jobs stay on ubuntu-latest: Flutter CI already passed there.
+    # WebKit install stays best-effort (KIN-128). This pin does not add WebKit.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7

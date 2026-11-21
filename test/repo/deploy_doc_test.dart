@@ -42,6 +42,12 @@ void main() {
         'first deployment',
         'kindling-bice.vercel.app',
         'all deployments',
+        'kindling.informedcrew.com',
+        'PRODUCTION_DEPLOY',
+        'KIN-103',
+        'KIN-137',
+        'vercel rollback',
+        'ubuntu-24.04',
       ]) {
         expect(deploy, contains(phrase), reason: phrase);
       }
@@ -114,9 +120,20 @@ void main() {
       expect(agents, contains('docs/DEPLOY.md'));
     });
 
-    test('VISION.md is unchanged on the preview alias', () {
-      expect(vision, contains('Production goes live after security rules'));
-      expect(vision, isNot(contains('kindling-preview')));
-    });
+    test(
+      'VISION.md records the guest-only launch and keeps the preview alias out',
+      () {
+        expect(vision, contains('kindling.informedcrew.com'));
+        expect(vision, contains('guest-only'));
+        expect(vision, contains('Hive-local'));
+        expect(vision, contains('sample Big Story'));
+        expect(vision, contains('Vercel Authentication'));
+        expect(vision, isNot(contains('kindling-preview')));
+        expect(
+          vision,
+          isNot(contains('Production goes live after security rules')),
+        );
+      },
+    );
   });
 }

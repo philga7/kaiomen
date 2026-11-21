@@ -25,6 +25,9 @@ jobs:
     needs: validate
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      released: ${{ steps.release.outputs.released }}
+      version: ${{ steps.release.outputs.version }}
     permissions:
       contents: write
       issues: write
@@ -44,6 +47,127 @@ jobs:
       - run: npm ci
 
       - name: Release
+        id: release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx semantic-release
+        run: |
+          set -euo pipefail
+          before="$(mktemp)"
+          after="$(mktemp)"
+          list_tags() {
+            git ls-remote --tags origin 'refs/tags/v*' \
+              | awk '{print $2}' \
+              | sed 's#\^{}##' \
+              | sort -u
+          }
+          list_tags > "$before"
+          npx semantic-release
+          list_tags > "$after"
+          version="$(tool/new_release_tag.sh "$before" "$after")"
+          if [ -n "$version" ]; then
+            echo "released=true" >> "$GITHUB_OUTPUT"
+            echo "version=$version" >> "$GITHUB_OUTPUT"
+          else
+            echo "released=false" >> "$GITHUB_OUTPUT"
+            echo "version=" >> "$GITHUB_OUTPUT"
+          fi
+
+  production:
+    name: Production deploy
+    needs: release
+    # Held until Phil sets the repository variable. A tag alone does not go live.
+    # This job does not assign the preview alias.
+    if: needs.release.outputs.released == 'true' && vars.PRODUCTION_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/v${{ needs.release.outputs.version }}
+
+      - uses: subosito/flutter-action@v2.23.0
+        with:
+          channel: stable
+          flutter-version: 3.44.5
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Build the tagged web release
+        env:
+          WEB_BUILD_VERSION: ${{ needs.release.outputs.version }}
+        run: flutter build web --release --build-name="$WEB_BUILD_VERSION" --build-number=0
+
+      - name: Stamp version.json
+        env:
+          WEB_BUILD_VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          sha="$(git rev-parse HEAD)"
+          tool/write_web_build_sha.sh "$sha" "$WEB_BUILD_VERSION" 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - run: npm install -g vercel@65.5.0
+
+      - env:
+          VERCEL_KINDLING_TOKEN: ${{ secrets.VERCEL_KINDLING_TOKEN }}
+        run: vercel pull --yes --environment=production --token="$VERCEL_KINDLING_TOKEN"
+
+      - env:
+          VERCEL_KINDLING_TOKEN: ${{ secrets.VERCEL_KINDLING_TOKEN }}
+        # vercel@65.5.0 builds production with --environment.
+        # This CLI has no separate build-target flag. Do not use the prod shorthand.
+        run: vercel build --yes --environment=production --token="$VERCEL_KINDLING_TOKEN"
+
+      - id: deploy
+        env:
+          VERCEL_KINDLING_TOKEN: ${{ secrets.VERCEL_KINDLING_TOKEN }}
+        run: |
+          set -euo pipefail
+          url=$(vercel deploy --prebuilt --archive=tgz --yes --environment=production --token="$VERCEL_KINDLING_TOKEN" | tail -n 1)
+          if [ -z "$url" ]; then
+            echo "Vercel deploy did not return a URL" >&2
+            exit 1
+          fi
+          if [[ ! "$url" =~ ^https://[A-Za-z0-9.-]+\.vercel\.app$ ]]; then
+            echo "Vercel deploy URL is not a vercel.app host" >&2
+            exit 1
+          fi
+          printf 'url=%s\n' "$url" >> "$GITHUB_OUTPUT"
+
+      - name: Confirm this deployment is served at the production host
+        env:
+          VERCEL_KINDLING_TOKEN: ${{ secrets.VERCEL_KINDLING_TOKEN }}
+          DEPLOY_URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DEPLOY_URL:-}" ]; then
+            echo "Production deploy did not return a URL" >&2
+            exit 1
+          fi
+          host="${DEPLOY_URL#https://}"
+          host="${host%/}"
+          ok=0
+          for _ in 1 2 3 4 5 6; do
+            json="$(
+              curl -fsS \
+                -H "Authorization: Bearer $VERCEL_KINDLING_TOKEN" \
+                "https://api.vercel.com/v13/deployments/${host}?teamId=${VERCEL_ORG_ID}" \
+                2>/dev/null
+            )" || json=""
+            if [ -n "$json" ] && printf '%s' "$json" | jq -e 'any(.alias[]?; . == "kindling.informedcrew.com")' >/dev/null; then
+              ok=1
+              break
+            fi
+            sleep 5
+          done
+          if [ "$ok" -ne 1 ]; then
+            echo "kindling.informedcrew.com is not an alias of this production deployment" >&2
+            exit 1
+          fi

@@ -37,6 +37,29 @@ void main() {
       );
     });
 
+    test(
+      'the Web smoke job is pinned to ubuntu-24.04 until Playwright supports 26.04',
+      () {
+        final text = lines.join('\n');
+        final smoke = text.indexOf('name: Web smoke');
+        expect(smoke, greaterThan(-1));
+        final smokeJob = text.substring(smoke);
+        expect(smokeJob, contains('runs-on: ubuntu-24.04'));
+        expect(smokeJob, contains('once Playwright supports 26.04'));
+        expect(smokeJob, isNot(contains('runs-on: ubuntu-latest')));
+        expect(smokeJob, contains('continue-on-error: true'));
+
+        final analyze = text.indexOf('name: KIN analyze & test (Flutter)');
+        final preview = text.indexOf('\n  preview:');
+        expect(analyze, greaterThan(-1));
+        expect(preview, greaterThan(analyze));
+        expect(
+          text.substring(analyze, preview),
+          contains('runs-on: ubuntu-latest'),
+        );
+      },
+    );
+
     test('the analyze job does not deploy', () {
       final text = lines.join('\n');
       final analyze = text.indexOf('name: KIN analyze & test (Flutter)');
