@@ -90,7 +90,12 @@ class _SabbathOnboardingScreenState
                           ),
                           const SizedBox(height: 32),
                           TextButton(
-                            onPressed: _finish,
+                            onPressed: () {
+                              ref
+                                  .read(settingsProvider.notifier)
+                                  .setSabbathDay(null);
+                              _finish();
+                            },
                             child: Text(
                               'No thanks',
                               style: textTheme.labelSmall?.copyWith(

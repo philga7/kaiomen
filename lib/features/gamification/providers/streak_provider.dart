@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/models/sabbath_day.dart';
-import '../../../core/services/local_store_service.dart';
 import '../../../core/utils/date_utils.dart';
+import '../../settings/providers/settings_provider.dart';
 import '../models/user_stats.dart';
 import 'stats_provider.dart';
 
@@ -73,6 +73,9 @@ class StreakNotifier extends AsyncNotifier<StreakSnapshot> {
   Future<StreakSnapshot> build() async {
     final stats = ref.watch(statsProvider);
     final clock = ref.watch(streakClockProvider);
+    // A changed Sabbath day rebuilds the snapshot; the day itself is read
+    // from the settings provider (the store may not be written yet).
+    ref.watch(settingsProvider.select((s) => s.sabbathDay));
     final now = clock();
     _scheduleDayRolloverRefresh(now);
     ref.onCancel(_cancelDayRollover);
@@ -86,8 +89,7 @@ class StreakNotifier extends AsyncNotifier<StreakSnapshot> {
   /// no longer qualifies, on Grace Reset, or when a read does not cross one.
   int? _heldMilestone;
 
-  SabbathDay? get _sabbathDay =>
-      ref.read(localStoreServiceProvider).readSettings().sabbathDay;
+  SabbathDay? get _sabbathDay => ref.read(settingsProvider).sabbathDay;
 
   DateTime Function() get _clock => ref.read(streakClockProvider);
 
@@ -129,15 +131,16 @@ class StreakNotifier extends AsyncNotifier<StreakSnapshot> {
     int? reachedMilestone,
   }) {
     final last = _parseIsoDay(stats.lastReadDate);
-    final graceResetAvailable = last != null &&
+    final graceResetAvailable =
+        last != null &&
         DateUtils.isGraceResetEligible(
           lastActivityDay: last,
           asOfDay: now,
           sabbathDay: _sabbathDay,
         );
 
-    final milestone = reachedMilestone ??
-        _highestReachedMilestone(stats.streakCount);
+    final milestone =
+        reachedMilestone ?? _highestReachedMilestone(stats.streakCount);
 
     return StreakSnapshot(
       streakCount: stats.streakCount,
@@ -197,7 +200,9 @@ class StreakNotifier extends AsyncNotifier<StreakSnapshot> {
     final crossed = _milestoneCrossed(previousStreak, nextStreak);
     _heldMilestone = crossed;
 
-    await ref.read(statsProvider.notifier).update(
+    await ref
+        .read(statsProvider.notifier)
+        .update(
           (current) => current.copyWith(
             streakCount: nextStreak,
             longestStreak: longest,
@@ -236,7 +241,9 @@ class StreakNotifier extends AsyncNotifier<StreakSnapshot> {
     // Grace Reset is not a milestone event — drop any held crossing.
     _heldMilestone = null;
 
-    await ref.read(statsProvider.notifier).update(
+    await ref
+        .read(statsProvider.notifier)
+        .update(
           (current) => current.copyWith(
             lastReadDate: bridgedIso,
             graceResetsUsed: current.graceResetsUsed + 1,
@@ -283,5 +290,6 @@ class StreakNotifier extends AsyncNotifier<StreakSnapshot> {
   }
 }
 
-final streakProvider =
-    AsyncNotifierProvider<StreakNotifier, StreakSnapshot>(StreakNotifier.new);
+final streakProvider = AsyncNotifierProvider<StreakNotifier, StreakSnapshot>(
+  StreakNotifier.new,
+);

@@ -3,12 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_strings.dart';
-import '../../../core/services/local_store_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/kindling_colors.dart';
 import '../../big_story/data/sample_story.dart';
 import '../../discipline/providers/discipline_provider.dart';
 import '../../settings/providers/guest_storage_nudge_provider.dart';
+import '../../settings/providers/settings_provider.dart';
 import '../../settings/widgets/guest_storage_nudge_card.dart';
 import '../providers/stats_provider.dart';
 import '../providers/streak_provider.dart';
@@ -126,10 +126,7 @@ class _StreakSection extends ConsumerWidget {
     final stats = ref.watch(statsProvider);
     final streak =
         ref.watch(streakProvider).value?.streakCount ?? stats.streakCount;
-    final sabbath = ref
-        .watch(localStoreServiceProvider)
-        .readSettings()
-        .sabbathDay;
+    final sabbath = ref.watch(settingsProvider.select((s) => s.sabbathDay));
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -199,17 +196,17 @@ class _StreakSection extends ConsumerWidget {
                   ),
                 ),
               ),
-              if (sabbath != null) ...[
-                const SizedBox(height: 4),
-                Text(
-                  AppStrings.sabbathLine(sabbath.fullName),
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.labelSmall?.copyWith(
-                    color: KindlingColors.of(context).textSecondary,
-                    letterSpacing: 1.5,
-                  ),
+              const SizedBox(height: 4),
+              Text(
+                sabbath == null
+                    ? AppStrings.noRestDay
+                    : AppStrings.sabbathLine(sabbath.fullName),
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.labelSmall?.copyWith(
+                  color: KindlingColors.of(context).textSecondary,
+                  letterSpacing: 1.5,
                 ),
-              ],
+              ),
             ],
           ),
         ),

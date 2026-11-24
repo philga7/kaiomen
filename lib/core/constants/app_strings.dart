@@ -28,6 +28,8 @@ abstract final class AppStrings {
   static String streakDaysTitle(int count) =>
       count == 1 ? '1 Day' : '$count Days';
 
+  static const String noRestDay = 'No rest day';
+
   static String sabbathLine(String dayName) => 'Sabbath: $dayName';
 
   static String xpAmount(String grouped) => '$grouped XP';
