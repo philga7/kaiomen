@@ -8,24 +8,29 @@ import '../models/user_settings.dart';
 class SettingsState {
   const SettingsState({
     this.sabbathDay = SabbathDay.sunday,
-    this.notificationTime = const TimeOfDay(hour: 7, minute: 0), // = defaultNotificationTime
+    this.notificationTime = const TimeOfDay(
+      hour: 7,
+      minute: 0,
+    ), // = defaultNotificationTime
     this.themeMode = ThemeMode.system,
     this.readingPlan = ReadingPlan.bigStory,
   });
 
-  final SabbathDay sabbathDay;
+  /// Null means no rest day.
+  final SabbathDay? sabbathDay;
   final TimeOfDay notificationTime;
   final ThemeMode themeMode;
   final ReadingPlan readingPlan;
 
   SettingsState copyWith({
     SabbathDay? sabbathDay,
+    bool clearSabbathDay = false,
     TimeOfDay? notificationTime,
     ThemeMode? themeMode,
     ReadingPlan? readingPlan,
   }) {
     return SettingsState(
-      sabbathDay: sabbathDay ?? this.sabbathDay,
+      sabbathDay: clearSabbathDay ? null : sabbathDay ?? this.sabbathDay,
       notificationTime: notificationTime ?? this.notificationTime,
       themeMode: themeMode ?? this.themeMode,
       readingPlan: readingPlan ?? this.readingPlan,
@@ -41,16 +46,20 @@ class SettingsNotifier extends Notifier<SettingsState> {
     final stored = ref.watch(localStoreServiceProvider).readSettings();
     return SettingsState(
       themeMode: _themeModeFrom(stored.theme),
-      // A stored null (no rest day) shows as Sunday until KIN-137 makes this nullable.
-      sabbathDay: stored.sabbathDay ?? SabbathDay.sunday,
+      sabbathDay: stored.sabbathDay,
       notificationTime: _parseTime(stored.notificationTime),
       readingPlan: stored.readingPlan,
     );
   }
 
-  void setSabbathDay(SabbathDay day) {
-    state = state.copyWith(sabbathDay: day);
-    _queueWrite((latest) => latest.copyWith(sabbathDay: day));
+  /// A null [day] means no rest day.
+  void setSabbathDay(SabbathDay? day) {
+    state = state.copyWith(sabbathDay: day, clearSabbathDay: day == null);
+    _queueWrite(
+      (latest) => day == null
+          ? latest.copyWith(clearSabbathDay: true)
+          : latest.copyWith(sabbathDay: day),
+    );
   }
 
   void setNotificationTime(TimeOfDay time) {

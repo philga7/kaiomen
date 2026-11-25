@@ -149,9 +149,9 @@ class _RhythmCard extends StatelessWidget {
     required this.onNotificationTimeTap,
   });
 
-  final SabbathDay sabbathDay;
+  final SabbathDay? sabbathDay;
   final TimeOfDay notificationTime;
-  final ValueChanged<SabbathDay> onSabbathDaySelected;
+  final ValueChanged<SabbathDay?> onSabbathDaySelected;
   final VoidCallback onNotificationTimeTap;
 
   @override
@@ -211,6 +211,18 @@ class _RhythmCard extends StatelessWidget {
                 ),
               );
             }).toList(),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: _SabbathDayChip(
+                  label: AppStrings.noRestDay,
+                  isSelected: sabbathDay == null,
+                  onTap: () => onSabbathDaySelected(null),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 16),
           Divider(color: KindlingColors.of(context).card, height: 1),

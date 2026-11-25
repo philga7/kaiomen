@@ -6,6 +6,10 @@ Each [`/kin-ship-loop`](../.cursor/skills/kin-ship-loop/SKILL.md) pull request a
 
 This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic-release. Nobody hand-edits `CHANGELOG.md` to mirror these notes.
 
+## 2026-11-23
+
+If you choose No thanks on the rest-day step, Kindling now shows No rest day, and Settings no longer leaves Sunday selected. You can pick No rest day in Settings too. A rest day you change in Settings now shows on Home and counts toward your streak right away.
+
 ## 2026-11-21
 
 Your Sabbath day, reminder time, and reading plan now stay set after you reload. The rest day you pick when you start now counts toward your streak. The default reminder time is 7:00 AM.

@@ -70,9 +70,9 @@ void main() {
 
     test('setSabbathDay writes only its field', () async {
       final store = InMemoryLocalStore(settings: seeded);
-      containerFor(store)
-          .read(settingsProvider.notifier)
-          .setSabbathDay(SabbathDay.wednesday);
+      containerFor(
+        store,
+      ).read(settingsProvider.notifier).setSabbathDay(SabbathDay.wednesday);
       await pumpEventQueue();
 
       expect(store.settings.sabbathDay, SabbathDay.wednesday);
@@ -95,9 +95,9 @@ void main() {
 
     test('setReadingPlan writes only its field', () async {
       final store = InMemoryLocalStore(settings: seeded);
-      containerFor(store)
-          .read(settingsProvider.notifier)
-          .setReadingPlan(ReadingPlan.discipline);
+      containerFor(
+        store,
+      ).read(settingsProvider.notifier).setReadingPlan(ReadingPlan.discipline);
       await pumpEventQueue();
 
       expect(store.settings.readingPlan, ReadingPlan.discipline);
@@ -135,26 +135,28 @@ void main() {
       expect(store.settings.readingPlan, ReadingPlan.discipline);
     });
 
-    test('a failed write is reported, leaves the field, keeps the chain',
-        () async {
-      final reported = <FlutterErrorDetails>[];
-      final original = FlutterError.onError;
-      FlutterError.onError = reported.add;
-      addTearDown(() => FlutterError.onError = original);
+    test(
+      'a failed write is reported, leaves the field, keeps the chain',
+      () async {
+        final reported = <FlutterErrorDetails>[];
+        final original = FlutterError.onError;
+        FlutterError.onError = reported.add;
+        addTearDown(() => FlutterError.onError = original);
 
-      final store = _FailOnceStore();
-      final notifier = containerFor(store).read(settingsProvider.notifier);
-      notifier.setSabbathDay(SabbathDay.thursday);
-      await pumpEventQueue();
+        final store = _FailOnceStore();
+        final notifier = containerFor(store).read(settingsProvider.notifier);
+        notifier.setSabbathDay(SabbathDay.thursday);
+        await pumpEventQueue();
 
-      expect(reported, hasLength(1));
-      expect(store.settings.sabbathDay, SabbathDay.sunday);
+        expect(reported, hasLength(1));
+        expect(store.settings.sabbathDay, SabbathDay.sunday);
 
-      notifier.setReadingPlan(ReadingPlan.discipline);
-      await pumpEventQueue();
-      expect(reported, hasLength(1));
-      expect(store.settings.readingPlan, ReadingPlan.discipline);
-    });
+        notifier.setReadingPlan(ReadingPlan.discipline);
+        await pumpEventQueue();
+        expect(reported, hasLength(1));
+        expect(store.settings.readingPlan, ReadingPlan.discipline);
+      },
+    );
 
     test('build reads all four values back', () {
       final store = InMemoryLocalStore(
@@ -171,6 +173,75 @@ void main() {
       expect(state.notificationTime, const TimeOfDay(hour: 21, minute: 30));
       expect(state.readingPlan, ReadingPlan.discipline);
       expect(state.themeMode, ThemeMode.dark);
+    });
+
+    test(
+      'setSabbathDay(null) writes no rest day and leaves the rest',
+      () async {
+        final store = InMemoryLocalStore(
+          settings: const UserSettings(
+            onboardingComplete: true,
+            sabbathDay: SabbathDay.tuesday,
+            theme: ThemePreference.dark,
+            notificationTime: '21:30',
+            readingPlan: ReadingPlan.discipline,
+          ),
+        );
+        final notifier = containerFor(store).read(settingsProvider.notifier);
+
+        notifier.setSabbathDay(null);
+        await pumpEventQueue();
+
+        expect(store.settings.sabbathDay, isNull);
+        expect(sabbathDayToStorage(store.settings.sabbathDay), -1);
+        expect(store.settings.onboardingComplete, isTrue);
+        expect(store.settings.theme, ThemePreference.dark);
+        expect(store.settings.notificationTime, '21:30');
+        expect(store.settings.readingPlan, ReadingPlan.discipline);
+        expect(notifier.state.sabbathDay, isNull);
+
+        notifier.setSabbathDay(SabbathDay.friday);
+        await pumpEventQueue();
+        expect(store.settings.sabbathDay, SabbathDay.friday);
+        expect(notifier.state.sabbathDay, SabbathDay.friday);
+      },
+    );
+
+    test('a stored no rest day reads back as null, a stored day as itself', () {
+      final none = InMemoryLocalStore(
+        settings: const UserSettings(sabbathDay: null),
+      );
+      expect(containerFor(none).read(settingsProvider).sabbathDay, isNull);
+
+      final wed = InMemoryLocalStore(
+        settings: const UserSettings(sabbathDay: SabbathDay.wednesday),
+      );
+      expect(
+        containerFor(wed).read(settingsProvider).sabbathDay,
+        SabbathDay.wednesday,
+      );
+    });
+
+    test('a burst with null and a day among other setters keeps all', () async {
+      final store = InMemoryLocalStore(settings: seeded);
+      final notifier = containerFor(store).read(settingsProvider.notifier);
+      notifier.setSabbathDay(SabbathDay.friday);
+      notifier.setSabbathDay(null);
+      notifier.setThemeMode(ThemeMode.light);
+      notifier.setReadingPlan(ReadingPlan.discipline);
+      await pumpEventQueue();
+
+      expect(store.settings.sabbathDay, isNull);
+      expect(store.settings.theme, ThemePreference.light);
+      expect(store.settings.readingPlan, ReadingPlan.discipline);
+      expectOthersUntouched(store.settings);
+
+      notifier.setNotificationTime(const TimeOfDay(hour: 8, minute: 15));
+      notifier.setSabbathDay(SabbathDay.monday);
+      await pumpEventQueue();
+      expect(store.settings.sabbathDay, SabbathDay.monday);
+      expect(store.settings.notificationTime, '08:15');
+      expect(store.settings.theme, ThemePreference.light);
     });
 
     test('a malformed or missing time falls back to 07:00', () {
@@ -193,7 +264,10 @@ void main() {
         TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1])),
       );
       expect(defaultNotificationTime, '07:00');
-      expect(UserSettings.fromMap({}).notificationTime, defaultNotificationTime);
+      expect(
+        UserSettings.fromMap({}).notificationTime,
+        defaultNotificationTime,
+      );
     });
   });
 }

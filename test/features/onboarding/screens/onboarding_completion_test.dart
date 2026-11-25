@@ -124,6 +124,18 @@ void main() {
       expect(_store.settings.sabbathDay, SabbathDay.wednesday);
       expect(_store.settings.onboardingComplete, isTrue);
     });
+
+    testWidgets('"No thanks" saves no rest day even with a day highlighted', (
+      tester,
+    ) async {
+      await _pumpAt(tester, '/onboarding/sabbath');
+
+      await _tapText(tester, SabbathDay.wednesday.label);
+      await _tapText(tester, 'No thanks');
+
+      expect(_store.settings.sabbathDay, isNull);
+      expect(_store.settings.onboardingComplete, isTrue);
+    });
   });
 
   group('carrying from', () {
@@ -202,11 +214,7 @@ void main() {
       });
 
       testWidgets('"$label" goes to a valid from target', (tester) async {
-        await _pumpAt(
-          tester,
-          '/sign-in?from=%2Fprofile',
-          signInEnabled: true,
-        );
+        await _pumpAt(tester, '/sign-in?from=%2Fprofile', signInEnabled: true);
 
         await _tapText(tester, label);
 
