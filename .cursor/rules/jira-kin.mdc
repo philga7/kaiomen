@@ -9,7 +9,7 @@ When creating, searching, updating, or commenting on Jira work for this repo, us
 
 ## Connection
 
-- **MCP server**: `user-Atlassian-MCP-Server` (user-level) or `project-0-kindling-Atlassian-MCP-Server` (project server `Atlassian-MCP-Server` in `.cursor/mcp.json`, as Cursor lists it)
+- **MCP server**: `Atlassian-MCP-Server` in `.cursor/mcp.json` (`https://mcp.atlassian.com/v2/mcp`). Cursor may list that project server with its own prefix. A user-level Atlassian MCP v2 server is the alternative when the session lists one; do not hardcode a user-specific prefix. Use whichever the session lists. Atlassian retires v1 (`https://mcp.atlassian.com/v1/sse` and `/v1/mcp`) on 2027-03-01.
 - **Site**: https://informedcrew.atlassian.net
 - **cloudId**: `ebcd227d-1f6d-4a54-a6d7-cfe70e377a50`
 - **Project key**: `KIN`
@@ -33,3 +33,5 @@ When creating, searching, updating, or commenting on Jira work for this repo, us
 - Pass `cloudId` on every Atlassian MCP call.
 - Do not use NEWS, HARN, TASK, or SCRUM for Kindling work.
 - After editing `.cursor/mcp.json`, reload MCP / re-auth if tools show `needsAuth`.
+- v2 names: `listJiraIssueTransitions`, then `transitionJiraIssue` with `transitionId` (for example `"21"` In Progress, `"41"` Done) or `transitionName` — not a nested `transition` object. Comments: `addOrEditJiraIssueComment`. Links: `createJiraIssueLink`.
+- `searchJiraIssuesUsingJql` and `getJiraIssue` default to a compact view with no comments. Pass `fields` including `"comment"` or `view: "evidence"`, and use `listJiraIssueComments` for a ticket's full thread (search truncates bodies). Rich text is markdown or html, not Atlassian Document Format. Ship-loop detail is in `.cursor/skills/kin-ship-loop/SKILL.md`.

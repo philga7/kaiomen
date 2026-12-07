@@ -16,9 +16,18 @@ void main() {
       return text.substring(start, text.indexOf('```', start + 4));
     }
 
-    test('names both Atlassian MCP servers', () {
-      expect(text, contains('`user-Atlassian-MCP-Server`'));
-      expect(text, contains('`project-0-kindling-Atlassian-MCP-Server`'));
+    test('names the Atlassian MCP v2 project server and tools', () {
+      expect(text, contains('`Atlassian-MCP-Server`'));
+      expect(text, contains('https://mcp.atlassian.com/v2/mcp'));
+      expect(text, contains('`listJiraIssueTransitions`'));
+      expect(text, contains('`transitionId`'));
+      expect(text, contains('`addOrEditJiraIssueComment`'));
+      expect(text, contains('`createJiraIssueLink`'));
+      expect(text, contains('`listJiraIssueComments`'));
+      expect(text, isNot(contains('`user-Atlassian-MCP-Server`')));
+      expect(text, isNot(contains('`project-0-kindling-Atlassian-MCP-Server`')));
+      expect(text, isNot(contains('`getTransitionsForJiraIssue`')));
+      expect(text, isNot(contains('`addCommentToJiraIssue`')));
     });
 
     test('covers multi-ticket PRs', () {

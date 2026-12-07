@@ -72,11 +72,13 @@ Builders never merge. A builder (Cursor or @claude) opens the pull request and s
 
 ## Atlassian defaults
 
-- MCP: `user-Atlassian-MCP-Server` (user-level) or `project-0-kindling-Atlassian-MCP-Server` (the project server from `.cursor/mcp.json`, which Cursor prefixes with `project-0-kindling-`). Use whichever the session lists; both reach the same site. After editing `.cursor/mcp.json`, reload MCP and re-auth if tools show `needsAuth`.
+- MCP: project server `Atlassian-MCP-Server` in `.cursor/mcp.json`, URL `https://mcp.atlassian.com/v2/mcp`. Cursor may list that project server under a prefixed name. A user-level Atlassian MCP v2 server is the alternative when the session lists one; do not hardcode a user-specific prefix. Use whichever the session lists; both reach the same site. After editing `.cursor/mcp.json`, reload MCP and re-auth if tools show `needsAuth`. Atlassian retires the v1 endpoint (`https://mcp.atlassian.com/v1/sse` and `/v1/mcp`) on 2027-03-01.
 - Site: `https://informedcrew.atlassian.net`
 - **cloudId:** `ebcd227d-1f6d-4a54-a6d7-cfe70e377a50` — pass on every call
 - Project: **KIN** only
-- Common transitions (team-managed): **In Progress** `id=21`, **Done** `id=41` — if a transition fails, call `getTransitionsForJiraIssue` and use the matching id
+- Common transitions (team-managed): **In Progress** `transitionId` `"21"`, **Done** `transitionId` `"41"`. `transitionJiraIssue` takes `transitionId` or `transitionName`. It does not take a nested transition object. If a call fails, call `listJiraIssueTransitions` and pass the matching `transitionId` or `transitionName`.
+- Reads: `searchJiraIssuesUsingJql` and `getJiraIssue` default to a compact view and omit comments. When the ticket's discussion matters, pass `fields` including `"comment"` on the search, or `view: "evidence"` for decision-relevant issue fields, and call `listJiraIssueComments` for the full thread. Search truncates comment bodies. On this v2 server, `getJiraIssue` reports a comment count and does not return the thread. Rich text is markdown or html (`responseContentFormat` / `contentFormat`), not Atlassian Document Format.
+- Writes: comments go through `addOrEditJiraIssueComment` (markdown or html). Issue-to-issue links go through `createJiraIssueLink` (for example link type `Relates`).
 
 ## Loop
 
@@ -99,8 +101,8 @@ gate ticket ready
 ### 1. Start work on a KIN story
 
 0. If the user did not name a key, pick from [docs/ROADMAP.md](../../../docs/ROADMAP.md) (not from open To Do alone).
-1. Fetch the issue (`searchJiraIssuesUsingJql` / `getJiraIssue`) — confirm summary, acceptance, parent epic.
-2. Transition to **In Progress** (`transitionJiraIssue` with transition id `21`, or looked-up equivalent).
+1. Fetch the issue (`searchJiraIssuesUsingJql` / `getJiraIssue`) — confirm summary, acceptance, parent epic. Both default to a compact view with no comments. When comments are part of the spec, pass `fields` including `"comment"` (or `view: "evidence"`) and call `listJiraIssueComments` for the full thread. Search truncates bodies. Rich text comes back as markdown or html, not Atlassian Document Format.
+2. Transition to **In Progress** (`transitionJiraIssue` with `transitionId` `"21"` or `transitionName`). If that does not match, call `listJiraIssueTransitions` and pass the matching `transitionId` or `transitionName`.
 3. Sync `main`, create `feat/kin-<N>-…` (never implement on `main` without explicit consent).
 4. **Approach** — before building, choose per ticket and state `ticket → approach → one-line reason`:
    - Use `/tdd` when the ticket touches one module or seam, adds no new public interfaces or dependencies, and fits in about 3 tasks or fewer.
@@ -122,7 +124,7 @@ After SDD final review is clean (or a focused build is ready to ship), **before*
    - Infra / process / TestFlight-blocking gaps found while shipping
 2. Present a short list: proposed issue type (Bug / Task / Story / Feature), parent epic (stay on the active vertical-slice / phase epic; do not open polish/ship epics KIN-7–9 / KIN-12 until Phases 1–2 are substantially complete unless the user reorders), one-line summary, and why — or explicitly **None**.
 3. **Do not create issues until the user confirms** which items (all / some / none).
-4. After confirmation: create in **KIN** only, link **Relates** to the shipped key, update [docs/ROADMAP.md](../../../docs/ROADMAP.md) (and `AGENTS.md` / kin roadmap pointers when Current next changes). Prefer committing those docs on the feat branch before PR; if discovered after merge, include them in the plan-delete cleanup commit on `main`. On a Claude TDD pull request, leave the roadmap, decisions, vision, and skills for the Cursor catch-up, once per wave.
+4. After confirmation: create in **KIN** only, link **Relates** to the shipped key with `createJiraIssueLink`, update [docs/ROADMAP.md](../../../docs/ROADMAP.md) (and `AGENTS.md` / kin roadmap pointers when Current next changes). Prefer committing those docs on the feat branch before PR; if discovered after merge, include them in the plan-delete cleanup commit on `main`. On a Claude TDD pull request, leave the roadmap, decisions, vision, and skills for the Cursor catch-up, once per wave.
 5. **Decisions sync:** if the work makes or changes a product or engineering decision (platform, CI policy, review process, scope), add or update the entry in [docs/DECISIONS.md](../../../docs/DECISIONS.md) in the same PR. Update [docs/VISION.md](../../../docs/VISION.md) only when the decision changes product direction. Jira stays the status source of truth; if ROADMAP and Jira disagree, Jira wins and ROADMAP is fixed in the same PR. On a Claude TDD pull request, leave the roadmap, decisions, vision, and skills for the Cursor catch-up, once per wave.
 
 Skipping the *ask* is the defect. “None” after an honest triage is success.
@@ -175,11 +177,11 @@ When one PR ships several KIN tickets (a batch the user named together):
 - **Title:** a Conventional Commit that names every KIN key, e.g. `docs(KIN-76, KIN-82, KIN-88): …`. Use the highest-bump type among the commits.
 - **Body:** one Summary section per ticket with its Approach line, one Test plan that includes `- [ ] docs/WHATS_NEW.md has a new entry for the reader-visible change, or states **No user-visible change.**`, and a `Closes KIN-N` line per completed ticket.
 - **Merge** (on Phil's ship request, CI green): `gh pr merge <n> --squash --delete-branch`. The squash title names every KIN key and carries the release bump semantic-release reads.
-- **Jira:** In Progress on every key at start; after merge, Done on every key and one PR-link comment per key.
+- **Jira:** In Progress on every key at start (`transitionJiraIssue` with `transitionId` `"21"`); after merge, Done on every key (`transitionId` `"41"`) and one PR-link comment per key (`addOrEditJiraIssueComment`).
 
 ### 4. Close the Jira item
 
-1. Transition the story to **Done** (`id=41` or looked-up).
+1. Transition the story to **Done** (`transitionJiraIssue` with `transitionId` `"41"` or `transitionName`, or the id from `listJiraIssueTransitions`).
 2. Delete the SDD plan file from `main` (`.cursor/plans/kin-….plan.md`), commit + push that cleanup.
 3. If the user asks to close a **parent epic**: verify children are Done (JQL), then Done the epic.
 
