@@ -187,7 +187,7 @@ class _SignInHero extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Kindling',
+              AppStrings.appName,
               style: textTheme.headlineMedium?.copyWith(
                 color: KindlingColors.of(context).textPrimary,
                 fontWeight: FontWeight.bold,

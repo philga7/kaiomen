@@ -94,7 +94,7 @@ Learn more: https://skills.sh/vercel-labs/agent-skills/react-best-practices
 
 ### Step 6: Offer to Install
 
-If the user wants to proceed, prefer **repo-local** install into this project's `.cursor/skills/` (Kindling convention — see `docs/AGENT_SKILLS.md`):
+If the user wants to proceed, prefer **repo-local** install into this project's `.cursor/skills/` (Kaiomen convention — see `docs/AGENT_SKILLS.md`):
 
 ```bash
 npx skills add <owner/repo@skill> -a cursor --copy -y

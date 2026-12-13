@@ -1,6 +1,6 @@
-# Deploying Kindling web
+# Deploying Kaiomen web
 
-The Vercel project is the Kindling web app. GitHub Actions reads three repository secrets: `VERCEL_KINDLING_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID`. The values are stored in GitHub. They are not in this repo. Read `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` from the Vercel project settings.
+The Vercel project is the Kaiomen web app. It is still named `kindling` until the host move in PR B. GitHub Actions reads three repository secrets: `VERCEL_KINDLING_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID`. The values are stored in GitHub. They are not in this repo. Read `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` from the Vercel project settings.
 
 ## Git builds stay off
 
@@ -26,7 +26,7 @@ The stable alias is behind Vercel Authentication again, the same as per-PR `*.ve
 
 ## Production host
 
-The production host is `https://kindling.informedcrew.com`. It is the production domain on the Kindling Vercel project. It is separate from `https://kindling-preview.vercel.app`. The production job does not assign the preview alias, and the preview job does not assign the production host.
+The production host is `https://kindling.informedcrew.com`. It is the production domain on the `kindling` Vercel project. It is separate from `https://kindling-preview.vercel.app`. The production job does not assign the preview alias, and the preview job does not assign the production host.
 
 `git.deploymentEnabled` stays false. The domain, DNS, and certificate are already on the project, so this job is not a first deployment of a new project. The first-deployment warning above still applies if every deployment is deleted.
 

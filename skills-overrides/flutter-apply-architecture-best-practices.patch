@@ -6,7 +6,7 @@ index 791994b..494d925 100644
  ---
  # Architecting Flutter Applications
  
-+**Kindling context:** keep the layering (Views stay lean, Services wrap external APIs, Repositories own caching and offline sync) but apply it through the existing stack and layout. ViewModels are Riverpod `Notifier` / `AsyncNotifier` providers (`AsyncNotifierProvider` for Firebase work), injected with `ref` — not `ChangeNotifier`, `provider`, or `get_it`. Keep the feature-first layout in `AGENTS.md`: `lib/features/{feature}/screens|providers|models`, shared services in `lib/core/services/`, storage in `lib/core/storage/`; do not introduce the `lib/data|domain|ui` tree below. Hive data renders first; Firestore sync never blocks UI.
++**Kaiomen context:** keep the layering (Views stay lean, Services wrap external APIs, Repositories own caching and offline sync) but apply it through the existing stack and layout. ViewModels are Riverpod `Notifier` / `AsyncNotifier` providers (`AsyncNotifierProvider` for Firebase work), injected with `ref` — not `ChangeNotifier`, `provider`, or `get_it`. Keep the feature-first layout in `AGENTS.md`: `lib/features/{feature}/screens|providers|models`, shared services in `lib/core/services/`, storage in `lib/core/storage/`; do not introduce the `lib/data|domain|ui` tree below. Hive data renders first; Firestore sync never blocks UI.
 +
  ## Contents
  - [Architectural Layers](#architectural-layers)

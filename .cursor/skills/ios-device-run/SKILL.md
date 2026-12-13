@@ -1,7 +1,7 @@
 ---
 name: ios-device-run
 description: >-
-  Builds a release Kindling app and installs/launches it on a physical iPhone
+  Builds a release Kaiomen app and installs/launches it on a physical iPhone
   with devicectl, bypassing `flutter run`'s slow wireless debugger attach. Use
   when the user wants to try the app on their iPhone, says `flutter run` hangs
   or "Xcode is taking longer than expected to start debugging", or reports

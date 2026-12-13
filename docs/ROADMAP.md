@@ -43,7 +43,7 @@ Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/brows
 | 12 | [KIN-86](https://informedcrew.atlassian.net/browse/KIN-86) | Decision: notifications on web (Web Push vs defer) — **Needs Phil** | TDD |
 | 13 | [KIN-87](https://informedcrew.atlassian.net/browse/KIN-87) | Browser smoke tests (agent-browser or integration) — **Done** | SDD |
 | 14 | [KIN-83](https://informedcrew.atlassian.net/browse/KIN-83) | Deploy Flutter web to Vercel + PR previews — **Done**. Production URL stays [KIN-94](https://informedcrew.atlassian.net/browse/KIN-94) | SDD |
-| 15 | [KIN-94](https://informedcrew.atlassian.net/browse/KIN-94) | Production host `kindling.informedcrew.com` (decision 2026-11-17). DNS, certificate, and the Firebase authorized domain are done. Jira stays **To Do**: the Apple Services ID belongs to [KIN-24](https://informedcrew.atlassian.net/browse/KIN-24) | TDD |
+| 15 | [KIN-94](https://informedcrew.atlassian.net/browse/KIN-94) | Production host `kindling.informedcrew.com` (decision 2026-11-17). DNS, certificate, and the Firebase authorized domain are done — **Done**. The Apple Services ID belongs to [KIN-24](https://informedcrew.atlassian.net/browse/KIN-24) | TDD |
 | 16 | [KIN-91](https://informedcrew.atlassian.net/browse/KIN-91) | Web performance budget: renderer, bundle size, offline app shell — **Needs Phil** | SDD |
 | 17 | [KIN-92](https://informedcrew.atlassian.net/browse/KIN-92) | Web accessibility + semantics/meta tags pass — **In Review** | SDD |
 | 17b | [KIN-106](https://informedcrew.atlassian.net/browse/KIN-106) | Onboarding step 3 hides the rest-day picker on a desktop window — **Done** | TDD |
@@ -71,7 +71,7 @@ Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/brows
 | 27 | [KIN-119](https://informedcrew.atlassian.net/browse/KIN-119) | merge gate is process, not a ruleset — **Done** | TDD |
 | 27b | [KIN-124](https://informedcrew.atlassian.net/browse/KIN-124) | Claude workflow parity (Opus review, PR-title check, squash-only merges) — **Done** | SDD |
 | 27c | [KIN-135](https://informedcrew.atlassian.net/browse/KIN-135) | A Cursor agent rebases a stale Claude branch onto main and pushes with `--force-with-lease` — **Done** (no workflow change) | docs |
-| 28 | [KIN-104](https://informedcrew.atlassian.net/browse/KIN-104) | Production deploy from the tagged release — see the [KIN-140](https://informedcrew.atlassian.net/browse/KIN-140) cut below. Jira **To Do**. Held until `PRODUCTION_DEPLOY` is true | SDD |
+| 28 | [KIN-104](https://informedcrew.atlassian.net/browse/KIN-104) | Production deploy from the tagged release — see the [KIN-140](https://informedcrew.atlassian.net/browse/KIN-140) cut below — **Done** (the job stays off until `PRODUCTION_DEPLOY` is true) | SDD |
 | — | [KIN-93](https://informedcrew.atlassian.net/browse/KIN-93) | Web analytics events (GA4) for KIN-6 — under KIN-6, after KIN-77 | SDD |
 
 [KIN-123](https://informedcrew.atlassian.net/browse/KIN-123) (word-study spike) is **To Do** and deferred until after production ([KIN-104](https://informedcrew.atlassian.net/browse/KIN-104)). It is not part of this table.
@@ -82,20 +82,26 @@ Guest-only and Hive-local. The sample Big Story ships. Firestore sync does not. 
 
 | Order | Key | Summary | Approach |
 |-------|-----|---------|----------|
-| 1 | [KIN-94](https://informedcrew.atlassian.net/browse/KIN-94) | Host `kindling.informedcrew.com` — decision recorded. Jira **To Do** (Apple Services ID stays with [KIN-24](https://informedcrew.atlassian.net/browse/KIN-24)). DNS, certificate, authorized domain, and the API-key referrer restriction are done | TDD |
+| 1 | [KIN-94](https://informedcrew.atlassian.net/browse/KIN-94) | Host `kindling.informedcrew.com` — decision recorded — **Done** (Apple Services ID stays with [KIN-24](https://informedcrew.atlassian.net/browse/KIN-24)). DNS, certificate, authorized domain, and the API-key referrer restriction are done | TDD |
 | 2 | [KIN-58](https://informedcrew.atlassian.net/browse/KIN-58) | Deny-all rules deployed to `kindling-prod-7eded` on 2026-11-19 — **Done**. Per-user rules are [KIN-18](https://informedcrew.atlassian.net/browse/KIN-18), before any client write | SDD |
-| 3 | [KIN-103](https://informedcrew.atlassian.net/browse/KIN-103) | Save Sabbath day, notification time, and reading plan to Hive — **To Do**. Required before go-live. Not in the production-deploy pull request | SDD |
-| 4 | [KIN-137](https://informedcrew.atlassian.net/browse/KIN-137) | After "No thanks", Home still shows "Sabbath: Sunday" — **To Do**. Required before go-live. Not in the production-deploy pull request | SDD |
-| 5 | [KIN-138](https://informedcrew.atlassian.net/browse/KIN-138) | `version.json` reports the 0.x tag, and a preview reports that latest tag with build number 0 — code is in the production-deploy pull request. Jira **To Do** | TDD |
+| 3 | [KIN-103](https://informedcrew.atlassian.net/browse/KIN-103) | Save Sabbath day, notification time, and reading plan to Hive — **Done** (#75) | SDD |
+| 4 | [KIN-137](https://informedcrew.atlassian.net/browse/KIN-137) | After "No thanks", Home still shows "Sabbath: Sunday" — **Done** (#77) | SDD |
+| 5 | [KIN-138](https://informedcrew.atlassian.net/browse/KIN-138) | `version.json` reports the 0.x tag, and a preview reports that latest tag with build number 0 — **Done** | TDD |
 | 6 | [KIN-141](https://informedcrew.atlassian.net/browse/KIN-141) | Hide the stubbed Apple and Google sign-in buttons — **Done** | TDD |
-| 7 | [KIN-104](https://informedcrew.atlassian.net/browse/KIN-104) | Deploy production from the tagged release to `kindling.informedcrew.com`, separate from the preview alias. The job runs only when `PRODUCTION_DEPLOY` is true. Jira **To Do** | SDD |
-| — | [KIN-142](https://informedcrew.atlassian.net/browse/KIN-142) | Weekday work-hours rule is in `AGENTS.md` and `CLAUDE.md`. The decision log entry lands with this catch-up. Jira **In Progress** | docs |
+| 7 | [KIN-104](https://informedcrew.atlassian.net/browse/KIN-104) | Deploy production from the tagged release to `kindling.informedcrew.com`, separate from the preview alias — **Done** (the job stays off until `PRODUCTION_DEPLOY` is true) | SDD |
+| 8 | [KIN-146](https://informedcrew.atlassian.net/browse/KIN-146) | Check the kindling name before go-live — decision is Kaiomen (DECISIONS 2026-12-12). Jira **To Do**; Phil moves it to Done at ship of KIN-149 | docs |
+| 9 | [KIN-149](https://informedcrew.atlassian.net/browse/KIN-149) | Rename Kindling to Kaiomen in user-facing copy (PR A). Blocks going public. Jira **In Progress** | SDD |
+| 10 | PR B (not yet filed) | Move the host, preview alias, Vercel project, and secret names to Kaiomen after Phil picks a domain. Resets web guest data, which is stored per domain | — |
+| — | [KIN-142](https://informedcrew.atlassian.net/browse/KIN-142) | Weekday work-hours rule is in `AGENTS.md`, `CLAUDE.md`, and the decision log — **Done** | docs |
+| — | [KIN-150](https://informedcrew.atlassian.net/browse/KIN-150) | Rename leftover "Kindling" in test names, a code comment, and a design mock (from the KIN-149 leftover scan). Not user-visible. Jira **To Do** | TDD |
 | — | [KIN-143](https://informedcrew.atlassian.net/browse/KIN-143) | Unused Firebase messaging, remote config, and analytics packages removed — **Done** | TDD |
 | — | [KIN-144](https://informedcrew.atlassian.net/browse/KIN-144) | Drop unused `flutter_local_notifications` — **Backlog** (deferred) | TDD |
-| — | [KIN-145](https://informedcrew.atlassian.net/browse/KIN-145) | Web smoke runner pinned to `ubuntu-24.04` — code is in the production-deploy pull request. Jira **To Do**. No epic today; parent should be [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75), with [KIN-87](https://informedcrew.atlassian.net/browse/KIN-87) and [KIN-128](https://informedcrew.atlassian.net/browse/KIN-128). Unpin once Playwright supports 26.04 | TDD |
+| — | [KIN-145](https://informedcrew.atlassian.net/browse/KIN-145) | Web smoke runner pinned to `ubuntu-24.04` — **Done**. No epic today; parent should be [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75), with [KIN-87](https://informedcrew.atlassian.net/browse/KIN-87) and [KIN-128](https://informedcrew.atlassian.net/browse/KIN-128). Unpin once Playwright supports 26.04 | TDD |
 | — | [KIN-134](https://informedcrew.atlassian.net/browse/KIN-134) | Light boot-overlay pins — **Done** (no epic) | TDD |
 
 [KIN-67](https://informedcrew.atlassian.net/browse/KIN-67) and [KIN-68](https://informedcrew.atlassian.net/browse/KIN-68) stay optional Hive hardening before the host is public.
+
+[KIN-151](https://informedcrew.atlassian.net/browse/KIN-151) (rename iOS `CFBundleName`, macOS `PRODUCT_NAME`, and desktop window titles to Kaiomen) is **To Do** and native-later. It waits until native builds return.
 
 Done foundation rows (KIN-19/17/23/16, KIN-70/71, KIN-56/57, KIN-76/77/82/88/90, KIN-13/14, KIN-79/80) live in git history and Jira; the KIN-75 table above is the web-first checklist.
 
@@ -109,7 +115,7 @@ Done foundation rows (KIN-19/17/23/16, KIN-70/71, KIN-56/57, KIN-76/77/82/88/90,
 | D | [KIN-67](https://informedcrew.atlassian.net/browse/KIN-67) / [KIN-68](https://informedcrew.atlassian.net/browse/KIN-68) | Hive hardening — must land before first **public web deploy** |
 | E | [KIN-69](https://informedcrew.atlassian.net/browse/KIN-69) | WEB builder validation hardening — before the asset is regenerated |
 | F | [KIN-127](https://informedcrew.atlassian.net/browse/KIN-127) | Save Big Story progress so Home leaves 0% and says Continue — **To Do**, after production (epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75)) |
-| G | [KIN-103](https://informedcrew.atlassian.net/browse/KIN-103) / [KIN-137](https://informedcrew.atlassian.net/browse/KIN-137) | Settings persistence and the "No thanks" rest-day bug. Both are **To Do** under [KIN-140](https://informedcrew.atlassian.net/browse/KIN-140) and required before go-live. The boot overlay should follow the saved theme; [KIN-129](https://informedcrew.atlassian.net/browse/KIN-129) covers the system setting only |
+| G | [KIN-103](https://informedcrew.atlassian.net/browse/KIN-103) / [KIN-137](https://informedcrew.atlassian.net/browse/KIN-137) | Settings persistence and the "No thanks" rest-day bug. Both are **Done** under [KIN-140](https://informedcrew.atlassian.net/browse/KIN-140). The boot overlay should follow the saved theme; [KIN-129](https://informedcrew.atlassian.net/browse/KIN-129) covers the system setting only |
 
 ## Sequence (build order)
 

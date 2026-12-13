@@ -1,11 +1,11 @@
 ---
 name: agent-browser
-description: Kindling's browser smoke for the Flutter web app. Use when smoking boot, onboarding, a chapter, or a preview URL. The upstream agent-browser CLI stub is superseded by tool/smoke_web.sh.
+description: Kaiomen's browser smoke for the Flutter web app. Use when smoking boot, onboarding, a chapter, or a preview URL. The upstream agent-browser CLI stub is superseded by tool/smoke_web.sh.
 ---
 
-# Kindling web smoke
+# Kaiomen web smoke
 
-The upstream agent-browser CLI stub is superseded. Kindling's harness is one Playwright command.
+The upstream agent-browser CLI stub is superseded. Kaiomen's harness is one Playwright command.
 
 ```bash
 tool/smoke_web.sh

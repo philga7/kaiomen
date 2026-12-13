@@ -53,7 +53,7 @@ flutter run -d chrome
 
 - Work hours: no agent activity Monday to Friday, 9:00am to 6:00pm America/New_York. See `AGENTS.md` `## Work hours`.
 - Full ritual: `.cursor/skills/kin-ship-loop/SKILL.md`. Repo skills win over `.cursor/rules/`.
-- On the same branch as the code, before push, add a dated entry to `docs/WHATS_NEW.md` for what changed for a Kindling reader, or write **No user-visible change.** Leave generated `CHANGELOG.md` to semantic-release.
+- On the same branch as the code, before push, add a dated entry to `docs/WHATS_NEW.md` for what changed for a Kaiomen reader, or write **No user-visible change.** Leave generated `CHANGELOG.md` to semantic-release.
 - Claude TDD pull requests write that What's New entry themselves. `docs/ROADMAP.md`, `docs/DECISIONS.md`, `docs/VISION.md`, and repo skills wait for a Cursor catch-up pull request, once per wave. Claude does not edit those files. The catch-up does not edit What's New again.
 - When a Claude pull request is behind `origin/main` or conflicts with it, do not ask @claude. Claude cannot fetch, merge, or force-push. The project bot launches a short Cursor cloud agent that rebases the existing branch onto `origin/main`, keeps every `docs/WHATS_NEW.md` entry from both sides, changes no behavior, and pushes with `git push --force-with-lease` (never a bare `--force`; stop if the lease fails). That Cursor push is what starts CI and the Opus review. No workflow edit and no new token (KIN-135).
 - Order comes from `docs/ROADMAP.md`. If it and Jira disagree, **Jira wins** and ROADMAP is fixed in the same change. On a Claude TDD pull request, that fix waits for the Cursor catch-up.

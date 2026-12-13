@@ -2,7 +2,7 @@
 
 ## Source
 
-`kindling-icon.svg` is the final Kindling app icon, approved Oct 25, 2026. It is the only source for every icon raster.
+`kindling-icon.svg` is the final Kaiomen app icon (the file name keeps the old `kindling-` prefix), approved Oct 25, 2026. It is the only source for every icon raster.
 
 Palette:
 

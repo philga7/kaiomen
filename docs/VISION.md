@@ -1,6 +1,6 @@
-# Kindling vision
+# Kaiomen vision
 
-Kindling is a gamified Bible reading product for unchurched Gen Z. Two tracks:
+Kaiomen is a gamified Bible reading product for unchurched Gen Z. Two tracks:
 
 1. **The Big Story** — 50 curated story units from Genesis to Revelation
 2. **The Discipline** — daily chapter-by-chapter reading with streaks, XP, and Sabbath Mode
@@ -14,7 +14,7 @@ Tone: curious, not preachy. Every friction point between the user and the first 
 - **Framework:** Flutter, targeting **Flutter web** — no rewrite. Nearly all of `lib/` carries over from the existing codebase.
 - **Layout:** mobile-browser first (bottom nav on narrow viewports); side rail + centred max-width column on wide viewports.
 - **Backend:** Firebase (Auth, Firestore, FCM / Web Push, Analytics, Remote Config).
-- **Ship path:** Vercel hosts the web build, with a preview deployment per pull request. The production host is `kindling.informedcrew.com`, deployed from a tagged release when production deploy is turned on. The launch cut is guest-only and Hive-local, with the sample Big Story. Deny-all Firestore rules are already deployed. The production host stays behind Vercel Authentication until Phil says it is public. The preview alias stays behind that wall.
+- **Ship path:** Vercel hosts the web build, with a preview deployment per pull request. The production host is `kindling.informedcrew.com` (the host changes in PR B), deployed from a tagged release when production deploy is turned on. The launch cut is guest-only and Hive-local, with the sample Big Story. Deny-all Firestore rules are already deployed. The production host stays behind Vercel Authentication until Phil says it is public. The preview alias stays behind that wall.
 - **Native later:** iOS/Android store builds may return after the web product is real; store-shaped work is deprioritised as native-later (see [ROADMAP.md](ROADMAP.md), epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75)).
 
 ## Product invariants (unchanged)

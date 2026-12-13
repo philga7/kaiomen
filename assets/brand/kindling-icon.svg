@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Kindling icon">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Kaiomen icon">
   <rect width="1024" height="1024" fill="#C17D3C"/>
   <path fill="#F7F6F2" d="M512 90 C370 280 248 400 248 575 C248 725 364 815 512 815 C660 815 776 725 776 575 C776 400 654 280 512 90 Z"/>
   <path fill="#D4956A" d="M512 350 C448 440 396 505 396 595 C396 675 448 728 512 728 C576 728 628 675 628 595 C628 505 576 440 512 350 Z"/>

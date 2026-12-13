@@ -73,7 +73,7 @@ class _HomeAppBar extends ConsumerWidget implements PreferredSizeWidget {
           const SizedBox(width: 8),
           Flexible(
             child: Text(
-              'Kindling',
+              AppStrings.appName,
               overflow: TextOverflow.ellipsis,
               style: textTheme.headlineSmall?.copyWith(
                 color: AppColors.amber,
