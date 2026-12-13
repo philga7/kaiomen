@@ -1,3 +1,5 @@
+## [0.13.0](https://github.com/philga7/kindling/compare/v0.12.2...v0.13.0) (2026-12-13)
+
 ## [0.12.2](https://github.com/philga7/kindling/compare/v0.12.1...v0.12.2) (2026-11-25)
 
 ## [0.12.1](https://github.com/philga7/kindling/compare/v0.12.0...v0.12.1) (2026-11-21)
