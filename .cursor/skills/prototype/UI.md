@@ -48,14 +48,14 @@ This works whether the user is here to push back or not.
 Draft each variant. Hold each one to:
 
 - The page's purpose and the data it has access to.
-- The project's component library / styling system (for Kindling: Flutter widgets, `AppColors`, existing feature widgets — not a parallel web CSS stack unless prototyping marketing/web).
+- The project's component library / styling system (for Kaiomen: Flutter widgets, `AppColors`, existing feature widgets — not a parallel web CSS stack unless prototyping marketing/web).
 - A clear exported widget/component name, e.g. `VariantA`, `VariantB`, `VariantC`.
 
 Variants must be **structurally different**: different layout, different information hierarchy, different primary affordance, not just different colours. Three slightly-tweaked card grids isn't a UI prototype, it's wallpaper. If two drafts come out too similar, redo one with explicit "do not use a card grid" guidance.
 
 ### 3. Wire them together
 
-Create a single switcher on the route. Prefer the host framework's query/extra param (GoRouter `queryParameters` for Kindling):
+Create a single switcher on the route. Prefer the host framework's query/extra param (GoRouter `queryParameters` for Kaiomen):
 
 ```dart
 // Flutter / GoRouter sketch — adapt to the host screen

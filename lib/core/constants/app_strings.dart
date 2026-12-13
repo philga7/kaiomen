@@ -1,4 +1,5 @@
 abstract final class AppStrings {
+  static const String appName = 'Kaiomen';
   static const String disciplineLabel = 'THE DISCIPLINE';
   static const String markAsRead = 'Mark as Read';
   static const String markAsReadError =

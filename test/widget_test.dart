@@ -31,7 +31,7 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: App()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Kindling'), findsOneWidget);
+    expect(find.text('Kaiomen'), findsOneWidget);
     expect(find.text('The Big Story'), findsOneWidget);
 
     await tester.scrollUntilVisible(find.text('Genesis 1'), 200);

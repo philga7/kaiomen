@@ -16,7 +16,7 @@ Copied skill trees under `.cursor/skills/` keep their upstream `LICENSE` / `LICE
 | Copyright | Copyright 2026 The Flutter Authors |
 | Lock | `skills-lock.json` → `flutter-*`, `dart-run-static-analysis` |
 
-Upstream ships the license at the repo root, not in each skill folder. `flutter-apply-architecture-best-practices` carries a Kindling note recorded in `skills-overrides/flutter-apply-architecture-best-practices.patch`.
+Upstream ships the license at the repo root, not in each skill folder. `flutter-apply-architecture-best-practices` carries a Kaiomen note recorded in `skills-overrides/flutter-apply-architecture-best-practices.patch`.
 
 ```text
 Copyright 2026 The Flutter Authors. All rights reserved.

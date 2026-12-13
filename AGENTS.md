@@ -1,8 +1,8 @@
-# AI Agent Guidelines for Kindling
+# AI Agent Guidelines for Kaiomen
 
 ## Project overview
 
-Kindling is a Flutter (Dart) gamified Bible reading app for unchurched Gen Z. **Web-first** on Flutter web (responsive mobile browser); native store builds may come later — see [docs/VISION.md](docs/VISION.md) and [docs/DECISIONS.md](docs/DECISIONS.md). Two tracks:
+Kaiomen is a Flutter (Dart) gamified Bible reading app for unchurched Gen Z. **Web-first** on Flutter web (responsive mobile browser); native store builds may come later — see [docs/VISION.md](docs/VISION.md) and [docs/DECISIONS.md](docs/DECISIONS.md). Two tracks:
 
 1. **The Big Story** — 50 curated story units (`assets/content/big_story/story_NNN_*.json`)
 2. **The Discipline** — daily chapter reading
@@ -65,7 +65,7 @@ CI runs `flutter analyze --fatal-infos`, `flutter test`, and `flutter build web 
 
 ## Jira
 
-Kindling work uses the **KIN** project on Atlassian (`informedcrew.atlassian.net`). Prefer JQL `project = KIN`. Confluence space: **KIN**. Connection defaults: `.cursor/rules/jira-kin.mdc`. Skills that need an issue tracker (e.g. `/code-review` fetching the spec) read [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md).
+Kaiomen work uses the **KIN** project on Atlassian (`informedcrew.atlassian.net`). Prefer JQL `project = KIN`. Confluence space: **KIN**. Connection defaults: `.cursor/rules/jira-kin.mdc`. Skills that need an issue tracker (e.g. `/code-review` fetching the spec) read [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md).
 
 **Item ordering:** [docs/ROADMAP.md](docs/ROADMAP.md) — prefer the **web-first** batch under epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75) (docs, Firebase web, CI web build, web shell) alongside Phase 1 foundation (**KIN-13/14**, KIN-56/57). Store/polish epics are **native-later**. Full path plan: [docs/plans/kin_post-ui_path.plan.md](docs/plans/kin_post-ui_path.plan.md).
 
@@ -111,7 +111,7 @@ Claude TDD pull requests update `docs/WHATS_NEW.md` themselves. When one is behi
 | `/verify-this` | Prove a falsifiable claim with baseline vs treatment evidence | “Did this fix it?” / verify before Done |
 | `/weekly-review` | Weekly authored-commit synthesis | Status / retro |
 | `/what-did-i-get-done` | Authored-commit summary for a time window | Status updates |
-| `/agent-browser` | Kindling web smoke via `tool/smoke_web.sh` (Playwright). The upstream CLI stub is superseded. | Boot, onboarding, a chapter, or a preview URL |
+| `/agent-browser` | Kaiomen web smoke via `tool/smoke_web.sh` (Playwright). The upstream CLI stub is superseded. | Boot, onboarding, a chapter, or a preview URL |
 | `/ios-device-run` | Release build + `devicectl` install/launch on a physical iPhone | Trying the app on a phone; wireless `flutter run` hangs |
 | `/diagnosing-bugs` | Gated debug loop: repro → minimize → fix → regression | Hard bugs / “why is this broken/slow?” |
 | `/skill-creator` | Author/improve skills and run evals | Packaging a workflow for reuse |

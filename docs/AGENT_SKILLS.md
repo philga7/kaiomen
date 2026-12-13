@@ -16,7 +16,7 @@ find-skills → grill-me → frontend-design / prototype / image-to-code
 ```
 
 1. **Shape first** — pressure-test and prototype until scope is sharp. Do not start product implementation from a vague idea.
-2. **Gate** — create/update a tracker item only when scope, UX direction, and open questions are resolved. (Kindling: **KIN** on Atlassian.)
+2. **Gate** — create/update a tracker item only when scope, UX direction, and open questions are resolved. (Kaiomen: **KIN** on Atlassian.)
 3. **Build / ship** — implement via `/tdd` or SDD per `/kin-ship-loop` Approach rule, then ship-loop for Jira status + PR/merge/Done.
 4. **Skills win on conflict with rules** — skills under `.cursor/skills/` are the up-to-date source of truth; where a skill and a `.cursor/rules/` entry conflict, the skill wins. Product hard don’ts in `AGENTS.md` still constrain scope.
 
@@ -42,7 +42,7 @@ Mid-epic: do not re-grill finished work. New discoveries → additional tickets 
 | `flutter-apply-architecture-best-practices`, `flutter-add-widget-test`, `flutter-build-responsive-layout`, `flutter-fix-layout-issues`, `flutter-setup-declarative-routing`, `dart-run-static-analysis` | Build | [flutter/agent-plugins](https://github.com/flutter/agent-plugins) |
 | `firebase-auth-basics`, `firebase-firestore`, `firebase-remote-config-basics` | Build | [firebase/agent-skills](https://github.com/firebase/agent-skills) |
 | `code-review` | Verify | mattpocock/skills (reads [docs/agents/issue-tracker.md](agents/issue-tracker.md)) |
-| `kin-ship-loop` | Ship | Kindling (repo-local) |
+| `kin-ship-loop` | Ship | Kaiomen (repo-local) |
 | `fix-ci` | Ship / Verify | [cursor-team-kit](https://github.com/cursor/plugins/tree/main/cursor-team-kit) (copied; not plugin-installed) |
 | `get-pr-comments` | Verify | cursor-team-kit |
 | `make-pr-easy-to-review` | Verify | cursor-team-kit |
@@ -52,7 +52,7 @@ Mid-epic: do not re-grill finished work. New discoveries → additional tickets 
 | `what-did-i-get-done` | Verify | cursor-team-kit |
 | `update-skills` | Package / Maintain | Informed News portable recipe (repo-local) |
 | `agent-browser` | Verify | [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) |
-| `ios-device-run` | Verify | Kindling (repo-local) |
+| `ios-device-run` | Verify | Kaiomen (repo-local) |
 | `diagnosing-bugs` | Verify | mattpocock/skills |
 | `skill-creator` | Package | anthropics/skills |
 | `mcp-builder` | Package | anthropics/skills |
@@ -95,17 +95,17 @@ Prefer `/update-skills` as the check-then-ask path; it refreshes outdated skills
 
 The `update-skills` skill itself is copied from the Informed News recipe, not installed with `npx skills add`. Its checker calls the GitHub API and reads `GITHUB_TOKEN` / `GH_TOKEN` when set; without one, a few runs in an hour hit GitHub's unauthenticated rate limit (`GH_TOKEN="$(gh auth token)"` reuses your `gh` login).
 
-Deliberate Kindling edits to copied skills live as patches in `skills-overrides/<skill>.patch` (record them with `update-skills/scripts/record-override.mjs`). The checker and apply script keep those edits instead of flagging or overwriting them. Current overrides:
+Deliberate Kaiomen edits to copied skills live as patches in `skills-overrides/<skill>.patch` (record them with `update-skills/scripts/record-override.mjs`). The checker and apply script keep those edits instead of flagging or overwriting them. Current overrides:
 
 - `find-skills` — install wording for repo-local skills.
-- `frontend-design` — Kindling context (Flutter, `AppColors`, phone viewports).
+- `frontend-design` — Kaiomen context (Flutter, `AppColors`, phone viewports).
 - `prototype` — Flutter / GoRouter prototype guidance.
 - `flutter-apply-architecture-best-practices` — layering mapped onto Riverpod providers and the feature-first layout instead of `ChangeNotifier` MVVM and `lib/data|domain|ui`.
 - `subagent-driven-development` — end the turn on background subagents (mirrors `.cursor/rules/no-subagent-timers.mdc`).
 
 ## Web smoke
 
-`.cursor/skills/agent-browser/` points at `tool/smoke_web.sh`. That command is the Kindling harness. The upstream agent-browser CLI stub is superseded. Do not vendor a browser binary. `tool/smoke/package-lock.json` is the Node lockfile, and CI installs Playwright from it. For native iOS/Android UI, prefer Flutter integration tests / device tooling.
+`.cursor/skills/agent-browser/` points at `tool/smoke_web.sh`. That command is the Kaiomen harness. The upstream agent-browser CLI stub is superseded. Do not vendor a browser binary. `tool/smoke/package-lock.json` is the Node lockfile, and CI installs Playwright from it. For native iOS/Android UI, prefer Flutter integration tests / device tooling.
 
 ## Optional: Jev MCP (TypeSafe System One)
 
@@ -143,7 +143,7 @@ In Cursor Agent chat: `/skill-name` (e.g. `/grill-me`) or `@` attach. Model-invo
 | Change to an open item | Edit that issue |
 | Rework of shipped work | Explicit follow-up ticket for the delta |
 
-## Kindling notes
+## Kaiomen notes
 
 - Tracker: **KIN** (`informedcrew.atlassian.net`). Prefer JQL `project = KIN`. See `.cursor/rules/jira-kin.mdc`.
 - What’s next: [docs/ROADMAP.md](ROADMAP.md) (not open To Do alone).

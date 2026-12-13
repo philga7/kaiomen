@@ -7,7 +7,7 @@ index a41bdd0..deb3990 100644
  ### Step 6: Offer to Install
  
 -If the user wants to proceed, you can install the skill for them:
-+If the user wants to proceed, prefer **repo-local** install into this project's `.cursor/skills/` (Kindling convention — see `docs/AGENT_SKILLS.md`):
++If the user wants to proceed, prefer **repo-local** install into this project's `.cursor/skills/` (Kaiomen convention — see `docs/AGENT_SKILLS.md`):
  
  ```bash
 -npx skills add <owner/repo@skill> -g -y

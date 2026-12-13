@@ -621,6 +621,8 @@ void main() {
 
       expect(find.byType(SignInScreen), findsOneWidget);
       expect(_location, '/sign-in');
+      expect(find.text('Kaiomen'), findsOneWidget);
+      expect(find.text('Kindling'), findsNothing);
     });
 
     testWidgets('Welcome shows no sign-in entry while sign-in is disabled', (

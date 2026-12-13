@@ -1,5 +1,5 @@
 ---
-description: Jira MCP defaults for the Kindling (KIN) project
+description: Jira MCP defaults for the Kaiomen (KIN) project
 alwaysApply: true
 ---
 
@@ -13,7 +13,7 @@ When creating, searching, updating, or commenting on Jira work for this repo, us
 - **Site**: https://informedcrew.atlassian.net
 - **cloudId**: `ebcd227d-1f6d-4a54-a6d7-cfe70e377a50`
 - **Project key**: `KIN`
-- **Project name**: Kindling
+- **Project name**: Kaiomen
 - **Project id**: `10036`
 
 ## Issue types (team-managed)
@@ -31,7 +31,7 @@ When creating, searching, updating, or commenting on Jira work for this repo, us
 
 - Prefer JQL scoped with `project = KIN`.
 - Pass `cloudId` on every Atlassian MCP call.
-- Do not use NEWS, HARN, TASK, or SCRUM for Kindling work.
+- Do not use NEWS, HARN, TASK, or SCRUM for Kaiomen work.
 - After editing `.cursor/mcp.json`, reload MCP / re-auth if tools show `needsAuth`.
 - v2 names: `listJiraIssueTransitions`, then `transitionJiraIssue` with `transitionId` (for example `"21"` In Progress, `"41"` Done) or `transitionName` — not a nested `transition` object. Comments: `addOrEditJiraIssueComment`. Links: `createJiraIssueLink`.
 - `searchJiraIssuesUsingJql` and `getJiraIssue` default to a compact view with no comments. Pass `fields` including `"comment"` or `view: "evidence"`, and use `listJiraIssueComments` for a ticket's full thread (search truncates bodies). Rich text is markdown or html, not Atlassian Document Format. Ship-loop detail is in `.cursor/skills/kin-ship-loop/SKILL.md`.

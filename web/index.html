@@ -19,27 +19,27 @@
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="Kindling — a gamified Bible reading app for curious, unchurched Gen Z.">
+  <meta name="description" content="Kaiomen — a gamified Bible reading app for curious, unchurched Gen Z.">
   <meta name="theme-color" content="#C17D3C">
   <meta name="color-scheme" content="light dark">
-  <meta property="og:title" content="Kindling">
-  <meta property="og:description" content="Kindling — a gamified Bible reading app for curious, unchurched Gen Z.">
+  <meta property="og:title" content="Kaiomen">
+  <meta property="og:description" content="Kaiomen — a gamified Bible reading app for curious, unchurched Gen Z.">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Kindling">
-  <meta name="twitter:description" content="Kindling — a gamified Bible reading app for curious, unchurched Gen Z.">
+  <meta name="twitter:title" content="Kaiomen">
+  <meta name="twitter:description" content="Kaiomen — a gamified Bible reading app for curious, unchurched Gen Z.">
 
   <!-- iOS / Safari home screen -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Kindling">
+  <meta name="apple-mobile-web-app-title" content="Kaiomen">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" sizes="48x48" href="favicon.png"/>
 
-  <title>Kindling</title>
+  <title>Kaiomen</title>
   <link rel="manifest" href="manifest.json">
 
   <style>
@@ -101,9 +101,9 @@
   </style>
 </head>
 <body>
-  <div id="kindling-boot" role="status" aria-live="polite" aria-label="Loading Kindling">
+  <div id="kindling-boot" role="status" aria-live="polite" aria-label="Loading Kaiomen">
     <img src="icons/Icon-192.png" alt="" width="96" height="96">
-    <div class="brand">Kindling</div>
+    <div class="brand">Kaiomen</div>
     <div class="hint">Lighting the page…</div>
   </div>
 
@@ -130,8 +130,8 @@
 
     function failBoot(message) {
       if (!boot) return;
-      if (hint) hint.textContent = message || 'Something went wrong loading Kindling.';
-      boot.setAttribute('aria-label', 'Kindling failed to load');
+      if (hint) hint.textContent = message || 'Something went wrong loading Kaiomen.';
+      boot.setAttribute('aria-label', 'Kaiomen failed to load');
       // Drop the overlay so Flutter/browser error UI is visible underneath.
       setTimeout(dismissBoot, 2400);
     }
@@ -151,8 +151,8 @@
           requestAnimationFrame(dismissBoot);
         } catch (err) {
           clearTimeout(bootTimeout);
-          console.error('Kindling web boot failed', err);
-          failBoot('Could not start Kindling.');
+          console.error('Kaiomen web boot failed', err);
+          failBoot('Could not start Kaiomen.');
         }
       }
     });

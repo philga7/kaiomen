@@ -1,6 +1,51 @@
-# Kindling decisions
+# Kaiomen decisions
 
 Short record of product/engineering choices that agents and humans should not rediscover from chat. Newest first. When a decision changes, update this file in the same change set as Jira/ROADMAP.
+
+---
+
+## 2026-12-12 — Rename Kindling to Kaiomen
+
+**Status:** Accepted (Phil, 2026-12-12)
+**Jira:** [KIN-149](https://informedcrew.atlassian.net/browse/KIN-149), [KIN-146](https://informedcrew.atlassian.net/browse/KIN-146), epic [KIN-140](https://informedcrew.atlassian.net/browse/KIN-140)
+
+### Context
+
+[KIN-146](https://informedcrew.atlassian.net/browse/KIN-146) checked the name "Kindling" before the production host goes public. Nothing blocked it outright, but the risks stacked up for a reading app that may later be paid:
+
+- **Amazon KINDLE adjacency.** "Kindling" contains "Kindle", in Kindle's own space (reading). Amazon holds live KINDLE registrations in several classes and opposes similar marks.
+- **KINDLING marks in classes 9 and 41.** A Class 9 KINDLING filing for parenting apps and publications, and a registered Class 41 KINDLING for ministry blogs.
+- **Crowding.** An open-source fiction-writing app on GitHub, several "Kindling" apps in the app stores, and no own domain or handles.
+
+None of this is legal advice.
+
+### Decision
+
+The app is named **Kaiomen** (display "Kaiomen", lowercase id `kaiomen`), pronounced ky-OH-men.
+
+The name comes from the Greek *kaiomene*, "burning", in Luke 24:32: "Did not our heart burn within us, while he talked with us by the way, and while he opened to us the scriptures?" On the road to Emmaus, two disciples say their hearts burned while Jesus walked with them and opened the scriptures. That matches a daily walk through the Bible from Genesis to Revelation, and it keeps the fire theme of the flame icon.
+
+This supersedes the 2026-11-25 decision (recorded in Jira on KIN-146, never in this file) to rename to Zopyron. Zopyron stays only as an optional name for the daily streak meter, which is a separate ticket. Waylamp was considered and shelved.
+
+### What changes, and when
+
+- **PR A ([KIN-149](https://informedcrew.atlassian.net/browse/KIN-149)):** user-facing copy only. The web shell and manifest, the app UI (`AppStrings.appName`), the Android label and iOS `CFBundleDisplayName`, the icon's accessible label, design references, and the docs that describe the product now.
+- **PR B (not yet filed):** the production host, the preview alias, the Vercel project name, and the secret names change after Phil chooses a domain. Web guest data is stored per domain, so the domain change in PR B resets local guest data. That is acceptable before launch.
+
+### What stays internal
+
+- The Dart package `kindling` (and every `package:kindling/` import), `KindlingColors`, the `#kindling-boot` overlay ids, and `version.json` `app_name` / `package_name`.
+- The Jira key **KIN**, the `kin-ship-loop` command and skill, and every `kin_*` / `kin-*` file name.
+- `CHANGELOG.md` (semantic-release owns it) and past entries in this file and in `docs/WHATS_NEW.md`.
+- The Firebase project ID `kindling-prod-7eded`, the bundle IDs and Android `applicationId` (`com.sandiebeach.kindling`), and the GitHub repo slug `philga7/kindling` (Phil can rename it separately).
+- The `assets/brand/kindling-icon.*` file names. The artwork does not change.
+- Desktop runner titles, macOS `PRODUCT_NAME`, and iOS `CFBundleName` (not shipped; native-later).
+- `assets/content/`: the bundled World English Bible uses "kindling" in Proverbs 26:21. That is scripture, not the product name.
+
+### Consequences
+
+- This entry is the decision-log item [KIN-146](https://informedcrew.atlassian.net/browse/KIN-146) was waiting on. KIN-146 closes when this lands.
+- Going public under [KIN-140](https://informedcrew.atlassian.net/browse/KIN-140) waits for KIN-149. The host move waits for PR B.
 
 ---
 

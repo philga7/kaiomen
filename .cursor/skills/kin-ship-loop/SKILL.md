@@ -1,7 +1,7 @@
 ---
 name: kin-ship-loop
 description: >-
-  Kindling ship ritual for KIN Jira items: transition In Progress, choose
+  Kaiomen ship ritual for KIN Jira items: transition In Progress, choose
   /tdd or /subagent-driven-development per Approach rule, confirm follow-up
   Jira items with the user, add a dated docs/WHATS_NEW.md entry (or write
   **No user-visible change.**), push/open PR, wait for automatic
@@ -14,7 +14,7 @@ description: >-
 
 # KIN ship loop
 
-Codifies how Kindling work moves through **Jira ↔ git ↔ GitHub**. Does not replace product invariants in `AGENTS.md` or Atlassian connection details in `.cursor/rules/jira-kin.mdc`.
+Codifies how Kaiomen work moves through **Jira ↔ git ↔ GitHub**. Does not replace product invariants in `AGENTS.md` or Atlassian connection details in `.cursor/rules/jira-kin.mdc`.
 
 **Companion skills / rules**
 
@@ -111,7 +111,7 @@ gate ticket ready
    - An explicit `Approach:` line in the prompt always overrides this rule.
 5. If using SDD: write/commit the SDD plan under `.cursor/plans/`; run `scripts/sdd-workspace` + ledger.
 6. Execute the chosen approach until final review is clean. Obey **no-subagent-timers**.
-7. **What's new** (required, same branch as the code, before push). Add one dated entry to [docs/WHATS_NEW.md](../../../docs/WHATS_NEW.md) for what changed for a Kindling reader, or write **No user-visible change.** Plain words: no commit types, ticket jargon, or code names. Newest first. The heading is `## YYYY-MM-DD` (date only, one per PR), then an optional one-line lead and short bullets. Every ship-loop PR that changes the product adds an entry in the file. An internal-only pull request writes **No user-visible change.** in that file. A Claude TDD pull request writes the entry itself. A Cursor wave catch-up does not edit the file. It states **No user-visible change.** in the pull request body, because the Claude pull requests already wrote the reader notes. Leave `CHANGELOG.md` and the release config alone. Do not hand-edit `CHANGELOG.md` to mirror these notes.
+7. **What's new** (required, same branch as the code, before push). Add one dated entry to [docs/WHATS_NEW.md](../../../docs/WHATS_NEW.md) for what changed for a Kaiomen reader, or write **No user-visible change.** Plain words: no commit types, ticket jargon, or code names. Newest first. The heading is `## YYYY-MM-DD` (date only, one per PR), then an optional one-line lead and short bullets. Every ship-loop PR that changes the product adds an entry in the file. An internal-only pull request writes **No user-visible change.** in that file. A Claude TDD pull request writes the entry itself. A Cursor wave catch-up does not edit the file. It states **No user-visible change.** in the pull request body, because the Claude pull requests already wrote the reader notes. Leave `CHANGELOG.md` and the release config alone. Do not hand-edit `CHANGELOG.md` to mirror these notes.
 
 ### 2. Follow-up Jira gate (before ship)
 

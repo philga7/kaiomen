@@ -1,13 +1,13 @@
-# Kindling
+# Kaiomen
 
-Kindling is a gamified Bible reading app for unchurched Gen Z. The tone is curious, not preachy. There are two tracks:
+Kaiomen is a gamified Bible reading app for unchurched Gen Z. The tone is curious, not preachy. There are two tracks:
 
 - **The Big Story** — 50 curated story units from Genesis to Revelation.
 - **The Discipline** — daily chapter-by-chapter reading with streaks, XP, and Sabbath Mode.
 
 ## Platform
 
-Kindling is web-first: a responsive app built with Flutter web, designed for mobile browsers first and supported on desktop browsers. Native iOS/Android store builds may come later. See [docs/VISION.md](docs/VISION.md) and [docs/DECISIONS.md](docs/DECISIONS.md).
+Kaiomen is web-first: a responsive app built with Flutter web, designed for mobile browsers first and supported on desktop browsers. Native iOS/Android store builds may come later. See [docs/VISION.md](docs/VISION.md) and [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Status
 

@@ -6,54 +6,62 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('KIN-81 web shell', () {
-    test('index.html brands Kindling with AppColors theme-color', () {
+    test('index.html brands Kaiomen with AppColors theme-color', () {
       final html = File('web/index.html').readAsStringSync();
-      expect(html, contains('<title>Kindling</title>'));
+      expect(html, contains('<title>Kaiomen</title>'));
       expect(
         html,
         contains(
-          'name="description" content="Kindling — a gamified Bible reading app for curious, unchurched Gen Z."',
+          'name="description" content="Kaiomen — a gamified Bible reading app for curious, unchurched Gen Z."',
         ),
       );
       expect(html, contains('name="theme-color" content="#C17D3C"'));
-      expect(html, contains('property="og:title" content="Kindling"'));
+      expect(html, contains('property="og:title" content="Kaiomen"'));
       expect(
         html,
         contains(
-          'property="og:description" content="Kindling — a gamified Bible reading app for curious, unchurched Gen Z."',
+          'property="og:description" content="Kaiomen — a gamified Bible reading app for curious, unchurched Gen Z."',
         ),
       );
       expect(html, contains('property="og:type" content="website"'));
       expect(html, contains('name="twitter:card" content="summary"'));
-      expect(html, contains('name="twitter:title" content="Kindling"'));
+      expect(html, contains('name="twitter:title" content="Kaiomen"'));
       expect(
         html,
         contains(
-          'name="twitter:description" content="Kindling — a gamified Bible reading app for curious, unchurched Gen Z."',
+          'name="twitter:description" content="Kaiomen — a gamified Bible reading app for curious, unchurched Gen Z."',
         ),
       );
       expect(html, isNot(contains('og:image')));
       expect(html, isNot(contains('rel="canonical"')));
       expect(html, isNot(contains('vercel.app')));
       expect(html, contains('kindling-boot'));
+      expect(
+        html,
+        contains('name="apple-mobile-web-app-title" content="Kaiomen"'),
+      );
+      expect(html, contains('aria-label="Loading Kaiomen"'));
+      expect(html, contains('<div class="brand">Kaiomen</div>'));
+      expect(html, contains("'Kaiomen failed to load'"));
+      expect(html, isNot(contains('Kindling')));
       expect(html, contains('apple-touch-icon'));
       expect(html, isNot(contains('A new Flutter project.')));
       expect(html, isNot(contains('#0175C2')));
     });
 
-    test('manifest.json has Kindling install metadata', () {
+    test('manifest.json has Kaiomen install metadata', () {
       final manifest =
           jsonDecode(File('web/manifest.json').readAsStringSync())
               as Map<String, dynamic>;
-      expect(manifest['name'], 'Kindling');
-      expect(manifest['short_name'], 'Kindling');
+      expect(manifest['name'], 'Kaiomen');
+      expect(manifest['short_name'], 'Kaiomen');
       expect(manifest['display'], 'standalone');
       expect(manifest['start_url'], '.');
       expect(manifest['theme_color'], '#C17D3C');
       expect(manifest['background_color'], '#F7F6F2');
       expect(
         manifest['description'],
-        isNot(contains('A new Flutter project.')),
+        'Kaiomen — a gamified Bible reading app for curious, unchurched Gen Z.',
       );
       final icons = manifest['icons'] as List<dynamic>;
       expect(icons.length, greaterThanOrEqualTo(4));

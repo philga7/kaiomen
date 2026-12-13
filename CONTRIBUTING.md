@@ -1,4 +1,4 @@
-# Contributing to Kindling
+# Contributing to Kaiomen
 
 Same process model as informed-news: **`main` + short-lived branches**, Conventional Commits, PR CI, and semantic-release on merge to `main`.
 
