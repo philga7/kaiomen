@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/local_store_service.dart';
 import '../../../core/services/storage_persistence_service.dart';
+import '../../settings/providers/settings_provider.dart';
 
 const _homeLocation = '/home';
 
@@ -14,11 +15,12 @@ class OnboardingNotifier extends Notifier<bool> {
       ref.watch(localStoreServiceProvider).readSettings().onboardingComplete;
 
   Future<void> complete() async {
-    final store = ref.read(localStoreServiceProvider);
     try {
-      await store.writeSettings(
-        store.readSettings().copyWith(onboardingComplete: true),
-      );
+      // Same queue as the settings setters, so a rest-day pick made just
+      // before this call is saved first and never overwritten.
+      await ref
+          .read(settingsProvider.notifier)
+          .queueWrite((latest) => latest.copyWith(onboardingComplete: true));
     } on Object catch (error, stack) {
       FlutterError.reportError(
         FlutterErrorDetails(
@@ -32,9 +34,7 @@ class OnboardingNotifier extends Notifier<bool> {
     }
     state = true;
     // Fire-and-forget: never block the onboarding exit on persist().
-    unawaited(
-      ref.read(storagePersistenceServiceProvider).requestPersistence(),
-    );
+    unawaited(ref.read(storagePersistenceServiceProvider).requestPersistence());
   }
 }
 
