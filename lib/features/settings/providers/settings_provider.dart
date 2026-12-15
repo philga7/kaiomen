@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -79,18 +81,31 @@ class SettingsNotifier extends Notifier<SettingsState> {
     _queueWrite((latest) => latest.copyWith(readingPlan: plan));
   }
 
-  /// Serializes writes; each reads the latest settings and changes one field.
-  void _queueWrite(UserSettings Function(UserSettings latest) change) {
-    _writes = _writes.then((_) async {
+  /// Queues [change] behind every earlier settings write and returns that
+  /// write. Each queued write reads the latest settings when it runs, so
+  /// writers that share this queue never save a stale field over a newer
+  /// one. An error reaches the returned future only; later writes still run.
+  Future<void> queueWrite(UserSettings Function(UserSettings latest) change) {
+    final write = _writes.then((_) async {
       final store = ref.read(localStoreServiceProvider);
-      try {
-        await store.writeSettings(change(store.readSettings()));
-      } catch (error, stackTrace) {
-        FlutterError.reportError(
-          FlutterErrorDetails(exception: error, stack: stackTrace),
-        );
-      }
+      await store.writeSettings(change(store.readSettings()));
     });
+    _writes = write.then<void>((_) {}, onError: (Object _) {});
+    return write;
+  }
+
+  /// Setter writes are fire-and-forget; their errors are only reported.
+  void _queueWrite(UserSettings Function(UserSettings latest) change) {
+    unawaited(
+      queueWrite(change).then<void>(
+        (_) {},
+        onError: (Object error, StackTrace stackTrace) {
+          FlutterError.reportError(
+            FlutterErrorDetails(exception: error, stack: stackTrace),
+          );
+        },
+      ),
+    );
   }
 }
 
