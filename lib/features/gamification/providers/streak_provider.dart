@@ -161,8 +161,14 @@ class StreakNotifier extends AsyncNotifier<StreakSnapshot> {
     final today = DateUtils.calendarDay(asOf);
     final todayIso = _isoDay(today);
     final stats = ref.read(statsProvider);
+    final last = _parseIsoDay(stats.lastReadDate);
 
-    if (stats.lastReadDate == todayIso) {
+    // A lastReadDate after today (clock moved back, time zone change, bad
+    // sync) counts as already read: a negative day gap must not extend or
+    // reset the streak, or award a milestone. Clamping to today instead would
+    // count that later day twice once the clock catches up (KIN-99).
+    if (stats.lastReadDate == todayIso ||
+        (last != null && last.isAfter(today))) {
       state = AsyncData(
         _snapshotFromStats(stats, asOf, reachedMilestone: _heldMilestone),
       );
@@ -170,7 +176,6 @@ class StreakNotifier extends AsyncNotifier<StreakSnapshot> {
     }
 
     final sabbathDay = _sabbathDay;
-    final last = _parseIsoDay(stats.lastReadDate);
 
     var nextStreak = 1;
     if (last != null) {
