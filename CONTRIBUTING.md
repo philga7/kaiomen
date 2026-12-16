@@ -89,7 +89,7 @@ When the plan allows it, an admin runs these in order (the deploy key must exist
 2. **Ruleset** requiring the CI job, with deploy keys as the only bypass (`15368` is the GitHub Actions app):
 
    ```bash
-   gh api -X POST repos/philga7/kindling/rulesets --input - <<'JSON'
+   gh api -X POST repos/philga7/kaiomen/rulesets --input - <<'JSON'
    {"name":"main requires CI","target":"branch","enforcement":"active",
     "conditions":{"ref_name":{"include":["refs/heads/main"],"exclude":[]}},
     "bypass_actors":[{"actor_id":null,"actor_type":"DeployKey","bypass_mode":"always"}],
@@ -98,7 +98,7 @@ When the plan allows it, an admin runs these in order (the deploy key must exist
    JSON
    ```
 
-3. **Verify:** `gh api repos/philga7/kindling/rulesets` lists it; a PR with a failing test can't merge; the next Release run pushes its `chore(release)` commit.
+3. **Verify:** `gh api repos/philga7/kaiomen/rulesets` lists it; a PR with a failing test can't merge; the next Release run pushes its `chore(release)` commit.
 
 After that, land everything (including plan-file cleanups) through a PR. If the CI job is renamed, update the ruleset's required context in the same change, or every merge blocks on a check that never reports.
 

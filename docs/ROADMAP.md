@@ -89,19 +89,23 @@ Guest-only and Hive-local. The sample Big Story ships. Firestore sync does not. 
 | 5 | [KIN-138](https://informedcrew.atlassian.net/browse/KIN-138) | `version.json` reports the 0.x tag, and a preview reports that latest tag with build number 0 — **Done** | TDD |
 | 6 | [KIN-141](https://informedcrew.atlassian.net/browse/KIN-141) | Hide the stubbed Apple and Google sign-in buttons — **Done** | TDD |
 | 7 | [KIN-104](https://informedcrew.atlassian.net/browse/KIN-104) | Deploy production from the tagged release to `kindling.informedcrew.com`, separate from the preview alias — **Done** (the job stays off until `PRODUCTION_DEPLOY` is true) | SDD |
-| 8 | [KIN-146](https://informedcrew.atlassian.net/browse/KIN-146) | Check the kindling name before go-live — decision is Kaiomen (DECISIONS 2026-12-12). Jira **To Do**; Phil moves it to Done at ship of KIN-149 | docs |
-| 9 | [KIN-149](https://informedcrew.atlassian.net/browse/KIN-149) | Rename Kindling to Kaiomen in user-facing copy (PR A). Blocks going public. Jira **In Progress** | SDD |
-| 10 | PR B (not yet filed) | Move the host, preview alias, Vercel project, and secret names to Kaiomen after Phil picks a domain. Resets web guest data, which is stored per domain | — |
+| 8 | [KIN-146](https://informedcrew.atlassian.net/browse/KIN-146) | Check the kindling name before go-live — decision is Kaiomen (DECISIONS 2026-12-12) — **Done** | docs |
+| 9 | [KIN-149](https://informedcrew.atlassian.net/browse/KIN-149) | Rename Kindling to Kaiomen in user-facing copy (PR A) — **Done** | SDD |
+| 10 | [KIN-154](https://informedcrew.atlassian.net/browse/KIN-154) | Decision: host Kaiomen web on Cloudflare at `kaiomen.informedcrew.com` (PR B, part 1). Jira **To Do** | docs |
+| 11 | [KIN-155](https://informedcrew.atlassian.net/browse/KIN-155) | Serve Kaiomen web from Cloudflare: production and per-PR previews (PR B, part 2). Blocked by KIN-154 and Phil's Cloudflare setup. Jira **To Do** | SDD |
+| 12 | [KIN-156](https://informedcrew.atlassian.net/browse/KIN-156) | Cut over production to `kaiomen.informedcrew.com`, with a 301 from `kindling.informedcrew.com`. Resets web guest data, which is stored per address. Blocked by KIN-155. Jira **To Do** | TDD |
 | — | [KIN-142](https://informedcrew.atlassian.net/browse/KIN-142) | Weekday work-hours rule is in `AGENTS.md`, `CLAUDE.md`, and the decision log — **Done** | docs |
-| — | [KIN-150](https://informedcrew.atlassian.net/browse/KIN-150) | Rename leftover "Kindling" in test names, a code comment, and a design mock (from the KIN-149 leftover scan). Not user-visible. Jira **To Do** | TDD |
+| — | [KIN-150](https://informedcrew.atlassian.net/browse/KIN-150) | Rename leftover "Kindling" in test names, a code comment, and a design mock (from the KIN-149 leftover scan) — **Done** (#82) | TDD |
+| — | [KIN-153](https://informedcrew.atlassian.net/browse/KIN-153) | Docs: the GitHub repo is now `philga7/kaiomen`. Jira **In Progress**. No epic | docs |
+| — | [KIN-147](https://informedcrew.atlassian.net/browse/KIN-147) | Route onboarding `complete()` through the settings write queue — **Done**. No epic | — |
+| — | [KIN-152](https://informedcrew.atlassian.net/browse/KIN-152) | Route storage-persistence and guest-nudge settings writes through the settings write queue — **Done**. No epic | TDD |
+| — | [KIN-151](https://informedcrew.atlassian.net/browse/KIN-151) | Native-later: rename iOS `CFBundleName`, macOS `PRODUCT_NAME`, and desktop window titles to Kaiomen — **To Do**. No epic; waits until native builds return | TDD |
 | — | [KIN-143](https://informedcrew.atlassian.net/browse/KIN-143) | Unused Firebase messaging, remote config, and analytics packages removed — **Done** | TDD |
 | — | [KIN-144](https://informedcrew.atlassian.net/browse/KIN-144) | Drop unused `flutter_local_notifications` — **Backlog** (deferred) | TDD |
 | — | [KIN-145](https://informedcrew.atlassian.net/browse/KIN-145) | Web smoke runner pinned to `ubuntu-24.04` — **Done**. No epic today; parent should be [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75), with [KIN-87](https://informedcrew.atlassian.net/browse/KIN-87) and [KIN-128](https://informedcrew.atlassian.net/browse/KIN-128). Unpin once Playwright supports 26.04 | TDD |
 | — | [KIN-134](https://informedcrew.atlassian.net/browse/KIN-134) | Light boot-overlay pins — **Done** (no epic) | TDD |
 
 [KIN-67](https://informedcrew.atlassian.net/browse/KIN-67) and [KIN-68](https://informedcrew.atlassian.net/browse/KIN-68) stay optional Hive hardening before the host is public.
-
-[KIN-151](https://informedcrew.atlassian.net/browse/KIN-151) (rename iOS `CFBundleName`, macOS `PRODUCT_NAME`, and desktop window titles to Kaiomen) is **To Do** and native-later. It waits until native builds return.
 
 Done foundation rows (KIN-19/17/23/16, KIN-70/71, KIN-56/57, KIN-76/77/82/88/90, KIN-13/14, KIN-79/80) live in git history and Jira; the KIN-75 table above is the web-first checklist.
 
