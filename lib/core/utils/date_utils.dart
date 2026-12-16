@@ -1,6 +1,6 @@
 import 'package:kindling/core/models/sabbath_day.dart';
 
-// Kindling-specific date utilities for streak/Sabbath logic
+// Kaiomen-specific date utilities for streak/Sabbath logic
 // (distinct from Flutter Material's DateUtils; import with prefix/hide if needed).
 /// Date-related helpers for streak, Sabbath, and Grace Reset logic.
 abstract final class DateUtils {

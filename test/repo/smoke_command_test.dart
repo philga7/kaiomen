@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('the smoke command is the documented Kindling harness', () {
+  test('the smoke command is the documented Kaiomen harness', () {
     final command = File('tool/smoke_web.sh').readAsStringSync();
     final smoke = File('tool/smoke/smoke.mjs').readAsStringSync();
     final skill = File(
