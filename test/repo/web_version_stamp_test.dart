@@ -74,7 +74,7 @@ void main() {
       File('${dir.path}/pubspec.yaml').writeAsStringSync('version: 1.0.0+1\n');
       _git(dir, ['init']);
       _git(dir, ['config', 'user.email', 'kindling-test@example.com']);
-      _git(dir, ['config', 'user.name', 'Kindling Test']);
+      _git(dir, ['config', 'user.name', 'Kaiomen Test']);
       _git(dir, ['add', 'pubspec.yaml']);
       _git(dir, ['commit', '-m', 'init']);
       _git(dir, ['tag', 'v0.12.0']);
@@ -99,7 +99,7 @@ void main() {
       File('${dir.path}/note.txt').writeAsStringSync('one\n');
       _git(dir, ['init']);
       _git(dir, ['config', 'user.email', 'kindling-test@example.com']);
-      _git(dir, ['config', 'user.name', 'Kindling Test']);
+      _git(dir, ['config', 'user.name', 'Kaiomen Test']);
       _git(dir, ['add', 'note.txt']);
       _git(dir, ['commit', '-m', 'init']);
       _git(dir, ['tag', 'v0.12.0']);

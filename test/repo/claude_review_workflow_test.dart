@@ -145,7 +145,7 @@ void main() {
   });
 
   group('CLAUDE.md', () {
-    test('holds the review contract and Kindling invariants', () {
+    test('holds the review contract and Kaiomen invariants', () {
       final text = File('CLAUDE.md').readAsStringSync();
 
       for (final needle in [
