@@ -37,7 +37,7 @@ This supersedes the 2026-11-25 decision (recorded in Jira on KIN-146, never in t
 - The Dart package `kindling` (and every `package:kindling/` import), `KindlingColors`, the `#kindling-boot` overlay ids, and `version.json` `app_name` / `package_name`.
 - The Jira key **KIN**, the `kin-ship-loop` command and skill, and every `kin_*` / `kin-*` file name.
 - `CHANGELOG.md` (semantic-release owns it) and past entries in this file and in `docs/WHATS_NEW.md`.
-- The Firebase project ID `kindling-prod-7eded`, the bundle IDs and Android `applicationId` (`com.sandiebeach.kindling`), and the GitHub repo slug `philga7/kindling` (Phil can rename it separately).
+- The Firebase project ID `kindling-prod-7eded`, and the bundle IDs and Android `applicationId` (`com.sandiebeach.kindling`). The GitHub repo was renamed separately, from `philga7/kindling` to `philga7/kaiomen` (Phil, 2026-12-14; [KIN-153](https://informedcrew.atlassian.net/browse/KIN-153)). GitHub redirects the old slug.
 - The `assets/brand/kindling-icon.*` file names. The artwork does not change.
 - Desktop runner titles, macOS `PRODUCT_NAME`, and iOS `CFBundleName` (not shipped; native-later).
 - `assets/content/`: the bundled World English Bible uses "kindling" in Proverbs 26:21. That is scripture, not the product name.

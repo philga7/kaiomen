@@ -10,6 +10,10 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 **No user-visible change.**
 
+## 2026-12-16
+
+**No user-visible change.**
+
 ## 2026-12-15
 
 **No user-visible change.**
