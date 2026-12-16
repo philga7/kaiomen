@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,17 +9,19 @@ import 'package:kindling/features/settings/models/storage_persist_result.dart';
 import 'package:kindling/features/settings/models/user_settings.dart';
 import 'package:kindling/features/settings/providers/settings_provider.dart';
 
+import '../../../support/deferred_settings_store.dart';
 import '../../../support/in_memory_local_store.dart';
 
+/// [persistFn] stands in for the browser. The real persistence service and
+/// the shared settings write queue are used either way.
 ProviderContainer _container(
   InMemoryLocalStore store, {
-  StoragePersistenceService? persistence,
+  PersistFn? persistFn,
 }) {
   final container = ProviderContainer(
     overrides: [
       localStoreServiceProvider.overrideWithValue(store),
-      if (persistence != null)
-        storagePersistenceServiceProvider.overrideWithValue(persistence),
+      if (persistFn != null) storagePersistFnProvider.overrideWithValue(persistFn),
     ],
   );
   addTearDown(container.dispose);
@@ -34,37 +34,6 @@ class _ThrowingSettingsStore extends InMemoryLocalStore {
   @override
   Future<void> writeSettings(UserSettings value) async {
     throw StateError('disk full');
-  }
-}
-
-/// A store whose settings writes finish only when [flush] lets them, one at
-/// a time in the order they were made. A write is visible to [readSettings]
-/// only once it finishes, unlike Hive's synchronous in-memory update.
-class _DeferredSettingsStore extends InMemoryLocalStore {
-  _DeferredSettingsStore({super.settings});
-
-  final _pending = <(UserSettings, Completer<void>)>[];
-
-  @override
-  Future<void> writeSettings(UserSettings value) {
-    final done = Completer<void>();
-    _pending.add((value, done));
-    return done.future;
-  }
-
-  /// Finishes pending writes oldest first until none are left.
-  Future<void> flush() async {
-    for (var idle = 0; idle < 5;) {
-      await Future<void>.delayed(Duration.zero);
-      if (_pending.isEmpty) {
-        idle++;
-        continue;
-      }
-      idle = 0;
-      final (value, done) = _pending.removeAt(0);
-      settings = value;
-      done.complete();
-    }
   }
 }
 
@@ -84,11 +53,7 @@ class _FailOnceSettingsStore extends InMemoryLocalStore {
   }
 }
 
-StoragePersistenceService _grantedPersistence(LocalStoreService store) =>
-    StoragePersistenceService(
-      store: store,
-      persistFn: () async => StoragePersistResult.granted,
-    );
+Future<StoragePersistResult> _granted() async => StoragePersistResult.granted;
 
 void main() {
   group('onboardingProvider', () {
@@ -118,10 +83,7 @@ void main() {
       );
       final container = _container(
         store,
-        persistence: StoragePersistenceService(
-          store: store,
-          persistFn: () async => StoragePersistResult.granted,
-        ),
+        persistFn: _granted,
       );
       expect(container.read(onboardingProvider), isFalse);
 
@@ -161,12 +123,12 @@ void main() {
       ('No thanks saves no rest day (-1)', null),
     ]) {
       test(label, () async {
-        final store = _DeferredSettingsStore(
+        final store = DeferredSettingsStore(
           settings: const UserSettings(sabbathDay: SabbathDay.friday),
         );
         final container = _container(
           store,
-          persistence: _grantedPersistence(store),
+          persistFn: _granted,
         );
 
         container.read(settingsProvider.notifier).setSabbathDay(picked);

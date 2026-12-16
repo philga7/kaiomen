@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/local_store_service.dart';
+import '../../../core/services/settings_write_queue.dart';
 import '../../discipline/providers/discipline_provider.dart';
 import '../models/guest_storage_nudge.dart';
 
@@ -20,11 +21,10 @@ class GuestStorageNudgeNotifier extends Notifier<DateTime?> {
       .guestNudgeHomeDismissedAt;
 
   Future<void> dismissHomeNudge({DateTime? now}) async {
-    final store = ref.read(localStoreServiceProvider);
     final when = (now ?? DateTime.now()).toUtc();
-    await store.writeSettings(
-      store.readSettings().copyWith(guestNudgeHomeDismissedAt: when),
-    );
+    await ref
+        .read(settingsWriteQueueProvider)
+        .write((latest) => latest.copyWith(guestNudgeHomeDismissedAt: when));
     state = when;
   }
 }

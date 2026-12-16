@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/models/sabbath_day.dart';
 import '../../../core/services/local_store_service.dart';
+import '../../../core/services/settings_write_queue.dart';
 import '../models/user_settings.dart';
 
 class SettingsState {
@@ -41,8 +42,6 @@ class SettingsState {
 }
 
 class SettingsNotifier extends Notifier<SettingsState> {
-  Future<void> _writes = Future<void>.value();
-
   @override
   SettingsState build() {
     final stored = ref.watch(localStoreServiceProvider).readSettings();
@@ -81,18 +80,11 @@ class SettingsNotifier extends Notifier<SettingsState> {
     _queueWrite((latest) => latest.copyWith(readingPlan: plan));
   }
 
-  /// Queues [change] behind every earlier settings write and returns that
-  /// write. Each queued write reads the latest settings when it runs, so
-  /// writers that share this queue never save a stale field over a newer
-  /// one. An error reaches the returned future only; later writes still run.
-  Future<void> queueWrite(UserSettings Function(UserSettings latest) change) {
-    final write = _writes.then((_) async {
-      final store = ref.read(localStoreServiceProvider);
-      await store.writeSettings(change(store.readSettings()));
-    });
-    _writes = write.then<void>((_) {}, onError: (Object _) {});
-    return write;
-  }
+  /// Queues [change] on the app's settings write queue and returns that
+  /// write. See [SettingsWriteQueue]. An error reaches the returned future
+  /// only; later writes still run.
+  Future<void> queueWrite(UserSettings Function(UserSettings latest) change) =>
+      ref.read(settingsWriteQueueProvider).write(change);
 
   /// Setter writes are fire-and-forget; their errors are only reported.
   void _queueWrite(UserSettings Function(UserSettings latest) change) {

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kindling/core/services/settings_write_queue.dart';
 import 'package:kindling/core/services/storage_persistence_service.dart';
 import 'package:kindling/features/settings/models/storage_persist_result.dart';
 import 'package:kindling/features/settings/models/user_settings.dart';
@@ -10,7 +11,7 @@ void main() {
     test('records granted in Hive settings', () async {
       final store = InMemoryLocalStore();
       final service = StoragePersistenceService(
-        store: store,
+        writeQueue: SettingsWriteQueue(store),
         persistFn: () async => StoragePersistResult.granted,
       );
 
@@ -23,7 +24,7 @@ void main() {
     test('records denied in Hive settings', () async {
       final store = InMemoryLocalStore();
       final service = StoragePersistenceService(
-        store: store,
+        writeQueue: SettingsWriteQueue(store),
         persistFn: () async => StoragePersistResult.denied,
       );
 
@@ -36,7 +37,7 @@ void main() {
     test('records unsupported in Hive settings', () async {
       final store = InMemoryLocalStore();
       final service = StoragePersistenceService(
-        store: store,
+        writeQueue: SettingsWriteQueue(store),
         persistFn: () async => StoragePersistResult.unsupported,
       );
 
@@ -56,7 +57,7 @@ void main() {
         ),
       );
       final service = StoragePersistenceService(
-        store: store,
+        writeQueue: SettingsWriteQueue(store),
         persistFn: () async => throw StateError('no storage'),
       );
 
@@ -74,7 +75,7 @@ void main() {
         settings: const UserSettings(onboardingComplete: true),
       );
       final service = StoragePersistenceService(
-        store: store,
+        writeQueue: SettingsWriteQueue(store),
         persistFn: () async => StoragePersistResult.granted,
       );
 

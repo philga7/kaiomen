@@ -1,22 +1,26 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/settings/models/storage_persist_result.dart';
-import 'local_store_service.dart';
+import 'settings_write_queue.dart';
 import 'storage_persistence_bridge.dart' as bridge;
 
 typedef PersistFn = Future<StoragePersistResult> Function();
 
 /// Requests durable browser storage and records the outcome in Hive settings.
 ///
-/// Never throws to callers: bridge failures become [StoragePersistResult.unsupported].
+/// Bridge failures become [StoragePersistResult.unsupported]. The result is
+/// saved through [writeQueue], so it never overwrites a settings change made
+/// while the browser was answering. In the app, [writeQueue] must be the
+/// shared queue from [settingsWriteQueueProvider]; a separate queue would
+/// race every other settings writer.
 class StoragePersistenceService {
   StoragePersistenceService({
-    required LocalStoreService store,
+    required SettingsWriteQueue writeQueue,
     PersistFn? persistFn,
-  })  : _store = store,
+  })  : _writeQueue = writeQueue,
         _persistFn = persistFn ?? bridge.bridgeRequestPersistence;
 
-  final LocalStoreService _store;
+  final SettingsWriteQueue _writeQueue;
   final PersistFn _persistFn;
 
   Future<StoragePersistResult> requestPersistence() async {
@@ -26,17 +30,23 @@ class StoragePersistenceService {
     } on Object {
       result = StoragePersistResult.unsupported;
     }
-    final settings = _store.readSettings();
-    await _store.writeSettings(
-      settings.copyWith(storagePersistResult: result),
+    await _writeQueue.write(
+      (latest) => latest.copyWith(storagePersistResult: result),
     );
     return result;
   }
 }
 
+/// The browser call behind [StoragePersistenceService]. Tests override it to
+/// control when the browser answers without replacing the service wiring.
+final storagePersistFnProvider = Provider<PersistFn>(
+  (ref) => bridge.bridgeRequestPersistence,
+);
+
 final storagePersistenceServiceProvider =
     Provider<StoragePersistenceService>((ref) {
   return StoragePersistenceService(
-    store: ref.watch(localStoreServiceProvider),
+    writeQueue: ref.watch(settingsWriteQueueProvider),
+    persistFn: ref.watch(storagePersistFnProvider),
   );
 });
