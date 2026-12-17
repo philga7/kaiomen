@@ -25,6 +25,7 @@ class StreakSnapshot {
     required this.graceResetsUsed,
     required this.graceResetAvailable,
     this.reachedMilestone,
+    this.newMilestone,
   });
 
   final int streakCount;
@@ -39,6 +40,12 @@ class StreakSnapshot {
   /// milestone the current streak has reached when rebuilding; null if none.
   final int? reachedMilestone;
 
+  /// One-shot signal for the celebration (KIN-100): a milestone crossed by a
+  /// read in this session that [StreakNotifier.consumeMilestone] has not
+  /// taken yet. Unlike [reachedMilestone], a rebuild after the consume or a
+  /// relaunch leaves it null, so a celebration never replays.
+  final int? newMilestone;
+
   StreakSnapshot copyWith({
     int? streakCount,
     int? longestStreak,
@@ -47,6 +54,8 @@ class StreakSnapshot {
     bool? graceResetAvailable,
     int? reachedMilestone,
     bool clearReachedMilestone = false,
+    int? newMilestone,
+    bool clearNewMilestone = false,
   }) {
     return StreakSnapshot(
       streakCount: streakCount ?? this.streakCount,
@@ -57,6 +66,9 @@ class StreakSnapshot {
       reachedMilestone: clearReachedMilestone
           ? null
           : reachedMilestone ?? this.reachedMilestone,
+      newMilestone: clearNewMilestone
+          ? null
+          : newMilestone ?? this.newMilestone,
     );
   }
 }
@@ -89,6 +101,10 @@ class StreakNotifier extends AsyncNotifier<StreakSnapshot> {
   /// no longer qualifies, on Grace Reset, or when a read does not cross one.
   int? _heldMilestone;
 
+  /// Milestone crossed by a read and not consumed yet; backs
+  /// [StreakSnapshot.newMilestone]. In memory only, so a relaunch has none.
+  int? _pendingCelebration;
+
   SabbathDay? get _sabbathDay => ref.read(settingsProvider).sabbathDay;
 
   DateTime Function() get _clock => ref.read(streakClockProvider);
@@ -96,6 +112,9 @@ class StreakNotifier extends AsyncNotifier<StreakSnapshot> {
   void _clearHeldMilestoneIfStale(int streakCount) {
     if (_heldMilestone != null && streakCount < _heldMilestone!) {
       _heldMilestone = null;
+    }
+    if (_pendingCelebration != null && streakCount < _pendingCelebration!) {
+      _pendingCelebration = null;
     }
   }
 
@@ -149,6 +168,7 @@ class StreakNotifier extends AsyncNotifier<StreakSnapshot> {
       graceResetsUsed: stats.graceResetsUsed,
       graceResetAvailable: graceResetAvailable,
       reachedMilestone: milestone,
+      newMilestone: _pendingCelebration,
     );
   }
 
@@ -204,6 +224,14 @@ class StreakNotifier extends AsyncNotifier<StreakSnapshot> {
         : stats.longestStreak;
     final crossed = _milestoneCrossed(previousStreak, nextStreak);
     _heldMilestone = crossed;
+    if (crossed != null) {
+      _pendingCelebration = crossed;
+    } else if (_pendingCelebration != null &&
+        nextStreak < _pendingCelebration!) {
+      // A reset drops an unconsumed milestone now, not at the next build,
+      // so consumeMilestone() can't return it before that rebuild lands.
+      _pendingCelebration = null;
+    }
 
     await ref
         .read(statsProvider.notifier)
@@ -219,6 +247,23 @@ class StreakNotifier extends AsyncNotifier<StreakSnapshot> {
     state = AsyncData(
       _snapshotFromStats(updated, asOf, reachedMilestone: crossed),
     );
+  }
+
+  /// Returns the milestone a read newly crossed, once, and clears it so a
+  /// rebuild or a second call cannot fire the celebration again (KIN-100).
+  ///
+  /// Gate the celebration on this return value, not on
+  /// [StreakSnapshot.newMilestone] alone: the snapshot keeps the old value
+  /// while the rebuild this call starts is in flight.
+  int? consumeMilestone() {
+    final milestone = _pendingCelebration;
+    if (milestone == null) return null;
+    _pendingCelebration = null;
+    // Rebuild rather than set state: a rebuild already in flight (from the
+    // stats write in recordReading) would otherwise land after this and
+    // bring the consumed milestone back.
+    ref.invalidateSelf();
+    return milestone;
   }
 
   /// User-invoked Grace Reset: preserve streak, bridge the missed day, no +1.

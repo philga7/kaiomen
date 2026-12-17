@@ -8,6 +8,10 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-12-16
 
+**No user-visible change.**
+
+## 2026-12-16
+
 If your device's clock jumps backward, reading today no longer adds an extra day to your streak.
 
 ## 2026-12-16
