@@ -253,6 +253,114 @@ void main() {
     expect(afterDrop.reachedMilestone, isNull);
   });
 
+  // KIN-100: newMilestone is a one-shot signal for the celebration.
+  group('newMilestone one-shot', () {
+    Future<ProviderContainer> crossSeven() async {
+      await store.writeStats(
+        const UserStats(
+          streakCount: 6,
+          longestStreak: 6,
+          lastReadDate: '2026-04-07',
+        ),
+      );
+      final container = createContainer(clock: () => DateTime(2026, 4, 8, 10));
+      await container.read(streakProvider.notifier).recordReading();
+      return container;
+    }
+
+    Future<void> rebuild(ProviderContainer container) async {
+      final stats = container.read(statsProvider);
+      await container.read(statsProvider.notifier).save(stats);
+    }
+
+    test('a crossing read sets newMilestone', () async {
+      final container = await crossSeven();
+
+      final snap = await readStreak(container);
+      expect(snap.newMilestone, 7);
+      expect(snap.reachedMilestone, 7);
+    });
+
+    test('consumeMilestone returns the milestone once', () async {
+      final container = await crossSeven();
+      final notifier = container.read(streakProvider.notifier);
+
+      expect(notifier.consumeMilestone(), 7);
+      expect(notifier.consumeMilestone(), isNull);
+      expect((await readStreak(container)).newMilestone, isNull);
+    });
+
+    test('a rebuild after consume does not bring it back', () async {
+      final container = await crossSeven();
+      container.read(streakProvider.notifier).consumeMilestone();
+
+      await rebuild(container);
+      final snap = await readStreak(container);
+      expect(snap.newMilestone, isNull);
+      expect(snap.reachedMilestone, 7);
+    });
+
+    test('a rebuild before consume keeps it', () async {
+      final container = await crossSeven();
+
+      await rebuild(container);
+      expect((await readStreak(container)).newMilestone, 7);
+    });
+
+    test('a relaunch starts with none', () async {
+      await crossSeven();
+      final relaunched = createContainer(clock: () => DateTime(2026, 4, 8, 11));
+
+      final snap = await readStreak(relaunched);
+      expect(snap.streakCount, 7);
+      expect(snap.reachedMilestone, 7);
+      expect(snap.newMilestone, isNull);
+    });
+
+    test('a later read that crosses none does not set it', () async {
+      final container = await crossSeven();
+      final notifier = container.read(streakProvider.notifier);
+      notifier.consumeMilestone();
+
+      await notifier.recordReading(now: DateTime(2026, 4, 9, 10));
+      final snap = await readStreak(container);
+      expect(snap.streakCount, 8);
+      expect(snap.newMilestone, isNull);
+    });
+
+    test('a read that resets the streak drops it right away', () async {
+      final container = await crossSeven();
+      final notifier = container.read(streakProvider.notifier);
+
+      // Two missed days, then a read: the streak restarts at 1. Consume
+      // before the rebuild that the stats write schedules.
+      await notifier.recordReading(now: DateTime(2026, 4, 11, 10));
+      expect(notifier.consumeMilestone(), isNull);
+      final snap = await readStreak(container);
+      expect(snap.streakCount, 1);
+      expect(snap.newMilestone, isNull);
+    });
+
+    test('it is dropped when the streak falls below it', () async {
+      final container = await crossSeven();
+
+      await container
+          .read(statsProvider.notifier)
+          .save(
+            const UserStats(
+              streakCount: 3,
+              longestStreak: 7,
+              lastReadDate: '2026-04-08',
+            ),
+          );
+      expect((await readStreak(container)).newMilestone, isNull);
+      expect(
+        container.read(streakProvider.notifier).consumeMilestone(),
+        isNull,
+      );
+    });
+  });
+
   test(
     'two or more missed days resets streak to 1 with no guilt copy',
     () async {
