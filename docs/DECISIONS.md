@@ -4,6 +4,34 @@ Short record of product/engineering choices that agents and humans should not re
 
 ---
 
+## 2026-12-17 — Host Kaiomen web on Cloudflare at kaiomen.informedcrew.com
+
+**Status:** Accepted (Phil, 2026-12-16)
+**Jira:** [KIN-154](https://informedcrew.atlassian.net/browse/KIN-154) (this decision), [KIN-155](https://informedcrew.atlassian.net/browse/KIN-155) (hosting), [KIN-156](https://informedcrew.atlassian.net/browse/KIN-156) (cutover), epic [KIN-140](https://informedcrew.atlassian.net/browse/KIN-140)
+
+### Context
+
+Vercel hosts the web app today (2026-10-22, 2026-10-28 and 2026-11-20 entries). Vercel's free Hobby plan does not allow commercial use, and Kaiomen may later be paid. informed-news, the other informedcrew.com app, moved its web app from Vercel to Cloudflare on 2026-12-15. This is the "PR B" that the 2026-12-12 rename entry left open, and row 10 of the [KIN-140](https://informedcrew.atlassian.net/browse/KIN-140) cut.
+
+### Decision
+
+1. **Cloudflare hosts Kaiomen web.** The `informedcrew.com` zone is already on Cloudflare, and informed-news already runs this way there. GitHub Actions keeps building `flutter build web --release` on the pinned Flutter. Cloudflare serves the static output for production and for per-PR previews. The setup is [KIN-155](https://informedcrew.atlassian.net/browse/KIN-155), which follows informed-news's assets-only Worker unless its plan says why not.
+2. **New production host.** Production moves to `kaiomen.informedcrew.com`. `kindling.informedcrew.com` answers with a 301 redirect to the new host, keeping the path. The cutover is [KIN-156](https://informedcrew.atlassian.net/browse/KIN-156).
+3. **Guest data resets.** The browser stores web guest data per address, so readers start fresh at the new host. That was accepted before launch in the 2026-12-12 entry.
+4. **The wall stays.** Previews and the production host stay behind an access wall (Cloudflare Access after the move) until Phil separately says production is public. The same rule held for Vercel Authentication.
+
+This supersedes the Vercel parts of the 2026-10-22 (Vercel hosts the web app), 2026-10-28 (preview deploys) and 2026-11-20 (production host) entries. Those entries stay as written. Until [KIN-155](https://informedcrew.atlassian.net/browse/KIN-155) lands, the Vercel setup they describe is still what runs.
+
+Internal names from the 2026-12-12 entry do not change: the Dart package `kindling`, the Firebase project `kindling-prod-7eded`, and the bundle IDs.
+
+### Consequences
+
+- [docs/DEPLOY.md](DEPLOY.md) describes Vercel until [KIN-155](https://informedcrew.atlassian.net/browse/KIN-155) rewrites it for Cloudflare.
+- The Vercel project and its secrets are retired after the cutover is verified ([KIN-156](https://informedcrew.atlassian.net/browse/KIN-156)).
+- Before cutover, Phil adds `kaiomen.informedcrew.com` to the Firebase authorized domains and to the web API key's referrer allow-list. `kindling.informedcrew.com` stays on both until the redirect is verified.
+
+---
+
 ## 2026-12-12 — Rename Kindling to Kaiomen
 
 **Status:** Accepted (Phil, 2026-12-12)
