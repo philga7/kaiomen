@@ -89,6 +89,39 @@ void main() {
     expect(snap.lastReadDate, '2026-04-09');
   });
 
+  // KIN-99: a lastReadDate after today (clock moved back, time zone change,
+  // bad sync) is treated like a same-day re-read: no streak change, no
+  // milestone, and the stored stats stay as they are.
+  group('lastReadDate after today', () {
+    Future<void> expectNoChange(String lastReadDate) async {
+      final seeded = UserStats(
+        streakCount: 6,
+        longestStreak: 6,
+        lastReadDate: lastReadDate,
+      );
+      await store.writeStats(seeded);
+      final container = createContainer(clock: () => DateTime(2026, 4, 9, 9));
+
+      await container.read(streakProvider.notifier).recordReading();
+      final snap = await readStreak(container);
+
+      expect(snap.streakCount, 6);
+      expect(snap.longestStreak, 6);
+      expect(snap.lastReadDate, lastReadDate);
+      expect(snap.reachedMilestone, isNull);
+      expect(store.readStats().streakCount, 6);
+      expect(store.readStats().lastReadDate, lastReadDate);
+    }
+
+    test('tomorrow leaves the streak and milestone alone', () async {
+      await expectNoChange('2026-04-10');
+    });
+
+    test('a later month leaves the streak and milestone alone', () async {
+      await expectNoChange('2026-05-20');
+    });
+  });
+
   test('Sabbath read increments streak like any other day', () async {
     // 2026-04-12 is Sunday.
     await store.writeSettings(
