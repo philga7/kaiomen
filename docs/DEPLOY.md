@@ -56,9 +56,11 @@ The production address is `https://kaiomen.informedcrew.com` ([KIN-156](https://
 
 ## Production host (KIN-156)
 
-`kaiomen.informedcrew.com` is a Worker Custom Domain on `kaiomen-web`, listed under `routes` in `wrangler.jsonc` with `custom_domain: true`. Cloudflare creates its DNS record and certificate.
+`kaiomen.informedcrew.com` is a Worker Custom Domain on `kaiomen-web`. Cloudflare created its DNS record and certificate. It was added on 2026-12-18 through the Cloudflare connector with Phil's go-ahead. The dashboard equivalent is Workers & Pages → `kaiomen-web` → Settings → Domains & Routes → Add → Custom domain.
 
-It was added on 2026-12-18, before this config listed it, through the Cloudflare connector with Phil's go-ahead (the dashboard equivalent is Workers & Pages → `kaiomen-web` → Settings → Domains & Routes → Add → Custom domain). The Access application "kaiomen-web - Cloudflare Workers" targets the Worker itself, so it covers this address too. After that, a deploy whose config lists the same Custom Domain changes nothing about it, so the shared `CLOUDFLARE_API_TOKEN` needs no Zone → Workers Routes → Edit permission. If the domain is ever removed, the next production deploy has to create the domain, and it fails unless the token has that permission.
+The Custom Domain lives on the Worker, not in `wrangler.jsonc`, which has no `routes`. When `routes` lists a Custom Domain, `wrangler deploy` writes the Worker's domain records on every deploy, even when nothing changed, and that needs Zone → Workers Routes → Edit on the token. With no `routes`, Wrangler skips that step and leaves the domain as it is. A repo test keeps `routes` out. To move or remove the host, change it on the Worker.
+
+The Access application "kaiomen-web - Cloudflare Workers" targets the Worker itself (destination type `worker`), so it covers the Custom Domain like every other address. Check after any change to the domain: an anonymous request must get the Access sign-in.
 
 `kindling.informedcrew.com` answers with a 301 to `https://kaiomen.informedcrew.com`, keeping the path and the query string. Its record in the `informedcrew.com` zone is a proxied placeholder (`AAAA` `100::`), and a single rule in Rules → Redirect Rules does the redirect:
 

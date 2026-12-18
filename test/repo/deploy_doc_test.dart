@@ -132,6 +132,8 @@ void main() {
         'The production address is `https://kaiomen.informedcrew.com`',
         'Custom Domain',
         'Workers Routes',
+        'has no `routes`',
+        'destination type `worker`',
         '301',
         'Redirect Rules',
         'keeping the path',

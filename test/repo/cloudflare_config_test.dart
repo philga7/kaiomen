@@ -32,13 +32,12 @@ void main() {
       expect(config['previews'], <String, dynamic>{});
     });
 
-    test('serves production on the kaiomen.informedcrew.com Custom Domain', () {
-      // KIN-156: one Worker Custom Domain, no zone route. It exists before any
-      // deploy, so a deploy never has to create it (DEPLOY.md).
+    test('leaves the kaiomen.informedcrew.com Custom Domain to the Worker', () {
+      // KIN-156: with a Custom Domain in `routes`, wrangler deploy rewrites the
+      // domain records every time, which needs Workers Routes permission on the
+      // token. The domain lives on the Worker instead (DEPLOY.md).
       expect(config.containsKey('route'), isFalse);
-      expect(config['routes'], [
-        {'pattern': 'kaiomen.informedcrew.com', 'custom_domain': true},
-      ]);
+      expect(config.containsKey('routes'), isFalse);
       expect(
         File('wrangler.jsonc').readAsStringSync(),
         isNot(contains('kindling.informedcrew.com')),
