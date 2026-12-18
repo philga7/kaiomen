@@ -62,7 +62,7 @@ Do not merge while CI is red, pending, or missing (`gh pr checks <n> --watch --f
 |---------|-------|
 | **Source versioning** | semantic-release: `vX.Y.Z` tag, GitHub Release, `CHANGELOG.md`, root `package.json` / `package-lock.json` version |
 | **Store version** | `pubspec.yaml` `version` (`name+build`). Set when a build goes to TestFlight / App Store / Play. semantic-release does not touch it, so the git tag and the store version are independent. |
-| **App builds and store uploads** | Manual (signing, TestFlight, Play Console). The analyze job compiles the web release as a check and does not sign or upload it. Preview deploys are the separate preview job; see [docs/DEPLOY.md](docs/DEPLOY.md). |
+| **App builds and store uploads** | Manual (signing, TestFlight, Play Console). The analyze job builds the web release once and uploads it as the run's `web-build` artifact for preview and Web smoke; it does not sign it or upload it to a store. Preview deploys are the separate preview job; see [docs/DEPLOY.md](docs/DEPLOY.md). |
 | **Firebase** (`firebase.json`, rules, console config) | Deployed by hand with the Firebase CLI / console. Not triggered by the Release workflow. |
 
 `@semantic-release/npm` uses `npmPublish: false`; the root `package.json` exists only to pin release tooling. A release is a labelled point in history, not a rollout. When a store build ships, note the `vX.Y.Z` it was built from in the store release notes.
