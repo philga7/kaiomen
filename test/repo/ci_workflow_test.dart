@@ -108,7 +108,8 @@ void main() {
       expect(job, contains('docs_only: \${{ steps.changes.outputs.docs_only }}'));
       expect(job, contains('id: changes'));
       expect(job, contains("if: github.event_name == 'pull_request'"));
-      expect(job, contains('git diff --name-only HEAD^1 HEAD'));
+      expect(job, contains('git diff --no-renames --name-only HEAD^1 HEAD'));
+      expect(job, contains("grep -q '^assets/'"));
       expect(job, contains(r"'^(docs/|\.cursor/)|\.md$'"));
       // Analyze and test always run; test/repo checks the docs.
       final changes = job.indexOf('id: changes');

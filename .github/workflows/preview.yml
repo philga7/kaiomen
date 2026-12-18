@@ -24,8 +24,8 @@ permissions:
   contents: read
   pull-requests: write
 
-# A pull request cancels its superseded preview. Pushes to main queue instead, so an older merge's
-# CI run is never marked cancelled because a newer merge started its own preview.
+# A pull request cancels its superseded preview. Pushes to main don't cancel a running preview; a
+# burst of merges may still drop an intermediate pending one, and main previews the newest commit.
 concurrency:
   group: preview-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
