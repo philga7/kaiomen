@@ -32,7 +32,7 @@ If an anonymous request ever reaches the app, turn both off again and tell Phil.
 
 ## Previews
 
-`.github/workflows/preview.yml` runs after the Flutter check in CI, for same-repo pull requests and pushes to `main`. Forks and Dependabot are not deployed, because they must not receive these secrets.
+`.github/workflows/preview.yml` runs after the Flutter check in CI, for same-repo pull requests and pushes to `main`. It deploys the `web-build` artifact that the Flutter check built and stamped, so it installs no Flutter. Forks, Dependabot, and docs-only pull requests are not deployed; forks and Dependabot must not receive these secrets.
 
 - A pull request gets the Preview `pr-<N>`: `https://pr-<N>-kaiomen-web.maestro7.workers.dev`. It follows every push to that pull request.
 - A push to `main` gets the Preview `main`: `https://main-kaiomen-web.maestro7.workers.dev`. It replaces the old Vercel stable alias and follows the last push to `main`, not any pull request.

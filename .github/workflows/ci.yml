@@ -21,8 +21,31 @@ jobs:
     name: KIN analyze & test (Flutter)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      docs_only: ${{ steps.changes.outputs.docs_only }}
     steps:
+      # Tags give the web build its release version; history lets a pull request list its changed files.
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      # A pull request that changes only Markdown, docs/ or .cursor/ still runs analyze and test,
+      # because test/repo checks the docs. It skips the web build, preview, and smoke.
+      - name: Detect a docs-only pull request
+        id: changes
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          files="$(git diff --name-only "$BASE_SHA" HEAD)"
+          if [ -n "$files" ] && ! grep -Ev '^(docs/|\.cursor/)|\.md$' <<<"$files" >/dev/null; then
+            echo "::notice::Docs-only pull request: skipping the web build, preview, and smoke."
+            echo "docs_only=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: subosito/flutter-action@v2.23.0
         with:
@@ -38,7 +61,7 @@ jobs:
       - name: Test
         run: flutter test
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -48,16 +71,42 @@ jobs:
         working-directory: tool/brand_icons
         run: npm ci && npm run check
 
+      # The one web build per run: preview deploys this artifact and Web smoke tests it.
+      - name: Release version for the web build
+        id: version
+        if: steps.changes.outputs.docs_only != 'true'
+        run: |
+          set -euo pipefail
+          version="$(tool/web_release_version.sh)"
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
       - name: Build web
-        run: flutter build web --release
+        if: steps.changes.outputs.docs_only != 'true'
+        env:
+          WEB_BUILD_VERSION: ${{ steps.version.outputs.version }}
+        run: flutter build web --release --build-name="$WEB_BUILD_VERSION" --build-number=0
+
+      - name: Stamp version.json
+        if: steps.changes.outputs.docs_only != 'true'
+        env:
+          WEB_BUILD_VERSION: ${{ steps.version.outputs.version }}
+        run: tool/write_web_build_sha.sh "$GITHUB_SHA" "$WEB_BUILD_VERSION" 0
+
+      - uses: actions/upload-artifact@v4
+        if: steps.changes.outputs.docs_only != 'true'
+        with:
+          name: web-build
+          path: build/web
+          retention-days: 1
 
   preview:
     # Only the CI workflow deploys. Release calls ci.yml via workflow_call;
     # github.workflow is then the caller's name, so this job stays skipped.
     # Fork pull requests and Dependabot are skipped (no secrets).
     # Same-repo pull requests and pushes to main deploy a preview.
+    # Docs-only pull requests are skipped: they have no web build.
     needs: test
-    if: github.workflow == 'CI' && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    if: github.workflow == 'CI' && needs.test.outputs.docs_only != 'true' && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     uses: ./.github/workflows/preview.yml
     permissions:
       contents: read
@@ -87,7 +136,7 @@ jobs:
           name: web-build
           path: build/web
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: npm

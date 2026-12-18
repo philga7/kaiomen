@@ -124,19 +124,19 @@ void main() {
     });
   });
 
-  test('preview builds pass the tag version and build number 0', () {
-    final preview = File('.github/workflows/preview.yml').readAsStringSync();
-    expect(preview, contains('fetch-tags: true'));
-    expect(preview, contains('tool/web_release_version.sh'));
-    expect(preview, contains('--build-name="\$WEB_BUILD_VERSION"'));
-    expect(preview, contains('--build-number=0'));
+  test('the CI web build passes the tag version and build number 0', () {
+    final ci = File('.github/workflows/ci.yml').readAsStringSync();
+    expect(ci, contains('fetch-tags: true'));
+    expect(ci, contains('tool/web_release_version.sh'));
+    expect(ci, contains('--build-name="\$WEB_BUILD_VERSION"'));
+    expect(ci, contains('--build-number=0'));
     expect(
-      preview,
+      ci,
       contains(
         'tool/write_web_build_sha.sh "\$GITHUB_SHA" "\$WEB_BUILD_VERSION" 0',
       ),
     );
-    expect(preview, isNot(contains('pubspec.yaml')));
+    expect(ci, isNot(contains('pubspec.yaml')));
   });
 }
 

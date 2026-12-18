@@ -44,18 +44,24 @@ void main() {
       expect(preview, contains('cancel-in-progress: true'));
     });
 
-    test('matches CI Flutter setup', () {
-      expect(preview, contains('subosito/flutter-action@v2.23.0'));
-      expect(preview, contains('channel: stable'));
-      expect(preview, contains('flutter-version: $ciFlutterVersion'));
+    test('deploys the web build from CI without installing Flutter', () {
+      // CI pins Flutter; preview never builds, so it never installs it.
+      expect(ciFlutterVersion, isNotEmpty);
+      expect(preview, isNot(contains('subosito/flutter-action')));
+      expect(preview, isNot(contains('flutter build web')));
+      expect(preview, isNot(contains('flutter pub get')));
+      final download = preview.indexOf('actions/download-artifact@v4');
+      expect(download, greaterThan(-1));
+      final step = preview.substring(download, download + 120);
+      expect(step, contains('name: web-build'));
+      expect(step, contains('path: build/web'));
+      expect(preview, isNot(contains('upload-artifact')));
     });
 
     test(
-      'builds Flutter web and deploys a named Preview with pinned Wrangler',
+      'deploys a named Preview with pinned Wrangler',
       () {
         for (final needle in [
-          'flutter pub get',
-          'flutter build web --release',
           'npx --yes wrangler@4.173.1 preview --name "\$PREVIEW_NAME"',
           'WRANGLER_OUTPUT_FILE_PATH=',
           "WRANGLER_SEND_METRICS: 'false'",
@@ -98,10 +104,10 @@ void main() {
       expect(preview, contains('wrangler preview failed for'));
       // Preview URLs are on since 2026-12-18; a run with no URL has another cause.
       expect(preview, isNot(contains('stay off until Cloudflare Access')));
-      final buildAt = preview.indexOf('flutter build web --release');
-      expect(buildAt, greaterThan(-1));
-      final beforeBuild = preview.substring(buildAt - 180, buildAt);
-      expect(beforeBuild, isNot(contains('continue-on-error')));
+      final downloadAt = preview.indexOf('actions/download-artifact@v4');
+      expect(downloadAt, greaterThan(-1));
+      final beforeDownload = preview.substring(downloadAt - 180, downloadAt);
+      expect(beforeDownload, isNot(contains('continue-on-error')));
       final deployAt = preview.indexOf('id: deploy');
       expect(deployAt, greaterThan(-1));
       final deployStep = preview.substring(deployAt, deployAt + 200);
@@ -138,12 +144,13 @@ void main() {
       expect(deploy, greaterThan(-1));
     });
 
-    test('publishes the preview URL and stamps version.json', () {
-      expect(preview, contains('tool/write_web_build_sha.sh'));
+    test('publishes the preview URL and the sha CI stamped', () {
       expect(preview, contains('outputs:'));
       expect(preview, contains('value: \${{ jobs.deploy.outputs.url }}'));
-      expect(preview, contains('name: web-build'));
-      expect(preview, contains('actions/upload-artifact@v4'));
+      expect(preview, contains('value: \${{ jobs.deploy.outputs.sha }}'));
+      // CI stamps version.json with GITHUB_SHA; preview reports the same sha.
+      expect(preview, contains(r'''printf 'sha=%s\n' "$GITHUB_SHA"'''));
+      expect(preview, isNot(contains('tool/write_web_build_sha.sh')));
     });
   });
 
@@ -175,7 +182,7 @@ void main() {
       expect(
         lines.map((line) => line.trim()),
         contains(
-          "if: github.workflow == 'CI' && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)",
+          "if: github.workflow == 'CI' && needs.test.outputs.docs_only != 'true' && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)",
         ),
       );
     });
@@ -191,7 +198,7 @@ void main() {
       expect(text, isNot(contains('VERCEL')));
     });
 
-    test('the analyze job does not deploy or upload artifacts', () {
+    test('the analyze job does not deploy and never fails quietly', () {
       expect(text, isNot(contains('firebase deploy')));
       expect(text, isNot(contains('--prod')));
       final analyze = text.indexOf('name: KIN analyze & test (Flutter)');
@@ -199,7 +206,7 @@ void main() {
       expect(analyze, greaterThan(-1));
       expect(preview, greaterThan(analyze));
       final analyzeJob = text.substring(analyze, preview);
-      expect(analyzeJob, isNot(contains('upload-artifact')));
+      expect(analyzeJob, isNot(contains('wrangler')));
       expect(analyzeJob, isNot(contains('continue-on-error')));
     });
 

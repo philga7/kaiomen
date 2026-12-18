@@ -49,7 +49,7 @@ Bot commits `chore(release): … [skip ci]` are intentional so Release does not 
 
 ## Why both CI and Release?
 
-- **CI** (`.github/workflows/ci.yml`, job **KIN analyze & test (Flutter)**): every PR into `main` and every push to `main` — `flutter pub get`, `flutter analyze --fatal-infos`, `flutter test`, `flutter build web --release`. A failed web build fails the job. That job is a compile check: it uploads nothing. No signing, no device or emulator, no Firebase calls. After it passes, the preview job deploys same-repo pull requests and pushes to `main` to Cloudflare with the `CLOUDFLARE_API_TOKEN` secret and the `CLOUDFLARE_ACCOUNT_ID` variable. See [docs/DEPLOY.md](docs/DEPLOY.md).
+- **CI** (`.github/workflows/ci.yml`, job **KIN analyze & test (Flutter)**): every PR into `main` and every push to `main` — `flutter pub get`, `flutter analyze --fatal-infos`, `flutter test`, then `flutter build web --release` with the release version, a stamped `version.json`, and a `web-build` artifact. A failed web build fails the job. That build is the run's only one: the preview job deploys it and Web smoke tests it. A pull request that changes only Markdown, `docs/` or `.cursor/` runs analyze and test and skips the build, preview, and smoke. No signing, no device or emulator, no Firebase calls. After it passes, the preview job deploys same-repo pull requests and pushes to `main` to Cloudflare with the `CLOUDFLARE_API_TOKEN` secret and the `CLOUDFLARE_ACCOUNT_ID` variable. See [docs/DEPLOY.md](docs/DEPLOY.md).
 - **Release** (`.github/workflows/release.yml`): after merge to `main` — re-run CI, then `semantic-release`.
 
 Overlap on validation is intentional: a green PR does not skip the final gate before tagging.
