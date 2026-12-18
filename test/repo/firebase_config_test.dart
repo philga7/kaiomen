@@ -11,14 +11,15 @@ void main() {
 
     test('registers the web app alongside android and ios', () {
       final config = readConfig();
-      final configurations = config['flutter']['platforms']['dart']
-          ['lib/firebase_options.dart']['configurations'] as Map;
+      final configurations =
+          config['flutter']['platforms']['dart']['lib/firebase_options.dart']['configurations']
+              as Map;
       expect(configurations['web'], '1:8133713019:web:f0c6302cec2e375b3616de');
       expect(configurations, contains('android'));
       expect(configurations, contains('ios'));
     });
 
-    test('has no Firebase Hosting config (Vercel hosts the web app)', () {
+    test('has no Firebase Hosting config (Cloudflare hosts the web app)', () {
       expect(readConfig(), isNot(contains('hosting')));
     });
 

@@ -1,5 +1,12 @@
 name: Preview
 
+# KIN-155: previews on Cloudflare Workers Previews for the assets-only Worker kaiomen-web
+# (wrangler.jsonc). A pull request gets the Preview "pr-<N>"; a push to main gets "main".
+# Cloudflare Access on the Worker walls every Preview URL. Previews are guest-only.
+# When a run gets no Preview URL (no CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID variable,
+# a Wrangler error, an unexpected URL, or Preview URLs turned off), it says so and Web smoke
+# falls back to the local build.
+
 on:
   workflow_call:
     outputs:
@@ -10,12 +17,8 @@ on:
         description: Commit SHA written into version.json
         value: ${{ jobs.deploy.outputs.sha }}
     secrets:
-      VERCEL_KINDLING_TOKEN:
-        required: true
-      VERCEL_ORG_ID:
-        required: true
-      VERCEL_PROJECT_ID:
-        required: true
+      CLOUDFLARE_API_TOKEN:
+        required: false
 
 permissions:
   contents: read
@@ -27,15 +30,12 @@ concurrency:
 
 jobs:
   deploy:
-    name: Vercel preview
+    name: Cloudflare preview
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
       url: ${{ steps.deploy.outputs.url }}
       sha: ${{ steps.sha.outputs.sha }}
-    env:
-      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -75,101 +75,78 @@ jobs:
           path: build/web
           retention-days: 1
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
 
-      - run: npm install -g vercel@65.5.0
-
-      - continue-on-error: true
+      - id: name
         env:
-          VERCEL_KINDLING_TOKEN: ${{ secrets.VERCEL_KINDLING_TOKEN }}
-        run: vercel pull --yes --environment=preview --token="$VERCEL_KINDLING_TOKEN"
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          if [ -n "${PR_NUMBER:-}" ]; then
+            name="pr-${PR_NUMBER}"
+          else
+            name="main"
+          fi
+          printf 'name=%s\n' "$name" >> "$GITHUB_OUTPUT"
 
-      - continue-on-error: true
-        env:
-          VERCEL_KINDLING_TOKEN: ${{ secrets.VERCEL_KINDLING_TOKEN }}
-        run: vercel build --token="$VERCEL_KINDLING_TOKEN"
-
+      # Wrangler records the Preview's URLs in WRANGLER_OUTPUT_FILE_PATH (ND-JSON,
+      # type "preview"), which is steadier to read than its log.
       - id: deploy
         continue-on-error: true
         env:
-          VERCEL_KINDLING_TOKEN: ${{ secrets.VERCEL_KINDLING_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          PREVIEW_NAME: ${{ steps.name.outputs.name }}
+          WRANGLER_SEND_METRICS: 'false'
         run: |
           set -euo pipefail
-          url=$(vercel deploy --prebuilt --archive=tgz --yes --environment=preview --token="$VERCEL_KINDLING_TOKEN" | tail -n 1)
-          if [ -z "$url" ]; then
-            echo "Vercel deploy did not return a preview URL" >&2
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
+            echo "::notice::CLOUDFLARE_API_TOKEN or the CLOUDFLARE_ACCOUNT_ID variable is not set: no preview deploy (docs/DEPLOY.md)."
             exit 1
           fi
-          if [[ ! "$url" =~ ^https://[A-Za-z0-9.-]+\.vercel\.app$ ]]; then
-            echo "Vercel deploy URL is not a vercel.app host" >&2
+          out="$RUNNER_TEMP/wrangler-preview.ndjson"
+          rm -f "$out"
+          if ! WRANGLER_OUTPUT_FILE_PATH="$out" npx --yes wrangler@4.173.1 preview --name "$PREVIEW_NAME" --message "Kaiomen web ${GITHUB_SHA::7}"; then
+            echo "::notice::wrangler preview failed for ${PREVIEW_NAME}; see the error above (a token without access to kaiomen-web says \"No access to the specified resource\")."
+            exit 1
+          fi
+          # Pinned to this account's workers.dev subdomain: Web smoke sends the Access token here.
+          pattern="^https://${PREVIEW_NAME}-kaiomen-web\.maestro7\.workers\.dev$"
+          url="$(
+            jq -r 'select(.type == "preview") | .preview_urls[]? | if type == "string" then . else (.url // empty) end' "$out" \
+              | sed 's#/$##' \
+              | grep -E "$pattern" \
+              | head -n 1
+          )" || url=""
+          if [ -z "$url" ]; then
+            echo "::notice::Preview ${PREVIEW_NAME} returned no kaiomen-web.maestro7.workers.dev URL. Check the Wrangler output above, and that preview_urls is on in wrangler.jsonc (docs/DEPLOY.md)."
             exit 1
           fi
           printf 'url=%s\n' "$url" >> "$GITHUB_OUTPUT"
-
-      # vercel alias calls /v2/user, which 404s for this team token.
-      # Runs before the pull-request comment so the comment describes this attempt.
-      - id: alias
-        continue-on-error: true
-        name: Point stable alias
-        env:
-          VERCEL_KINDLING_TOKEN: ${{ secrets.VERCEL_KINDLING_TOKEN }}
-          PREVIEW_URL: ${{ steps.deploy.outputs.url }}
-        run: |
-          set -euo pipefail
-          if [ -z "${PREVIEW_URL:-}" ]; then
-            echo "No preview URL; stable alias was not updated" >&2
-            exit 1
-          fi
-          host="${PREVIEW_URL#https://}"
-          host="${host%/}"
-          deployment_id="$(
-            curl -fsS \
-              -H "Authorization: Bearer $VERCEL_KINDLING_TOKEN" \
-              "https://api.vercel.com/v13/deployments/${host}?teamId=${VERCEL_ORG_ID}" \
-              | jq -r '.id'
-          )"
-          test -n "$deployment_id"
-          test "$deployment_id" != "null"
-          curl -fsS -X POST \
-            -H "Authorization: Bearer $VERCEL_KINDLING_TOKEN" \
-            -H "Content-Type: application/json" \
-            --data '{"alias":"kindling-preview.vercel.app"}' \
-            "https://api.vercel.com/v2/deployments/${deployment_id}/aliases?teamId=${VERCEL_ORG_ID}" \
-            >/dev/null
 
       - name: Comment on pull request
         if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           PREVIEW_URL: ${{ steps.deploy.outputs.url }}
-          ALIAS_OUTCOME: ${{ steps.alias.outcome }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           set -euo pipefail
           if [ -z "${PREVIEW_URL:-}" ]; then
             body=$(cat <<EOF
           <!-- kindling-preview -->
-          Preview deploy did not return a URL.
-          The stable alias was not updated for this run.
-          EOF
-          )
-          elif [ "$ALIAS_OUTCOME" = "success" ]; then
-            body=$(cat <<EOF
-          <!-- kindling-preview -->
-          Preview: ${PREVIEW_URL}
-          **Stable alias:** https://kindling-preview.vercel.app
-          The per-PR URL is behind Vercel Authentication and is guest-only.
-          The stable alias points at whichever preview finished last, not necessarily this pull request.
+          Preview deploy did not return a URL. The preview job log says why.
+          Check the Wrangler output in that log, and docs/DEPLOY.md "Previews".
           EOF
           )
           else
             body=$(cat <<EOF
           <!-- kindling-preview -->
           Preview: ${PREVIEW_URL}
-          The stable alias was not updated for this run.
-          The per-PR URL is behind Vercel Authentication and is guest-only.
+          The preview is behind Cloudflare Access and is guest-only.
+          It follows every push to this pull request and is deleted when the pull request closes.
           EOF
           )
           fi

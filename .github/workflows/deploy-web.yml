@@ -1,0 +1,174 @@
+name: Deploy web
+
+# KIN-155: build a tagged release of Kaiomen web and deploy it to the assets-only Worker
+# kaiomen-web on Cloudflare (wrangler.jsonc).
+#
+# - release.yml calls this when its semantic-release run cut a tag and the repository variable
+#   PRODUCTION_DEPLOY is 'true'. A tag alone does not go live.
+# - Run it by hand from main with a tag to redeploy that release, or with an older tag to roll
+#   back: Actions -> Deploy web -> Run workflow (docs/DEPLOY.md "Rollback").
+# - One deploy at a time; a running deploy is never cancelled.
+# - Without CLOUDFLARE_API_TOKEN or the CLOUDFLARE_ACCOUNT_ID variable it builds the release and
+#   deploys nothing (a notice, not a failure).
+# - Production is kaiomen-web's workers.dev address until KIN-156 adds kaiomen.informedcrew.com.
+#   Cloudflare Access walls it; the served-version check uses the CI service token.
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag to deploy (vX.Y.Z)
+        required: true
+        type: string
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: false
+      CF_ACCESS_CLIENT_ID:
+        required: false
+      CF_ACCESS_CLIENT_SECRET:
+        required: false
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to deploy (vX.Y.Z). An older tag rolls production back.
+        required: true
+        type: string
+
+concurrency:
+  group: deploy-web
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Build and deploy the web release
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+      PRODUCTION_URL: https://kaiomen-web.maestro7.workers.dev
+    steps:
+      # The Worker config (wrangler.jsonc, web/_headers) comes from this run's commit, so a run
+      # started from any other branch could deploy production with that branch's settings.
+      - name: Check this run is from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Deploy web runs only from main (this run is from $GITHUB_REF)."
+          exit 1
+
+      - name: Check the release tag
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::The tag input is not a release tag (expected vX.Y.Z)"
+            exit 1
+          fi
+
+      - name: Check the Cloudflare settings
+        id: cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
+            echo "::notice::CLOUDFLARE_API_TOKEN or the CLOUDFLARE_ACCOUNT_ID variable is not set: building $RELEASE_TAG without deploying (docs/DEPLOY.md)."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+
+      # The Worker config comes from this run's commit on main, not from the tag, so a rollback
+      # to a tag cut before KIN-155, or before Preview URLs went on, deploys with today's
+      # settings. Only the app source comes from the tag.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          path: deploy-config
+          persist-credentials: false
+          sparse-checkout: |
+            wrangler.jsonc
+            web/_headers
+          sparse-checkout-cone-mode: false
+
+      - name: Use this run's Worker config
+        run: |
+          set -euo pipefail
+          cp deploy-config/wrangler.jsonc wrangler.jsonc
+          mkdir -p web
+          cp deploy-config/web/_headers web/_headers
+          rm -rf deploy-config
+
+      - uses: subosito/flutter-action@v2.23.0
+        with:
+          channel: stable
+          flutter-version: 3.44.5
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Build the tagged web release
+        run: |
+          set -euo pipefail
+          WEB_BUILD_VERSION="${RELEASE_TAG#v}"
+          flutter build web --release --build-name="$WEB_BUILD_VERSION" --build-number=0
+
+      - name: Stamp version.json
+        run: |
+          set -euo pipefail
+          sha="$(git rev-parse HEAD)"
+          tool/write_web_build_sha.sh "$sha" "${RELEASE_TAG#v}" 0
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-release-${{ inputs.tag }}
+          path: build/web
+          retention-days: 30
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Deploy to Cloudflare
+        if: steps.cloudflare.outputs.configured == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: npx --yes wrangler@4.173.1 deploy --tag "$RELEASE_TAG" --message "Kaiomen web $RELEASE_TAG"
+
+      # version.json carries the tagged commit's sha, so this proves production serves this
+      # build and not a cached or older one.
+      - name: Confirm production serves this release
+        if: steps.cloudflare.outputs.configured == 'true'
+        env:
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CF_ACCESS_CLIENT_ID:-}" ] || [ -z "${CF_ACCESS_CLIENT_SECRET:-}" ]; then
+            echo "::error::CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET are needed to read version.json behind Cloudflare Access"
+            exit 1
+          fi
+          want="$(git rev-parse HEAD)"
+          for _ in $(seq 1 12); do
+            have="$(
+              curl -fsS --max-time 15 \
+                -H "CF-Access-Client-Id: $CF_ACCESS_CLIENT_ID" \
+                -H "CF-Access-Client-Secret: $CF_ACCESS_CLIENT_SECRET" \
+                "$PRODUCTION_URL/version.json" 2>/dev/null \
+                | jq -r '.sha // empty' 2>/dev/null
+            )" || have=""
+            if [ "$have" = "$want" ]; then
+              echo "$PRODUCTION_URL serves $RELEASE_TAG ($want)." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::$PRODUCTION_URL does not serve $RELEASE_TAG ($want) after a minute"
+          exit 1

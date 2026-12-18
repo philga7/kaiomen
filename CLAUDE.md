@@ -100,6 +100,6 @@ AGENTS.md invariants still win. This section is how Claude builds when an issue 
 - The PR title is a Conventional Commit with the KIN key. The body says `Closes #<issue>`.
 - Update `docs/WHATS_NEW.md` per the ship-loop rule, or write **No user-visible change.** Leave `docs/ROADMAP.md`, `docs/DECISIONS.md`, `docs/VISION.md`, and repo skills for the Cursor catch-up.
 - If the branch is behind `origin/main` or conflicts with it, stop. Do not fetch, merge, rebase, or force-push. Do not ask for another @claude mention. A Cursor cloud agent rebases the existing branch onto `origin/main`, keeps every What's New entry from both sides, changes no behavior, and pushes with `git push --force-with-lease`. Never a bare `--force`. If the lease fails, that agent stops.
-- Never read, print, or send `VERCEL_AUTOMATION_BYPASS_SECRET` or any secret.
+- Never read, print, or send `CLOUDFLARE_API_TOKEN`, `CF_ACCESS_CLIENT_SECRET`, or any secret.
 - No Firebase writes. No network Bible fetch.
 - Stay within the issue's scope. Propose anything else in the PR body.

@@ -33,7 +33,7 @@ A gamified Bible reading app, shipped first as a responsive Flutter web app (mob
 | Animations | Lottie (lottie-flutter) | Streak celebrations, XP gains, story completions |
 | Content | Bundled local assets (JSON) | WEB Bible text; all 50 Big Story units; no network needed to read |
 | Remote config | Firebase Remote Config | Toggle features, update content metadata without App Store release |
-| Web hosting | Vercel | GitHub Actions builds `flutter build web --release` and deploys with the Vercel CLI; PR previews; see DECISIONS.md (KIN-83) |
+| Web hosting | Cloudflare | Assets-only Worker `kaiomen-web`; GitHub Actions builds `flutter build web --release` and deploys with pinned Wrangler; PR previews behind Cloudflare Access; see DECISIONS.md (KIN-154, KIN-155) and DEPLOY.md |
 | In-app purchases | revenue_cat (RevenueCat) | Future-proofing; not active in MVP |
 | Icons | flutter_launcher_icons | Generates all required icon sizes from one source image (native-later; web icons/manifest via KIN-81) |
 | Splash screen | flutter_native_splash | Handles both platforms from one config (native-later; web icons/manifest via KIN-81) |
@@ -477,7 +477,7 @@ Firebase console steps (web first; native items stay for native-later):
 - [x] Create Firebase project at console.firebase.google.com
 - [x] Add iOS app (bundle ID: `com.sandiebeach.kindling`)
 - [x] Add Android app (package name: `com.sandiebeach.kindling`)
-- [x] Add web app `kindling-web` (the web build is hosted on Vercel)
+- [x] Add web app `kindling-web` (the web build is hosted on Cloudflare)
 - [x] Download `GoogleService-Info.plist` → drag into Xcode project root (not a subfolder)
 - [x] Download `google-services.json` → place in `android/app/`
 - [x] Run `flutterfire configure` with `--platforms android,ios,web` to generate `firebase_options.dart` (KIN-77)

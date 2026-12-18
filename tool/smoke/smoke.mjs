@@ -26,14 +26,26 @@ function expectedSha() {
   }).trim();
 }
 
-function bypassSecret() {
-  return process.env.VERCEL_AUTOMATION_BYPASS_SECRET ?? '';
+// KIN-155: previews sit behind Cloudflare Access. The CI service token
+// (kaiomen-ci-smoke) is sent as two headers, only to the preview's own origin,
+// never in a URL and never printed.
+function accessHeaders() {
+  const id = process.env.CF_ACCESS_CLIENT_ID ?? '';
+  const secret = process.env.CF_ACCESS_CLIENT_SECRET ?? '';
+  if (!id || !secret) return {};
+  return { 'CF-Access-Client-Id': id, 'CF-Access-Client-Secret': secret };
 }
 
-function bypassHeaders() {
-  const secret = bypassSecret();
-  if (!secret) return {};
-  return { 'x-vercel-protection-bypass': secret };
+function hasAccessToken() {
+  return Object.keys(accessHeaders()).length > 0;
+}
+
+function sameOrigin(url, origin) {
+  try {
+    return new URL(url).origin === origin;
+  } catch {
+    return false;
+  }
 }
 
 function isLocal(base) {
@@ -41,62 +53,31 @@ function isLocal(base) {
   return host === '127.0.0.1' || host === 'localhost';
 }
 
+// Pages are fetched as a browser navigates to them. Cloudflare Previews run a
+// no-op Worker script, and with a script the SPA fallback (index.html for a
+// route) answers only navigation requests; production has no script.
+const NAVIGATE = { 'Sec-Fetch-Mode': 'navigate', 'Sec-Fetch-Dest': 'document' };
+const PAGES = new Set(['/', '/profile']);
+
 function fetchResource(base, pathname) {
-  return fetchFollowing(new URL(pathname, base).toString(), bypassHeaders());
+  const headers = PAGES.has(pathname)
+    ? { ...NAVIGATE, ...accessHeaders() }
+    : accessHeaders();
+  return fetchFollowing(new URL(pathname, base).toString(), headers);
 }
 
-function cookieFromSetCookie(header, hostname) {
-  const [pair, ...attrs] = header.split(';').map((part) => part.trim());
-  const eq = pair.indexOf('=');
-  if (eq < 1) return null;
-  const cookie = {
-    name: pair.slice(0, eq),
-    value: pair.slice(eq + 1),
-    domain: hostname,
-    path: '/',
-    secure: true,
-    httpOnly: false,
-    sameSite: 'Lax',
-  };
-  for (const attr of attrs) {
-    const [rawKey, ...rest] = attr.split('=');
-    const key = rawKey.toLowerCase();
-    const attrValue = rest.join('=');
-    if (key === 'path' && attrValue) cookie.path = attrValue;
-    if (key === 'domain' && attrValue) cookie.domain = attrValue.replace(/^\./, '');
-    if (key === 'httponly') cookie.httpOnly = true;
-    if (key === 'secure') cookie.secure = true;
-    if (key === 'samesite') {
-      const site = attrValue.toLowerCase();
-      cookie.sameSite = site === 'none' ? 'None' : site === 'strict' ? 'Strict' : 'Lax';
-    }
-  }
-  return cookie;
-}
-
-async function primeBypassCookie(context, base) {
-  const secret = bypassSecret();
-  if (!secret || isLocal(base)) return;
-  const target = new URL('/', base).toString();
-  const response = await context.request.get(target, {
-    headers: {
-      'x-vercel-protection-bypass': secret,
-      'x-vercel-set-bypass-cookie': 'true',
-    },
-    maxRedirects: 0,
-    failOnStatusCode: false,
+// Adds the Access headers to requests for the preview's own origin only.
+// Sending them to gstatic (canvaskit) or font hosts would fail those hosts'
+// CORS checks, and Flutter would never draw.
+async function grantAccess(context, base) {
+  if (!hasAccessToken() || isLocal(base)) return;
+  const origin = new URL(base).origin;
+  const headers = accessHeaders();
+  await context.route('**/*', (route) => {
+    const request = route.request();
+    if (!sameOrigin(request.url(), origin)) return route.continue();
+    return route.continue({ headers: { ...request.headers(), ...headers } });
   });
-  const hostname = new URL(base).hostname;
-  const parsed = response
-    .headersArray()
-    .filter((header) => header.name.toLowerCase() === 'set-cookie')
-    .map((header) => cookieFromSetCookie(header.value, hostname))
-    .filter(Boolean);
-  if (parsed.length > 0) await context.addCookies(parsed);
-  const stored = await context.cookies(target);
-  if (stored.length === 0) {
-    throw new Error(`Bypass cookie was not set (HTTP ${response.status()}).`);
-  }
 }
 
 async function confirmBuild(base) {
@@ -158,8 +139,17 @@ async function hostChecks(base) {
     throw new Error(`${bookPath} body is HTML`);
   }
 
+  // A missing file must never come back as if it were that file. The local
+  // server and a Cloudflare Preview (no-op script, non-navigation request)
+  // answer 404. Production, which has no script, answers with the app shell
+  // (200, text/html), which the app cannot mistake for JSON.
   const missing = recorded['/assets/nope.json'];
-  if (missing.status === 200 || missing.contentType.includes('text/html')) {
+  const missingIs404 = missing.status === 404;
+  const missingIsShell =
+    missing.status === 200 &&
+    missing.contentType.includes('text/html') &&
+    missing.body.includes('<html');
+  if (!missingIs404 && !missingIsShell) {
     throw new Error(
       `/assets/nope.json returned ${missing.status} ${missing.contentType}`,
     );
@@ -285,7 +275,7 @@ async function finishQuizForXp(browser, base) {
     viewport: { width: 390, height: 844 },
     serviceWorkers: 'block',
   });
-  await primeBypassCookie(context, base);
+  await grantAccess(context, base);
   const violations = [];
   context.on('request', (request) => {
     let pathname = '';
@@ -358,12 +348,10 @@ async function runPass(browser, base, label) {
     // GitHub runners report locale "C", which Flutter rejects at boot.
     locale: 'en-US',
     viewport: { width: 390, height: 844 },
-    // The bypass header is same-origin only. Sending it on canvaskit and
-    // font requests is rejected by those hosts' CORS rules, and Flutter
-    // never draws. The cookie from primeBypassCookie covers the preview.
+    // grantAccess adds the Access headers to same-origin requests only.
     serviceWorkers: 'block',
   });
-  await primeBypassCookie(context, base);
+  await grantAccess(context, base);
   const violations = [];
   let genesisFetches = 0;
   context.on('request', (request) => {
@@ -553,9 +541,9 @@ async function main() {
   if (!base) {
     server = await startStaticServer(path.join(root, 'build/web'));
     base = server.url;
-  } else if (!isLocal(base) && !process.env.VERCEL_AUTOMATION_BYPASS_SECRET) {
+  } else if (!isLocal(base) && !hasAccessToken()) {
     throw new Error(
-      'A remote URL needs VERCEL_AUTOMATION_BYPASS_SECRET. Smoke the local build instead.',
+      'A remote URL needs CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET. Smoke the local build instead.',
     );
   }
   try {

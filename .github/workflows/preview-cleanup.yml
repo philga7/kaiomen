@@ -1,0 +1,51 @@
+name: Preview cleanup
+
+# KIN-155: delete a pull request's Cloudflare Preview ("pr-<N>") when the pull request closes,
+# merged or not. Fork pull requests never had a Preview and get no secrets, so they are skipped.
+# Best effort: a missing token or an already-deleted Preview is a notice, not a failure.
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Same group as preview.yml: a close cancels a running Preview job for this pull request,
+# so that job cannot recreate pr-<N> after this one deletes it.
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  delete:
+    name: Delete Cloudflare preview
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Wrangler reads the Worker name from wrangler.jsonc.
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Delete the Preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          PREVIEW_NAME: pr-${{ github.event.pull_request.number }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
+            echo "::notice::CLOUDFLARE_API_TOKEN or the CLOUDFLARE_ACCOUNT_ID variable is not set: no Preview deleted."
+            exit 0
+          fi
+          if ! npx --yes wrangler@4.173.1 preview delete --name "$PREVIEW_NAME" --skip-confirmation; then
+            echo "::notice::Preview ${PREVIEW_NAME} was not deleted (it may not exist). Delete it from the Worker's Previews tab if it does."
+          fi

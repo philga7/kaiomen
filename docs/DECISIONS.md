@@ -4,6 +4,34 @@ Short record of product/engineering choices that agents and humans should not re
 
 ---
 
+## 2026-12-17 — Cloudflare hosting setup: kaiomen-web, previews, and Access
+
+**Status:** Accepted (Phil, 2026-12-17)
+**Jira:** [KIN-155](https://informedcrew.atlassian.net/browse/KIN-155), after [KIN-154](https://informedcrew.atlassian.net/browse/KIN-154); cutover [KIN-156](https://informedcrew.atlassian.net/browse/KIN-156); epic [KIN-140](https://informedcrew.atlassian.net/browse/KIN-140)
+
+### Context
+
+The 2026-12-17 entry below moved hosting to Cloudflare. This entry records how it is set up. It follows informed-news (NEWS-423, NEWS-432) except where Kaiomen keeps per-PR previews.
+
+### Decision
+
+1. **One assets-only Worker, `kaiomen-web`.** No Worker script, no binding, no `run_worker_first`, so every request is a free static-asset request. `not_found_handling` is `single-page-application`. A repo test pins all of that. `wrangler.jsonc` is the config.
+2. **Pinned Wrangler from GitHub Actions only.** `wrangler@4.173.1`, the version informed-news runs; `wrangler preview` needs 4.135 or later. Not `cf`: one pinned tool across both apps. Workers Builds stays disconnected.
+3. **Previews.** A pull request gets the Preview `pr-<N>`, deleted when it closes. A push to `main` gets the Preview `main`, which replaces the Vercel stable alias.
+4. **Production.** `deploy-web.yml` deploys a tag with `wrangler deploy`, called by `release.yml` under the same hold (`PRODUCTION_DEPLOY`), or run by hand with an older tag to roll back. It then reads `version.json` through Access and requires the tag's sha. Until KIN-156 the production address is the Worker's `workers.dev` address.
+5. **Cloudflare Access on the Worker, "All traffic".** Every address, previews included, is behind sign-in. The `kaiomen-ci-smoke` service token gets Web smoke and the production check through, sent as headers to the Worker's own origin only. This replaces Vercel Authentication and its bypass secret. `workers_dev` and `preview_urls` stayed off until Access was on, then went on together on 2026-12-18. A second policy, "Kaiomen Cloudflare account", lets members of the Cloudflare account sign in.
+6. **First deploy through the connector.** Phil chose to let the Cloudflare connector create the Worker once, on 2026-12-17: a one-page placeholder with `workers_dev` and `preview_urls` off and no domain. That kept a production deploy out of pull-request jobs.
+7. **Headers.** `Cache-Control: no-cache` on every file. Vercel's immutable rule for content-hashed files matched nothing, because Flutter's web output has none. informed-news's security headers on every file (Phil, 2026-12-18): `nosniff`, `X-Frame-Options: DENY`, `frame-ancestors 'none'`, `strict-origin-when-cross-origin`, and HSTS for a year without `includeSubDomains`. Also `X-Robots-Tag: noindex` until production is public.
+8. **Token.** `CLOUDFLARE_API_TOKEN` (account plus the `informedcrew.com` zone) is shared with informed-news; no new token.
+
+### Consequences
+
+- In production a missing file such as `/assets/nope.json` gets the app shell with a 200, not a 404. Previews run a no-op Worker script that `wrangler preview` adds, so there the fallback answers only browser navigations and other misses get a 404. Web smoke fetches pages as navigations and accepts either answer for a missing file.
+- GitHub environments are not used: they need a paid GitHub plan on a private repository.
+- The Vercel secrets and project are retired in KIN-156, after the cutover is verified.
+
+---
+
 ## 2026-12-17 — Host Kaiomen web on Cloudflare at kaiomen.informedcrew.com
 
 **Status:** Accepted (Phil, 2026-12-16)

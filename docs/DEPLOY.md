@@ -1,73 +1,110 @@
 # Deploying Kaiomen web
 
-## Moving to Cloudflare (decided, pending)
+Kaiomen web runs on Cloudflare as an assets-only Worker named `kaiomen-web` ([DECISIONS.md](DECISIONS.md), the two 2026-12-17 entries; [KIN-154](https://informedcrew.atlassian.net/browse/KIN-154), [KIN-155](https://informedcrew.atlassian.net/browse/KIN-155)). It has no Worker script: every request is a free static-asset request. `wrangler.jsonc` at the repo root is its config. The `web/_headers` file sets response headers.
 
-Kaiomen web is moving from Vercel to Cloudflare, with the production host `kaiomen.informedcrew.com` and a 301 from `kindling.informedcrew.com` ([DECISIONS.md](DECISIONS.md), 2026-12-17; [KIN-154](https://informedcrew.atlassian.net/browse/KIN-154)). Nothing has moved yet. [KIN-155](https://informedcrew.atlassian.net/browse/KIN-155) sets up Cloudflare hosting for production and previews and rewrites this file. [KIN-156](https://informedcrew.atlassian.net/browse/KIN-156) cuts production over to the new host. Until KIN-155 lands, everything below describes the Vercel setup that runs today.
+GitHub Actions builds `flutter build web --release` on the pinned Flutter and deploys `build/web` with a pinned Wrangler (`wrangler@4.173.1`). Workers Builds is not connected. GitHub Actions is the only deploy path.
 
-The Vercel project is the Kaiomen web app. It is still named `kindling` and is retired after the Cloudflare cutover ([KIN-156](https://informedcrew.atlassian.net/browse/KIN-156)). GitHub Actions reads three repository secrets: `VERCEL_KINDLING_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID`. The values are stored in GitHub. They are not in this repo. Read `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` from the Vercel project settings.
+## Secrets and variables
 
-## Git builds stay off
+The values are stored in GitHub. They are not in this repo, and no workflow prints them.
 
-`vercel.json` sets `git.deploymentEnabled` to false. That only stops Git builds for commits that contain that file, so also disconnect the Git repository in the Vercel project settings.
+| Name | Kind | Used by |
+|------|------|---------|
+| `CLOUDFLARE_API_TOKEN` | secret | Previews, preview cleanup, production deploy. Scoped to the account and the `informedcrew.com` zone, shared with informed-news |
+| `CLOUDFLARE_ACCOUNT_ID` | variable | The same jobs |
+| `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET` | secrets | Cloudflare Access service token `kaiomen-ci-smoke`, for Web smoke and the production check |
+| `PRODUCTION_DEPLOY` | variable | Holds production. Unset, so a tag does not go live |
 
-The first deployment Vercel creates for a project is production, even from a Git build that was not asked to be production.
+Without the token or the account ID, a preview or deploy run says so in a notice and deploys nothing.
 
-An early push of this branch, before `vercel.json` existed, created a production deployment of the repository tree. Its host `kindling-bice.vercel.app` is not the preview alias. Vercel Authentication is now set to all deployments, so that host redirects to login. Phil should delete deployment `dpl_3L9gr8TwJ7JtLnXpVcd6ztsv31km` (production) and `dpl_DjVzDRrPunDq8pQS1YvnMefQ1J2y` (preview). Do not delete every deployment before the next CLI deploy, or Vercel will treat that next deploy as the first one and make it production.
+## Access before any address
 
-## What Actions deploys
+Cloudflare Access protects the Worker itself ("All traffic"), so every address it answers on is behind sign-in: the `workers.dev` address, every Preview URL, and later `kaiomen.informedcrew.com`. The policy is "Cloudflare account". The reusable Service Auth policy "Kaiomen CI smoke" lets the `kaiomen-ci-smoke` service token through. It sits on the same Access application, never a second one. Do not use the account-wide "Protect all Workers": it would put informed-news's public `news.informedcrew.com` behind sign-in.
 
-GitHub Actions builds the web release and the Vercel CLI deploys the prebuilt `build/web` output.
+The order (Phil, 2026-12-17, on KIN-155):
 
-Same-repo pull requests and pushes to `main` each publish a preview. The preview commands are `vercel pull --environment=preview`, `vercel build`, and `vercel deploy --prebuilt`. Forks are not deployed. On a pull request, the preview URL is one sticky comment.
+1. Zero Trust on, the service token and the "Kaiomen CI smoke" policy (Phil).
+2. The Worker exists with `workers_dev` and `preview_urls` off and no domain, so nothing answers. It was created on 2026-12-17 through the Cloudflare connector, with Phil's yes, as a one-page placeholder.
+3. Phil protects the Worker behind Access and adds "Kaiomen CI smoke" to that application. The application is "kaiomen-web - Cloudflare Workers" (Zero Trust → Access controls → Applications).
+4. Only then `workers_dev` and `preview_urls` go on, together. Done on 2026-12-18: the policies are "Kaiomen CI Smoke" and "Kaiomen Cloudflare account" (members of the Cloudflare account), and an anonymous request got the Access sign-in. `wrangler.jsonc` records both and a repo test keeps them equal. An anonymous request must get the Access sign-in, and a request with the service token must get the app.
 
-Production is a different job, in `.github/workflows/release.yml`. It runs only when that semantic-release run created a `v*` tag and the repository variable `PRODUCTION_DEPLOY` is the string `true`. The variable is unset, so a tag does not go live. A pull request whose title starts with `ci` does not cut a tag. The production commands are `vercel pull --environment=production`, `vercel build`, and `vercel deploy --prebuilt`. The job checks out the new tag, builds with `--build-name` from that tag and `--build-number=0`, and stamps `version.json` with that version, build number `0`, and the tagged commit's sha.
+If an anonymous request ever reaches the app, turn both off again and tell Phil.
 
-## Stable alias
+## Previews
 
-The stable alias is `https://kindling-preview.vercel.app`. Each preview deploy points that alias at the latest preview, and the workflow assigns it before the pull-request comment. `vercel alias` looks up a user account, and this team token does not have one, so the workflow calls the deployment alias API instead. The alias follows whichever preview finished last, not necessarily the pull request you have open.
+`.github/workflows/preview.yml` runs after the Flutter check in CI, for same-repo pull requests and pushes to `main`. Forks and Dependabot are not deployed, because they must not receive these secrets.
 
-The stable alias is behind Vercel Authentication again, the same as per-PR `*.vercel.app` URLs. A Deployment Protection Exception is not the current setup. All deployments stay behind Vercel Authentication.
+- A pull request gets the Preview `pr-<N>`: `https://pr-<N>-kaiomen-web.maestro7.workers.dev`. It follows every push to that pull request.
+- A push to `main` gets the Preview `main`: `https://main-kaiomen-web.maestro7.workers.dev`. It replaces the old Vercel stable alias and follows the last push to `main`, not any pull request.
+- The command is `wrangler preview --name <name>`. The job reads the Preview URL from Wrangler's output file and checks that it is that Preview's `workers.dev` address.
+- On a pull request, the URL is one sticky comment.
+- `.github/workflows/preview-cleanup.yml` deletes `pr-<N>` when the pull request closes. It shares the Preview job's concurrency group, so closing a pull request cancels a Preview run still in progress. Re-running CI on a closed pull request recreates `pr-<N>`; delete it from the Worker's Previews tab.
 
-## Production host
+If a preview run has no URL (Preview URLs off, or a Wrangler error), it says so, and Web smoke smokes the local build instead.
 
-The production host is `https://kindling.informedcrew.com`. It is the production domain on the `kindling` Vercel project. It is separate from `https://kindling-preview.vercel.app`. The production job does not assign the preview alias, and the preview job does not assign the production host.
+## Production
 
-`git.deploymentEnabled` stays false. The domain, DNS, and certificate are already on the project, so this job is not a first deployment of a new project. The first-deployment warning above still applies if every deployment is deleted.
+`.github/workflows/deploy-web.yml` builds a tag and deploys it with `wrangler deploy`.
 
-## version.json
+- `release.yml` calls it only when that semantic-release run created a `v*` tag and `PRODUCTION_DEPLOY` is the string `true`. A pull request whose title starts with `ci` does not cut a tag.
+- It checks out the tag, builds with `--build-name` from the tag and `--build-number=0`, and stamps `version.json` with that version, build number `0`, and the tagged commit's sha.
+- It keeps the build as an artifact for 30 days.
+- After the deploy it reads `version.json` from the production address with the service token, and fails unless the sha is the tag's commit.
+- One deploy runs at a time, and a running deploy is never cancelled.
 
-A preview reports the latest `v*` tag reachable from that commit (`0.12.0` today), build number `0`, and that commit's sha. A tagged production build reports that tag, build number `0`, and the tagged commit's sha. `pubspec.yaml` stays `1.0.0+1` until a store process changes it. The file has `app_name`, `package_name`, `version`, `build_number`, and `sha`. It has no secrets.
+The production address is `https://kaiomen-web.maestro7.workers.dev` until [KIN-156](https://informedcrew.atlassian.net/browse/KIN-156) adds `kaiomen.informedcrew.com`. Until that cutover, `https://kindling.informedcrew.com` stays on the Vercel project where it was.
 
 ## Rollback
 
-To revert a bad production deploy, roll production back to the previous production deployment. In the Vercel dashboard that is Instant Rollback. From a machine that already has the Vercel token in its environment:
+Run **Deploy web** by hand from `main` (it refuses any other branch) with the older tag (Actions → Deploy web → Run workflow, or `gh workflow run deploy-web.yml -f tag=vX.Y.Z`). That rebuilds the tag's app and deploys it, and the check confirms production serves it. `wrangler.jsonc` and `web/_headers` come from `main`, not from the tag, so a tag cut before KIN-155 still deploys with today's Worker settings. The tag still has to build with the pinned Flutter.
 
-```bash
-vercel rollback
-```
+From a machine signed in to Cloudflare, `npx wrangler@4.173.1 rollback` in the repo root moves production to the previous version without a rebuild. It does not touch Previews.
 
-That moves `kindling.informedcrew.com` to the previous production deployment. It does not retarget `kindling-preview.vercel.app`. Do not delete every deployment as a way to roll back.
+## Headers
 
-## Automation bypass
+`web/_headers` sets these on every file:
 
-The smoke command from KIN-87 reads the GitHub secret `VERCEL_AUTOMATION_BYPASS_SECRET` and sends it only as the `x-vercel-protection-bypass` header, with `x-vercel-set-bypass-cookie` so the rest of that browser context stays inside the wall. The secret is not in this repo, not in the query string, and not printed. When the secret or the preview URL is missing, `tool/smoke_web.sh` smokes the local `build/web` instead. It checks `version.json` `sha` before smoking a remote URL, and it does not assume the stable alias is this commit.
+- `Cache-Control: no-cache`, so browsers revalidate. That is what `vercel.json` did in practice: its immutable rule covered content-hashed file names, and Flutter's web output has none.
+- informed-news's security headers: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Content-Security-Policy: frame-ancestors 'none'`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Strict-Transport-Security: max-age=31536000` (no `includeSubDomains`, no preload).
+- `X-Robots-Tag: noindex`, until Phil says production is public. Remove it then.
 
-Web smoke runs on `ubuntu-24.04`. Unpin that runner once Playwright supports Ubuntu 26.04. The analyze, preview, and release jobs stay on `ubuntu-latest`.
+## Routing
+
+`not_found_handling` is `single-page-application`: a page navigation to any path that is not a file gets `index.html` with a 200, and the app routes it.
+
+- **Production** has no Worker script, so every missing path gets the app shell, including a missing file such as `/assets/nope.json`. Vercel returned 404 for paths with a dot.
+- **Previews** run a no-op Worker script that `wrangler preview` adds. With a script, the fallback answers only navigation requests (`Sec-Fetch-Mode: navigate`, which browsers send), and other missing paths get a 404.
+
+Web smoke fetches `/` and `/profile` as navigations. For `/assets/nope.json` it accepts a 404 or the shell, and fails anything that pretends to be the file.
+
+## version.json
+
+A preview reports the latest `v*` tag reachable from that commit, build number `0`, and that commit's sha. A tagged production build reports that tag, build number `0`, and the tagged commit's sha. `pubspec.yaml` stays `1.0.0+1` until a store process changes it. The file has `app_name`, `package_name`, `version`, `build_number`, and `sha`. It has no secrets.
+
+## Web smoke
+
+`tool/smoke_web.sh` smokes the run's own Preview. It sends `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` as the `CF-Access-Client-Id` and `CF-Access-Client-Secret` headers, only to the Preview's own origin, never in a URL, and never printed. When either secret or the Preview URL is missing, it smokes the local `build/web` instead. It checks `version.json` `sha` before smoking a remote URL, and it does not assume the `main` Preview is this commit.
+
+Web smoke runs on `ubuntu-24.04`. Unpin that runner once Playwright supports Ubuntu 26.04. The analyze, preview, and release jobs stay on `ubuntu-latest`. Web smoke stays advisory until KIN-73.
 
 ## Sign-in
 
-Firebase Auth authorized domains and the Apple Services ID already include the stable alias (Phil, project `kindling-prod-7eded`). `kindling.informedcrew.com` is on the Firebase authorized domains. The Apple Services ID for that host is still open and belongs to KIN-24, not to this guest-only cut. Per-PR URLs are guest-only because wildcards are not accepted, so Google and Apple sign-in need the stable alias.
+The launch cut is guest-only. Per-PR Preview URLs cannot sign in, because Firebase Auth authorized domains take no wildcards. `main-kaiomen-web.maestro7.workers.dev` is not on the Firebase authorized domains. Adding it is optional, and only matters once sign-in returns (KIN-24). `kindling.informedcrew.com` is on the Firebase authorized domains. The Apple Services ID for the production host still belongs to KIN-24.
 
 ## Before a public production deploy
 
 Done:
 
 - KIN-58 deny-all Firestore rules, deployed to `kindling-prod-7eded` on 2026-11-19. Per-user rules are KIN-18, before any client write.
-- The HTTP referrer restriction on the Firebase web API key, including localhost, the stable alias, and `https://kindling.informedcrew.com/*` (KIN-94).
-- The production domain on Firebase authorized domains.
+- The HTTP referrer restriction on the Firebase web API key, including localhost and `https://kindling.informedcrew.com/*` (KIN-94).
+- KIN-103, KIN-137, and KIN-141 are done.
 
-KIN-103 and KIN-137 are merged, and KIN-141 (hide the stubbed Apple and Google buttons) is done. Still required before go-live: the Cloudflare move (KIN-155, then KIN-156), then Phil sets `PRODUCTION_DEPLOY` to `true`.
+Still required before go-live: the cutover to `kaiomen.informedcrew.com` (KIN-156: DNS, the 301 from `kindling.informedcrew.com`, the new host on Firebase authorized domains and the API-key referrer list), then Phil sets `PRODUCTION_DEPLOY` to `true`.
 
-Still required before the host is public: Phil says the production host may leave Vercel Authentication. Until that separate yes, all deployments stay behind the wall, including `kindling.informedcrew.com`. The preview alias stays behind the wall after that too.
+Still required before the host is public: Phil says production may leave Cloudflare Access. Until that separate yes, every address stays behind Access. Previews stay behind Access after that too.
 
 KIN-67 is optional Hive hardening before the app is public. KIN-68 is done. KIN-73 stays the process merge gate; there is still no GitHub Pro ruleset.
+
+## Retiring Vercel (KIN-156)
+
+The Vercel project (still named `kindling`) keeps `kindling.informedcrew.com` until the cutover is verified. After that, Phil retires the project and deletes the `VERCEL_KINDLING_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, and `VERCEL_AUTOMATION_BYPASS_SECRET` secrets. No workflow reads them after KIN-155.
