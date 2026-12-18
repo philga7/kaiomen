@@ -10,7 +10,7 @@ name: Deploy web
 # - One deploy at a time; a running deploy is never cancelled.
 # - Without CLOUDFLARE_API_TOKEN or the CLOUDFLARE_ACCOUNT_ID variable it builds the release and
 #   deploys nothing (a notice, not a failure).
-# - Production is kaiomen-web's workers.dev address until KIN-156 adds kaiomen.informedcrew.com.
+# - Production is https://kaiomen.informedcrew.com, a Custom Domain on kaiomen-web (KIN-156).
 #   Cloudflare Access walls it; the served-version check uses the CI service token.
 
 on:
@@ -48,7 +48,7 @@ jobs:
     timeout-minutes: 25
     env:
       RELEASE_TAG: ${{ inputs.tag }}
-      PRODUCTION_URL: https://kaiomen-web.maestro7.workers.dev
+      PRODUCTION_URL: https://kaiomen.informedcrew.com
     steps:
       # The Worker config (wrangler.jsonc, web/_headers) comes from this run's commit, so a run
       # started from any other branch could deploy production with that branch's settings.

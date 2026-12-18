@@ -32,9 +32,16 @@ void main() {
       expect(config['previews'], <String, dynamic>{});
     });
 
-    test('adds no hostnames; KIN-156 owns the production host', () {
-      expect(config.containsKey('routes'), isFalse);
+    test('leaves the kaiomen.informedcrew.com Custom Domain to the Worker', () {
+      // KIN-156: with a Custom Domain in `routes`, wrangler deploy rewrites the
+      // domain records every time, which needs Workers Routes permission on the
+      // token. The domain lives on the Worker instead (DEPLOY.md).
       expect(config.containsKey('route'), isFalse);
+      expect(config.containsKey('routes'), isFalse);
+      expect(
+        File('wrangler.jsonc').readAsStringSync(),
+        isNot(contains('"custom_domain"')),
+      );
     });
 
     test('workers.dev and preview URLs are set explicitly and together', () {

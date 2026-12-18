@@ -170,11 +170,12 @@ void main() {
       );
       expect(section, contains('git rev-parse HEAD'));
       expect(section, contains('.sha'));
-      // The production host moves to kaiomen.informedcrew.com in KIN-156.
+      // KIN-156: production is kaiomen.informedcrew.com.
       expect(
         deploy,
-        contains('PRODUCTION_URL: https://kaiomen-web.maestro7.workers.dev'),
+        contains('PRODUCTION_URL: https://kaiomen.informedcrew.com'),
       );
+      expect(deploy, isNot(contains('PRODUCTION_URL: https://kaiomen-web')));
       expect(deploy, isNot(contains('kindling.informedcrew.com')));
       for (final line in deploy.split('\n')) {
         if (line.contains('echo')) {
