@@ -46,7 +46,7 @@ If a preview run has no URL (Preview URLs off, or a Wrangler error), it says so,
 
 `.github/workflows/deploy-web.yml` builds a tag and deploys it with `wrangler deploy`.
 
-- `release.yml` calls it only when that semantic-release run created a `v*` tag and `PRODUCTION_DEPLOY` is the string `true`. A pull request whose title starts with `ci` does not cut a tag.
+- CI's **Production deploy** job (`ci.yml`, on a push to `main`) calls it only when that run's semantic-release created a `v*` tag and `PRODUCTION_DEPLOY` is the string `true`. A pull request whose title starts with `ci` does not cut a tag.
 - It checks out the tag, builds with `--build-name` from the tag and `--build-number=0`, and stamps `version.json` with that version, build number `0`, and the tagged commit's sha.
 - It keeps the build as an artifact for 30 days.
 - After the deploy it reads `version.json` from the production address with the service token, and fails unless the sha is the tag's commit.

@@ -16,7 +16,7 @@ CI pins Flutter **3.44.5** (stable); use the same locally. Architecture rules ar
 
 | Branch | Role |
 |--------|------|
-| **main** | Default branch. PRs merge here. The Release workflow runs semantic-release on push. |
+| **main** | Default branch. PRs merge here. CI's Semantic Release job runs semantic-release on push. |
 | **feat/kin-*/…**, **fix/***, **docs/***, **chore/*** | Short-lived branches cut from `main`, merged via PR into `main`. |
 
 There is **no** long-lived `develop` or staging branch.
@@ -41,18 +41,18 @@ semantic-release analyzes the **commit subject on `main`**. With squash merges, 
 | Do | Don't |
 |----|--------|
 | Set the squash **title** to the bump you intend (`feat:…`, `fix:…`, `ci:…`) | Rely on nested `feat:` lines only in the squash body |
-| Keep the squash **body** short; do **not** paste old `chore(release)` messages | Include GitHub's skip-ci token in the squash body (that suppresses the Release workflow) |
+| Keep the squash **body** short; do **not** paste old `chore(release)` messages | Include GitHub's skip-ci token in the squash body (that suppresses CI and the release on `main`) |
 
 Every pull request merges with `gh pr merge <n> --squash --delete-branch`. The squash title is the subject semantic-release reads, so set it to the bump you intend and name every KIN key on multi-ticket PRs. The branch still carries one Conventional Commit per ticket; squashing folds them into one commit on `main`. See [`.cursor/skills/kin-ship-loop/SKILL.md`](.cursor/skills/kin-ship-loop/SKILL.md) and the 2026-11-13 decision in [docs/DECISIONS.md](docs/DECISIONS.md).
 
-Bot commits `chore(release): … [skip ci]` are intentional so Release does not loop on its own bump.
+Bot commits `chore(release): … [skip ci]` are intentional so CI and its release job do not loop on their own bump.
 
 ## Why both CI and Release?
 
 - **CI** (`.github/workflows/ci.yml`, job **KIN analyze & test (Flutter)**): every PR into `main` and every push to `main` — `flutter pub get`, `flutter analyze --fatal-infos`, `flutter test`, then `flutter build web --release` with the release version, a stamped `version.json`, and a `web-build` artifact. A failed web build fails the job. That build is the run's only one: the preview job deploys it and Web smoke tests it. A pull request that changes only Markdown, `docs/` or `.cursor/` runs analyze and test and skips the build, preview, and smoke. No signing, no device or emulator, no Firebase calls. After it passes, the preview job deploys same-repo pull requests and pushes to `main` to Cloudflare with the `CLOUDFLARE_API_TOKEN` secret and the `CLOUDFLARE_ACCOUNT_ID` variable. See [docs/DEPLOY.md](docs/DEPLOY.md).
-- **Release** (`.github/workflows/release.yml`): after merge to `main` — re-run CI, then `semantic-release`.
+- **Release** (the **Semantic Release** and **Production deploy** jobs in `.github/workflows/ci.yml`): on a push to `main`, after the analyze job passes on that commit — `semantic-release`, then Deploy web when a tag was cut and `PRODUCTION_DEPLOY` is `true`.
 
-Overlap on validation is intentional: a green PR does not skip the final gate before tagging.
+Overlap on validation is intentional: a green PR does not skip the final gate before tagging. The push to `main` runs analyze and test once, and that same run tags (KIN-162).
 
 Do not merge while CI is red, pending, or missing (`gh pr checks <n> --watch --fail-fast` must exit 0). `/kin-ship-loop` enforces this.
 
@@ -63,7 +63,7 @@ Do not merge while CI is red, pending, or missing (`gh pr checks <n> --watch --f
 | **Source versioning** | semantic-release: `vX.Y.Z` tag, GitHub Release, `CHANGELOG.md`, root `package.json` / `package-lock.json` version |
 | **Store version** | `pubspec.yaml` `version` (`name+build`). Set when a build goes to TestFlight / App Store / Play. semantic-release does not touch it, so the git tag and the store version are independent. |
 | **App builds and store uploads** | Manual (signing, TestFlight, Play Console). The analyze job compiles the web release as a check and does not sign or upload it. Preview deploys are the separate preview job; see [docs/DEPLOY.md](docs/DEPLOY.md). |
-| **Firebase** (`firebase.json`, rules, console config) | Deployed by hand with the Firebase CLI / console. Not triggered by the Release workflow. |
+| **Firebase** (`firebase.json`, rules, console config) | Deployed by hand with the Firebase CLI / console. Not triggered by the release job. |
 
 `@semantic-release/npm` uses `npmPublish: false`; the root `package.json` exists only to pin release tooling. A release is a labelled point in history, not a rollout. When a store build ships, note the `vX.Y.Z` it was built from in the store release notes.
 
@@ -77,7 +77,7 @@ Not enforced yet. The repo is private on a plan without GitHub Pro, so the rules
 
 When the plan allows it, an admin runs these in order (the deploy key must exist before the ruleset, or the next release can't push its commit):
 
-1. **Release deploy key.** A ruleset blocks direct pushes, and on a personal-account repo the GitHub Actions app can't be a bypass actor, so the Release job pushes over SSH with a write deploy key. `release.yml` already passes `RELEASE_DEPLOY_KEY` to checkout; while the secret is unset it falls back to `GITHUB_TOKEN`.
+1. **Release deploy key.** A ruleset blocks direct pushes, and on a personal-account repo the GitHub Actions app can't be a bypass actor, so the Release job pushes over SSH with a write deploy key. The Semantic Release job in `ci.yml` already passes `RELEASE_DEPLOY_KEY` to checkout; while the secret is unset it falls back to `GITHUB_TOKEN`.
 
    ```bash
    ssh-keygen -t ed25519 -N '' -C 'semantic-release deploy key' -f release_key
@@ -98,7 +98,7 @@ When the plan allows it, an admin runs these in order (the deploy key must exist
    JSON
    ```
 
-3. **Verify:** `gh api repos/philga7/kaiomen/rulesets` lists it; a PR with a failing test can't merge; the next Release run pushes its `chore(release)` commit.
+3. **Verify:** `gh api repos/philga7/kaiomen/rulesets` lists it; a PR with a failing test can't merge; the next Semantic Release job pushes its `chore(release)` commit.
 
 After that, land everything (including plan-file cleanups) through a PR. If the CI job is renamed, update the ruleset's required context in the same change, or every merge blocks on a check that never reports.
 

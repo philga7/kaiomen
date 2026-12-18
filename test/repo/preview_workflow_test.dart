@@ -182,7 +182,7 @@ void main() {
       expect(
         lines.map((line) => line.trim()),
         contains(
-          "if: github.workflow == 'CI' && needs.test.outputs.docs_only != 'true' && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)",
+          "if: needs.test.outputs.docs_only != 'true' && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)",
         ),
       );
     });
@@ -235,27 +235,15 @@ void main() {
     });
   });
 
-  group('release.yml', () {
-    test(
-      'validate job grants pull-requests write for the nested preview job',
-      () {
-        final lines = File('.github/workflows/release.yml').readAsLinesSync();
-        final validate = lines.indexWhere((line) => line.trim() == 'validate:');
-        final releaseJob = lines.indexWhere(
-          (line) => line.trim() == 'release:',
-        );
-        expect(validate, isNot(-1));
-        expect(releaseJob, greaterThan(validate));
-        final section = lines
-            .skip(validate)
-            .take(releaseJob - validate)
-            .join('\n');
-        expect(section, contains('uses: ./.github/workflows/ci.yml'));
-        expect(section, contains('contents: read'));
-        expect(section, contains('pull-requests: write'));
-        expect(section, isNot(contains('actions: write')));
-      },
-    );
+  group('ci.yml release', () {
+    test('the release job does not touch previews', () {
+      final text = File('.github/workflows/ci.yml').readAsStringSync();
+      final start = text.indexOf('\n  release:\n');
+      expect(start, greaterThan(-1));
+      final release = text.substring(start);
+      expect(release, isNot(contains('preview.yml')));
+      expect(release, isNot(contains('actions: write')));
+    });
   });
 
   group('preview-cleanup.yml', () {

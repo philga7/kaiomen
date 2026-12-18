@@ -56,7 +56,9 @@ void main() {
         final text = lines.join('\n');
         final smoke = text.indexOf('name: Web smoke');
         expect(smoke, greaterThan(-1));
-        final smokeJob = text.substring(smoke);
+        final release = text.indexOf('\n  release:\n');
+        expect(release, greaterThan(smoke));
+        final smokeJob = text.substring(smoke, release);
         expect(smokeJob, contains('runs-on: ubuntu-24.04'));
         expect(smokeJob, contains('once Playwright supports 26.04'));
         expect(smokeJob, isNot(contains('runs-on: ubuntu-latest')));

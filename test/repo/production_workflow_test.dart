@@ -48,17 +48,47 @@ void main() {
     });
   });
 
-  group('release.yml production deploy', () {
+  group('ci.yml release and production deploy', () {
     late String release;
     late String deploy;
     late String preview;
     late String ci;
 
     setUpAll(() {
-      release = File('.github/workflows/release.yml').readAsStringSync();
+      release = File('.github/workflows/ci.yml').readAsStringSync();
       deploy = File('.github/workflows/deploy-web.yml').readAsStringSync();
       preview = File('.github/workflows/preview.yml').readAsStringSync();
       ci = File('.github/workflows/ci.yml').readAsStringSync();
+    });
+
+    test('release.yml is gone; ci.yml validates main once', () {
+      expect(File('.github/workflows/release.yml').existsSync(), isFalse);
+      expect(release, isNot(contains('workflow_call')));
+      expect(release, isNot(contains('uses: ./.github/workflows/ci.yml')));
+    });
+
+    test('Semantic Release runs after the analyze job, on push to main only', () {
+      final start = release.indexOf('\n  release:\n');
+      final end = release.indexOf('\n  production:\n');
+      expect(start, greaterThan(-1));
+      expect(end, greaterThan(start));
+      final job = release.substring(start, end);
+      expect(job, contains('name: Semantic Release'));
+      expect(job, contains('needs: test\n'));
+      expect(
+        job,
+        contains(
+          "if: github.event_name == 'push' && github.ref == 'refs/heads/main'",
+        ),
+      );
+      expect(job, contains('group: release'));
+      expect(job, contains('cancel-in-progress: false'));
+      expect(job, contains('contents: write'));
+      expect(job, contains(r'ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}'));
+      expect(job, contains('npx semantic-release'));
+      // Web smoke is advisory and never holds a release.
+      expect(job, isNot(contains('needs: preview')));
+      expect(job, isNot(contains('smoke')));
     });
 
     test('release calls Deploy web only after this run tags a version', () {

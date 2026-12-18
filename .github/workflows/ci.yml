@@ -6,9 +6,8 @@ on:
     branches: [main]
   push:
     branches: [main]
-  workflow_call:
 
-# github.workflow is the caller's name under workflow_call, so Release's run doesn't queue behind CI's.
+# A push to main runs here once: the analyze job gates both the preview and the release jobs below.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -100,13 +99,11 @@ jobs:
           retention-days: 1
 
   preview:
-    # Only the CI workflow deploys. Release calls ci.yml via workflow_call;
-    # github.workflow is then the caller's name, so this job stays skipped.
     # Fork pull requests and Dependabot are skipped (no secrets).
     # Same-repo pull requests and pushes to main deploy a preview.
     # Docs-only pull requests are skipped: they have no web build.
     needs: test
-    if: github.workflow == 'CI' && needs.test.outputs.docs_only != 'true' && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    if: needs.test.outputs.docs_only != 'true' && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     uses: ./.github/workflows/preview.yml
     permissions:
       contents: read
@@ -120,7 +117,7 @@ jobs:
     # Advisory until KIN-73. A Cloudflare miss or a smoke failure stays off the
     # required Flutter check. Forks never reach this job: preview is skipped,
     # and needs.preview.result is then not success.
-    if: github.workflow == 'CI' && needs.preview.result == 'success' && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    if: needs.preview.result == 'success' && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     continue-on-error: true
     # ubuntu-latest is 26.04, which Playwright cannot install Chromium on.
     # Unpin to ubuntu-latest once Playwright supports 26.04.
@@ -165,3 +162,77 @@ jobs:
           path: tool/smoke/artifacts
           retention-days: 7
           if-no-files-found: ignore
+
+  # semantic-release on each push to main, once the analyze job passes on that commit.
+  # Preview and Web smoke run beside it; smoke is advisory and never holds a release.
+  release:
+    name: Semantic Release
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    outputs:
+      released: ${{ steps.release.outputs.released }}
+      version: ${{ steps.release.outputs.version }}
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      # Empty until a main ruleset exists (see CONTRIBUTING.md); checkout then falls back to GITHUB_TOKEN.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Release
+        id: release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          before="$(mktemp)"
+          after="$(mktemp)"
+          list_tags() {
+            git ls-remote --tags origin 'refs/tags/v*' \
+              | awk '{print $2}' \
+              | sed 's#\^{}##' \
+              | sort -u
+          }
+          list_tags > "$before"
+          npx semantic-release
+          list_tags > "$after"
+          version="$(tool/new_release_tag.sh "$before" "$after")"
+          if [ -n "$version" ]; then
+            echo "released=true" >> "$GITHUB_OUTPUT"
+            echo "version=$version" >> "$GITHUB_OUTPUT"
+          else
+            echo "released=false" >> "$GITHUB_OUTPUT"
+            echo "version=" >> "$GITHUB_OUTPUT"
+          fi
+
+  production:
+    name: Production deploy
+    needs: release
+    # Held until Phil sets the repository variable. A tag alone does not go live.
+    # Deploy web builds the tag and deploys it to the kaiomen-web Worker on Cloudflare.
+    if: needs.release.outputs.released == 'true' && vars.PRODUCTION_DEPLOY == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/deploy-web.yml
+    with:
+      tag: v${{ needs.release.outputs.version }}
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+      CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}

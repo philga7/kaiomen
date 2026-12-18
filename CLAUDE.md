@@ -15,7 +15,7 @@ Repo-specific notes for Claude. Shared coding, git, and communication rules live
 - Riverpod (`flutter_riverpod` + `riverpod_annotation`), GoRouter, Hive (offline-first).
 - Firebase (Auth, Firestore, Analytics, Remote Config, Messaging) only via `lib/core/services/`, except app bootstrap (`Firebase.initializeApp` in `lib/main.dart`, plus `lib/firebase_options.dart`).
 - CI: `.github/workflows/ci.yml`, job **KIN analyze & test (Flutter)**.
-- Release: semantic-release on merge to `main` (`.github/workflows/release.yml`).
+- Release: semantic-release on merge to `main`, as the **Semantic Release** job in `.github/workflows/ci.yml` after the analyze job passes.
 
 ## Commands
 
