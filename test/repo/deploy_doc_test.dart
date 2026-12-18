@@ -127,6 +127,11 @@ void main() {
       expect(row, contains('KIN-94'));
     });
 
+    test('DECISIONS and ROADMAP record KIN-160', () {
+      expect(decisions, contains('browse/KIN-160'));
+      expect(roadmap, contains('browse/KIN-160'));
+    });
+
     test('AGENTS.md points at the deploy doc', () {
       expect(agents, contains('docs/DEPLOY.md'));
     });

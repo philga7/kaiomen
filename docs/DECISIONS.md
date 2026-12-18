@@ -148,6 +148,7 @@ No agent activity Monday to Friday, 9:00am to 6:00pm America/New_York. The zone 
 ### Consequences
 
 - Repo skills and `AGENTS.md` remain the procedure. This entry is the record of the choice.
+- **2026-12-18 ([KIN-160](https://informedcrew.atlassian.net/browse/KIN-160), Phil):** the automatic Claude Code PR review (`claude-review`) runs at any hour, because it only posts review comments. Building, commits, pushes, merges and Jira writes stay on the clock.
 
 ---
 

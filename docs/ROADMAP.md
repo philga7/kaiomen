@@ -95,6 +95,7 @@ Guest-only and Hive-local. The sample Big Story ships. Firestore sync does not. 
 | 11 | [KIN-155](https://informedcrew.atlassian.net/browse/KIN-155) | Serve Kaiomen web from Cloudflare: production and per-PR previews (PR B, part 2). Jira **In Progress**: Worker `kaiomen-web` behind Cloudflare Access; previews live since 2026-12-18 | SDD |
 | 12 | [KIN-156](https://informedcrew.atlassian.net/browse/KIN-156) | Cut over production to `kaiomen.informedcrew.com`, with a 301 from `kindling.informedcrew.com`. Resets web guest data, which is stored per address. Blocked by KIN-155. Jira **To Do** | TDD |
 | — | [KIN-142](https://informedcrew.atlassian.net/browse/KIN-142) | Weekday work-hours rule is in `AGENTS.md`, `CLAUDE.md`, and the decision log — **Done** | docs |
+| — | [KIN-160](https://informedcrew.atlassian.net/browse/KIN-160) | The automatic Claude PR review runs at any hour; everything else stays on the work-hours clock — **Done** (#89). No epic | TDD |
 | — | [KIN-150](https://informedcrew.atlassian.net/browse/KIN-150) | Rename leftover "Kindling" in test names, a code comment, and a design mock (from the KIN-149 leftover scan) — **Done** (#82) | TDD |
 | — | [KIN-153](https://informedcrew.atlassian.net/browse/KIN-153) | Docs: the GitHub repo is now `philga7/kaiomen` — **Done**. No epic | docs |
 | — | [KIN-147](https://informedcrew.atlassian.net/browse/KIN-147) | Route onboarding `complete()` through the settings write queue — **Done**. No epic | — |
