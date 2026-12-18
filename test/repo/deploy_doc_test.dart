@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('KIN-83 preview deploy docs', () {
+  group('KIN-83 / KIN-155 deploy docs', () {
     late String deploy;
     late String decisions;
     late String roadmap;
@@ -20,15 +20,28 @@ void main() {
       vision = File('docs/VISION.md').readAsStringSync();
     });
 
-    test('DEPLOY.md names the preview shape and the operator gates', () {
+    test('DEPLOY.md names the Cloudflare shape and the operator gates', () {
       for (final phrase in [
-        'VERCEL_KINDLING_TOKEN',
-        'VERCEL_ORG_ID',
-        'VERCEL_PROJECT_ID',
-        'kindling-preview.vercel.app',
-        'git.deploymentEnabled',
-        'Deployment Protection Exception',
-        'x-vercel-protection-bypass',
+        'kaiomen-web',
+        'wrangler.jsonc',
+        'web/_headers',
+        'wrangler@4.173.1',
+        'CLOUDFLARE_API_TOKEN',
+        'CLOUDFLARE_ACCOUNT_ID',
+        'CF_ACCESS_CLIENT_ID',
+        'CF_ACCESS_CLIENT_SECRET',
+        'kaiomen-ci-smoke',
+        'Kaiomen CI smoke',
+        'Protect all Workers',
+        'Access before any address',
+        'Workers Builds is not connected',
+        'pr-<N>-kaiomen-web.maestro7.workers.dev',
+        'main-kaiomen-web.maestro7.workers.dev',
+        'preview-cleanup.yml',
+        'deploy-web.yml',
+        'gh workflow run deploy-web.yml',
+        'wrangler@4.173.1 rollback',
+        'single-page-application',
         'guest',
         'kindling-prod-7eded',
         'referrer',
@@ -37,24 +50,21 @@ void main() {
         'KIN-67',
         'KIN-68',
         'KIN-73',
-        'KIN-87',
-        'disconnect',
-        'first deployment',
-        'kindling-bice.vercel.app',
-        'all deployments',
+        'KIN-156',
         'kindling.informedcrew.com',
+        'kaiomen.informedcrew.com',
         'PRODUCTION_DEPLOY',
         'KIN-103',
         'KIN-137',
-        'vercel rollback',
         'ubuntu-24.04',
+        'VERCEL_AUTOMATION_BYPASS_SECRET',
       ]) {
         expect(deploy, contains(phrase), reason: phrase);
       }
     });
 
     test('DEPLOY.md does not name a token to create or a secret value', () {
-      expect(deploy, isNot(contains('maestro7')));
+      expect(deploy, isNot(contains('maestro7@')));
       expect(deploy, isNot(contains('@gmail')));
       expect(deploy, isNot(contains('--prod')));
       expect(
@@ -67,6 +77,7 @@ void main() {
         RegExp(r'(?:sk_|ghp_|vercel_)[A-Za-z0-9+/=]{16,}').hasMatch(deploy),
         isFalse,
       );
+      expect(RegExp(r'[0-9a-f]{32}').hasMatch(deploy), isFalse);
     });
 
     test('DECISIONS records the 2026-10-28 preview deploy', () {
@@ -123,12 +134,14 @@ void main() {
     test(
       'VISION.md records the guest-only launch and keeps the preview alias out',
       () {
+        expect(vision, contains('kaiomen.informedcrew.com'));
         expect(vision, contains('kindling.informedcrew.com'));
         expect(vision, contains('guest-only'));
         expect(vision, contains('Hive-local'));
         expect(vision, contains('sample Big Story'));
-        expect(vision, contains('Vercel Authentication'));
+        expect(vision, contains('Cloudflare Access'));
         expect(vision, isNot(contains('kindling-preview')));
+        expect(vision, isNot(contains('workers.dev')));
         expect(
           vision,
           isNot(contains('Production goes live after security rules')),

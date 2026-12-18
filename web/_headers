@@ -1,0 +1,14 @@
+# KIN-155: response headers for Kaiomen web on Cloudflare. Workers Static Assets reads this
+# file from build/web (Flutter copies web/ there) and does not serve it.
+# Security headers match informed-news (NEWS-423). HSTS has no includeSubDomains or preload.
+# X-Robots-Tag: noindex stays until Phil says production is public (Phil, 2026-12-18).
+# vercel.json made content-hashed files immutable, but Flutter's web output has no
+# content-hashed file names, so every file revalidates, as it did on Vercel.
+/*
+  Cache-Control: no-cache
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000
+  X-Robots-Tag: noindex

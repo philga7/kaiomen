@@ -50,66 +50,146 @@ void main() {
 
   group('release.yml production deploy', () {
     late String release;
+    late String deploy;
     late String preview;
     late String ci;
 
     setUpAll(() {
       release = File('.github/workflows/release.yml').readAsStringSync();
+      deploy = File('.github/workflows/deploy-web.yml').readAsStringSync();
       preview = File('.github/workflows/preview.yml').readAsStringSync();
       ci = File('.github/workflows/ci.yml').readAsStringSync();
     });
 
-    test('deploys production only after this run tags a version', () {
+    test('release calls Deploy web only after this run tags a version', () {
       final job = release.indexOf('name: Production deploy');
       expect(job, greaterThan(-1));
       final section = release.substring(job);
       expect(section, contains("needs.release.outputs.released == 'true'"));
       expect(section, contains("vars.PRODUCTION_DEPLOY == 'true'"));
-      final deployAt = section.indexOf('vercel deploy --prebuilt');
-      expect(deployAt, greaterThan(-1));
-      expect(
-        section.substring(0, deployAt),
-        isNot(contains('kindling.informedcrew.com')),
-      );
-      final afterDeploy = section.substring(deployAt);
-      expect(afterDeploy, contains('kindling.informedcrew.com'));
-      expect(afterDeploy, contains('v13/deployments/'));
-      expect(afterDeploy, contains('.alias'));
-      expect(afterDeploy, contains('|| json=""'));
-      expect(section, contains('actions/setup-node@v7'));
-      expect(section, isNot(contains('actions/setup-node@v4')));
-      expect(section, contains('refs/tags/v'));
-      expect(section, contains('--build-name="\$WEB_BUILD_VERSION"'));
-      expect(section, contains('--build-number=0'));
-      expect(section, contains('tool/write_web_build_sha.sh'));
-      expect(section, contains('vercel@65.5.0'));
-      expect(
-        section,
-        contains(
-          'vercel build --yes --environment=production --token="\$VERCEL_KINDLING_TOKEN"',
-        ),
-      );
-      expect(section, isNot(contains('--target')));
-      expect(section, contains('--environment=production'));
-      expect(section, contains('vercel deploy --prebuilt'));
-      expect(section, isNot(contains('--prod')));
-      expect(section, isNot(contains('kindling-preview.vercel.app')));
-      expect(section, isNot(contains('continue-on-error')));
-      expect(section, isNot(contains('/aliases')));
+      expect(section, contains('uses: ./.github/workflows/deploy-web.yml'));
+      expect(section, contains(r'tag: v${{ needs.release.outputs.version }}'));
+      for (final name in [
+        'CLOUDFLARE_API_TOKEN',
+        'CF_ACCESS_CLIENT_ID',
+        'CF_ACCESS_CLIENT_SECRET',
+      ]) {
+        expect(section, contains('$name: \${{ secrets.$name }}'), reason: name);
+      }
+      expect(section, isNot(contains('secrets: inherit')));
       expect(release, contains('tool/new_release_tag.sh'));
       expect(release, contains(r's#\^{}##'));
-      expect(release, isNot(contains('--prod')));
+      expect(release, isNot(contains('vercel')));
+      expect(release, isNot(contains('VERCEL')));
+    });
+
+    test('Deploy web runs from a release or by hand with a tag', () {
+      expect(deploy, contains('workflow_call:'));
+      expect(deploy, contains('workflow_dispatch:'));
+      expect(
+        RegExp(
+          r'tag:\s*\n(\s+\w+:.*\n)*?\s+required: true',
+        ).allMatches(deploy).length,
+        2,
+      );
+      expect(deploy, contains('group: deploy-web'));
+      expect(deploy, contains('cancel-in-progress: false'));
+      expect(deploy, contains('contents: read'));
+      expect(deploy, isNot(contains('contents: write')));
+      expect(
+        deploy,
+        contains(r'^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'),
+      );
+    });
+
+    test('builds the tag with its version and stamps version.json', () {
+      expect(deploy, contains(r'ref: refs/tags/${{ inputs.tag }}'));
+      expect(deploy, contains('persist-credentials: false'));
+      expect(deploy, contains('subosito/flutter-action@v2.23.0'));
+      expect(deploy, contains('--build-name="\$WEB_BUILD_VERSION"'));
+      expect(deploy, contains('--build-number=0'));
+      expect(deploy, contains('tool/write_web_build_sha.sh'));
+      expect(deploy, contains('actions/setup-node@v7'));
+      expect(deploy, isNot(contains('actions/setup-node@v4')));
+    });
+
+    test('refuses to deploy from any ref but main', () {
+      // github.sha is the dispatch ref, and the Worker config comes from it.
+      expect(deploy, contains("github.ref != 'refs/heads/main'"));
+      final check = deploy.indexOf("github.ref != 'refs/heads/main'");
+      final firstCheckout = deploy.indexOf('actions/checkout@v7');
+      expect(check, greaterThan(-1));
+      expect(firstCheckout, greaterThan(check));
+    });
+
+    test('takes the Worker config from this run, not from the old tag', () {
+      // A rollback to a tag cut before KIN-155 (no wrangler.jsonc) or before
+      // previews went on must still deploy with today's config.
+      expect(deploy, contains(r'ref: ${{ github.sha }}'));
+      expect(deploy, contains('path: deploy-config'));
+      expect(
+        deploy,
+        contains('cp deploy-config/wrangler.jsonc wrangler.jsonc'),
+      );
+      expect(deploy, contains('cp deploy-config/web/_headers web/_headers'));
+      final copyAt = deploy.indexOf('cp deploy-config/web/_headers');
+      final buildAt = deploy.indexOf('flutter build web --release');
+      expect(copyAt, greaterThan(-1));
+      expect(buildAt, greaterThan(copyAt));
+    });
+
+    test('deploys with pinned Wrangler only when Cloudflare is configured', () {
+      expect(
+        deploy,
+        contains(
+          'npx --yes wrangler@4.173.1 deploy --tag "\$RELEASE_TAG" --message "Kaiomen web \$RELEASE_TAG"',
+        ),
+      );
+      expect(deploy, contains("steps.cloudflare.outputs.configured == 'true'"));
+      expect(deploy, contains('::notice::'));
+      expect(deploy, contains(r'vars.CLOUDFLARE_ACCOUNT_ID'));
+      expect(deploy, contains("WRANGLER_SEND_METRICS: 'false'"));
+      expect(deploy, isNot(contains('wrangler preview')));
+      expect(deploy, isNot(contains('continue-on-error')));
+      expect(deploy, isNot(contains('set -x')));
+    });
+
+    test('confirms production serves this build through Access', () {
+      final deployAt = deploy.indexOf('wrangler@4.173.1 deploy');
+      final confirm = deploy.indexOf(
+        'name: Confirm production serves this release',
+      );
+      expect(confirm, greaterThan(deployAt));
+      final section = deploy.substring(confirm);
+      expect(section, contains('PRODUCTION_URL'));
+      expect(section, contains('/version.json'));
+      expect(section, contains(r'CF-Access-Client-Id: $CF_ACCESS_CLIENT_ID'));
+      expect(
+        section,
+        contains(r'CF-Access-Client-Secret: $CF_ACCESS_CLIENT_SECRET'),
+      );
+      expect(section, contains('git rev-parse HEAD'));
+      expect(section, contains('.sha'));
+      // The production host moves to kaiomen.informedcrew.com in KIN-156.
+      expect(
+        deploy,
+        contains('PRODUCTION_URL: https://kaiomen-web.maestro7.workers.dev'),
+      );
+      expect(deploy, isNot(contains('kindling.informedcrew.com')));
+      for (final line in deploy.split('\n')) {
+        if (line.contains('echo')) {
+          expect(line, isNot(contains(r'$CF_ACCESS_CLIENT')), reason: line);
+          expect(line, isNot(contains(r'$CLOUDFLARE_API_TOKEN')), reason: line);
+        }
+      }
     });
 
     test('preview and ci stay preview-only', () {
-      expect(preview, isNot(contains('--prod')));
-      expect(preview, isNot(contains('environment=production')));
-      expect(ci, isNot(contains('--prod')));
-      expect(ci, isNot(contains('environment=production')));
-      expect(
-        File('vercel.json').readAsStringSync(),
-        contains('"deploymentEnabled": false'),
-      );
+      for (final text in [preview, ci]) {
+        expect(text, isNot(contains('wrangler deploy')));
+        expect(text, isNot(contains('wrangler@4.173.1 deploy')));
+        expect(text, isNot(contains('--prod')));
+      }
     });
   });
 }

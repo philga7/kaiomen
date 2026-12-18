@@ -1,0 +1,23 @@
+// KIN-155: Kaiomen web on Cloudflare as an assets-only Worker. There is no Worker script,
+// so every request is a free static-asset request. GitHub Actions builds
+// `flutter build web --release` into build/web and deploys with a pinned Wrangler:
+// previews from .github/workflows/preview.yml (`wrangler preview`), production from
+// .github/workflows/deploy-web.yml (`wrangler deploy`). Workers Builds is not connected.
+// Cloudflare Access on this Worker ("All traffic") walls every address, previews included.
+// Hostnames (kaiomen.informedcrew.com) are KIN-156. See docs/DEPLOY.md.
+{
+  "name": "kaiomen-web",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "./build/web",
+    // Any path that is not a file gets index.html with a 200, and the app routes it.
+    "not_found_handling": "single-page-application"
+  },
+  // On since 2026-12-18, after Cloudflare Access protected the Worker (DEPLOY.md "Access
+  // before any address"). Always change both together.
+  "workers_dev": true,
+  "preview_urls": true,
+  // Required by `wrangler preview`. Empty: Previews use the top-level assets and
+  // compatibility settings, and this Worker has no bindings or vars.
+  "previews": {}
+}

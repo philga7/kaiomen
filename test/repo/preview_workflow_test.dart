@@ -18,29 +18,19 @@ void main() {
       ciFlutterVersion = match!.group(1)!;
     });
 
-    test('is workflow_call with only the Kindling Vercel secrets', () {
+    test('is workflow_call with only the Cloudflare token secret', () {
       expect(preview, contains('workflow_call'));
-      for (final name in [
-        'VERCEL_KINDLING_TOKEN',
-        'VERCEL_ORG_ID',
-        'VERCEL_PROJECT_ID',
-      ]) {
-        expect(preview, contains(name));
-        expect(
-          RegExp(
-            '$name:\\s*\\n\\s*required:\\s*true',
-            multiLine: true,
-          ).hasMatch(preview),
-          isTrue,
-          reason: name,
-        );
-      }
       expect(
         RegExp(
-          r'VERCEL_\w+',
-        ).allMatches(preview).map((m) => m.group(0)).toSet(),
-        {'VERCEL_KINDLING_TOKEN', 'VERCEL_ORG_ID', 'VERCEL_PROJECT_ID'},
+          r'CLOUDFLARE_API_TOKEN:\s*\n\s*required:\s*false',
+          multiLine: true,
+        ).hasMatch(preview),
+        isTrue,
       );
+      expect(preview, contains(r'vars.CLOUDFLARE_ACCOUNT_ID'));
+      expect(preview, isNot(contains('secrets.CLOUDFLARE_ACCOUNT_ID')));
+      expect(preview, isNot(contains('VERCEL')));
+      expect(preview, isNot(contains('vercel')));
     });
 
     test('grants read and pull-request comment permissions', () {
@@ -60,117 +50,74 @@ void main() {
       expect(preview, contains('flutter-version: $ciFlutterVersion'));
     });
 
-    test('builds Flutter web and deploys with the pinned Vercel CLI', () {
-      for (final needle in [
-        'flutter pub get',
-        'flutter build web --release',
-        'npm install -g vercel@65.5.0',
-        'vercel pull --yes --environment=preview',
-        'vercel build',
-        'vercel deploy --prebuilt',
-        'api.vercel.com/v2/deployments/',
-        'kindling-preview.vercel.app',
-      ]) {
-        expect(preview, contains(needle), reason: needle);
-      }
-    });
-
-    test('deploys preview archives without production flags', () {
-      final deployLine = preview
-          .split('\n')
-          .singleWhere(
-            (line) =>
-                line.contains('vercel deploy') &&
-                line.contains('--prebuilt') &&
-                line.contains('--archive=tgz') &&
-                line.contains('--yes'),
-          );
-      expect(deployLine, contains('--environment=preview'));
-      expect(deployLine, contains('--token="\$VERCEL_KINDLING_TOKEN"'));
-      expect(preview, isNot(contains('--prod')));
-      expect(preview, isNot(contains('environment=production')));
-      expect(preview, contains(r'^https://[A-Za-z0-9.-]+\.vercel\.app$'));
-    });
-
     test(
-      'passes the Kindling token on CLI flags and org or project via job env',
+      'builds Flutter web and deploys a named Preview with pinned Wrangler',
       () {
-        final jobEnvStart = preview.indexOf('\n    env:\n');
-        final stepsStart = preview.indexOf('\n    steps:\n');
-        expect(jobEnvStart, greaterThan(-1));
-        expect(stepsStart, greaterThan(jobEnvStart));
-        final jobEnv = preview.substring(jobEnvStart, stepsStart);
-        expect(
-          jobEnv,
-          contains('VERCEL_ORG_ID: \${{ secrets.VERCEL_ORG_ID }}'),
-        );
-        expect(
-          jobEnv,
-          contains('VERCEL_PROJECT_ID: \${{ secrets.VERCEL_PROJECT_ID }}'),
-        );
-        expect(jobEnv, isNot(contains('VERCEL_KINDLING_TOKEN')));
-        expect(preview, isNot(contains(r'--token=${{ secrets.')));
-        expect(
-          RegExp(r'secrets\.VERCEL_TOKEN(?!_)').hasMatch(preview),
-          isFalse,
-        );
-        expect(
-          RegExp(
-            RegExp.escape(
-              'VERCEL_KINDLING_TOKEN: \${{ secrets.VERCEL_KINDLING_TOKEN }}',
-            ),
-          ).allMatches(preview).length,
-          4,
-        );
-
-        final commands = preview
-            .split('\n')
-            .where(
-              (line) =>
-                  line.contains('vercel pull') ||
-                  line.contains('vercel build') ||
-                  line.contains('vercel deploy'),
-            );
-        expect(commands.length, 3);
-        for (final line in commands) {
-          expect(
-            line,
-            contains('--token="\$VERCEL_KINDLING_TOKEN"'),
-            reason: line,
-          );
+        for (final needle in [
+          'flutter pub get',
+          'flutter build web --release',
+          'npx --yes wrangler@4.173.1 preview --name "\$PREVIEW_NAME"',
+          'WRANGLER_OUTPUT_FILE_PATH=',
+          "WRANGLER_SEND_METRICS: 'false'",
+        ]) {
+          expect(preview, contains(needle), reason: needle);
         }
-        expect(preview, isNot(contains('vercel alias set')));
-        expect(preview, contains('teamId=\${VERCEL_ORG_ID}'));
-        expect(
-          preview,
-          contains('Authorization: Bearer \$VERCEL_KINDLING_TOKEN'),
-        );
-        expect(
-          preview,
-          contains('PREVIEW_URL: \${{ steps.deploy.outputs.url }}'),
-        );
+        // A pull request gets pr-<N>; a push to main gets main.
+        expect(preview, contains(r'name="pr-${PR_NUMBER}"'));
+        expect(preview, contains('name="main"'));
+        expect(preview, isNot(contains('wrangler deploy')));
+        expect(preview, isNot(contains('wrangler versions deploy')));
+        expect(preview, isNot(contains('--prod')));
+        expect(preview, isNot(contains('environment=production')));
       },
     );
 
+    test('uses the same setup-node major as the other workflows', () {
+      expect(preview, contains('actions/setup-node@v7'));
+      expect(preview, isNot(contains('actions/setup-node@v4')));
+    });
+
+    test('reads the Preview URL from Wrangler output and checks its host', () {
+      expect(preview, contains('select(.type == "preview")'));
+      expect(preview, contains('.preview_urls[]?'));
+      expect(
+        preview,
+        contains(
+          r'^https://${PREVIEW_NAME}-kaiomen-web\.maestro7\.workers\.dev$',
+        ),
+      );
+      expect(
+        preview,
+        contains('PREVIEW_URL: \${{ steps.deploy.outputs.url }}'),
+      );
+    });
+
+    test('no token or no Preview URL is a notice, not a failed job', () {
+      expect(preview, contains('continue-on-error: true'));
+      expect(preview, contains('::notice::'));
+      expect(preview, contains('wrangler preview failed for'));
+      // Preview URLs are on since 2026-12-18; a run with no URL has another cause.
+      expect(preview, isNot(contains('stay off until Cloudflare Access')));
+      final buildAt = preview.indexOf('flutter build web --release');
+      expect(buildAt, greaterThan(-1));
+      final beforeBuild = preview.substring(buildAt - 180, buildAt);
+      expect(beforeBuild, isNot(contains('continue-on-error')));
+      final deployAt = preview.indexOf('id: deploy');
+      expect(deployAt, greaterThan(-1));
+      final deployStep = preview.substring(deployAt, deployAt + 200);
+      expect(deployStep, contains('continue-on-error: true'));
+    });
+
     test('does not leak secrets in logs or debug modes', () {
-      final vercelSecretNames = [
-        'VERCEL_KINDLING_TOKEN',
-        'VERCEL_ORG_ID',
-        'VERCEL_PROJECT_ID',
-      ];
       for (final line in preview.split('\n')) {
-        if (line.contains('echo')) {
-          for (final name in vercelSecretNames) {
-            expect(line, isNot(contains(name)), reason: line);
-          }
+        if (line.contains('echo') || line.contains('printf')) {
+          expect(line, isNot(contains('CLOUDFLARE_API_TOKEN}')), reason: line);
+          expect(line, isNot(contains(r'$CLOUDFLARE_API_TOKEN')), reason: line);
         }
         expect(line, isNot(contains('set -x')));
         expect(line, isNot(contains('--debug')));
-        if (line.contains('cat ')) {
-          expect(line, isNot(contains('.vercel')));
-          expect(line, isNot(contains('.env')));
-        }
       }
+      expect(preview, isNot(contains(r'--token=${{ secrets.')));
     });
 
     test('updates a sticky pull-request preview comment', () {
@@ -182,40 +129,14 @@ void main() {
           '.user.login == "github-actions[bot]" and (.body | startswith("<!-- kindling-preview -->"))',
         ),
       );
-      expect(preview, contains('whichever preview finished last'));
+      expect(preview, contains('behind Cloudflare Access'));
+      expect(preview, contains('guest-only'));
       expect(preview, contains('gh api'));
-      expect(preview, contains('https://kindling-preview.vercel.app'));
       final comment = preview.indexOf('name: Comment on pull request');
-      final alias = preview.indexOf('name: Point stable alias');
-      expect(comment, greaterThan(-1));
-      expect(alias, greaterThan(-1));
-      expect(comment, greaterThan(alias));
       final deploy = preview.indexOf('id: deploy');
+      expect(comment, greaterThan(deploy));
       expect(deploy, greaterThan(-1));
-      expect(alias, greaterThan(deploy));
     });
-
-    test(
-      'Vercel steps can fail without failing the job; the web build cannot',
-      () {
-        expect(preview, contains('continue-on-error: true'));
-        final buildAt = preview.indexOf('flutter build web --release');
-        expect(buildAt, greaterThan(-1));
-        final beforeBuild = preview.substring(buildAt - 180, buildAt);
-        expect(beforeBuild, isNot(contains('continue-on-error')));
-        for (final step in [
-          'vercel pull --yes --environment=preview',
-          'vercel build --token',
-          'vercel deploy --prebuilt',
-          'name: Point stable alias',
-        ]) {
-          final at = preview.indexOf(step);
-          expect(at, greaterThan(-1), reason: step);
-          final window = preview.substring(at - 280, at);
-          expect(window, contains('continue-on-error: true'), reason: step);
-        }
-      },
-    );
 
     test('publishes the preview URL and stamps version.json', () {
       expect(preview, contains('tool/write_web_build_sha.sh'));
@@ -259,16 +180,15 @@ void main() {
       );
     });
 
-    test('passes Vercel secrets and comment permissions to preview', () {
+    test('passes the Cloudflare token and comment permissions to preview', () {
       for (final needle in [
-        'VERCEL_KINDLING_TOKEN: \${{ secrets.VERCEL_KINDLING_TOKEN }}',
-        'VERCEL_ORG_ID: \${{ secrets.VERCEL_ORG_ID }}',
-        'VERCEL_PROJECT_ID: \${{ secrets.VERCEL_PROJECT_ID }}',
+        'CLOUDFLARE_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN }}',
         'contents: read',
         'pull-requests: write',
       ]) {
         expect(text, contains(needle), reason: needle);
       }
+      expect(text, isNot(contains('VERCEL')));
     });
 
     test('the analyze job does not deploy or upload artifacts', () {
@@ -288,16 +208,21 @@ void main() {
       expect(text, contains('needs: preview'));
       expect(text, contains('continue-on-error: true'));
       expect(text, contains('tool/smoke_web.sh'));
-      expect(text, contains('VERCEL_AUTOMATION_BYPASS_SECRET'));
+      expect(
+        text,
+        contains('CF_ACCESS_CLIENT_ID: \${{ secrets.CF_ACCESS_CLIENT_ID }}'),
+      );
+      expect(
+        text,
+        contains(
+          'CF_ACCESS_CLIENT_SECRET: \${{ secrets.CF_ACCESS_CLIENT_SECRET }}',
+        ),
+      );
       expect(text, contains('name: web-smoke'));
       expect(text, isNot(contains('actions: write')));
       for (final line in lines) {
         if (line.contains('echo')) {
-          expect(
-            line,
-            isNot(contains('VERCEL_AUTOMATION_BYPASS_SECRET')),
-            reason: line,
-          );
+          expect(line, isNot(contains('CF_ACCESS_CLIENT')), reason: line);
         }
       }
     });
@@ -324,5 +249,47 @@ void main() {
         expect(section, isNot(contains('actions: write')));
       },
     );
+  });
+
+  group('preview-cleanup.yml', () {
+    late String cleanup;
+
+    setUpAll(() {
+      cleanup = File(
+        '.github/workflows/preview-cleanup.yml',
+      ).readAsStringSync();
+    });
+
+    test('deletes the pull request Preview when the pull request closes', () {
+      expect(cleanup, contains('types: [closed]'));
+      expect(
+        cleanup,
+        contains(
+          'npx --yes wrangler@4.173.1 preview delete --name "\$PREVIEW_NAME" --skip-confirmation',
+        ),
+      );
+      expect(
+        cleanup,
+        contains(r'PREVIEW_NAME: pr-${{ github.event.pull_request.number }}'),
+      );
+      expect(
+        cleanup,
+        contains(
+          'github.event.pull_request.head.repo.full_name == github.repository',
+        ),
+      );
+      expect(cleanup, contains('contents: read'));
+      expect(cleanup, contains('actions/setup-node@v7'));
+      // Same group as preview.yml, so a close cancels a running Preview
+      // instead of racing it and leaving pr-N behind.
+      expect(
+        cleanup,
+        contains(r'group: preview-${{ github.event.pull_request.number }}'),
+      );
+      expect(cleanup, contains('cancel-in-progress: true'));
+      expect(cleanup, isNot(contains('pull_request_target')));
+      expect(cleanup, isNot(contains('wrangler deploy')));
+      expect(cleanup, isNot(contains('set -x')));
+    });
   });
 }

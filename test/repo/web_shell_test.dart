@@ -35,6 +35,7 @@ void main() {
       expect(html, isNot(contains('og:image')));
       expect(html, isNot(contains('rel="canonical"')));
       expect(html, isNot(contains('vercel.app')));
+      expect(html, isNot(contains('workers.dev')));
       expect(html, contains('kindling-boot'));
       expect(
         html,

@@ -17,19 +17,33 @@ void main() {
     expect(command, contains('Smoking preview'));
     expect(command, contains('npm test'));
     expect(command, contains('node tool/smoke/smoke.mjs'));
-    expect(command, contains('VERCEL_AUTOMATION_BYPASS_SECRET is unset'));
     expect(
       command,
-      isNot(contains('echo "\$VERCEL_AUTOMATION_BYPASS_SECRET"')),
+      contains('CF_ACCESS_CLIENT_ID or CF_ACCESS_CLIENT_SECRET is unset'),
     );
-    expect(command, isNot(contains('echo \$VERCEL_AUTOMATION_BYPASS_SECRET')));
+    for (final line in command.split('\n')) {
+      if (line.contains('echo')) {
+        expect(line, isNot(contains(r'$CF_ACCESS_CLIENT')), reason: line);
+      }
+    }
+    expect(command, isNot(contains('VERCEL')));
 
     expect(smoke, contains('passes: 2'));
     expect(smoke, contains('finishQuizForXp'));
     expect(smoke, contains('75 XP'));
     expect(smoke, contains('newContext'));
-    expect(smoke, contains('x-vercel-protection-bypass'));
-    expect(smoke, contains('x-vercel-set-bypass-cookie'));
+    // The Access service token goes only to the preview's own origin, as
+    // headers, never in a URL (KIN-155).
+    expect(smoke, contains('CF-Access-Client-Id'));
+    expect(smoke, contains('CF-Access-Client-Secret'));
+    expect(smoke, contains('context.route('));
+    // Cloudflare Previews run a no-op Worker script, so the SPA fallback only
+    // answers requests that navigate the way a browser does.
+    expect(smoke, contains("'Sec-Fetch-Mode': 'navigate'"));
+    expect(smoke, contains('sameOrigin('));
+    expect(smoke, isNot(contains('x-vercel')));
+    expect(smoke, isNot(contains('VERCEL')));
+    expect(smoke, isNot(contains('searchParams.set(')));
     expect(smoke, contains('flt-semantics-placeholder'));
     expect(smoke, contains('webkit.txt'));
     expect(smoke, contains('/assets/nope.json'));
@@ -40,7 +54,8 @@ void main() {
     expect(skill, contains('tool/smoke_web.sh'));
     expect(skill, contains('superseded'));
     expect(agents, contains('tool/smoke_web.sh'));
-    expect(deploy, contains('VERCEL_AUTOMATION_BYPASS_SECRET'));
+    expect(deploy, contains('CF_ACCESS_CLIENT_ID'));
+    expect(deploy, contains('CF_ACCESS_CLIENT_SECRET'));
     expect(
       decisions,
       contains('## 2026-10-29 — Browser smoke for the Flutter web app'),

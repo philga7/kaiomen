@@ -74,6 +74,8 @@ void main() {
     }
     expect(header, isNot(contains('contents: read')));
     expect(claude, isNot(contains('secrets.VERCEL_')));
+    expect(claude, isNot(contains('secrets.CLOUDFLARE_')));
+    expect(claude, isNot(contains('secrets.CF_ACCESS_')));
   });
 }
 

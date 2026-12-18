@@ -57,5 +57,5 @@ node_modules/
 # Playwright smoke screenshots and header dumps
 tool/smoke/artifacts/
 
-# vercel pull writes local project settings and must not be committed
-.vercel
+# Wrangler's local state and temp builds
+.wrangler

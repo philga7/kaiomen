@@ -24,7 +24,7 @@ void main() {
       'KIN key',
       'Closes #',
       'docs/WHATS_NEW.md',
-      'VERCEL_AUTOMATION_BYPASS_SECRET',
+      'CF_ACCESS_CLIENT_SECRET',
       'any secret',
       'Firebase',
       'network Bible fetch',

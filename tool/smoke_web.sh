@@ -8,8 +8,9 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
 
 url="${1:-${SMOKE_BASE_URL:-}}"
-if [ -n "$url" ] && [ -z "${VERCEL_AUTOMATION_BYPASS_SECRET:-}" ]; then
-  echo "Preview URL is set and VERCEL_AUTOMATION_BYPASS_SECRET is unset. Smoking the local build."
+# A remote preview is behind Cloudflare Access; the CI service token gets through (KIN-155).
+if [ -n "$url" ] && { [ -z "${CF_ACCESS_CLIENT_ID:-}" ] || [ -z "${CF_ACCESS_CLIENT_SECRET:-}" ]; }; then
+  echo "Preview URL is set and CF_ACCESS_CLIENT_ID or CF_ACCESS_CLIENT_SECRET is unset. Smoking the local build."
   url=""
 fi
 
@@ -19,7 +20,7 @@ if [ -z "$url" ]; then
     echo "Smoking local build/web" >> "$GITHUB_STEP_SUMMARY"
   fi
   unset SMOKE_BASE_URL || true
-  unset VERCEL_AUTOMATION_BYPASS_SECRET || true
+  unset CF_ACCESS_CLIENT_ID CF_ACCESS_CLIENT_SECRET || true
   if [ ! -f build/web/main.dart.js ]; then
     flutter build web --release
   fi

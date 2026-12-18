@@ -95,7 +95,7 @@ jobs:
             `gh pr edit` may change only this pull request's title and body.
             Never merge, approve, or enable auto-merge.
             Read CLAUDE.md and follow "When building from an issue".
-            Do not read, print, or send any secret, including VERCEL_AUTOMATION_BYPASS_SECRET.
+            Do not read, print, or send any secret, including CLOUDFLARE_API_TOKEN and CF_ACCESS_CLIENT_SECRET.
             Do not run flutter build web. CI does that.
           claude_args: |
             --model claude-sonnet-5-5
