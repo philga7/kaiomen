@@ -8,6 +8,13 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-12-18
 
+Kaiomen has a new web address: **kaiomen.informedcrew.com**.
+
+- The old address, kindling.informedcrew.com, sends you to the new one, including the page you asked for.
+- Progress you saved as a guest in your browser stays with the old address, so you start fresh at the new one.
+
+## 2026-12-18
+
 **No user-visible change.**
 
 ## 2026-12-18
