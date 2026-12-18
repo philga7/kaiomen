@@ -8,8 +8,11 @@ on:
     branches: [main]
 
 # A push to main runs here once: the analyze job gates both the preview and the release jobs below.
+# A pull request cancels its superseded run. Each push to main is its own group (its sha), so one
+# merge's smoke or production deploy never holds the next merge's release; the release and preview
+# jobs keep their own groups.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ci-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:

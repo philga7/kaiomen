@@ -67,6 +67,26 @@ void main() {
       expect(release, isNot(contains('uses: ./.github/workflows/ci.yml')));
     });
 
+    test('a push to main never queues behind the previous merge\'s run', () {
+      // Each push to main is its own CI group (its sha), so one merge's
+      // smoke or production deploy never holds the next merge's release, and
+      // a third merge never cancels a pending one. Pull requests still cancel
+      // superseded runs. Release and preview keep their own job groups.
+      expect(
+        release,
+        contains(
+          r'group: ci-${{ github.event.pull_request.number || github.sha }}',
+        ),
+      );
+      expect(
+        release,
+        contains(
+          r"cancel-in-progress: ${{ github.event_name == 'pull_request' }}",
+        ),
+      );
+      expect(release, isNot(contains(r'|| github.ref }}')));
+    });
+
     test('Semantic Release runs after the analyze job, on push to main only', () {
       final start = release.indexOf('\n  release:\n');
       final end = release.indexOf('\n  production:\n');
