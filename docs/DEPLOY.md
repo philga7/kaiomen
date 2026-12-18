@@ -1,6 +1,10 @@
 # Deploying Kaiomen web
 
-The Vercel project is the Kaiomen web app. It is still named `kindling` until the host move in PR B. GitHub Actions reads three repository secrets: `VERCEL_KINDLING_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID`. The values are stored in GitHub. They are not in this repo. Read `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` from the Vercel project settings.
+## Moving to Cloudflare (decided, pending)
+
+Kaiomen web is moving from Vercel to Cloudflare, with the production host `kaiomen.informedcrew.com` and a 301 from `kindling.informedcrew.com` ([DECISIONS.md](DECISIONS.md), 2026-12-17; [KIN-154](https://informedcrew.atlassian.net/browse/KIN-154)). Nothing has moved yet. [KIN-155](https://informedcrew.atlassian.net/browse/KIN-155) sets up Cloudflare hosting for production and previews and rewrites this file. [KIN-156](https://informedcrew.atlassian.net/browse/KIN-156) cuts production over to the new host. Until KIN-155 lands, everything below describes the Vercel setup that runs today.
+
+The Vercel project is the Kaiomen web app. It is still named `kindling` and is retired after the Cloudflare cutover ([KIN-156](https://informedcrew.atlassian.net/browse/KIN-156)). GitHub Actions reads three repository secrets: `VERCEL_KINDLING_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID`. The values are stored in GitHub. They are not in this repo. Read `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` from the Vercel project settings.
 
 ## Git builds stay off
 
@@ -62,8 +66,8 @@ Done:
 - The HTTP referrer restriction on the Firebase web API key, including localhost, the stable alias, and `https://kindling.informedcrew.com/*` (KIN-94).
 - The production domain on Firebase authorized domains.
 
-Still required before go-live: KIN-103 and KIN-137 merged, then Phil sets `PRODUCTION_DEPLOY` to `true`. KIN-141 (hide the stubbed Apple and Google buttons) is done.
+KIN-103 and KIN-137 are merged, and KIN-141 (hide the stubbed Apple and Google buttons) is done. Still required before go-live: the Cloudflare move (KIN-155, then KIN-156), then Phil sets `PRODUCTION_DEPLOY` to `true`.
 
 Still required before the host is public: Phil says the production host may leave Vercel Authentication. Until that separate yes, all deployments stay behind the wall, including `kindling.informedcrew.com`. The preview alias stays behind the wall after that too.
 
-KIN-67 and KIN-68 are optional Hive hardening before the app is public. KIN-73 stays the process merge gate; there is still no GitHub Pro ruleset.
+KIN-67 is optional Hive hardening before the app is public. KIN-68 is done. KIN-73 stays the process merge gate; there is still no GitHub Pro ruleset.
