@@ -22,7 +22,7 @@ The 2026-12-17 entry below moved hosting to Cloudflare. This entry records how i
 5. **Cloudflare Access on the Worker, "All traffic".** Every address, previews included, is behind sign-in. The `kaiomen-ci-smoke` service token gets Web smoke and the production check through, sent as headers to the Worker's own origin only. This replaces Vercel Authentication and its bypass secret. `workers_dev` and `preview_urls` stayed off until Access was on, then went on together on 2026-12-18. A second policy, "Kaiomen Cloudflare account", lets members of the Cloudflare account sign in.
 6. **First deploy through the connector.** Phil chose to let the Cloudflare connector create the Worker once, on 2026-12-17: a one-page placeholder with `workers_dev` and `preview_urls` off and no domain. That kept a production deploy out of pull-request jobs.
 7. **Headers.** `Cache-Control: no-cache` on every file. Vercel's immutable rule for content-hashed files matched nothing, because Flutter's web output has none. informed-news's security headers on every file (Phil, 2026-12-18): `nosniff`, `X-Frame-Options: DENY`, `frame-ancestors 'none'`, `strict-origin-when-cross-origin`, and HSTS for a year without `includeSubDomains`. Also `X-Robots-Tag: noindex` until production is public.
-8. **Token.** `CLOUDFLARE_API_TOKEN` (account plus the `informedcrew.com` zone) is shared with informed-news; no new token.
+8. **Token.** `CLOUDFLARE_API_TOKEN` (account plus the `informedcrew.com` zone) is shared with informed-news; no new token. **Corrected 2026-12-18 (Phil, KIN-156):** Kaiomen has its own token, `cloudflare-github-token-kaiomen` (Individual Workers Editor, no zone permissions), separate from informed-news's.
 
 ### Consequences
 

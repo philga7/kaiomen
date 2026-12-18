@@ -40,7 +40,7 @@ void main() {
       expect(config.containsKey('routes'), isFalse);
       expect(
         File('wrangler.jsonc').readAsStringSync(),
-        isNot(contains('kindling.informedcrew.com')),
+        isNot(contains('"custom_domain"')),
       );
     });
 

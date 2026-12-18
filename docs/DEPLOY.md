@@ -10,7 +10,7 @@ The values are stored in GitHub. They are not in this repo, and no workflow prin
 
 | Name | Kind | Used by |
 |------|------|---------|
-| `CLOUDFLARE_API_TOKEN` | secret | Previews, preview cleanup, production deploy. Scoped to the account and the `informedcrew.com` zone, shared with informed-news |
+| `CLOUDFLARE_API_TOKEN` | secret | Previews, preview cleanup, production deploy. Kaiomen's own token (`cloudflare-github-token-kaiomen`, Individual Workers Editor), separate from informed-news's. It has no zone permissions, so deploys must not change routes or Custom Domains |
 | `CLOUDFLARE_ACCOUNT_ID` | variable | The same jobs |
 | `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET` | secrets | Cloudflare Access service token `kaiomen-ci-smoke`, for Web smoke and the production check |
 | `PRODUCTION_DEPLOY` | variable | Holds production. Unset, so a tag does not go live |
