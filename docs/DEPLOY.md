@@ -112,7 +112,7 @@ Done:
 
 - KIN-58 deny-all Firestore rules, deployed to `kindling-prod-7eded` on 2026-11-19. Per-user rules are KIN-18, before any client write.
 - The HTTP referrer restriction on the Firebase web API key, including localhost and `https://kindling.informedcrew.com/*` (KIN-94).
-- The cutover to `kaiomen.informedcrew.com` (KIN-156, Phil's steps, done before its pull request merged): the Custom Domain, the 301 from `kindling.informedcrew.com`, `kaiomen.informedcrew.com` on the Firebase Auth authorized domains, and `https://kaiomen.informedcrew.com/*` on the web API key's HTTP-referrer allow-list (KIN-58). The old host stays on both lists until the 301 is verified.
+- The cutover to `kaiomen.informedcrew.com` (KIN-156, Phil's steps, done before its pull request merged): the Custom Domain, the 301 from `kindling.informedcrew.com`, `kaiomen.informedcrew.com` on the Firebase Auth authorized domains, and `https://kaiomen.informedcrew.com/*` on the web API key's HTTP-referrer allow-list (KIN-94). The old host stays on both lists until the 301 is verified.
 - KIN-103, KIN-137, and KIN-141 are done.
 
 Still required before go-live: Phil sets `PRODUCTION_DEPLOY` to `true`, after the KIN-156 steps above are done.
