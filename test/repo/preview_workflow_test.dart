@@ -41,7 +41,14 @@ void main() {
     test('cancels superseded preview runs for the same PR or ref', () {
       expect(preview, contains('github.event.pull_request.number'));
       expect(preview, contains('github.ref'));
-      expect(preview, contains('cancel-in-progress: true'));
+      // Pull requests cancel; pushes to main queue so a merge's CI run is
+      // never marked cancelled by the next merge's preview.
+      expect(
+        preview,
+        contains(
+          r"cancel-in-progress: ${{ github.event_name == 'pull_request' }}",
+        ),
+      );
     });
 
     test('deploys the web build from CI without installing Flutter', () {

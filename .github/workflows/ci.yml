@@ -36,12 +36,11 @@ jobs:
       # because test/repo checks the docs. It skips the web build, preview, and smoke.
       - name: Detect a docs-only pull request
         id: changes
+        # HEAD is the pull request's merge commit; its first parent is the base it was built on.
         if: github.event_name == 'pull_request'
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
-          files="$(git diff --name-only "$BASE_SHA" HEAD)"
+          files="$(git diff --name-only HEAD^1 HEAD)"
           if [ -n "$files" ] && ! grep -Ev '^(docs/|\.cursor/)|\.md$' <<<"$files" >/dev/null; then
             echo "::notice::Docs-only pull request: skipping the web build, preview, and smoke."
             echo "docs_only=true" >> "$GITHUB_OUTPUT"
