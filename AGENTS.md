@@ -37,6 +37,7 @@ CI runs `flutter analyze --fatal-infos`, `flutter test`, and `flutter build web 
 - No agent activity on this project Monday to Friday, 9:00am to 6:00pm America/New_York. The zone handles daylight saving; do not use a fixed UTC offset.
 - Activity means commits, pushes, branches, opening or editing PRs and issues, PR or issue comments, reviews, merges, Jira writes, and starting scheduled or cloud agent runs.
 - If a run starts inside the window, check the time first and stop without acting: no comment, no commit, no Jira write. Do not queue the work yourself; Phil restarts it after hours.
+- Exception: the automatic Claude Code PR review (`claude-review`) runs at any hour, because it only posts review comments (KIN-160). Building, commits, pushes, merges and Jira writes stay on the clock.
 - Merges happen only after 6:00pm ET on weekdays, or at weekends, because a merge to `main` starts semantic-release and the preview deploy.
 - Phil can override for a specific action by saying so explicitly.
 - No workflow enforces this yet. Enforcement is a separate Cursor ticket.

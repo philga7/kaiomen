@@ -66,7 +66,7 @@ flutter run -d chrome
 
 ## When reviewing a PR
 
-First check the time in America/New_York. Inside the AGENTS.md work-hours window, stop without acting.
+The automatic review runs at any hour, inside the AGENTS.md work-hours window too: it only posts review comments (KIN-160).
 
 Claude reports findings. It never approves or merges.
 
