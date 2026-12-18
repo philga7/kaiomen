@@ -27,13 +27,11 @@ void main() {
       );
     });
 
-    test('triggers on pull_request with edited', () {
+    test('triggers on pull_request when the title can change', () {
       final lines = prTitleWorkflow().split('\n');
 
-      expect(
-        lines,
-        contains('    types: [opened, edited, synchronize, reopened]'),
-      );
+      // A push (synchronize) never changes the title, so it is left out.
+      expect(lines, contains('    types: [opened, edited, reopened]'));
     });
 
     test('run line invokes node script without interpolating title', () {

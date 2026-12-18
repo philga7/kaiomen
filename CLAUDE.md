@@ -75,7 +75,7 @@ Claude reports findings. It never approves or merges.
 **Pass 2 — repo checklist.** Apply the bullets below.
 
 - Approach fits the ticket: `/tdd` when the change touches one module or seam, adds no new public interfaces or dependencies, and is about 3 tasks or fewer; otherwise SDD with a plan in `.cursor/plans/`. An explicit `Approach:` line in the ticket or prompt overrides.
-- PR title is a Conventional Commit naming every KIN key it ships; the branch has exactly one commit per ticket. A Cursor wave catch-up is one commit whose scope lists those keys. The **PR title** check enforces that shape on open, edit, synchronize, and reopen.
+- PR title is a Conventional Commit naming every KIN key it ships; the branch has exactly one commit per ticket. A Cursor wave catch-up is one commit whose scope lists those keys. The **PR title** check enforces that shape on open, edit, and reopen (a push never changes the title).
 - CI **KIN analyze & test (Flutter)** (analyze `--fatal-infos`, tests, web build when present) is green or still running; flag a failed run, or a missing run link once CI has finished.
 - Every test-plan item is ticked and backed by a test or run, except the CI item, which may be pending until CI finishes (then it needs the run link).
 - Hive-first: no UI path awaits Firestore; Firebase calls only in `lib/core/services/` (bootstrap in `lib/main.dart` and `lib/firebase_options.dart` excepted); `AsyncNotifierProvider` for Firebase ops.

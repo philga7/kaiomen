@@ -32,48 +32,24 @@ jobs:
   deploy:
     name: Cloudflare preview
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     outputs:
       url: ${{ steps.deploy.outputs.url }}
       sha: ${{ steps.sha.outputs.sha }}
     steps:
+      # wrangler.jsonc names the Worker and points its assets at build/web.
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0
-          fetch-tags: true
+          persist-credentials: false
 
-      - uses: subosito/flutter-action@v2.23.0
-        with:
-          channel: stable
-          flutter-version: 3.44.5
-          cache: true
-
-      - run: flutter pub get
-
-      - id: version
-        run: |
-          set -euo pipefail
-          version="$(tool/web_release_version.sh)"
-          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
-
-      - id: flutter_build
-        env:
-          WEB_BUILD_VERSION: ${{ steps.version.outputs.version }}
-        run: flutter build web --release --build-name="$WEB_BUILD_VERSION" --build-number=0
-
-      - id: sha
-        env:
-          WEB_BUILD_VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          set -euo pipefail
-          tool/write_web_build_sha.sh "$GITHUB_SHA" "$WEB_BUILD_VERSION" 0
-          printf 'sha=%s\n' "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/upload-artifact@v4
+      # CI's analyze job built and stamped this run's web release; this job only deploys it.
+      - uses: actions/download-artifact@v4
         with:
           name: web-build
           path: build/web
-          retention-days: 1
+
+      - id: sha
+        run: printf 'sha=%s\n' "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-node@v7
         with:

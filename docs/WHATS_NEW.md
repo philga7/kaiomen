@@ -17,6 +17,10 @@ Kaiomen has a new web address: **kaiomen.informedcrew.com**.
 
 **No user-visible change.**
 
+## 2026-12-18
+
+**No user-visible change.**
+
 ## 2026-12-17
 
 **No user-visible change.**
