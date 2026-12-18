@@ -4,7 +4,8 @@
 // previews from .github/workflows/preview.yml (`wrangler preview`), production from
 // .github/workflows/deploy-web.yml (`wrangler deploy`). Workers Builds is not connected.
 // Cloudflare Access on this Worker ("All traffic") walls every address, previews included.
-// Hostnames (kaiomen.informedcrew.com) are KIN-156. See docs/DEPLOY.md.
+// Production answers on the Custom Domain kaiomen.informedcrew.com (KIN-156), which lives on the
+// Worker, not here: with no `routes`, `wrangler deploy` never touches it (docs/DEPLOY.md).
 {
   "name": "kaiomen-web",
   "compatibility_date": "2026-12-17",
