@@ -127,6 +127,50 @@ void main() {
       expect(row, contains('KIN-94'));
     });
 
+    test('DEPLOY.md describes the KIN-156 cutover', () {
+      for (final phrase in [
+        'The production address is `https://kaiomen.informedcrew.com`',
+        'Custom Domain',
+        'Workers Routes',
+        '301',
+        'Redirect Rules',
+        'keeping the path',
+        'https://kaiomen.informedcrew.com/*',
+        'authorized domains',
+      ]) {
+        expect(deploy, contains(phrase), reason: phrase);
+      }
+      expect(deploy, isNot(contains('until [KIN-156]')));
+      final signIn = deploy.split('## Sign-in').last.split('\n## ').first;
+      expect(signIn, contains('kaiomen.informedcrew.com'));
+      final beforePublic = deploy
+          .split('## Before a public production deploy')
+          .last
+          .split('\n## ')
+          .first;
+      expect(beforePublic, contains('kaiomen.informedcrew.com'));
+      expect(beforePublic, contains('https://kaiomen.informedcrew.com/*'));
+    });
+
+    test('ROADMAP and VISION name the new production host (KIN-156)', () {
+      final row = roadmap
+          .split('\n')
+          .firstWhere(
+            (line) => line.startsWith('| 12 |') && line.contains('KIN-156'),
+          );
+      expect(row, contains('kaiomen.informedcrew.com'));
+      expect(row, isNot(contains('Blocked by KIN-155')));
+      expect(
+        vision,
+        contains('The production host is `kaiomen.informedcrew.com`'),
+      );
+    });
+
+    test('WHATS_NEW tells readers the address moved (KIN-156)', () {
+      expect(whatsNew, contains('kaiomen.informedcrew.com'));
+      expect(whatsNew, contains('start fresh'));
+    });
+
     test('DECISIONS and ROADMAP record KIN-160', () {
       expect(decisions, contains('browse/KIN-160'));
       expect(roadmap, contains('browse/KIN-160'));

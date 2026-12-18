@@ -32,9 +32,17 @@ void main() {
       expect(config['previews'], <String, dynamic>{});
     });
 
-    test('adds no hostnames; KIN-156 owns the production host', () {
-      expect(config.containsKey('routes'), isFalse);
+    test('serves production on the kaiomen.informedcrew.com Custom Domain', () {
+      // KIN-156: one Worker Custom Domain, no zone route. It exists before any
+      // deploy, so a deploy never has to create it (DEPLOY.md).
       expect(config.containsKey('route'), isFalse);
+      expect(config['routes'], [
+        {'pattern': 'kaiomen.informedcrew.com', 'custom_domain': true},
+      ]);
+      expect(
+        File('wrangler.jsonc').readAsStringSync(),
+        isNot(contains('kindling.informedcrew.com')),
+      );
     });
 
     test('workers.dev and preview URLs are set explicitly and together', () {

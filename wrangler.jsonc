@@ -4,7 +4,7 @@
 // previews from .github/workflows/preview.yml (`wrangler preview`), production from
 // .github/workflows/deploy-web.yml (`wrangler deploy`). Workers Builds is not connected.
 // Cloudflare Access on this Worker ("All traffic") walls every address, previews included.
-// Hostnames (kaiomen.informedcrew.com) are KIN-156. See docs/DEPLOY.md.
+// Production answers on the Custom Domain kaiomen.informedcrew.com (KIN-156). See docs/DEPLOY.md.
 {
   "name": "kaiomen-web",
   "compatibility_date": "2026-12-17",
@@ -17,6 +17,10 @@
   // before any address"). Always change both together.
   "workers_dev": true,
   "preview_urls": true,
+  // KIN-156: this Custom Domain was added before this config listed it (2026-12-18), so a deploy never creates
+  // or changes it and the shared token needs no Workers Routes permission. Access on the
+  // Worker covers it like every other address.
+  "routes": [{ "pattern": "kaiomen.informedcrew.com", "custom_domain": true }],
   // Required by `wrangler preview`. Empty: Previews use the top-level assets and
   // compatibility settings, and this Worker has no bindings or vars.
   "previews": {}

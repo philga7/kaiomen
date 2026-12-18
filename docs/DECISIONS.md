@@ -57,6 +57,7 @@ Internal names from the 2026-12-12 entry do not change: the Dart package `kindli
 - [docs/DEPLOY.md](DEPLOY.md) describes Vercel until [KIN-155](https://informedcrew.atlassian.net/browse/KIN-155) rewrites it for Cloudflare.
 - The Vercel project and its secrets are retired after the cutover is verified ([KIN-156](https://informedcrew.atlassian.net/browse/KIN-156)).
 - Before cutover, Phil adds `kaiomen.informedcrew.com` to the Firebase authorized domains and to the web API key's referrer allow-list. `kindling.informedcrew.com` stays on both until the redirect is verified.
+- **2026-12-18 ([KIN-156](https://informedcrew.atlassian.net/browse/KIN-156)):** the new host is a Worker Custom Domain on `kaiomen-web`, added through the Cloudflare connector with Phil's go-ahead on 2026-12-18 and mirrored in `wrangler.jsonc`, so deploys never change it and the shared token needs no Workers Routes permission. The 301 is a Cloudflare Redirect Rule on a proxied placeholder record. See [DEPLOY.md](DEPLOY.md), "Production host".
 
 ---
 

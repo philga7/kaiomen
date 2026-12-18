@@ -19,7 +19,7 @@ Without the token or the account ID, a preview or deploy run says so in a notice
 
 ## Access before any address
 
-Cloudflare Access protects the Worker itself ("All traffic"), so every address it answers on is behind sign-in: the `workers.dev` address, every Preview URL, and later `kaiomen.informedcrew.com`. The policy is "Cloudflare account". The reusable Service Auth policy "Kaiomen CI smoke" lets the `kaiomen-ci-smoke` service token through. It sits on the same Access application, never a second one. Do not use the account-wide "Protect all Workers": it would put informed-news's public `news.informedcrew.com` behind sign-in.
+Cloudflare Access protects the Worker itself ("All traffic"), so every address it answers on is behind sign-in: the `workers.dev` address, every Preview URL, and the Custom Domain `kaiomen.informedcrew.com`. The policy is "Cloudflare account". The reusable Service Auth policy "Kaiomen CI smoke" lets the `kaiomen-ci-smoke` service token through. It sits on the same Access application, never a second one. Do not use the account-wide "Protect all Workers": it would put informed-news's public `news.informedcrew.com` behind sign-in.
 
 The order (Phil, 2026-12-17, on KIN-155):
 
@@ -52,7 +52,20 @@ If a preview run has no URL (Preview URLs off, or a Wrangler error), it says so,
 - After the deploy it reads `version.json` from the production address with the service token, and fails unless the sha is the tag's commit.
 - One deploy runs at a time, and a running deploy is never cancelled.
 
-The production address is `https://kaiomen-web.maestro7.workers.dev` until [KIN-156](https://informedcrew.atlassian.net/browse/KIN-156) adds `kaiomen.informedcrew.com`. Until that cutover, `https://kindling.informedcrew.com` stays on the Vercel project where it was.
+The production address is `https://kaiomen.informedcrew.com` ([KIN-156](https://informedcrew.atlassian.net/browse/KIN-156)). The Worker's `workers.dev` address answers too, behind the same Access wall.
+
+## Production host (KIN-156)
+
+`kaiomen.informedcrew.com` is a Worker Custom Domain on `kaiomen-web`, listed under `routes` in `wrangler.jsonc` with `custom_domain: true`. Cloudflare creates its DNS record and certificate.
+
+It was added on 2026-12-18, before this config listed it, through the Cloudflare connector with Phil's go-ahead (the dashboard equivalent is Workers & Pages → `kaiomen-web` → Settings → Domains & Routes → Add → Custom domain). The Access application "kaiomen-web - Cloudflare Workers" targets the Worker itself, so it covers this address too. After that, a deploy whose config lists the same Custom Domain changes nothing about it, so the shared `CLOUDFLARE_API_TOKEN` needs no Zone → Workers Routes → Edit permission. If the domain is ever removed, the next production deploy has to create the domain, and it fails unless the token has that permission.
+
+`kindling.informedcrew.com` answers with a 301 to `https://kaiomen.informedcrew.com`, keeping the path and the query string. Its record in the `informedcrew.com` zone is a proxied placeholder (`AAAA` `100::`), and a single rule in Rules → Redirect Rules does the redirect:
+
+- When: hostname equals `kindling.informedcrew.com`
+- Then: dynamic URL `concat("https://kaiomen.informedcrew.com", http.request.uri.path)`, status 301, preserve query string
+
+Readers who saved progress as a guest at the old address start fresh at the new one, because the browser keeps that data per address (DECISIONS 2026-12-12).
 
 ## Rollback
 
@@ -89,7 +102,7 @@ Web smoke runs on `ubuntu-24.04`. Unpin that runner once Playwright supports Ubu
 
 ## Sign-in
 
-The launch cut is guest-only. Per-PR Preview URLs cannot sign in, because Firebase Auth authorized domains take no wildcards. `main-kaiomen-web.maestro7.workers.dev` is not on the Firebase authorized domains. Adding it is optional, and only matters once sign-in returns (KIN-24). `kindling.informedcrew.com` is on the Firebase authorized domains. The Apple Services ID for the production host still belongs to KIN-24.
+The launch cut is guest-only. Per-PR Preview URLs cannot sign in, because Firebase Auth authorized domains take no wildcards. `main-kaiomen-web.maestro7.workers.dev` is not on the Firebase authorized domains. Adding it is optional, and only matters once sign-in returns (KIN-24). `kaiomen.informedcrew.com` is on the Firebase Auth authorized domains of `kindling-prod-7eded` (KIN-156). `kindling.informedcrew.com` stays there until the 301 is verified, then Phil may remove it. The Apple Services ID for the production host still belongs to KIN-24.
 
 ## Before a public production deploy
 
@@ -97,9 +110,10 @@ Done:
 
 - KIN-58 deny-all Firestore rules, deployed to `kindling-prod-7eded` on 2026-11-19. Per-user rules are KIN-18, before any client write.
 - The HTTP referrer restriction on the Firebase web API key, including localhost and `https://kindling.informedcrew.com/*` (KIN-94).
+- The cutover to `kaiomen.informedcrew.com` (KIN-156, Phil's steps, done before its pull request merged): the Custom Domain, the 301 from `kindling.informedcrew.com`, `kaiomen.informedcrew.com` on the Firebase Auth authorized domains, and `https://kaiomen.informedcrew.com/*` on the web API key's HTTP-referrer allow-list (KIN-58). The old host stays on both lists until the 301 is verified.
 - KIN-103, KIN-137, and KIN-141 are done.
 
-Still required before go-live: the cutover to `kaiomen.informedcrew.com` (KIN-156: DNS, the 301 from `kindling.informedcrew.com`, the new host on Firebase authorized domains and the API-key referrer list), then Phil sets `PRODUCTION_DEPLOY` to `true`.
+Still required before go-live: Phil sets `PRODUCTION_DEPLOY` to `true`, after the KIN-156 steps above are done.
 
 Still required before the host is public: Phil says production may leave Cloudflare Access. Until that separate yes, every address stays behind Access. Previews stay behind Access after that too.
 
@@ -107,4 +121,4 @@ KIN-67 is optional Hive hardening before the app is public. KIN-68 is done. KIN-
 
 ## Retiring Vercel (KIN-156)
 
-The Vercel project (still named `kindling`) keeps `kindling.informedcrew.com` until the cutover is verified. After that, Phil retires the project and deletes the `VERCEL_KINDLING_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, and `VERCEL_AUTOMATION_BYPASS_SECRET` secrets. No workflow reads them after KIN-155.
+`kindling.informedcrew.com` no longer points at Vercel: it redirects (see "Production host"). Once the 301 is verified, Phil retires the Vercel project (still named `kindling`) and deletes the `VERCEL_KINDLING_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, and `VERCEL_AUTOMATION_BYPASS_SECRET` secrets. No workflow reads them after KIN-155.
