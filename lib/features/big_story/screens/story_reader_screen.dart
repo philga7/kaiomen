@@ -91,7 +91,9 @@ class _StoryNotFound extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 TextButton(
-                  style: TextButton.styleFrom(foregroundColor: AppColors.amber),
+                  style: TextButton.styleFrom(
+                    foregroundColor: KindlingColors.of(context).amberInk,
+                  ),
                   onPressed: () => context.go('/home'),
                   child: const Text(AppStrings.backToHome),
                 ),
@@ -219,7 +221,7 @@ class _StoryReaderAppBar extends StatelessWidget
           Text(
             sampleStory.title.toUpperCase(),
             style: textTheme.labelLarge?.copyWith(
-              color: AppColors.amber,
+              color: KindlingColors.of(context).amberInk,
               fontWeight: FontWeight.bold,
               letterSpacing: 1.5,
             ),
@@ -298,7 +300,7 @@ class _ContextCard extends StatelessWidget {
                   Text(
                     'Swipe to read',
                     style: textTheme.labelSmall?.copyWith(
-                      color: AppColors.amber,
+                      color: KindlingColors.of(context).amberInk,
                       letterSpacing: 2,
                       fontWeight: FontWeight.w600,
                     ),
@@ -477,7 +479,7 @@ class _ScrollProgressFooter extends StatelessWidget {
                   Text(
                     'Chapter Progress',
                     style: textTheme.labelSmall?.copyWith(
-                      color: AppColors.amber,
+                      color: KindlingColors.of(context).amberInk,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 1,
                     ),
@@ -485,7 +487,7 @@ class _ScrollProgressFooter extends StatelessWidget {
                   Text(
                     '$percent%',
                     style: textTheme.labelSmall?.copyWith(
-                      color: AppColors.amber,
+                      color: KindlingColors.of(context).amberInk,
                       fontWeight: FontWeight.bold,
                     ),
                   ),

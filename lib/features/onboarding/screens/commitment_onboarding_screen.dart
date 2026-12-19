@@ -58,7 +58,7 @@ class _CommitmentOnboardingScreenState
                       'Step 2 of 3',
                       textAlign: TextAlign.center,
                       style: textTheme.titleLarge?.copyWith(
-                        color: AppColors.amber,
+                        color: KindlingColors.of(context).amberInk,
                         fontWeight: FontWeight.bold,
                       ),
                     ),

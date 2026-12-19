@@ -31,4 +31,19 @@ class KindlingColors {
   /// on the dark page so the fill stays visible.
   Color get activeChip =>
       _dark ? AppColors.activeChipDark : AppColors.textPrimary;
+
+  /// 1px panel border and divider.
+  Color get rule => _dark ? AppColors.ruleDark : AppColors.rule;
+
+  /// Stronger rule for selected or focused outlines.
+  Color get ruleStrong =>
+      _dark ? AppColors.ruleStrongDark : AppColors.ruleStrong;
+
+  /// Small amber text: [AppColors.amberInk] on light surfaces,
+  /// [AppColors.amberLight] on dark ones. Use [AppColors.amber] only for
+  /// fills, icons and large type.
+  Color get amberInk => _dark ? AppColors.amberLight : AppColors.amberInk;
+
+  /// Amber-tinted row or chip fill.
+  Color get amberWash => _dark ? AppColors.amberWashDark : AppColors.amberWash;
 }

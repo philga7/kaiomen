@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/kindling_colors.dart';
 
 class PassageText extends StatelessWidget {
@@ -19,7 +18,7 @@ class PassageText extends StatelessWidget {
       fontSize: 20,
     );
     final verseNumberStyle = textTheme.labelLarge?.copyWith(
-      color: AppColors.amber,
+      color: KindlingColors.of(context).amberInk,
       fontWeight: FontWeight.bold,
     );
 

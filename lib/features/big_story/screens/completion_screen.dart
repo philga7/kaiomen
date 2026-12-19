@@ -237,7 +237,7 @@ class _BottomActions extends StatelessWidget {
           child: OutlinedButton(
             onPressed: () => context.go('/home'),
             style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.amber,
+              foregroundColor: KindlingColors.of(context).amberInk,
               side: BorderSide.none,
               minimumSize: const Size.fromHeight(48),
               shape: RoundedRectangleBorder(

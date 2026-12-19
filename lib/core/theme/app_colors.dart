@@ -25,4 +25,28 @@ abstract final class AppColors {
   static const Color surfaceDark = Color(0xFF1C1B19);
   static const Color cardLight = Color(0xFFF0EDE6);
   static const Color cardDark = Color(0xFF252320);
+
+  // Ledger tokens (KIN-168). Derived from the palette above; no new hues.
+
+  /// 1px panel and divider line on [parchment] / [cardLight].
+  static const Color rule = Color(0xFFE4DFD5);
+
+  /// 1px panel and divider line on [parchmentDark] / [cardDark].
+  static const Color ruleDark = Color(0xFF2E2B27);
+
+  /// Stronger rule for focused or selected outlines (light).
+  static const Color ruleStrong = Color(0xFFCFC8BB);
+
+  /// Stronger rule for focused or selected outlines (dark).
+  static const Color ruleStrongDark = Color(0xFF4A4540);
+
+  /// Darkened [amber] for small amber text on light surfaces.
+  /// About 5.3:1 on [parchment], where [amber] is only 3.1:1.
+  static const Color amberInk = Color(0xFF8F5A24);
+
+  /// Amber-tinted row or chip fill (light).
+  static const Color amberWash = Color(0xFFF6EBDD);
+
+  /// Amber-tinted row or chip fill (dark).
+  static const Color amberWashDark = Color(0xFF2A211A);
 }

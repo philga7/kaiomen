@@ -8,6 +8,14 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-12-19
 
+New fonts and calmer cards, the first step toward Kaiomen's new look.
+
+- Buttons, labels and menus use a new typeface, Geist. Scripture and story titles stay in Lora.
+- Cards and buttons are flat, with a thin border in place of a shadow.
+- Small amber words, like verse numbers and progress percents, are a little darker on light backgrounds so they're easier to read.
+
+## 2026-12-19
+
 Your streak can't get stuck because of a bad saved date.
 
 - If your last reading day was ever saved more than two days in the future, your next reading now fixes it to today and keeps your streak count, so the streak keeps growing from tomorrow.
