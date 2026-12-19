@@ -103,7 +103,7 @@ class _HomeAppBar extends ConsumerWidget implements PreferredSizeWidget {
                 child: Text(
                   tier,
                   style: textTheme.labelSmall?.copyWith(
-                    color: AppColors.amber,
+                    color: KindlingColors.of(context).amberInk,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1.2,
                   ),
@@ -255,7 +255,7 @@ class _XpProgressSection extends ConsumerWidget {
                           xp.tierName,
                           overflow: TextOverflow.ellipsis,
                           style: textTheme.labelLarge?.copyWith(
-                            color: AppColors.amber,
+                            color: KindlingColors.of(context).amberInk,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -590,7 +590,7 @@ class _DisciplineCard extends ConsumerWidget {
                 ),
               ),
               style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.amber,
+                foregroundColor: KindlingColors.of(context).amberInk,
                 side: const BorderSide(color: AppColors.amber, width: 2),
                 minimumSize: const Size.fromHeight(52),
                 shape: RoundedRectangleBorder(

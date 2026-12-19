@@ -108,7 +108,7 @@ class SignInScreen extends ConsumerWidget {
                               ref.read(authProvider.notifier).continueAsGuest(),
                             ),
                       style: TextButton.styleFrom(
-                        foregroundColor: AppColors.amber,
+                        foregroundColor: KindlingColors.of(context).amberInk,
                         minimumSize: const Size.fromHeight(52),
                       ),
                       child: Text(

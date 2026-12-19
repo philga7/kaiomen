@@ -77,7 +77,7 @@ class AppShell extends StatelessWidget {
           IconThemeData(color: KindlingColors.of(context).textSecondary),
         ),
         labelTextStyle: _stateProperty<TextStyle?>(
-          labelStyle?.copyWith(color: AppColors.amber),
+          labelStyle?.copyWith(color: KindlingColors.of(context).amberInk),
           labelStyle?.copyWith(color: KindlingColors.of(context).textSecondary),
         ),
       ),
@@ -121,7 +121,7 @@ class AppShell extends StatelessWidget {
                         textAlign: TextAlign.center,
                         style: labelStyle?.copyWith(
                           color: i == currentIndex
-                              ? AppColors.amber
+                              ? KindlingColors.of(context).amberInk
                               : KindlingColors.of(context).textSecondary,
                         ),
                       ),

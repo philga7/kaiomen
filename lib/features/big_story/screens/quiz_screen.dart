@@ -187,7 +187,7 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
         title: Text(
           AppStrings.dailyQuizTitle,
           style: textTheme.titleMedium?.copyWith(
-            color: AppColors.amber,
+            color: KindlingColors.of(context).amberInk,
             fontWeight: FontWeight.bold,
             letterSpacing: 1.5,
           ),
