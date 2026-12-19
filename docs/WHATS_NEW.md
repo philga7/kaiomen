@@ -8,6 +8,10 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-12-19
 
+**No user-visible change.**
+
+## 2026-12-19
+
 New fonts and calmer cards, the first step toward Kaiomen's new look.
 
 - Buttons, labels and menus use a new typeface, Geist. Scripture and story titles stay in Lora.

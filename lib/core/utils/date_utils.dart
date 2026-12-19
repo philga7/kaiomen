@@ -12,6 +12,16 @@ abstract final class DateUtils {
     return DateTime(date.year, date.month, date.day);
   }
 
+  /// [date]'s local calendar day as `YYYY-MM-DD`, the format the streak
+  /// stores in `lastReadDate`.
+  static String isoDay(DateTime date) {
+    final d = calendarDay(date);
+    final y = d.year.toString().padLeft(4, '0');
+    final m = d.month.toString().padLeft(2, '0');
+    final dayNum = d.day.toString().padLeft(2, '0');
+    return '$y-$m-$dayNum';
+  }
+
   /// True when [date] falls on [sabbathDay]. False if [sabbathDay] is null.
   static bool isSabbath(DateTime date, SabbathDay? sabbathDay) {
     if (sabbathDay == null) {

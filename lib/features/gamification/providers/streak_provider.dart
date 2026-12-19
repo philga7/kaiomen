@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/models/sabbath_day.dart';
 import '../../../core/utils/date_utils.dart';
+import '../../ledger/providers/ledger_provider.dart';
 import '../../settings/providers/settings_provider.dart';
 import '../models/user_stats.dart';
 import 'stats_provider.dart';
@@ -274,6 +275,30 @@ class StreakNotifier extends AsyncNotifier<StreakSnapshot> {
     state = AsyncData(
       _snapshotFromStats(updated, asOf, reachedMilestone: crossed),
     );
+
+    if (last != null && nextStreak > 1) {
+      await _logRestDays(last, today, sabbathDay);
+    }
+  }
+
+  /// Logs each Sabbath between [last] and [today] that the streak just
+  /// carried over as a rest day (KIN-170). The ledger keeps one per date.
+  Future<void> _logRestDays(
+    DateTime last,
+    DateTime today,
+    SabbathDay? sabbathDay,
+  ) async {
+    if (sabbathDay == null) return;
+    final gap = DateUtils.calendarDaysBetween(last, today);
+    for (var offset = 1; offset < gap; offset++) {
+      final day = DateTime(last.year, last.month, last.day + offset);
+      if (!DateUtils.isSabbath(day, sabbathDay)) continue;
+      try {
+        await ref.read(ledgerProvider.notifier).recordRestDay(day);
+      } catch (_) {
+        // The streak is saved; a missed history line must not undo it.
+      }
+    }
   }
 
   /// Returns the milestone a read newly crossed, once, and clears it so a
@@ -329,15 +354,15 @@ class StreakNotifier extends AsyncNotifier<StreakSnapshot> {
 
     final updated = ref.read(statsProvider);
     state = AsyncData(_snapshotFromStats(updated, asOf));
+
+    // The bridge moves lastReadDate past any Sabbath in the gap, so log
+    // those rest days now; the next read will not see them (KIN-170). The
+    // streak was kept over that Sabbath, so the line stays even if the
+    // reader later lets the streak lapse. A failed log is not retried.
+    await _logRestDays(last, today, _sabbathDay);
   }
 
-  static String _isoDay(DateTime day) {
-    final d = DateUtils.calendarDay(day);
-    final y = d.year.toString().padLeft(4, '0');
-    final m = d.month.toString().padLeft(2, '0');
-    final dayNum = d.day.toString().padLeft(2, '0');
-    return '$y-$m-$dayNum';
-  }
+  static String _isoDay(DateTime day) => DateUtils.isoDay(day);
 
   static DateTime? _parseIsoDay(String? iso) {
     if (iso == null || iso.isEmpty) return null;

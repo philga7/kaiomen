@@ -24,3 +24,8 @@ const sampleStory = SampleStory(
   total: 1,
   partLabel: AppStrings.sampleStoryPart,
 );
+
+/// Title for the story at route id [storyId], for the reading history.
+String storyTitleFor(String storyId) => storyId == sampleStory.id
+    ? sampleStory.title
+    : AppStrings.ledgerStoryFallbackTitle(storyId);

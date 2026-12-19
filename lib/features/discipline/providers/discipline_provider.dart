@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/bible_content_service.dart';
 import '../../../core/services/local_store_service.dart';
+import '../../ledger/providers/ledger_provider.dart';
 import '../models/bible_text.dart';
 import '../models/discipline_progress.dart';
 import 'bible_content_provider.dart';
@@ -43,6 +44,14 @@ class DisciplineNotifier extends Notifier<DisciplineProgress> {
     );
     await ref.read(localStoreServiceProvider).writeDisciplineProgress(updated);
     state = updated;
+    try {
+      // Chapters pay no XP yet, so the history line says 0.
+      await ref
+          .read(ledgerProvider.notifier)
+          .recordChapterRead(bookName: book.name, chapter: chapter, xp: 0);
+    } catch (_) {
+      // The chapter is saved; a missed history line must not undo it.
+    }
   }
 
   static ({String bookName, int chapter}) _nextPosition(

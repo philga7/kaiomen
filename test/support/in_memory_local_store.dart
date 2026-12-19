@@ -3,6 +3,7 @@ import 'package:kindling/features/big_story/models/big_story_progress.dart';
 import 'package:kindling/features/big_story/models/quiz_result.dart';
 import 'package:kindling/features/discipline/models/discipline_progress.dart';
 import 'package:kindling/features/gamification/models/user_stats.dart';
+import 'package:kindling/features/ledger/models/ledger_entry.dart';
 import 'package:kindling/features/settings/models/user_settings.dart';
 
 /// Hive-free [LocalStoreService] for provider and router tests. Settings,
@@ -64,6 +65,19 @@ class InMemoryLocalStore implements LocalStoreService {
   @override
   Future<void> writeQuizResults(QuizResultRecord results) async {
     quizResults = results;
+  }
+
+  /// Reading-history entries in write order.
+  final List<LedgerEntry> ledger = [];
+
+  @override
+  List<LedgerEntry> readLedgerEntries() => List.of(ledger);
+
+  @override
+  Future<void> writeLedgerEntry(LedgerEntry entry) async {
+    ledger
+      ..removeWhere((saved) => saved.id == entry.id)
+      ..add(entry);
   }
 
   @override

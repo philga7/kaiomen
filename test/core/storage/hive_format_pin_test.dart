@@ -17,6 +17,7 @@ void main() {
       expect(HiveTypeIds.bigStoryProgress, 2);
       expect(HiveTypeIds.disciplineProgress, 3);
       expect(HiveTypeIds.quizResults, 4);
+      expect(HiveTypeIds.ledgerEntry, 5);
     });
 
     test('each adapter writes its pinned type id', () {
@@ -25,6 +26,7 @@ void main() {
       expect(BigStoryProgressAdapter().typeId, 2);
       expect(DisciplineProgressAdapter().typeId, 3);
       expect(QuizResultRecordAdapter().typeId, 4);
+      expect(LedgerEntryAdapter().typeId, 5);
     });
 
     test('box names are pinned', () {
@@ -33,6 +35,7 @@ void main() {
       expect(HiveBoxNames.bigStoryProgress, 'big_story_progress');
       expect(HiveBoxNames.disciplineProgress, 'discipline_progress');
       expect(HiveBoxNames.quizResults, 'quiz_results');
+      expect(HiveBoxNames.ledger, 'ledger');
     });
 
     test('record key is pinned', () {
