@@ -146,6 +146,18 @@ void main() {
           expect(shape.borderRadius, BorderRadius.circular(AppRadius.control));
           expect(style.elevation?.resolve({}) ?? 0, 0);
         }
+        for (final style in [
+          theme().textButtonTheme.style!,
+          theme().outlinedButtonTheme.style!,
+        ]) {
+          final ink = dark ? AppColors.amberLight : AppColors.amberInk;
+          expect(style.foregroundColor!.resolve({}), ink);
+          expect(
+            style.foregroundColor!.resolve({WidgetState.disabled}),
+            isNull,
+            reason: 'disabled falls through to the Material default',
+          );
+        }
         final side = theme().outlinedButtonTheme.style!.side!.resolve({})!;
         expect(side.color, rule);
         expect(side.width, 1);

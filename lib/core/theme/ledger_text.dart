@@ -17,7 +17,8 @@ class LedgerText extends ThemeExtension<LedgerText> {
   final TextStyle meta;
 
   /// Section kickers: 11/16, w500, tracked 0.08em. Pass the text through
-  /// [kickerText] so it renders uppercase.
+  /// [kickerText] so it renders uppercase. The tracking is absolute
+  /// (0.88px at 11px); recompute it if you change `fontSize`.
   final TextStyle kicker;
 
   /// Mono chips: 10/14.

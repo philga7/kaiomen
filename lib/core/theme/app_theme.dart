@@ -48,9 +48,14 @@ abstract final class AppTheme {
       elevation: const WidgetStatePropertyAll(0),
       shape: WidgetStatePropertyAll(controlShape),
       side: side == null ? null : WidgetStatePropertyAll(side),
+      // Disabled resolves to null so the Material default (onSurface at 38%)
+      // still marks a disabled button.
       foregroundColor: foreground == null
           ? null
-          : WidgetStatePropertyAll(foreground),
+          : WidgetStateProperty.resolveWith(
+              (states) =>
+                  states.contains(WidgetState.disabled) ? null : foreground,
+            ),
       overlayColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.focused)) return focus;
         return null;
