@@ -108,14 +108,33 @@ void main() {
     });
   });
 
-  for (final size in const [Size(700, 1000), Size(1440, 900)]) {
+  for (final size in const [
+    Size(700, 1000),
+    Size(1248, 671),
+    Size(1440, 900),
+  ]) {
     testWidgets('${size.width.toInt()}x${size.height.toInt()} shows a '
-        'labelled rail and a zero-height tab bar', (tester) async {
+        'labelled rail and a slim, content-width tab bar under the page '
+        '(KIN-164)', (tester) async {
       await _pumpShell(tester, size: size);
 
       expect(find.byKey(AppShell.railKey), findsOneWidget);
       expect(find.byType(NavigationBar), findsOneWidget);
       _expectAllLabels(count: 2);
+
+      final bar = tester.getRect(find.byType(NavigationBar));
+      final child = tester.getRect(find.byKey(_childKey));
+      final dividerRight = tester.getTopRight(find.byType(VerticalDivider)).dx;
+
+      // Slim: well under the 80px Material default, so the page keeps room.
+      expect(bar.height, lessThanOrEqualTo(56));
+      // Sized to the content column, right of the rail, not the full window.
+      expect(bar.left, greaterThanOrEqualTo(dividerRight));
+      expect(bar.width, lessThanOrEqualTo(Breakpoints.maxContentWidth));
+      expect(bar.center.dx, closeTo(child.center.dx, 0.5));
+      // Never covers the page: the page ends where the bar's area begins.
+      expect(child.bottom, lessThanOrEqualTo(bar.top));
+      expect(child.height, greaterThanOrEqualTo(size.height - 64));
     });
   }
 
@@ -163,37 +182,41 @@ void main() {
     });
   }
 
-  testWidgets('the rail exposes three tab semantics at 1440', (tester) async {
-    final handle = tester.ensureSemantics();
-    try {
-      await _pumpShell(tester, size: const Size(1440, 900));
+  for (final size in const [Size(1248, 671), Size(1440, 900)]) {
+    testWidgets('the slim wide tab bar exposes three tab semantics at '
+        '${size.width.toInt()}x${size.height.toInt()}', (tester) async {
+      final handle = tester.ensureSemantics();
+      try {
+        await _pumpShell(tester, size: size);
 
-      expect(
-        find.byWidgetPredicate(
+        expect(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is Semantics &&
+                widget.properties.role == SemanticsRole.tab,
+          ),
+          findsNWidgets(3),
+        );
+        final tabFinder = find.byWidgetPredicate(
           (widget) =>
               widget is Semantics &&
               widget.properties.role == SemanticsRole.tab,
-        ),
-        findsNWidgets(3),
-      );
-      final tabFinder = find.byWidgetPredicate(
-        (widget) =>
-            widget is Semantics && widget.properties.role == SemanticsRole.tab,
-      );
-      for (var i = 0; i < 3; i++) {
-        final rect = tester.getRect(tabFinder.at(i));
-        expect(rect.width, greaterThan(10));
-        expect(rect.height, greaterThan(10));
+        );
+        for (var i = 0; i < 3; i++) {
+          final rect = tester.getRect(tabFinder.at(i));
+          expect(rect.width, greaterThan(10));
+          expect(rect.height, greaterThan(10));
+        }
+        for (final label in [
+          AppStrings.navBigStory,
+          AppStrings.navDiscipline,
+          AppStrings.navProfile,
+        ]) {
+          expect(find.bySemanticsLabel(label), findsWidgets);
+        }
+      } finally {
+        handle.dispose();
       }
-      for (final label in [
-        AppStrings.navBigStory,
-        AppStrings.navDiscipline,
-        AppStrings.navProfile,
-      ]) {
-        expect(find.bySemanticsLabel(label), findsWidgets);
-      }
-    } finally {
-      handle.dispose();
-    }
-  });
+    });
+  }
 }
