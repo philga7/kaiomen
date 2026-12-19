@@ -63,6 +63,25 @@ void main() {
     expect(find.text('Next Question'), findsOneWidget);
   });
 
+  testWidgets('a quick tap still dips the card before it settles (KIN-42)', (
+    tester,
+  ) async {
+    final router = _router();
+    addTearDown(router.dispose);
+    await _pump(tester, router, _store());
+
+    AnimatedScale scaleOf(String text) => tester.widget<AnimatedScale>(
+      find.ancestor(of: find.text(text), matching: find.byType(AnimatedScale)),
+    );
+
+    await tester.tap(find.text('A dove'));
+    await tester.pump();
+    expect(scaleOf('A dove').scale, 0.97);
+
+    await tester.pumpAndSettle();
+    expect(scaleOf('A dove').scale, 1.0);
+  });
+
   testWidgets('answer card border animates over 150ms easeOut (KIN-42)', (
     tester,
   ) async {

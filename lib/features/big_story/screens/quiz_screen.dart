@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -76,6 +78,10 @@ class QuizScreen extends ConsumerStatefulWidget {
 class _QuizScreenState extends ConsumerState<QuizScreen> {
   int? _selectedIndex;
   int? _pressedIndex;
+
+  /// Card that keeps its press dip briefly after a quick tap (KIN-42).
+  int? _tapPulseIndex;
+  Timer? _tapPulseTimer;
   bool _hasAnswered = false;
   int _questionIndex = 0;
   int _correctCount = 0;
@@ -85,9 +91,22 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
   List<_SampleQuestion> get _questions => _QuizPlaceholder.questions;
   _SampleQuestion get _question => _questions[_questionIndex];
 
+  @override
+  void dispose() {
+    _tapPulseTimer?.cancel();
+    super.dispose();
+  }
+
   void _onOptionTap(int index) {
     if (_hasAnswered) return;
+    // A quick tap fires down, up and tap in one frame, so hold the dip
+    // for one tap duration to make it visible.
+    _tapPulseTimer?.cancel();
+    _tapPulseTimer = Timer(_AnswerOptionCard._tapDuration, () {
+      if (mounted) setState(() => _tapPulseIndex = null);
+    });
     setState(() {
+      _tapPulseIndex = index;
       _selectedIndex = index;
       _pressedIndex = null;
       _hasAnswered = true;
@@ -100,6 +119,8 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
     if (_questionIndex < _questions.length - 1) {
       setState(() {
         _questionIndex++;
+        _tapPulseTimer?.cancel();
+        _tapPulseIndex = null;
         _selectedIndex = null;
         _pressedIndex = null;
         _hasAnswered = false;
@@ -226,7 +247,9 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
                       onTapCancel: _hasAnswered
                           ? null
                           : () => setState(() => _pressedIndex = null),
-                      pressed: !_hasAnswered && _pressedIndex == index,
+                      pressed:
+                          (!_hasAnswered && _pressedIndex == index) ||
+                          _tapPulseIndex == index,
                       onTap: _hasAnswered ? null : () => _onOptionTap(index),
                     ),
                   );
