@@ -50,6 +50,18 @@ void main() {
       expect(html, isNot(contains('#0175C2')));
     });
 
+    test('KIN-166: manifest link sends credentials behind Access', () {
+      // Without credentials, Cloudflare Access answers the manifest fetch
+      // with a redirect to its login page and the console logs CORS errors.
+      final html = File('web/index.html').readAsStringSync();
+      final links = RegExp(
+        r'<link[^>]*rel="manifest"[^>]*>',
+      ).allMatches(html).map((m) => m.group(0)!).toList();
+      expect(links, hasLength(1));
+      expect(links.single, contains('href="manifest.json"'));
+      expect(links.single, contains('crossorigin="use-credentials"'));
+    });
+
     test('manifest.json has Kaiomen install metadata', () {
       final manifest =
           jsonDecode(File('web/manifest.json').readAsStringSync())
