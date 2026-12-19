@@ -60,6 +60,7 @@ Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/brows
 | 17m | [KIN-129](https://informedcrew.atlassian.net/browse/KIN-129) | Boot overlay follows the system color scheme — **Done** | TDD |
 | 17n | [KIN-134](https://informedcrew.atlassian.net/browse/KIN-134) | Pin the light boot-overlay values and add a color-scheme meta tag — **Done** | TDD |
 | 17o | [KIN-164](https://informedcrew.atlassian.net/browse/KIN-164) | Desktop shows the rail and a bottom tab bar, and the bar crowds lower content — **In Progress**. Bar kept for screen readers, now slim and under the content column | TDD |
+| 17p | [KIN-165](https://informedcrew.atlassian.net/browse/KIN-165) | Settings back arrow goes to /home instead of /profile — **In Progress**. Did not reproduce on main; pinned with tests | TDD |
 | 18 | [KIN-95](https://informedcrew.atlassian.net/browse/KIN-95) | Repo test: relative Markdown links resolve — **Done** | TDD |
 | 19 | [KIN-96](https://informedcrew.atlassian.net/browse/KIN-96) | CI: fail when committed brand icons are stale vs `tool/brand_icons` (from KIN-48) — **Done** | TDD |
 | 20 | [KIN-97](https://informedcrew.atlassian.net/browse/KIN-97) | Test: fix stale "newest entry" title in `claude_review_workflow_test` (from KIN-48) — **Done** | TDD |
