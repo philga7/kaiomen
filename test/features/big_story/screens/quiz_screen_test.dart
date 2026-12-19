@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,6 +32,77 @@ class _FailQuizWrite extends InMemoryLocalStore {
 void main() {
   setUpAll(() {
     GoogleFonts.config.allowRuntimeFetching = false;
+  });
+
+  testWidgets('pressing an answer card scales it to 0.97 and back (KIN-42)', (
+    tester,
+  ) async {
+    final router = _router();
+    addTearDown(router.dispose);
+    await _pump(tester, router, _store());
+
+    AnimatedScale scaleOf(String text) => tester.widget<AnimatedScale>(
+      find.ancestor(of: find.text(text), matching: find.byType(AnimatedScale)),
+    );
+
+    expect(scaleOf('A dove').scale, 1.0);
+    expect(scaleOf('A dove').duration, const Duration(milliseconds: 150));
+    expect(scaleOf('A dove').curve, Curves.easeOut);
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.text('A dove')),
+    );
+    // The quiz list scrolls, so tap-down lands after the press timeout.
+    await tester.pump(kPressTimeout);
+    expect(scaleOf('A dove').scale, 0.97);
+    expect(scaleOf('Fire').scale, 1.0);
+
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(scaleOf('A dove').scale, 1.0);
+    expect(find.text('Next Question'), findsOneWidget);
+  });
+
+  testWidgets('answer card border animates over 150ms easeOut (KIN-42)', (
+    tester,
+  ) async {
+    final router = _router();
+    addTearDown(router.dispose);
+    await _pump(tester, router, _store());
+
+    final card = tester.widget<AnimatedContainer>(
+      find.ancestor(
+        of: find.text('A dove'),
+        matching: find.byType(AnimatedContainer),
+      ),
+    );
+    expect(card.duration, const Duration(milliseconds: 150));
+    expect(card.curve, Curves.easeOut);
+  });
+
+  testWidgets('answered cards no longer scale on press (KIN-42)', (
+    tester,
+  ) async {
+    final router = _router();
+    addTearDown(router.dispose);
+    await _pump(tester, router, _store());
+
+    await tester.tap(find.text('A dove'));
+    await tester.pumpAndSettle();
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.text('Fire')),
+    );
+    await tester.pump(kPressTimeout);
+    final scale = tester.widget<AnimatedScale>(
+      find.ancestor(
+        of: find.text('Fire'),
+        matching: find.byType(AnimatedScale),
+      ),
+    );
+    expect(scale.scale, 1.0);
+    await gesture.up();
+    await tester.pumpAndSettle();
   });
 
   testWidgets('Next Question advances to question 2, not completion', (
