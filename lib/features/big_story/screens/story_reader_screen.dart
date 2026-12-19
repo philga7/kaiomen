@@ -6,6 +6,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/kindling_colors.dart';
 import '../../gamification/providers/streak_provider.dart';
+import '../../ledger/providers/ledger_provider.dart';
 import '../data/sample_story.dart';
 
 /// Passage copy for [sampleStory] until a catalog exists.
@@ -406,6 +407,14 @@ class _ContinueSection extends ConsumerWidget {
                   GoRouterState.of(context).pathParameters['id'] ?? '1';
               // Reaching the end of the story counts as a day's reading.
               await ref.read(streakProvider.notifier).recordReading();
+              try {
+                // The story's XP is paid with the quiz, so this line says 0.
+                await ref
+                    .read(ledgerProvider.notifier)
+                    .recordStoryCompleted(storyId: storyId);
+              } catch (_) {
+                // A missed history line must not block the quiz.
+              }
               if (!context.mounted) return;
               context.push('/quiz/$storyId');
             },

@@ -5,6 +5,7 @@ import '../../features/big_story/models/big_story_progress.dart';
 import '../../features/big_story/models/quiz_result.dart';
 import '../../features/discipline/models/discipline_progress.dart';
 import '../../features/gamification/models/user_stats.dart';
+import '../../features/ledger/models/ledger_entry.dart';
 import '../../features/settings/models/user_settings.dart';
 import '../storage/hive_registry.dart';
 
@@ -22,6 +23,7 @@ class LocalStoreService {
       Hive.openBox<BigStoryProgress>(HiveBoxNames.bigStoryProgress),
       Hive.openBox<DisciplineProgress>(HiveBoxNames.disciplineProgress),
       Hive.openBox<QuizResultRecord>(HiveBoxNames.quizResults),
+      Hive.openBox<LedgerEntry>(HiveBoxNames.ledger),
     ]);
   }
 
@@ -34,6 +36,7 @@ class LocalStoreService {
       Hive.box<DisciplineProgress>(HiveBoxNames.disciplineProgress);
   Box<QuizResultRecord> get _quizResults =>
       Hive.box<QuizResultRecord>(HiveBoxNames.quizResults);
+  Box<LedgerEntry> get _ledger => Hive.box<LedgerEntry>(HiveBoxNames.ledger);
 
   UserStats readStats() => _stats.get(recordKey) ?? const UserStats();
 
@@ -62,6 +65,14 @@ class LocalStoreService {
 
   Future<void> writeQuizResults(QuizResultRecord results) =>
       _quizResults.put(recordKey, results);
+
+  /// Every reading-history entry, in storage order. Empty on installs that
+  /// predate the log: nothing is back-filled (KIN-170).
+  List<LedgerEntry> readLedgerEntries() => _ledger.values.toList();
+
+  /// Saves [entry] under its own id. The log is append-only.
+  Future<void> writeLedgerEntry(LedgerEntry entry) =>
+      _ledger.put(entry.id, entry);
 }
 
 final localStoreServiceProvider = Provider<LocalStoreService>(

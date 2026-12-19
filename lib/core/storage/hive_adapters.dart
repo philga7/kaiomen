@@ -4,6 +4,7 @@ import '../../features/big_story/models/big_story_progress.dart';
 import '../../features/big_story/models/quiz_result.dart';
 import '../../features/discipline/models/discipline_progress.dart';
 import '../../features/gamification/models/user_stats.dart';
+import '../../features/ledger/models/ledger_entry.dart';
 import '../../features/settings/models/user_settings.dart';
 import 'hive_registry.dart';
 
@@ -72,5 +73,18 @@ class DisciplineProgressAdapter extends TypeAdapter<DisciplineProgress> {
 
   @override
   void write(BinaryWriter writer, DisciplineProgress obj) =>
+      writer.writeMap(obj.toMap());
+}
+
+class LedgerEntryAdapter extends TypeAdapter<LedgerEntry> {
+  @override
+  final int typeId = HiveTypeIds.ledgerEntry;
+
+  @override
+  LedgerEntry read(BinaryReader reader) =>
+      LedgerEntry.fromMap(Map<String, dynamic>.from(reader.readMap()));
+
+  @override
+  void write(BinaryWriter writer, LedgerEntry obj) =>
       writer.writeMap(obj.toMap());
 }

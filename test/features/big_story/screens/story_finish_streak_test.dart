@@ -7,6 +7,7 @@ import 'package:kindling/core/services/local_store_service.dart';
 import 'package:kindling/features/big_story/screens/quiz_screen.dart';
 import 'package:kindling/features/big_story/screens/story_reader_screen.dart';
 import 'package:kindling/features/gamification/providers/streak_provider.dart';
+import 'package:kindling/features/ledger/models/ledger_entry.dart';
 
 import '../../../support/in_memory_local_store.dart';
 
@@ -91,5 +92,17 @@ void main() {
   ) async {
     final store = await pumpReader(tester, start: '/quiz/1');
     expect(store.stats.streakCount, 0);
+  });
+
+  testWidgets('finishing the story logs it in the reading history', (
+    tester,
+  ) async {
+    final store = await pumpReader(tester);
+    await finishStory(tester);
+    final entry = store.ledger.single;
+    expect(entry.kind, LedgerEntryKind.storyCompleted);
+    expect(entry.title, 'The Arrival');
+    expect(entry.date, '2026-11-15');
+    expect(entry.xp, 0);
   });
 }

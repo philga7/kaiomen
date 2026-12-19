@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/services/local_store_service.dart';
 import '../../../core/utils/xp_calculator.dart';
 import '../../gamification/providers/xp_provider.dart';
+import '../../ledger/providers/ledger_provider.dart';
 import '../models/quiz_result.dart';
 
 /// XP for finishing a quiz once: 50, plus 25 when every question is correct.
@@ -67,6 +68,19 @@ class QuizResultsNotifier extends Notifier<QuizResultRecord> {
       Error.throwWithStackTrace(error, stack);
     }
     state = next;
+    try {
+      // Logs this attempt's score and what it paid, 0 on a retake.
+      await ref
+          .read(ledgerProvider.notifier)
+          .recordQuizScored(
+            storyId: storyId,
+            correctCount: correctCount,
+            questionCount: questionCount,
+            xp: award,
+          );
+    } catch (_) {
+      // The score and XP are saved; a missed history line must not undo them.
+    }
   }
 }
 

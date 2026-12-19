@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/models/sabbath_day.dart';
 import '../../../core/utils/date_utils.dart';
+import '../../ledger/providers/ledger_provider.dart';
 import '../../settings/providers/settings_provider.dart';
 import '../models/user_stats.dart';
 import 'stats_provider.dart';
@@ -274,6 +275,30 @@ class StreakNotifier extends AsyncNotifier<StreakSnapshot> {
     state = AsyncData(
       _snapshotFromStats(updated, asOf, reachedMilestone: crossed),
     );
+
+    if (last != null && nextStreak > 1) {
+      await _logRestDays(last, today, sabbathDay);
+    }
+  }
+
+  /// Logs each Sabbath between [last] and [today] that the streak just
+  /// carried over as a rest day (KIN-170). The ledger keeps one per date.
+  Future<void> _logRestDays(
+    DateTime last,
+    DateTime today,
+    SabbathDay? sabbathDay,
+  ) async {
+    if (sabbathDay == null) return;
+    final gap = DateUtils.calendarDaysBetween(last, today);
+    for (var offset = 1; offset < gap; offset++) {
+      final day = DateTime(last.year, last.month, last.day + offset);
+      if (!DateUtils.isSabbath(day, sabbathDay)) continue;
+      try {
+        await ref.read(ledgerProvider.notifier).recordRestDay(day);
+      } catch (_) {
+        // The streak is saved; a missed history line must not undo it.
+      }
+    }
   }
 
   /// Returns the milestone a read newly crossed, once, and clears it so a

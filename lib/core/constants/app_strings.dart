@@ -80,4 +80,15 @@ abstract final class AppStrings {
   static const String quizOptionJohn = 'John';
   static const String quizOptionAndrew = 'Andrew';
   static const String quizOptionJames = 'James';
+
+  // Reading history (KIN-170)
+  static const String ledgerRestDayTitle = 'Sabbath rest';
+
+  static String ledgerChapterTitle(String bookName, int chapter) =>
+      '$bookName $chapter';
+
+  static String ledgerQuizDetail(int correct, int total) =>
+      'Quiz $correct of $total';
+
+  static String ledgerStoryFallbackTitle(String storyId) => 'Story $storyId';
 }
