@@ -356,7 +356,9 @@ class StreakNotifier extends AsyncNotifier<StreakSnapshot> {
     state = AsyncData(_snapshotFromStats(updated, asOf));
 
     // The bridge moves lastReadDate past any Sabbath in the gap, so log
-    // those rest days now; the next read will not see them (KIN-170).
+    // those rest days now; the next read will not see them (KIN-170). The
+    // streak was kept over that Sabbath, so the line stays even if the
+    // reader later lets the streak lapse. A failed log is not retried.
     await _logRestDays(last, today, _sabbathDay);
   }
 

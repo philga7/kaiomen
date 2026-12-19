@@ -79,6 +79,19 @@ void main() {
       expect(container.read(ledgerProvider).entries.single.id, entry.id);
     });
 
+    test('marking an already-read chapter again logs another read', () async {
+      final store = InMemoryLocalStore(
+        currentBook: 'Genesis',
+        currentChapter: 1,
+      );
+      final container = make(store);
+      final reader = container.read(chapterReaderProvider.notifier);
+      await reader.markAsRead((book: 'genesis', chapter: 1));
+      now = DateTime(2026, 12, 19, 10);
+      await reader.markAsRead((book: 'genesis', chapter: 1));
+      expect(store.ledger.map((e) => e.title), ['Genesis 1', 'Genesis 1']);
+    });
+
     test('a failed mark logs nothing', () async {
       final store = InMemoryLocalStore(
         currentBook: 'Genesis',
