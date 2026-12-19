@@ -200,6 +200,19 @@ void main() {
       expect(store.ledger, isEmpty);
     });
 
+    test('Grace Reset logs a Sabbath it bridges over', () async {
+      // Read Saturday, rest Sunday, miss Monday, Grace Reset on Tuesday.
+      final store = restStore(lastRead: '2026-12-12');
+      final container = make(store);
+      now = DateTime(2026, 12, 15, 8);
+      await container.read(streakProvider.future);
+      await container.read(streakProvider.notifier).invokeGraceReset();
+      await container.read(streakProvider.notifier).recordReading();
+      expect(store.stats.streakCount, 5);
+      final rest = store.ledger.where((e) => e.kind == LedgerEntryKind.restDay);
+      expect(rest.map((e) => e.date), ['2026-12-13']);
+    });
+
     test('reading on the Sabbath itself logs no rest day', () async {
       final store = restStore(lastRead: '2026-12-12');
       final container = make(store);

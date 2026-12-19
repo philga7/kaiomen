@@ -354,15 +354,13 @@ class StreakNotifier extends AsyncNotifier<StreakSnapshot> {
 
     final updated = ref.read(statsProvider);
     state = AsyncData(_snapshotFromStats(updated, asOf));
+
+    // The bridge moves lastReadDate past any Sabbath in the gap, so log
+    // those rest days now; the next read will not see them (KIN-170).
+    await _logRestDays(last, today, _sabbathDay);
   }
 
-  static String _isoDay(DateTime day) {
-    final d = DateUtils.calendarDay(day);
-    final y = d.year.toString().padLeft(4, '0');
-    final m = d.month.toString().padLeft(2, '0');
-    final dayNum = d.day.toString().padLeft(2, '0');
-    return '$y-$m-$dayNum';
-  }
+  static String _isoDay(DateTime day) => DateUtils.isoDay(day);
 
   static DateTime? _parseIsoDay(String? iso) {
     if (iso == null || iso.isEmpty) return null;
