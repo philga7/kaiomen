@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -76,6 +78,10 @@ class QuizScreen extends ConsumerStatefulWidget {
 class _QuizScreenState extends ConsumerState<QuizScreen> {
   int? _selectedIndex;
   int? _pressedIndex;
+
+  /// Card that keeps its press dip briefly after a quick tap (KIN-42).
+  int? _tapPulseIndex;
+  Timer? _tapPulseTimer;
   bool _hasAnswered = false;
   int _questionIndex = 0;
   int _correctCount = 0;
@@ -85,9 +91,22 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
   List<_SampleQuestion> get _questions => _QuizPlaceholder.questions;
   _SampleQuestion get _question => _questions[_questionIndex];
 
+  @override
+  void dispose() {
+    _tapPulseTimer?.cancel();
+    super.dispose();
+  }
+
   void _onOptionTap(int index) {
     if (_hasAnswered) return;
+    // A quick tap fires down, up and tap in one frame, so hold the dip
+    // for one tap duration to make it visible.
+    _tapPulseTimer?.cancel();
+    _tapPulseTimer = Timer(_AnswerOptionCard._tapDuration, () {
+      if (mounted) setState(() => _tapPulseIndex = null);
+    });
     setState(() {
+      _tapPulseIndex = index;
       _selectedIndex = index;
       _pressedIndex = null;
       _hasAnswered = true;
@@ -100,6 +119,8 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
     if (_questionIndex < _questions.length - 1) {
       setState(() {
         _questionIndex++;
+        _tapPulseTimer?.cancel();
+        _tapPulseIndex = null;
         _selectedIndex = null;
         _pressedIndex = null;
         _hasAnswered = false;
@@ -226,6 +247,9 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
                       onTapCancel: _hasAnswered
                           ? null
                           : () => setState(() => _pressedIndex = null),
+                      pressed:
+                          (!_hasAnswered && _pressedIndex == index) ||
+                          _tapPulseIndex == index,
                       onTap: _hasAnswered ? null : () => _onOptionTap(index),
                     ),
                   );
@@ -307,9 +331,15 @@ class _AnswerOptionCard extends StatelessWidget {
     this.onTap,
     this.onTapDown,
     this.onTapCancel,
+    this.pressed = false,
   });
 
+  /// Press-down scale for the tap micro-interaction (KIN-42).
+  static const double _pressedScale = 0.97;
+  static const Duration _tapDuration = Duration(milliseconds: 150);
+
   final _QuizOption option;
+  final bool pressed;
   final _OptionVisualState state;
   final String? explanation;
   final String? wrongMessage;
@@ -354,71 +384,78 @@ class _AnswerOptionCard extends StatelessWidget {
       onTapUp: onTapDown == null ? null : (_) => onTapCancel?.call(),
       onTapCancel: onTapCancel,
       onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: backgroundColor,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: borderColor, width: 2),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Text(
-                  option.label,
-                  style: textTheme.labelLarge?.copyWith(
-                    color: labelColor,
-                    fontWeight: FontWeight.bold,
+      child: AnimatedScale(
+        scale: pressed ? _pressedScale : 1.0,
+        duration: _tapDuration,
+        curve: Curves.easeOut,
+        child: AnimatedContainer(
+          duration: _tapDuration,
+          curve: Curves.easeOut,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: backgroundColor,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: borderColor, width: 2),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Text(
+                    option.label,
+                    style: textTheme.labelLarge?.copyWith(
+                      color: labelColor,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      option.text,
+                      style: textTheme.bodyLarge?.copyWith(
+                        color: textColor,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  if (state == _OptionVisualState.correct)
+                    const Icon(
+                      Icons.check_circle,
+                      color: AppColors.correctGreen,
+                      size: 24,
+                    ),
+                ],
+              ),
+              if (explanation != null &&
+                  state == _OptionVisualState.correct) ...[
+                const SizedBox(height: 8),
+                Padding(
+                  padding: const EdgeInsets.only(left: 28),
                   child: Text(
-                    option.text,
-                    style: textTheme.bodyLarge?.copyWith(
-                      color: textColor,
-                      fontWeight: FontWeight.w500,
+                    explanation!,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: AppColors.correctGreen,
+                      fontStyle: FontStyle.italic,
                     ),
                   ),
                 ),
-                if (state == _OptionVisualState.correct)
-                  const Icon(
-                    Icons.check_circle,
-                    color: AppColors.correctGreen,
-                    size: 24,
-                  ),
               ],
-            ),
-            if (explanation != null && state == _OptionVisualState.correct) ...[
-              const SizedBox(height: 8),
-              Padding(
-                padding: const EdgeInsets.only(left: 28),
-                child: Text(
-                  explanation!,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: AppColors.correctGreen,
-                    fontStyle: FontStyle.italic,
+              if (wrongMessage != null) ...[
+                const SizedBox(height: 8),
+                Padding(
+                  padding: const EdgeInsets.only(left: 28),
+                  child: Text(
+                    wrongMessage!,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: KindlingColors.of(context).textSecondary,
+                      fontStyle: FontStyle.italic,
+                    ),
                   ),
                 ),
-              ),
+              ],
             ],
-            if (wrongMessage != null) ...[
-              const SizedBox(height: 8),
-              Padding(
-                padding: const EdgeInsets.only(left: 28),
-                child: Text(
-                  wrongMessage!,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: KindlingColors.of(context).textSecondary,
-                    fontStyle: FontStyle.italic,
-                  ),
-                ),
-              ),
-            ],
-          ],
+          ),
         ),
       ),
     );
