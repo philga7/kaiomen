@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:kindling/core/constants/app_strings.dart';
 import 'package:kindling/core/constants/breakpoints.dart';
 import 'package:kindling/core/theme/app_colors.dart';
+import 'package:kindling/core/theme/app_spacing.dart';
 import 'package:kindling/core/theme/kindling_colors.dart';
 
 class AppShell extends StatelessWidget {
@@ -15,6 +16,9 @@ class AppShell extends StatelessWidget {
   /// Wide-screen nav. Not a [NavigationRail]: that widget's semantics never
   /// reach the web accessibility tree, including an explicit overlay.
   static const railKey = Key('app-rail');
+
+  static const double _railWidth = 80;
+  static const double _wideBarHeight = 56;
 
   final int currentIndex;
   final ValueChanged<int> onDestinationSelected;
@@ -58,10 +62,45 @@ class AppShell extends StatelessWidget {
             ],
           ),
           // Flutter web emits tab semantics for NavigationBar and not for the
-          // leading column. The bar is the accessible nav at this width.
-          bottomNavigationBar: _bottomBar(context),
+          // leading column, so the bar stays as the accessible nav at this
+          // width (KIN-92). KIN-164 keeps it slim and under the content
+          // column, as a page footer, so it does not crowd the page.
+          bottomNavigationBar: _wideBottomBar(context),
         );
       },
+    );
+  }
+
+  Widget _wideBottomBar(BuildContext context) {
+    return Row(
+      children: [
+        const SizedBox(width: _railWidth + 1),
+        Expanded(
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: Breakpoints.maxContentWidth,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xs),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: KindlingColors.of(context).rule,
+                    ),
+                    _bottomBar(context, height: _wideBarHeight),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -99,7 +138,7 @@ class AppShell extends StatelessWidget {
       key: railKey,
       color: KindlingColors.of(context).parchment,
       child: SizedBox(
-        width: 80,
+        width: _railWidth,
         child: Column(
           children: [
             for (var i = 0; i < _destinations.length; i++)

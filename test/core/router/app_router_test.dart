@@ -435,6 +435,41 @@ void main() {
     });
   });
 
+  group('KIN-165 settings back', () {
+    testWidgets('Profile, Settings, back returns to /profile', (tester) async {
+      await _pumpApp(tester, location: '/profile');
+
+      await tester.tap(find.byIcon(Icons.settings));
+      await tester.pumpAndSettle();
+      expect(find.byType(SettingsScreen), findsOneWidget);
+      expect(_location, '/profile/settings');
+
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ProfileScreen), findsOneWidget);
+      expect(find.byType(SettingsScreen), findsNothing);
+      expect(_location, '/profile');
+      expect(_selectedIndex(tester), 2);
+    });
+
+    for (final entry in const ['/profile/settings', '/settings']) {
+      testWidgets('opened by URL at $entry, back lands on /profile', (
+        tester,
+      ) async {
+        await _pumpApp(tester, location: entry);
+        expect(find.byType(SettingsScreen), findsOneWidget);
+
+        await tester.tap(find.byIcon(Icons.arrow_back));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(ProfileScreen), findsOneWidget);
+        expect(find.byType(SettingsScreen), findsNothing);
+        expect(_location, '/profile');
+      });
+    }
+  });
+
   group('chapter reader settings gear', () {
     testWidgets('opens settings and back returns to the chapter', (
       tester,

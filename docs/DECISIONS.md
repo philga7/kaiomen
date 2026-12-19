@@ -4,6 +4,29 @@ Short record of product/engineering choices that agents and humans should not re
 
 ---
 
+## 2026-12-19 — Wide-window tab bar stays, slim and under the content column
+
+**Status:** Accepted (Phil, 2026-12-19)
+**Jira:** [KIN-164](https://informedcrew.atlassian.net/browse/KIN-164) (epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75)); updates item 1 of 2026-10-30 ([KIN-92](https://informedcrew.atlassian.net/browse/KIN-92))
+
+### Context
+
+The QA walk of v0.15.0 at 1248x671 saw the rail and an 80px full-width tab bar together, with the bar crowding CHAPTER PROGRESS on Discipline and Activity on Profile. The bar is there on purpose (2026-10-30, item 1). On Flutter web 3.44.5, a rail with the same tab semantics `NavigationBar` uses (tab bar container, merged tab nodes, selected state) still exposes no `role=tab` nodes, so removing the bar would leave screen readers and the Web smoke with no tabs.
+
+### Decision
+
+1. **Keep the bar on medium and expanded widths.** It stays the accessible nav: three tabs, keyboard reachable. Phil chose this over removing it or hiding it visually (offstage and zero-size nodes leave the web tree).
+2. **Make it a page footer, not a second nav.** 56px instead of 80, sized to the 720px content column right of the rail, with a hairline and a 4px gap above it. Labels stay.
+3. **Compact is unchanged.** Under 600px the full bottom bar stays and there is no rail.
+4. **VISION.md** is unchanged.
+
+### Consequences
+
+- At 1248x671 the page loses 61px to the bar instead of 80, and the bar never overlaps it.
+- If a later Flutter release puts the rail in the web accessibility tree, revisit removing the bar.
+
+---
+
 ## 2026-12-17 — Cloudflare hosting setup: kaiomen-web, previews, and Access
 
 **Status:** Accepted (Phil, 2026-12-17)
@@ -390,7 +413,7 @@ The wide-screen rail was missing from the web accessibility tree. Flutter web le
 
 ### Decision
 
-1. **Rail.** The wide screen still shows a side column of Big Story, Discipline, and Profile. Flutter web does not put that column in the accessibility tree, including a `NavigationRail` and hand-authored tab nodes in that column. A normal `NavigationBar` does. On a wide window that bar stays in the page, under the content, so a screen reader gets three tabs. The smoke checks those three tabs at 1440.
+1. **Rail.** The wide screen still shows a side column of Big Story, Discipline, and Profile. Flutter web does not put that column in the accessibility tree, including a `NavigationRail` and hand-authored tab nodes in that column. A normal `NavigationBar` does. On a wide window that bar stays in the page, under the content, so a screen reader gets three tabs. The smoke checks those three tabs at 1440. Since 2026-12-19 (KIN-164) it is a slim bar under the content column.
 2. **Semantics default.** Leave semantics off at boot. Assistive tech and the smoke turn them on. Do not call `SemanticsBinding.ensureSemantics` for every reader.
 3. **Settings highlight.** While `/profile` or `/profile/settings` is the location, the highlighted tab is Profile, including when Settings was opened from the reader. Back still returns to the reader.
 4. **Focus.** Buttons, icon buttons, the rail, and the bar use an amber focus overlay from `AppTheme`. Story map is not a screen, so this pass does not add one. The streak block is the Home section.
