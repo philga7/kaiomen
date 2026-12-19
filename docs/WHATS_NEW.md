@@ -8,6 +8,12 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-12-19
 
+Your streak can't get stuck because of a bad saved date.
+
+- If your last reading day was ever saved more than two days in the future, your next reading now fixes it to today and keeps your streak count, so the streak keeps growing from tomorrow.
+
+## 2026-12-19
+
 Quiz answers feel more responsive when you tap them.
 
 - An answer card dips slightly as you press it and springs back when you let go.

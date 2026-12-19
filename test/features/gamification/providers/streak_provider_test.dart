@@ -89,10 +89,16 @@ void main() {
     expect(snap.lastReadDate, '2026-04-09');
   });
 
-  // KIN-99: a lastReadDate after today (clock moved back, time zone change,
-  // bad sync) is treated like a same-day re-read: no streak change, no
+  // KIN-99: a lastReadDate a little after today (clock moved back, time zone
+  // change) is treated like a same-day re-read: no streak change, no
   // milestone, and the stored stats stay as they are.
+  //
+  // KIN-158: that only holds up to two days ahead. Further
+  // out is bad data (corrupt store, bad sync); the read clamps the date to
+  // today and keeps the streak count, so the streak can't freeze.
   group('lastReadDate after today', () {
+    final now = DateTime(2026, 4, 9, 9);
+
     Future<void> expectNoChange(String lastReadDate) async {
       final seeded = UserStats(
         streakCount: 6,
@@ -100,7 +106,7 @@ void main() {
         lastReadDate: lastReadDate,
       );
       await store.writeStats(seeded);
-      final container = createContainer(clock: () => DateTime(2026, 4, 9, 9));
+      final container = createContainer(clock: () => now);
 
       await container.read(streakProvider.notifier).recordReading();
       final snap = await readStreak(container);
@@ -109,16 +115,80 @@ void main() {
       expect(snap.longestStreak, 6);
       expect(snap.lastReadDate, lastReadDate);
       expect(snap.reachedMilestone, isNull);
+      expect(snap.newMilestone, isNull);
       expect(store.readStats().streakCount, 6);
       expect(store.readStats().lastReadDate, lastReadDate);
+    }
+
+    Future<ProviderContainer> expectClampedToToday(
+      String lastReadDate, {
+      int streak = 6,
+      int? reachedMilestone,
+    }) async {
+      await store.writeStats(
+        UserStats(
+          streakCount: streak,
+          longestStreak: streak,
+          lastReadDate: lastReadDate,
+        ),
+      );
+      final container = createContainer(clock: () => now);
+      final notifier = container.read(streakProvider.notifier);
+
+      await notifier.recordReading();
+      final snap = await readStreak(container);
+
+      expect(snap.streakCount, streak);
+      expect(snap.longestStreak, streak);
+      expect(snap.lastReadDate, '2026-04-09');
+      expect(snap.reachedMilestone, reachedMilestone);
+      expect(snap.newMilestone, isNull);
+      expect(notifier.consumeMilestone(), isNull);
+      expect(store.readStats().streakCount, streak);
+      expect(store.readStats().lastReadDate, '2026-04-09');
+      return container;
     }
 
     test('tomorrow leaves the streak and milestone alone', () async {
       await expectNoChange('2026-04-10');
     });
 
-    test('a later month leaves the streak and milestone alone', () async {
-      await expectNoChange('2026-05-20');
+    test('a date at the bound leaves the streak and milestone alone', () async {
+      await expectNoChange('2026-04-11');
+    });
+
+    test(
+      'one day past the bound clamps to today and keeps the streak',
+      () async {
+        await expectClampedToToday('2026-04-12');
+      },
+    );
+
+    // Before KIN-158 this case was ignored like tomorrow; 41 days ahead is
+    // now past the bound, so it clamps.
+    test('a later month clamps to today and keeps the streak', () async {
+      await expectClampedToToday('2026-05-20');
+    });
+
+    test('a far-future date clamps to today and keeps the streak', () async {
+      await expectClampedToToday('2099-01-01');
+    });
+
+    // 29 + 1 would cross 30; the clamp adds nothing, so 7 (already reached)
+    // stays the highest and no celebration is queued.
+    test('bad data one short of a milestone fires no milestone', () async {
+      await expectClampedToToday('2099-01-01', streak: 29, reachedMilestone: 7);
+    });
+
+    test('the next day after a clamp continues the streak', () async {
+      await expectClampedToToday('2099-01-01');
+      final container = createContainer(clock: () => DateTime(2026, 4, 10, 9));
+
+      await container.read(streakProvider.notifier).recordReading();
+      final snap = await readStreak(container);
+
+      expect(snap.streakCount, 7);
+      expect(snap.lastReadDate, '2026-04-10');
     });
   });
 

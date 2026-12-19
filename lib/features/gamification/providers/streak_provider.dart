@@ -11,6 +11,12 @@ import 'stats_provider.dart';
 /// Streak milestones that the provider may expose when newly reached.
 const streakMilestones = <int>[7, 30, 100, 365];
 
+/// Days after today a stored lastReadDate may sit and still count as clock
+/// skew. Two days covers the widest gap between time zones (26 hours can
+/// span two date lines) plus a manually set clock; anything further is bad
+/// data (KIN-158).
+const _maxLastReadSkewDays = 2;
+
 /// Injectable clock for streak day-boundary logic (override in tests).
 final streakClockProvider = Provider<DateTime Function()>(
   (ref) => DateTime.now,
@@ -183,15 +189,36 @@ class StreakNotifier extends AsyncNotifier<StreakSnapshot> {
     final stats = ref.read(statsProvider);
     final last = _parseIsoDay(stats.lastReadDate);
 
-    // A lastReadDate after today (clock moved back, time zone change, bad
-    // sync) counts as already read: a negative day gap must not extend or
-    // reset the streak, or award a milestone. Clamping to today instead would
-    // count that later day twice once the clock catches up (KIN-99).
+    // A lastReadDate up to [_maxLastReadSkewDays] after today (clock moved
+    // back, time zone change) counts as already read: a negative day gap must
+    // not extend or reset the streak, or award a milestone. Clamping to today
+    // here would count that later day twice once the clock catches up
+    // (KIN-99).
+    final skewLimit = DateTime(
+      today.year,
+      today.month,
+      today.day + _maxLastReadSkewDays,
+    );
     if (stats.lastReadDate == todayIso ||
-        (last != null && last.isAfter(today))) {
+        (last != null && last.isAfter(today) && !last.isAfter(skewLimit))) {
       state = AsyncData(
         _snapshotFromStats(stats, asOf, reachedMilestone: _heldMilestone),
       );
+      return;
+    }
+
+    // Further ahead is bad data (corrupt store, bad sync), not skew: left
+    // alone it would freeze the streak until that date. Clamp the date to
+    // today and keep the streak count as it is, with no +1 and no milestone,
+    // so the reader loses nothing for data they didn't write and tomorrow's
+    // read continues the streak (KIN-158).
+    if (last != null && last.isAfter(skewLimit)) {
+      _heldMilestone = null;
+      await ref
+          .read(statsProvider.notifier)
+          .update((current) => current.copyWith(lastReadDate: todayIso));
+      final updated = ref.read(statsProvider);
+      state = AsyncData(_snapshotFromStats(updated, asOf));
       return;
     }
 
