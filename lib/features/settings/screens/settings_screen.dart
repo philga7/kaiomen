@@ -359,7 +359,7 @@ class _TimePickerButton extends StatelessWidget {
           child: Text(
             label,
             style: textTheme.labelLarge?.copyWith(
-              color: AppColors.amber,
+              color: KindlingColors.of(context).amberInk,
               fontWeight: FontWeight.bold,
               letterSpacing: 0.5,
             ),

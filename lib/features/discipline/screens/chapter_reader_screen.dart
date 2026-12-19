@@ -91,7 +91,9 @@ class _ChapterReaderError extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             TextButton(
-              style: TextButton.styleFrom(foregroundColor: AppColors.amber),
+              style: TextButton.styleFrom(
+                foregroundColor: KindlingColors.of(context).amberInk,
+              ),
               onPressed: () => context.go('/home'),
               child: const Text(AppStrings.backToHome),
             ),
@@ -436,7 +438,7 @@ class _ChapterProgressFooter extends StatelessWidget {
                   Text(
                     '$percent%',
                     style: textTheme.bodyLarge?.copyWith(
-                      color: AppColors.amber,
+                      color: KindlingColors.of(context).amberInk,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
