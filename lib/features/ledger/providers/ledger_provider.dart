@@ -130,7 +130,7 @@ class LedgerNotifier extends Notifier<LedgerLog> {
   }
 
   String _newId(LedgerEntryKind kind, DateTime now) {
-    final suffix = _random.nextInt(1 << 32).toRadixString(36);
+    final suffix = _random.nextInt(0xFFFFFFFF).toRadixString(36);
     return '${kind.name}-${now.microsecondsSinceEpoch}-$suffix';
   }
 }
