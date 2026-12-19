@@ -59,9 +59,11 @@ Do not open polish/store epics ([KIN-7](https://informedcrew.atlassian.net/brows
 | 17l | [KIN-126](https://informedcrew.atlassian.net/browse/KIN-126) | Show an "already earned" line when a retake pays nothing — **Done** | TDD |
 | 17m | [KIN-129](https://informedcrew.atlassian.net/browse/KIN-129) | Boot overlay follows the system color scheme — **Done** | TDD |
 | 17n | [KIN-134](https://informedcrew.atlassian.net/browse/KIN-134) | Pin the light boot-overlay values and add a color-scheme meta tag — **Done** | TDD |
-| 17o | [KIN-164](https://informedcrew.atlassian.net/browse/KIN-164) | Desktop shows the rail and a bottom tab bar, and the bar crowds lower content — **In Progress**. Bar kept for screen readers, now slim and under the content column | TDD |
-| 17p | [KIN-165](https://informedcrew.atlassian.net/browse/KIN-165) | Settings back arrow goes to /home instead of /profile — **In Progress**. Did not reproduce on main; pinned with tests | TDD |
-| 17q | [KIN-166](https://informedcrew.atlassian.net/browse/KIN-166) | `/manifest.json` logs CORS errors behind Cloudflare Access — **In Progress** | TDD |
+| 17o | [KIN-164](https://informedcrew.atlassian.net/browse/KIN-164) | Desktop shows the rail and a bottom tab bar, and the bar crowds lower content — **Done** (#97). Bar kept for screen readers, now slim and under the content column | TDD |
+| 17p | [KIN-165](https://informedcrew.atlassian.net/browse/KIN-165) | Settings back arrow goes to /home instead of /profile — **Done** (#97). Did not reproduce on main; pinned with tests | TDD |
+| 17q | [KIN-166](https://informedcrew.atlassian.net/browse/KIN-166) | `/manifest.json` logs CORS errors behind Cloudflare Access — **Done** (#97) | TDD |
+| 17r | [KIN-176](https://informedcrew.atlassian.net/browse/KIN-176) | QA recheck of Settings back to Profile on Safari/WebKit (from KIN-165) — **To Do** | TDD |
+| 17s | [KIN-177](https://informedcrew.atlassian.net/browse/KIN-177) | Wide-window tab bar drifts off centre with a left safe-area inset (from KIN-164) — **To Do** | TDD |
 | 18 | [KIN-95](https://informedcrew.atlassian.net/browse/KIN-95) | Repo test: relative Markdown links resolve — **Done** | TDD |
 | 19 | [KIN-96](https://informedcrew.atlassian.net/browse/KIN-96) | CI: fail when committed brand icons are stale vs `tool/brand_icons` (from KIN-48) — **Done** | TDD |
 | 20 | [KIN-97](https://informedcrew.atlassian.net/browse/KIN-97) | Test: fix stale "newest entry" title in `claude_review_workflow_test` (from KIN-48) — **Done** | TDD |

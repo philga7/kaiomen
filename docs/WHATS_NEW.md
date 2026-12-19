@@ -8,6 +8,10 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-12-19
 
+**No user-visible change.**
+
+## 2026-12-19
+
 On a wide window, the tab bar at the bottom no longer crowds the page.
 
 - The bar is slimmer, sits under the reading column with a thin line above it, and leaves more room for what's at the bottom of the page, like Chapter progress and Activity.
