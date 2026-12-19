@@ -3,7 +3,7 @@ name: Deploy web
 # KIN-155: build a tagged release of Kaiomen web and deploy it to the assets-only Worker
 # kaiomen-web on Cloudflare (wrangler.jsonc).
 #
-# - release.yml calls this when its semantic-release run cut a tag and the repository variable
+# - ci.yml's Production deploy job calls this when its semantic-release run cut a tag and the repository variable
 #   PRODUCTION_DEPLOY is 'true'. A tag alone does not go live.
 # - Run it by hand from main with a tag to redeploy that release, or with an older tag to roll
 #   back: Actions -> Deploy web -> Run workflow (docs/DEPLOY.md "Rollback").

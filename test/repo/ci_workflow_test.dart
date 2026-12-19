@@ -56,7 +56,9 @@ void main() {
         final text = lines.join('\n');
         final smoke = text.indexOf('name: Web smoke');
         expect(smoke, greaterThan(-1));
-        final smokeJob = text.substring(smoke);
+        final release = text.indexOf('\n  release:\n');
+        expect(release, greaterThan(smoke));
+        final smokeJob = text.substring(smoke, release);
         expect(smokeJob, contains('runs-on: ubuntu-24.04'));
         expect(smokeJob, contains('once Playwright supports 26.04'));
         expect(smokeJob, isNot(contains('runs-on: ubuntu-latest')));
@@ -106,7 +108,8 @@ void main() {
       expect(job, contains('docs_only: \${{ steps.changes.outputs.docs_only }}'));
       expect(job, contains('id: changes'));
       expect(job, contains("if: github.event_name == 'pull_request'"));
-      expect(job, contains('git diff --name-only HEAD^1 HEAD'));
+      expect(job, contains('git diff --no-renames --name-only HEAD^1 HEAD'));
+      expect(job, contains("grep -q '^assets/'"));
       expect(job, contains(r"'^(docs/|\.cursor/)|\.md$'"));
       // Analyze and test always run; test/repo checks the docs.
       final changes = job.indexOf('id: changes');

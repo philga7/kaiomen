@@ -48,17 +48,67 @@ void main() {
     });
   });
 
-  group('release.yml production deploy', () {
+  group('ci.yml release and production deploy', () {
     late String release;
     late String deploy;
     late String preview;
     late String ci;
 
     setUpAll(() {
-      release = File('.github/workflows/release.yml').readAsStringSync();
+      release = File('.github/workflows/ci.yml').readAsStringSync();
       deploy = File('.github/workflows/deploy-web.yml').readAsStringSync();
       preview = File('.github/workflows/preview.yml').readAsStringSync();
       ci = File('.github/workflows/ci.yml').readAsStringSync();
+    });
+
+    test('release.yml is gone; ci.yml validates main once', () {
+      expect(File('.github/workflows/release.yml').existsSync(), isFalse);
+      expect(release, isNot(contains('workflow_call')));
+      expect(release, isNot(contains('uses: ./.github/workflows/ci.yml')));
+    });
+
+    test('a push to main never queues behind the previous merge\'s run', () {
+      // Each push to main is its own CI group (its sha), so one merge's
+      // smoke or production deploy never holds the next merge's release, and
+      // a third merge never cancels a pending one. Pull requests still cancel
+      // superseded runs. Release and preview keep their own job groups.
+      expect(
+        release,
+        contains(
+          r'group: ci-${{ github.event.pull_request.number || github.sha }}',
+        ),
+      );
+      expect(
+        release,
+        contains(
+          r"cancel-in-progress: ${{ github.event_name == 'pull_request' }}",
+        ),
+      );
+      expect(release, isNot(contains(r'|| github.ref }}')));
+    });
+
+    test('Semantic Release runs after the analyze job, on push to main only', () {
+      final start = release.indexOf('\n  release:\n');
+      final end = release.indexOf('\n  production:\n');
+      expect(start, greaterThan(-1));
+      expect(end, greaterThan(start));
+      final job = release.substring(start, end);
+      expect(job, contains('name: Semantic Release'));
+      expect(job, contains('needs: test\n'));
+      expect(
+        job,
+        contains(
+          "if: github.event_name == 'push' && github.ref == 'refs/heads/main'",
+        ),
+      );
+      expect(job, contains('group: release'));
+      expect(job, contains('cancel-in-progress: false'));
+      expect(job, contains('contents: write'));
+      expect(job, contains(r'ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}'));
+      expect(job, contains('npx semantic-release'));
+      // Web smoke is advisory and never holds a release.
+      expect(job, isNot(contains('needs: preview')));
+      expect(job, isNot(contains('smoke')));
     });
 
     test('release calls Deploy web only after this run tags a version', () {
