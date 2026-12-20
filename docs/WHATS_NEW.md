@@ -8,6 +8,13 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-12-19
 
+In a Discipline chapter, the Mark as Read button no longer covers the last verses.
+
+- It now sits at the end of the chapter, right after the final verse, instead of floating over the text.
+- It still fades in once you're most of the way through.
+
+## 2026-12-19
+
 **No user-visible change.**
 
 ## 2026-12-19
