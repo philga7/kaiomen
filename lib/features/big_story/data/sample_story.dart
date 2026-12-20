@@ -8,6 +8,7 @@ class SampleStory {
     required this.number,
     required this.total,
     required this.partLabel,
+    required this.orientation,
   });
 
   final String id;
@@ -15,6 +16,10 @@ class SampleStory {
   final int number;
   final int total;
   final String partLabel;
+
+  /// One to three plain sentences that set up the reading, shown in the
+  /// reader's NOW box (KIN-171). Every Big Story unit carries one.
+  final String orientation;
 }
 
 const sampleStory = SampleStory(
@@ -23,6 +28,7 @@ const sampleStory = SampleStory(
   number: 1,
   total: 1,
   partLabel: AppStrings.sampleStoryPart,
+  orientation: AppStrings.sampleStoryOrientation,
 );
 
 /// Title for the story at route id [storyId], for the reading history.

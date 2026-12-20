@@ -6,6 +6,18 @@ Each [`/kin-ship-loop`](../.cursor/skills/kin-ship-loop/SKILL.md) pull request a
 
 This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic-release. Nobody hand-edits `CHANGELOG.md` to mirror these notes.
 
+## 2026-12-20
+
+Chapters and Big Story readings now share one calmer reading page.
+
+- Scripture is set in the same book-style serif in both, with small amber verse numbers raised above the line. Screen readers still hear each verse number.
+- The top shows which track you're in, the title, and a small WEB tag for the World English Bible, with a line under it.
+- A short line under the title tells you how many verses there are, about how long it takes, and where you are, like "Chapter 1 of 1,189".
+- Big Story readings open with a short "Now" note that sets up what you're about to read.
+- The bottom bar ("Chapter progress" or "Story progress") shows which verse you're on, how far through you are, and a thin progress line.
+- Mark as Read still waits at the end of the chapter, now as a full-width button.
+- Tapping Continue to Summary twice no longer logs the story twice or opens the quiz twice, and the story's back button takes you home when there's nothing to go back to.
+
 ## 2026-12-19
 
 The tab bar has a cleaner, quieter look.

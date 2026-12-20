@@ -29,10 +29,10 @@ void main() {
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
     await tester.pumpAndSettle();
 
-    expect(find.text('THE ARRIVAL'), findsOneWidget);
-    expect(find.textContaining('Story 1 of 1'), findsOneWidget);
-    expect(find.textContaining('Part 1: The Protagonist'), findsOneWidget);
-    expect(find.textContaining('of 50'), findsNothing);
+    expect(find.text('The Arrival'), findsOneWidget);
+    expect(find.textContaining('STORY 1 OF 1'), findsOneWidget);
+    expect(find.textContaining('PART 1: THE PROTAGONIST'), findsOneWidget);
+    expect(find.textContaining('OF 50'), findsNothing);
     expect(find.text(AppStrings.storyLoadError), findsNothing);
   });
 }

@@ -166,17 +166,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Mark 5'), findsOneWidget);
+    // Verse numbers are superscripts now; semantics keep them (KIN-171).
     expect(
-      find.text(
-        '1 They came to the other side of the sea.',
-        findRichText: true,
-      ),
+      find.bySemanticsLabel('1 They came to the other side of the sea.'),
       findsOneWidget,
     );
     expect(
-      find.text(
+      find.bySemanticsLabel(
         '2 When he had come out of the boat, a man met him.',
-        findRichText: true,
       ),
       findsOneWidget,
     );
@@ -240,7 +237,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Psalms 117'), findsOneWidget);
-    expect(find.text('100%'), findsOneWidget);
+    expect(find.textContaining('· 100%'), findsOneWidget);
     expect(_markAsReadOpacity(tester), 1);
   });
 
@@ -256,13 +253,13 @@ void main() {
     await tester.pumpWidget(_buildApp(service, '/chapter/mark/1'));
     await tester.pumpAndSettle();
 
-    expect(find.text('0%'), findsOneWidget);
+    expect(find.textContaining('· 0%'), findsOneWidget);
     expect(_markAsReadOpacity(tester), 0);
 
     tester.view.physicalSize = const Size(800, 10000);
     await tester.pumpAndSettle();
 
-    expect(find.text('100%'), findsOneWidget);
+    expect(find.textContaining('· 100%'), findsOneWidget);
     expect(_markAsReadOpacity(tester), 1);
   });
 
@@ -303,7 +300,7 @@ void main() {
       final button = _markAsReadRect(tester);
       final footerLabel = tester.getRect(find.text(AppStrings.chapterProgress));
 
-      expect(find.text('100%'), findsOneWidget);
+      expect(find.textContaining('· 100%'), findsOneWidget);
       expect(lastVerse.bottom, lessThanOrEqualTo(button.top));
       expect(button.bottom, lessThanOrEqualTo(footerLabel.top));
     });
@@ -382,8 +379,14 @@ Future<void> _scrollTo(WidgetTester tester, double fraction) async {
   final position = tester
       .state<ScrollableState>(find.byType(Scrollable).first)
       .position;
-  position.jumpTo(position.maxScrollExtent * fraction);
-  await tester.pumpAndSettle();
+  // The lazy list grows its extent as the end builds, so a reader (and this
+  // helper) settles on the end after a few jumps.
+  for (var i = 0; i < 5; i++) {
+    final target = position.maxScrollExtent * fraction;
+    if (i > 0 && position.pixels == target) break;
+    position.jumpTo(target);
+    await tester.pumpAndSettle();
+  }
 }
 
 Rect _markAsReadRect(WidgetTester tester) => tester.getRect(
