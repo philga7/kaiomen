@@ -82,6 +82,10 @@ Set<String> _readDays(LedgerLog log, String? lastReadDate) => {
 
 final _dayMonth = DateFormat('EEE MMM d', 'en_US');
 
+/// Its own semantics node, so screen readers (and the web smoke) get each
+/// line on its own instead of one merged label for the whole screen.
+Widget _node(Widget child) => Semantics(container: true, child: child);
+
 class _HomeAppBar extends ConsumerWidget implements PreferredSizeWidget {
   const _HomeAppBar();
 
@@ -152,11 +156,13 @@ class _StatusLine extends ConsumerWidget {
         AppSpacing.xs,
         AppSpacing.md + 2,
       ),
-      child: MetaText(
-        AppStrings.homeStatusLine(
-          date: _dayMonth.format(now).toUpperCase(),
-          day: streak,
-          restDay: sabbath?.label.toUpperCase(),
+      child: _node(
+        MetaText(
+          AppStrings.homeStatusLine(
+            date: _dayMonth.format(now).toUpperCase(),
+            day: streak,
+            restDay: sabbath?.label.toUpperCase(),
+          ),
         ),
       ),
     );
@@ -181,7 +187,7 @@ class _PanelHeading extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Expanded(child: Kicker(kicker)),
+          Expanded(child: _node(Kicker(kicker))),
           ?action,
         ],
       ),
@@ -249,15 +255,19 @@ class _TodayPanel extends ConsumerWidget {
                   runSpacing: AppSpacing.xs,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    const LabelChip(
-                      AppStrings.navBigStory,
-                      variant: LabelChipVariant.accent,
+                    _node(
+                      const LabelChip(
+                        AppStrings.navBigStory,
+                        variant: LabelChipVariant.accent,
+                      ),
                     ),
-                    MetaText(
-                      AppStrings.homeStoryMeta(
-                        sampleStory.number,
-                        sampleStory.total,
-                        sampleStoryMinutes,
+                    _node(
+                      MetaText(
+                        AppStrings.homeStoryMeta(
+                          sampleStory.number,
+                          sampleStory.total,
+                          sampleStoryMinutes,
+                        ),
                       ),
                     ),
                   ],
@@ -269,13 +279,15 @@ class _TodayPanel extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(sampleStory.title, style: lora(19, 25)),
-                          Text(
-                            sampleStory.partLabel,
-                            style: textTheme.bodyMedium?.copyWith(
-                              fontSize: 13,
-                              height: 19 / 13,
-                              color: colors.textSecondary,
+                          _node(Text(sampleStory.title, style: lora(19, 25))),
+                          _node(
+                            Text(
+                              sampleStory.partLabel,
+                              style: textTheme.bodyMedium?.copyWith(
+                                fontSize: 13,
+                                height: 19 / 13,
+                                color: colors.textSecondary,
+                              ),
                             ),
                           ),
                         ],
@@ -315,15 +327,17 @@ class _TodayPanel extends ConsumerWidget {
                         runSpacing: AppSpacing.xs,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          const LabelChip(AppStrings.navDiscipline),
+                          _node(const LabelChip(AppStrings.navDiscipline)),
                           if (minutes != null)
-                            MetaText(AppStrings.homeMinutes(minutes)),
+                            _node(MetaText(AppStrings.homeMinutes(minutes))),
                         ],
                       ),
                       const SizedBox(height: AppSpacing.xs + 2),
-                      Text(
-                        '${progress.currentBook} ${progress.currentChapter}',
-                        style: lora(17, 23),
+                      _node(
+                        Text(
+                          '${progress.currentBook} ${progress.currentChapter}',
+                          style: lora(17, 23),
+                        ),
                       ),
                     ],
                   ),
@@ -380,34 +394,36 @@ class _StreakPanel extends ConsumerWidget {
         children: [
           Row(
             children: [
-              const Expanded(child: Kicker(AppStrings.homeStreak)),
-              if (best > 0) MetaText(AppStrings.homeBest(best)),
+              Expanded(child: _node(const Kicker(AppStrings.homeStreak))),
+              if (best > 0) _node(MetaText(AppStrings.homeBest(best))),
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                '$streak',
-                style: LedgerText.of(context).meta.copyWith(
-                  fontSize: 34,
-                  height: 40 / 34,
-                  fontWeight: FontWeight.w500,
-                  color: colors.textPrimary,
+          _node(
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  '$streak',
+                  style: LedgerText.of(context).meta.copyWith(
+                    fontSize: 34,
+                    height: 40 / 34,
+                    fontWeight: FontWeight.w500,
+                    color: colors.textPrimary,
+                  ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Flexible(
-                child: Text(
-                  AppStrings.homeDaysInARow(streak),
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(color: colors.textSecondary),
+                const SizedBox(width: AppSpacing.sm),
+                Flexible(
+                  child: Text(
+                    AppStrings.homeDaysInARow(streak),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: colors.textSecondary,
+                    ),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: AppSpacing.sm + 2),
           const _WeekStrip(),
@@ -417,29 +433,38 @@ class _StreakPanel extends ConsumerWidget {
           Row(
             children: [
               Expanded(
-                child: MetaText(
-                  AppStrings.homeXpLine(xp.totalXpLabel, xp.tierName),
-                  color: colors.textPrimary,
-                  maxLines: 1,
+                child: _node(
+                  MetaText(
+                    AppStrings.homeXpLine(xp.totalXpLabel, xp.tierName),
+                    color: colors.textPrimary,
+                    maxLines: 1,
+                  ),
                 ),
               ),
               if (next != null) ...[
                 const SizedBox(width: AppSpacing.sm),
                 Flexible(
-                  child: MetaText(
-                    AppStrings.homeXpToNext(xp.xpToNextLevel, next.displayName),
-                    textAlign: TextAlign.end,
-                    maxLines: 1,
+                  child: _node(
+                    MetaText(
+                      AppStrings.homeXpToNext(
+                        xp.xpToNextLevel,
+                        next.displayName,
+                      ),
+                      textAlign: TextAlign.end,
+                      maxLines: 1,
+                    ),
                   ),
                 ),
               ],
             ],
           ),
           const SizedBox(height: AppSpacing.xs + 2),
-          HairlineProgress(
-            value: xp.progressToNextLevel,
-            tone: HairlineTone.gold,
-            thickness: 4,
+          _node(
+            HairlineProgress(
+              value: xp.progressToNextLevel,
+              tone: HairlineTone.gold,
+              thickness: 4,
+            ),
           ),
         ],
       ),
@@ -654,30 +679,34 @@ class _LedgerPanel extends ConsumerWidget {
                 AppSpacing.md + 2,
                 AppSpacing.md + 2,
               ),
-              child: Text(
-                AppStrings.homeLedgerEmpty,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: colors.textSecondary,
+              child: _node(
+                Text(
+                  AppStrings.homeLedgerEmpty,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: colors.textSecondary,
+                  ),
                 ),
               ),
             )
           else
             for (final entry in recent)
-              LedgerRow(
-                leading: _dayMonth.format(DateTime.parse(entry.date)),
-                leadingWidth: 84,
-                figure: entry.xp == null
-                    ? null
-                    : AppStrings.homeLedgerXp(entry.xp!),
-                figureColor: colors.amberInk,
-                child: Text(
-                  AppStrings.homeLedgerTitle(entry.title, entry.detail),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.bodyMedium?.copyWith(
-                    fontSize: 14,
-                    height: 20 / 14,
-                    color: colors.textPrimary,
+              _node(
+                LedgerRow(
+                  leading: _dayMonth.format(DateTime.parse(entry.date)),
+                  leadingWidth: 84,
+                  figure: entry.xp == null
+                      ? null
+                      : AppStrings.homeLedgerXp(entry.xp!),
+                  figureColor: colors.amberInk,
+                  child: Text(
+                    AppStrings.homeLedgerTitle(entry.title, entry.detail),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.bodyMedium?.copyWith(
+                      fontSize: 14,
+                      height: 20 / 14,
+                      color: colors.textPrimary,
+                    ),
                   ),
                 ),
               ),

@@ -421,6 +421,37 @@ void main() {
     });
   });
 
+  testWidgets('each line is its own semantics node, not one merged label', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpHome(tester, ledger: _fullLedger);
+
+    for (final label in [
+      'FRI DEC 18 · DAY 4 · REST DAY SUN',
+      'TODAY',
+      'Story 1 of 1 · 1 min',
+      'The Arrival',
+      'Genesis 2',
+      '120 XP · Seeker',
+      '380 to Sojourner',
+      'YOUR LEDGER',
+    ]) {
+      expect(find.bySemanticsLabel(label), findsOneWidget, reason: label);
+    }
+    expect(
+      find.bySemanticsLabel(RegExp(r'^4\s+days in a row$')),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel(
+        RegExp(r'Thu Dec 17.*Genesis 1.*\+10 XP', dotAll: true),
+      ),
+      findsOneWidget,
+    );
+    semantics.dispose();
+  });
+
   testWidgets('the guest nudge stays first, as a LedgerPanel', (tester) async {
     await pumpHome(tester, guest: true);
     final nudge = find.text('Keep your progress');

@@ -253,8 +253,20 @@ async function expectGuestZero(page, { streak }) {
   await expectAbsent(page, 'Lvl 14');
 }
 
+// Home in the Ledger look (KIN-173): no name, the XP line over the gold bar,
+// and the streak count beside "days in a row".
+async function expectHomeZero(page) {
+  await expectVisible(page, 'Seeker');
+  await expectVisible(page, '0 XP · Seeker');
+  await expectVisible(page, '500 to Sojourner');
+  await expectVisible(page, 'days in a row');
+  await expectAbsent(page, 'Active');
+  await expectAbsent(page, 'Alex S.');
+  await expectAbsent(page, 'Lvl 14');
+}
+
 async function openSampleFromHome(page) {
-  await expectGuestZero(page, { streak: '0 days' });
+  await expectHomeZero(page);
   await expectVisible(page, 'The Arrival');
   await expectVisible(page, 'Story 1 of 1');
   await expectAbsent(page, 'Story 12 of 50');
@@ -320,7 +332,8 @@ async function finishQuizForXp(browser, base) {
     await page.getByRole('button', { name: 'Return Home' }).click();
     await page.waitForURL(/\/home\/?$/, { timeout: 30000 });
     await expectVisible(page, '75 XP');
-    await expectVisible(page, 'Start');
+    // A logged quiz means the Big Story has started (KIN-173).
+    await expectVisible(page, 'Continue');
     if (violations.length > 0) {
       throw new Error(`Firebase sign-in or write: ${violations.join(', ')}`);
     }
