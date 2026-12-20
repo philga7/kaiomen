@@ -272,6 +272,29 @@ void main() {
         );
       });
 
+      testWidgets('NowBox textStyle styles the body, not the kicker '
+          '(KIN-172)', (tester) async {
+        await _pump(
+          tester,
+          const NowBox(
+            kicker: 'Why',
+            text: 'A quoted verse.',
+            textStyle: TextStyle(fontStyle: FontStyle.italic),
+          ),
+          theme: theme(),
+        );
+        final rich = tester.widget<RichText>(
+          find.textContaining('WHY A quoted verse.', findRichText: true),
+        );
+        TextSpan? kicker;
+        rich.text.visitChildren((span) {
+          if (span is TextSpan && span.text == 'WHY') kicker = span;
+          return true;
+        });
+        expect(rich.text.style?.fontStyle, FontStyle.italic);
+        expect(kicker?.style?.fontStyle, FontStyle.normal);
+      });
+
       testWidgets('HairlineProgress: 3px rule track, amber fill at value, '
           'mono labels', (tester) async {
         final context = await _pump(
