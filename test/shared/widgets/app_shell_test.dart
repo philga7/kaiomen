@@ -138,6 +138,25 @@ void main() {
     });
   }
 
+  testWidgets('700x1000 with a 44px left inset keeps the slim bar centred '
+      'under the content column (KIN-177)', (tester) async {
+    await _pumpShell(
+      tester,
+      size: const Size(700, 1000),
+      padding: const EdgeInsets.only(left: 44),
+    );
+
+    final bar = tester.getRect(find.byType(NavigationBar));
+    final child = tester.getRect(find.byKey(_childKey));
+    final dividerRight = tester.getTopRight(find.byType(VerticalDivider)).dx;
+
+    expect(dividerRight, greaterThan(80 + 44));
+    expect(bar.left, greaterThanOrEqualTo(dividerRight));
+    expect(bar.center.dx, closeTo(child.center.dx, 0.5));
+    expect(bar.width, closeTo(child.width, 0.5));
+    expect(child.bottom, lessThanOrEqualTo(bar.top));
+  });
+
   testWidgets('rail destinations report their index', (tester) async {
     final taps = <int>[];
     await _pumpShell(tester, size: const Size(1440, 900), onSelected: taps.add);

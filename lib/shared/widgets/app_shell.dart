@@ -74,7 +74,8 @@ class AppShell extends StatelessWidget {
   Widget _wideBottomBar(BuildContext context) {
     return Row(
       children: [
-        const SizedBox(width: _railWidth + 1),
+        // The rail sits in a SafeArea, so a left inset widens it (KIN-177).
+        SizedBox(width: _railWidth + 1 + MediaQuery.paddingOf(context).left),
         Expanded(
           child: Align(
             alignment: Alignment.bottomCenter,
@@ -93,7 +94,13 @@ class AppShell extends StatelessWidget {
                       thickness: 1,
                       color: KindlingColors.of(context).rule,
                     ),
-                    _bottomBar(context, height: _wideBarHeight),
+                    // The spacer already clears the left inset; stop the
+                    // bar's own SafeArea from padding it a second time.
+                    MediaQuery.removePadding(
+                      context: context,
+                      removeLeft: true,
+                      child: _bottomBar(context, height: _wideBarHeight),
+                    ),
                   ],
                 ),
               ),
