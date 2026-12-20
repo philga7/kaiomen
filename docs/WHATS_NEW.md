@@ -8,6 +8,14 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-12-19
 
+The tab bar has a cleaner, quieter look.
+
+- Big Story, Discipline and Profile now sit under a thin line, with small uppercase labels and a short amber bar over the tab you're on.
+- On a wide window, the side rail matches it, with the amber bar beside the page you're on.
+- Screen readers still hear the same tab names.
+
+## 2026-12-19
+
 In a Discipline chapter, the Mark as Read button no longer covers the last verses.
 
 - It now sits at the end of the chapter, right after the final verse, instead of floating over the text.

@@ -40,6 +40,12 @@ abstract final class AppStrings {
   static const String navDiscipline = 'Discipline';
   static const String navProfile = 'Profile';
 
+  /// Default inline kicker on a Ledger NowBox (shown uppercase).
+  static const String ledgerNow = 'Now';
+
+  /// Read out while a Ledger panel shows its skeleton bars.
+  static const String ledgerLoading = 'Loading';
+
   static const String guestStorageNudgeTitle = 'Keep your progress';
   static const String guestStorageNudgeBody =
       'Right now your streak and reading live only on this device. Some '

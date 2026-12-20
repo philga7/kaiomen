@@ -98,6 +98,53 @@ void main() {
     }
   });
 
+  group('chip inks (KIN-169)', () {
+    test('derived caution and dark positive values', () {
+      expect(AppColors.cautionInk, const Color(0xFFB5461A));
+      expect(AppColors.correctGreenLight, const Color(0xFF6FA84A));
+    });
+
+    testWidgets('light theme uses correctGreen and cautionInk', (tester) async {
+      final c = await _colorsFor(tester, AppTheme.light);
+      expect(c.positiveInk, AppColors.correctGreen);
+      expect(c.cautionInk, AppColors.cautionInk);
+    });
+
+    testWidgets('dark theme uses the lighter green and streakOrange', (
+      tester,
+    ) async {
+      final c = await _colorsFor(tester, AppTheme.dark);
+      expect(c.positiveInk, AppColors.correctGreenLight);
+      expect(c.cautionInk, AppColors.streakOrange);
+    });
+
+    for (final entry in <String, ThemeData Function()>{
+      'light': () => AppTheme.light,
+      'dark': () => AppTheme.dark,
+    }.entries) {
+      testWidgets('chip inks pass 4.5:1 on ${entry.key} page and panel', (
+        tester,
+      ) async {
+        final c = await _colorsFor(tester, entry.value());
+        for (final ink in {
+          'positiveInk': c.positiveInk,
+          'cautionInk': c.cautionInk,
+        }.entries) {
+          for (final bg in {
+            'parchment': c.parchment,
+            'surface': c.surface,
+          }.entries) {
+            expect(
+              contrast(ink.value, bg.value),
+              greaterThanOrEqualTo(4.5),
+              reason: '${ink.key} on ${bg.key} (${entry.key})',
+            );
+          }
+        }
+      });
+    }
+  });
+
   test('spacing and radius scales', () {
     expect(
       [

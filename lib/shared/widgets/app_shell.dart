@@ -4,6 +4,7 @@ import 'package:kindling/core/constants/breakpoints.dart';
 import 'package:kindling/core/theme/app_colors.dart';
 import 'package:kindling/core/theme/app_spacing.dart';
 import 'package:kindling/core/theme/kindling_colors.dart';
+import 'package:kindling/core/theme/ledger_text.dart';
 
 class AppShell extends StatelessWidget {
   const AppShell({
@@ -17,8 +18,16 @@ class AppShell extends StatelessWidget {
   /// reach the web accessibility tree, including an explicit overlay.
   static const railKey = Key('app-rail');
 
+  /// 1px `rule` above the bottom tab bar (KIN-169).
+  static const barRuleKey = Key('app-bar-rule');
+
+  /// 2px amber bar on the active tab, in the bar and in the rail (KIN-169).
+  static const activeBarKey = Key('app-active-bar');
+
   static const double _railWidth = 80;
   static const double _wideBarHeight = 56;
+  static const double _compactBarHeight = 64;
+  static const double _activeBarThickness = 2;
 
   final int currentIndex;
   final ValueChanged<int> onDestinationSelected;
@@ -86,22 +95,12 @@ class AppShell extends StatelessWidget {
               ),
               child: Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.xs),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Divider(
-                      height: 1,
-                      thickness: 1,
-                      color: KindlingColors.of(context).rule,
-                    ),
-                    // The spacer already clears the left inset; stop the
-                    // bar's own SafeArea from padding it a second time.
-                    MediaQuery.removePadding(
-                      context: context,
-                      removeLeft: true,
-                      child: _bottomBar(context, height: _wideBarHeight),
-                    ),
-                  ],
+                // The spacer already clears the left inset; stop the
+                // bar's own SafeArea from padding it a second time.
+                child: MediaQuery.removePadding(
+                  context: context,
+                  removeLeft: true,
+                  child: _bottomBar(context, height: _wideBarHeight),
                 ),
               ),
             ),
@@ -111,36 +110,91 @@ class AppShell extends StatelessWidget {
     );
   }
 
+  /// Ledger tab bar (KIN-169): a 1px top rule, mono uppercase labels and a
+  /// 2px amber bar on the active tab.
+  ///
+  /// It stays a [NavigationBar] so Flutter web keeps the tab bar and tab
+  /// roles (KIN-92). Each destination keeps its sentence-case `label`, hidden
+  /// with [NavigationDestinationLabelBehavior.alwaysHide] but still read out
+  /// and used for the tooltip; the uppercase label is drawn under the icon
+  /// and kept out of semantics.
   Widget _bottomBar(BuildContext context, {double? height}) {
-    final labelStyle = Theme.of(context).textTheme.labelSmall;
-    return NavigationBarTheme(
-      data: NavigationBarThemeData(
-        backgroundColor: KindlingColors.of(context).parchment,
-        surfaceTintColor: Colors.transparent,
-        indicatorColor: KindlingColors.of(context).card,
-        iconTheme: _stateProperty<IconThemeData>(
-          IconThemeData(color: AppColors.amber),
-          IconThemeData(color: KindlingColors.of(context).textSecondary),
+    final colors = KindlingColors.of(context);
+    final barHeight = height ?? _compactBarHeight;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          height: 1,
+          width: double.infinity,
+          child: ColoredBox(key: barRuleKey, color: colors.rule),
         ),
-        labelTextStyle: _stateProperty<TextStyle?>(
-          labelStyle?.copyWith(color: KindlingColors.of(context).amberInk),
-          labelStyle?.copyWith(color: KindlingColors.of(context).textSecondary),
+        Stack(
+          children: [
+            NavigationBarTheme(
+              data: NavigationBarThemeData(
+                backgroundColor: colors.parchment,
+                surfaceTintColor: Colors.transparent,
+                indicatorColor: Colors.transparent,
+                labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
+              ),
+              child: NavigationBar(
+                height: barHeight,
+                selectedIndex: currentIndex,
+                onDestinationSelected: onDestinationSelected,
+                destinations: [
+                  for (final d in _destinations)
+                    NavigationDestination(
+                      icon: _NavGlyph(icon: d.icon, label: d.label),
+                      selectedIcon: _NavGlyph(
+                        icon: d.icon,
+                        label: d.label,
+                        selected: true,
+                      ),
+                      label: d.label,
+                    ),
+                ],
+              ),
+            ),
+            Positioned.fill(
+              bottom: null,
+              // Same horizontal insets as the NavigationBar's own SafeArea,
+              // so each slot lines up with its tab.
+              child: IgnorePointer(
+                child: SafeArea(
+                  top: false,
+                  bottom: false,
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < _destinations.length; i++)
+                        Expanded(
+                          child: i == currentIndex
+                              ? const Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: AppSpacing.xl,
+                                  ),
+                                  child: SizedBox(
+                                    height: _activeBarThickness,
+                                    child: ColoredBox(
+                                      key: activeBarKey,
+                                      color: AppColors.amber,
+                                    ),
+                                  ),
+                                )
+                              : const SizedBox(height: _activeBarThickness),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
-      ),
-      child: NavigationBar(
-        height: height,
-        selectedIndex: currentIndex,
-        onDestinationSelected: onDestinationSelected,
-        destinations: [
-          for (final d in _destinations)
-            NavigationDestination(icon: Icon(d.icon), label: d.label),
-        ],
-      ),
+      ],
     );
   }
 
   Widget _rail(BuildContext context) {
-    final labelStyle = Theme.of(context).textTheme.labelSmall;
     return Material(
       key: railKey,
       color: KindlingColors.of(context).parchment,
@@ -150,28 +204,36 @@ class AppShell extends StatelessWidget {
           children: [
             for (var i = 0; i < _destinations.length; i++)
               Expanded(
-                child: InkWell(
-                  onTap: () => onDestinationSelected(i),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        _destinations[i].icon,
-                        color: i == currentIndex
-                            ? AppColors.amber
-                            : KindlingColors.of(context).textSecondary,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        _destinations[i].label,
-                        textAlign: TextAlign.center,
-                        style: labelStyle?.copyWith(
-                          color: i == currentIndex
-                              ? KindlingColors.of(context).amberInk
-                              : KindlingColors.of(context).textSecondary,
+                child: Semantics(
+                  label: _destinations[i].label,
+                  button: true,
+                  selected: i == currentIndex,
+                  child: InkResponse(
+                    containedInkWell: true,
+                    highlightShape: BoxShape.rectangle,
+                    onTap: () => onDestinationSelected(i),
+                    child: Stack(
+                      children: [
+                        Center(
+                          child: _NavGlyph(
+                            icon: _destinations[i].icon,
+                            label: _destinations[i].label,
+                            selected: i == currentIndex,
+                          ),
                         ),
-                      ),
-                    ],
+                        if (i == currentIndex)
+                          const Positioned(
+                            left: 0,
+                            top: AppSpacing.xl,
+                            bottom: AppSpacing.xl,
+                            width: _activeBarThickness,
+                            child: ColoredBox(
+                              key: activeBarKey,
+                              color: AppColors.amber,
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -180,10 +242,45 @@ class AppShell extends StatelessWidget {
       ),
     );
   }
+}
 
-  static WidgetStateProperty<T> _stateProperty<T>(T selected, T unselected) {
-    return WidgetStateProperty.resolveWith(
-      (states) => states.contains(WidgetState.selected) ? selected : unselected,
+/// Icon over a mono uppercase label. The label is drawn only; screen readers
+/// get the sentence-case label from the destination (KIN-169).
+class _NavGlyph extends StatelessWidget {
+  const _NavGlyph({
+    required this.icon,
+    required this.label,
+    this.selected = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = KindlingColors.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, color: selected ? AppColors.amber : colors.textSecondary),
+        const SizedBox(height: AppSpacing.xs),
+        ExcludeSemantics(
+          child: MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.3,
+            child: Text(
+              label.toUpperCase(),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.visible,
+              style: LedgerText.of(context).kicker.copyWith(
+                color: selected ? colors.amberInk : colors.textSecondary,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -49,4 +49,14 @@ abstract final class AppColors {
 
   /// Amber-tinted row or chip fill (dark).
   static const Color amberWashDark = Color(0xFF2A211A);
+
+  // Chip inks (KIN-169). Derived shades for small text; no new hues.
+
+  /// Darkened [streakOrange] for small caution text on light surfaces.
+  /// About 5.0:1 on [parchment]; dark mode uses [streakOrange] itself.
+  static const Color cautionInk = Color(0xFFB5461A);
+
+  /// Lightened [correctGreen] for small positive text on dark surfaces.
+  /// About 6.4:1 on [parchmentDark], where [correctGreen] is only 3.5:1.
+  static const Color correctGreenLight = Color(0xFF6FA84A);
 }
