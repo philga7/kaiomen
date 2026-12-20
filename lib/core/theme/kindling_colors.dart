@@ -46,4 +46,11 @@ class KindlingColors {
 
   /// Amber-tinted row or chip fill.
   Color get amberWash => _dark ? AppColors.amberWashDark : AppColors.amberWash;
+
+  /// Small positive text, such as a positive chip.
+  Color get positiveInk =>
+      _dark ? AppColors.correctGreenLight : AppColors.correctGreen;
+
+  /// Small caution text, such as a caution chip.
+  Color get cautionInk => _dark ? AppColors.streakOrange : AppColors.cautionInk;
 }

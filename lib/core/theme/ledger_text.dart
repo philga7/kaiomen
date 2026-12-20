@@ -24,8 +24,13 @@ class LedgerText extends ThemeExtension<LedgerText> {
   /// Mono chips: 10/14.
   final TextStyle chip;
 
-  static LedgerText of(BuildContext context) =>
-      Theme.of(context).extension<LedgerText>()!;
+  /// Falls back to styles built from the theme's secondary text color when
+  /// the theme has no [LedgerText] extension (a bare `ThemeData` in tests).
+  static LedgerText of(BuildContext context) {
+    final theme = Theme.of(context);
+    return theme.extension<LedgerText>() ??
+        LedgerText.build(color: theme.colorScheme.onSurfaceVariant);
+  }
 
   /// Kicker copy is set in uppercase.
   static String kickerText(String text) => text.toUpperCase();
