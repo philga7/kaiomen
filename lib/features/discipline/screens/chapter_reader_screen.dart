@@ -197,41 +197,37 @@ class _ChapterReaderBodyState extends ConsumerState<_ChapterReaderBody> {
                       24,
                       32,
                       24,
-                      _footerHeight + 80,
+                      _footerHeight + 16,
                     ),
-                    children: widget.chapter.verses
-                        .map(
-                          (verse) => Padding(
-                            padding: const EdgeInsets.only(bottom: 32),
-                            child: PassageText(
-                              verseNumber: verse.number,
-                              text: verse.text,
+                    children: [
+                      for (final verse in widget.chapter.verses)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 32),
+                          child: PassageText(
+                            verseNumber: verse.number,
+                            text: verse.text,
+                          ),
+                        ),
+                      // Inline after the last verse, so it never floats
+                      // over scripture (KIN-178).
+                      IgnorePointer(
+                        ignoring: !_showMarkAsRead || isMarkingRead,
+                        child: AnimatedOpacity(
+                          opacity: _showMarkAsRead ? 1 : 0,
+                          duration: const Duration(milliseconds: 300),
+                          child: Center(
+                            child: _MarkAsReadButton(
+                              isLoading: isMarkingRead,
+                              onPressed: _handleMarkAsRead,
                             ),
                           ),
-                        )
-                        .toList(),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
             ],
-          ),
-          Positioned(
-            left: 24,
-            right: 24,
-            bottom: _footerHeight + 16,
-            child: IgnorePointer(
-              ignoring: !_showMarkAsRead || isMarkingRead,
-              child: AnimatedOpacity(
-                opacity: _showMarkAsRead ? 1 : 0,
-                duration: const Duration(milliseconds: 300),
-                child: Center(
-                  child: _MarkAsReadButton(
-                    isLoading: isMarkingRead,
-                    onPressed: _handleMarkAsRead,
-                  ),
-                ),
-              ),
-            ),
           ),
           Positioned(
             left: 0,

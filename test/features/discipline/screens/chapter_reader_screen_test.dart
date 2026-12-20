@@ -11,6 +11,7 @@ import 'package:kindling/features/discipline/providers/bible_content_provider.da
 import 'package:kindling/features/discipline/screens/chapter_reader_screen.dart';
 import 'package:kindling/features/gamification/models/user_stats.dart';
 import 'package:kindling/features/settings/models/user_settings.dart';
+import 'package:kindling/shared/widgets/passage_text.dart';
 
 const _mark5 = BibleChapter(
   bookSlug: 'mark',
@@ -41,6 +42,22 @@ final _longChapter = BibleChapter(
       BibleVerse(
         number: number,
         text: 'The beginning of the Good News of Jesus Christ, the Son of God.',
+      ),
+  ],
+);
+
+// Long enough to scroll well past the viewport at 1248x671 and 390x844.
+final _scrollingChapter = BibleChapter(
+  bookSlug: 'genesis',
+  bookName: 'Genesis',
+  number: 2,
+  verses: [
+    for (var number = 1; number <= 25; number++)
+      BibleVerse(
+        number: number,
+        text:
+            'The man and his wife were both naked, and they were not '
+            'ashamed. God blessed the seventh day, and made it holy.',
       ),
   ],
 );
@@ -249,6 +266,49 @@ void main() {
     expect(_markAsReadOpacity(tester), 1);
   });
 
+  for (final size in const [Size(1248, 671), Size(390, 844)]) {
+    final label = '${size.width.toInt()}x${size.height.toInt()}';
+
+    testWidgets('$label: Mark as Read never covers a verse just short of the '
+        'end (KIN-178)', (tester) async {
+      await _pumpLongChapter(tester, size);
+
+      for (final fraction in const [0.95, 0.97, 0.98]) {
+        await _scrollTo(tester, fraction);
+        // Inline, the button may still be below the fold (not built).
+        if (find.text(AppStrings.markAsRead).evaluate().isEmpty) continue;
+        expect(_markAsReadOpacity(tester), 1, reason: 'shown at $fraction');
+
+        final button = _markAsReadRect(tester);
+        final viewport = tester.getRect(find.byType(ListView));
+        for (final verse in find.byType(PassageText).evaluate()) {
+          final rect = tester.getRect(find.byWidget(verse.widget));
+          final onScreen = rect.intersect(viewport);
+          if (onScreen.isEmpty || onScreen.height <= 0) continue;
+          expect(
+            rect.overlaps(button),
+            isFalse,
+            reason: 'button $button covers verse $rect at $fraction',
+          );
+        }
+      }
+    });
+
+    testWidgets('$label: at 100% the last verse, Mark as Read and CHAPTER '
+        'PROGRESS stack without overlap (KIN-178)', (tester) async {
+      await _pumpLongChapter(tester, size);
+      await _scrollTo(tester, 1);
+
+      final lastVerse = tester.getRect(find.byType(PassageText).last);
+      final button = _markAsReadRect(tester);
+      final footerLabel = tester.getRect(find.text(AppStrings.chapterProgress));
+
+      expect(find.text('100%'), findsOneWidget);
+      expect(lastVerse.bottom, lessThanOrEqualTo(button.top));
+      expect(button.bottom, lessThanOrEqualTo(footerLabel.top));
+    });
+  }
+
   testWidgets('Mark as Read saves the chapter and returns home', (
     tester,
   ) async {
@@ -296,13 +356,41 @@ void main() {
   });
 }
 
+/// Mark as Read sits inline at the end of the list (KIN-178), so the
+/// ListView may not have built it yet; an unbuilt button is not shown.
 double _markAsReadOpacity(WidgetTester tester) {
+  final label = find.text(AppStrings.markAsRead, skipOffstage: false);
+  if (label.evaluate().isEmpty) return 0;
   return tester
       .widget<AnimatedOpacity>(
-        find.ancestor(
-          of: find.text(AppStrings.markAsRead),
-          matching: find.byType(AnimatedOpacity),
-        ),
+        find.ancestor(of: label, matching: find.byType(AnimatedOpacity)),
       )
       .opacity;
 }
+
+Future<void> _pumpLongChapter(WidgetTester tester, Size size) async {
+  tester.view
+    ..devicePixelRatio = 1
+    ..physicalSize = size;
+  addTearDown(tester.view.reset);
+  final service = _FakeBibleContentService([_scrollingChapter]);
+  await tester.pumpWidget(_buildApp(service, '/chapter/genesis/2'));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _scrollTo(WidgetTester tester, double fraction) async {
+  final position = tester
+      .state<ScrollableState>(find.byType(Scrollable).first)
+      .position;
+  position.jumpTo(position.maxScrollExtent * fraction);
+  await tester.pumpAndSettle();
+}
+
+Rect _markAsReadRect(WidgetTester tester) => tester.getRect(
+  find
+      .ancestor(
+        of: find.text(AppStrings.markAsRead),
+        matching: find.byType(Material),
+      )
+      .first,
+);
