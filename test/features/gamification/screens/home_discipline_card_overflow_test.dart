@@ -98,7 +98,7 @@ void main() {
         isEmpty,
         reason: 'overflow(s) at ${width}px:\n${overflows.join('\n---\n')}',
       );
-      expect(find.text('The Discipline'), findsOneWidget);
+      expect(find.text('Read'), findsOneWidget);
     });
   }
 }

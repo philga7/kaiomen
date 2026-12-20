@@ -19,8 +19,8 @@ const _allowlist = <String, Set<String>>{
     'color: AppColors.textPrimary.withValues(alpha: 0.3),',
   },
   'lib/features/gamification/screens/home_screen.dart': {
-    'color: AppColors.parchment,',
-    'AppColors.textPrimary.withValues(alpha: 0.6),',
+    // Dark ink on the amber Start button in both themes (KIN-173).
+    'foregroundColor: AppColors.textPrimary,',
   },
   'lib/features/gamification/screens/profile_screen.dart': {
     'foreground = AppColors.textPrimary;',

@@ -88,14 +88,18 @@ void main() {
     final semantics = tester.ensureSemantics();
     await _pump(tester, const HomeScreen());
 
-    expect(find.text('Guest'), findsOneWidget);
-    expect(find.text('Seeker'), findsWidgets);
-    expect(find.text('0 XP'), findsOneWidget);
-    expect(find.text('500 XP to Sojourner'), findsOneWidget);
-    expect(find.text('0 days'), findsOneWidget);
-    expect(find.text('Active'), findsNothing);
+    expect(find.text('SEEKER'), findsOneWidget);
+    expect(find.text('0 XP · Seeker'), findsOneWidget);
+    expect(find.text('500 to Sojourner'), findsOneWidget);
+    expect(find.text('0'), findsOneWidget);
+    expect(find.text('days in a row'), findsOneWidget);
+    expect(find.textContaining('best'), findsNothing);
     expect(find.textContaining('Lvl'), findsNothing);
-    expect(find.text('Story 1 of 1'), findsOneWidget);
+    expect(find.textContaining('Story 1 of 1'), findsOneWidget);
+    expect(
+      find.text('Your reading history starts with your first chapter.'),
+      findsOneWidget,
+    );
 
     await _pump(tester, const ProfileScreen());
 
@@ -119,11 +123,11 @@ void main() {
 
     await _pump(tester, const HomeScreen(), stats: stats);
 
-    expect(find.text('Seeker'), findsWidgets);
-    expect(find.text('120 XP'), findsOneWidget);
-    expect(find.text('380 XP to Sojourner'), findsOneWidget);
-    expect(find.text('3 days'), findsOneWidget);
-    expect(find.text('Active'), findsOneWidget);
+    expect(find.text('SEEKER'), findsOneWidget);
+    expect(find.text('120 XP · Seeker'), findsOneWidget);
+    expect(find.text('380 to Sojourner'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
+    expect(find.text('days in a row'), findsOneWidget);
     expect(find.textContaining('Lvl'), findsNothing);
     expect(find.bySemanticsLabel(RegExp(r'^Read day')), findsNothing);
 
@@ -144,9 +148,8 @@ void main() {
     const stats = UserStats(streakCount: 1, totalXp: 0);
 
     await _pump(tester, const HomeScreen(), stats: stats);
-    expect(find.text('1 day'), findsOneWidget);
-    expect(find.text('1 days'), findsNothing);
-    expect(find.text('Active'), findsOneWidget);
+    expect(find.text('day in a row'), findsOneWidget);
+    expect(find.text('days in a row'), findsNothing);
 
     await _pump(tester, const ProfileScreen(), stats: stats);
     expect(find.text('1 Day'), findsOneWidget);

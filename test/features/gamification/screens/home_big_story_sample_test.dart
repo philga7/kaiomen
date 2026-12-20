@@ -53,7 +53,7 @@ void main() {
   });
 
   testWidgets(
-    'the Big Story card shows The Arrival as Story 1 of 1 and Start opens it',
+    'the Big Story row shows The Arrival as Story 1 of 1 and Start opens it',
     (tester) async {
       tester.view.physicalSize = const Size(390, 900);
       tester.view.devicePixelRatio = 1;
@@ -93,21 +93,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('The Arrival'), findsOneWidget);
-      expect(find.text('Story 1 of 1'), findsOneWidget);
+      expect(find.text('Story 1 of 1 · 1 min'), findsOneWidget);
       expect(find.textContaining('Story 12'), findsNothing);
       expect(find.textContaining('of 50'), findsNothing);
-
-      final card = find.ancestor(
-        of: find.text('Story 1 of 1'),
-        matching: find.byType(Card),
-      );
-      final bar = tester.widget<LinearProgressIndicator>(
-        find.descendant(
-          of: card,
-          matching: find.byType(LinearProgressIndicator),
-        ),
-      );
-      expect(bar.value, 0);
+      // The empty progress bar went with the gradient hero (KIN-173).
+      expect(find.byType(LinearProgressIndicator), findsNothing);
 
       expect(find.text('Continue'), findsNothing);
       await tester.ensureVisible(find.text('Start'));

@@ -44,39 +44,52 @@ class _GenesisBible implements BibleContentService {
   }
 }
 
+Future<void> _pumpHome(WidgetTester tester, {required int chapter}) async {
+  tester.view.physicalSize = const Size(390, 900);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        bibleContentServiceProvider.overrideWithValue(_GenesisBible()),
+        localStoreServiceProvider.overrideWithValue(
+          InMemoryLocalStore(
+            settings: const UserSettings(onboardingComplete: true),
+            currentBook: 'Genesis',
+            currentChapter: chapter,
+          ),
+        ),
+        isGuestUserProvider.overrideWithValue(false),
+      ],
+      child: MaterialApp(theme: AppTheme.light, home: const HomeScreen()),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
 void main() {
   setUpAll(() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  testWidgets('the Discipline card quotes the first verse of its chapter', (
+  testWidgets('the Discipline row shows its chapter\'s reading minutes', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(390, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          bibleContentServiceProvider.overrideWithValue(_GenesisBible()),
-          localStoreServiceProvider.overrideWithValue(
-            InMemoryLocalStore(
-              settings: const UserSettings(onboardingComplete: true),
-              currentBook: 'Genesis',
-              currentChapter: 1,
-            ),
-          ),
-          isGuestUserProvider.overrideWithValue(false),
-        ],
-        child: MaterialApp(theme: AppTheme.light, home: const HomeScreen()),
-      ),
-    );
-    await tester.pumpAndSettle();
+    await _pumpHome(tester, chapter: 1);
 
     expect(find.text('Genesis 1'), findsOneWidget);
-    expect(find.text(_genesisOpening), findsOneWidget);
-    expect(find.textContaining('Daughter, your faith'), findsNothing);
-    expect(find.text('6 min'), findsOneWidget);
+    expect(find.text('1 min'), findsOneWidget);
+    // The Ledger row drops the verse teaser (KIN-173).
+    expect(find.text(_genesisOpening), findsNothing);
+    expect(find.text('6 min'), findsNothing);
+  });
+
+  testWidgets('no minutes when the chapter cannot be opened', (tester) async {
+    await _pumpHome(tester, chapter: 2);
+
+    expect(find.text('Genesis 2'), findsOneWidget);
+    expect(find.text('Read'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^\d+ min$')), findsNothing);
   });
 }

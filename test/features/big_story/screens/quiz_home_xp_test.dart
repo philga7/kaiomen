@@ -101,9 +101,11 @@ void main() {
     await tester.tap(find.text(AppStrings.returnHome));
     await tester.pumpAndSettle();
 
-    expect(find.text('75 XP'), findsOneWidget);
-    expect(find.text(AppStrings.startLabel), findsOneWidget);
-    expect(find.text(AppStrings.continueLabel), findsNothing);
+    expect(find.text('75 XP · Seeker'), findsOneWidget);
+    expect(find.text('+75 XP'), findsOneWidget);
+    // A logged quiz means the Big Story has started (KIN-173).
+    expect(find.text(AppStrings.continueLabel), findsOneWidget);
+    expect(find.text(AppStrings.startLabel), findsNothing);
 
     router.go('/profile');
     await tester.pumpAndSettle();

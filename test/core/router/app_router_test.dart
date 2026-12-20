@@ -382,12 +382,12 @@ void main() {
       expect(_selectedIndex(tester), 0);
     });
 
-    testWidgets('from Home Begin Reading, opens the chapter and back returns', (
+    testWidgets('from Home Read, opens the chapter and back returns', (
       tester,
     ) async {
       await _pumpApp(tester);
 
-      final beginReading = find.text('Begin Reading');
+      final beginReading = find.text('Read');
       await tester.scrollUntilVisible(
         beginReading,
         200,

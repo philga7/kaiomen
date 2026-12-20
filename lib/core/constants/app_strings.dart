@@ -55,8 +55,6 @@ abstract final class AppStrings {
   /// Mono label in the reader footer.
   static String verseProgress(int verse, int total, int percent) =>
       'verse $verse of $total · $percent%';
-  static const String activePill = 'Active';
-  static const String disciplineDuration = '6 min';
   static const String navBigStory = 'Big Story';
 
   static String streakDays(int count) => count == 1 ? '1 day' : '$count days';
@@ -65,8 +63,6 @@ abstract final class AppStrings {
       count == 1 ? '1 Day' : '$count Days';
 
   static const String noRestDay = 'No rest day';
-
-  static String sabbathLine(String dayName) => 'Sabbath: $dayName';
 
   static String xpAmount(String grouped) => '$grouped XP';
 
@@ -146,4 +142,64 @@ abstract final class AppStrings {
       'Quiz $correct of $total';
 
   static String ledgerStoryFallbackTitle(String storyId) => 'Story $storyId';
+
+  // Home (KIN-173)
+  static const String homeToday = 'Today';
+  static const String homeStreak = 'Streak';
+  static const String homeYourLedger = 'Your ledger';
+  static const String homeLedgerAll = 'All ›';
+  static const String homeLedgerAllLabel = 'All reading history';
+  static const String homeRead = 'Read';
+  static const String homeRestCell = 'REST';
+
+  /// One plain line in YOUR LEDGER before anything is logged (Phil to review).
+  static const String homeLedgerEmpty =
+      'Your reading history starts with your first chapter.';
+
+  static String homeMinutes(int minutes) => '$minutes min';
+
+  static String homeStoryMeta(int number, int total, int minutes) =>
+      '${storyPosition(number, total)} · ${homeMinutes(minutes)}';
+
+  static String homeBest(int days) => 'best $days';
+
+  static String homeDaysInARow(int count) =>
+      count == 1 ? 'day in a row' : 'days in a row';
+
+  /// Mono status line under the app bar, drawn as written:
+  /// "FRI DEC 18 · DAY 4 · REST DAY SUN". [day] is left out while it is 0.
+  static String homeStatusLine({
+    required String date,
+    required int day,
+    String? restDay,
+  }) => [
+    date,
+    if (day > 0) 'DAY $day',
+    restDay == null ? 'NO REST DAY' : 'REST DAY $restDay',
+  ].join(' · ');
+
+  /// "120 XP · Seeker" over the XP hairline.
+  static String homeXpLine(String totalXp, String tier) => '$totalXp · $tier';
+
+  /// "380 to Sojourner" over the XP hairline.
+  static String homeXpToNext(int amount, String nextTier) =>
+      '$amount to $nextTier';
+
+  /// Screen reader label for a week strip cell, such as "Monday, read".
+  static String homeWeekCell(
+    String dayName, {
+    required bool rest,
+    required bool read,
+    required bool today,
+  }) => [
+    dayName,
+    if (rest) 'rest day',
+    if (read) 'read',
+    if (today) 'today',
+  ].join(', ');
+
+  static String homeLedgerXp(int xp) => '+$xp XP';
+
+  static String homeLedgerTitle(String title, String? detail) =>
+      detail == null ? title : '$title · $detail';
 }
