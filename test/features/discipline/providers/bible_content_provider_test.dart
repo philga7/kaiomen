@@ -32,6 +32,34 @@ class _FakeBibleContentService implements BibleContentService {
 }
 
 void main() {
+  group('chapterPositionIn (KIN-171)', () {
+    const books = [
+      BibleBookSummary(
+        slug: 'genesis',
+        name: 'Genesis',
+        testament: 'old',
+        chapterCount: 50,
+      ),
+      BibleBookSummary(
+        slug: 'exodus',
+        name: 'Exodus',
+        testament: 'old',
+        chapterCount: 40,
+      ),
+    ];
+
+    test('counts chapters across earlier books', () {
+      expect(chapterPositionIn(books, 'genesis', 1), (index: 1, total: 90));
+      expect(chapterPositionIn(books, 'exodus', 3), (index: 53, total: 90));
+    });
+
+    test('is null for an unknown book or chapter', () {
+      expect(chapterPositionIn(books, 'mark', 1), isNull);
+      expect(chapterPositionIn(books, 'exodus', 41), isNull);
+      expect(chapterPositionIn(books, 'exodus', 0), isNull);
+    });
+  });
+
   test(
     'bibleChapterProvider loads through bibleContentServiceProvider',
     () async {

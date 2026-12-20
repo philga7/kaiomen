@@ -299,8 +299,10 @@ void _expectNoLightFills(WidgetTester tester) {
 
 Color? _passageBodyColor(WidgetTester tester) {
   final text = tester.widget<Text>(
-    find.descendant(of: find.byType(PassageText), matching: find.byType(Text)),
+    find
+        .descendant(of: find.byType(PassageText), matching: find.byType(Text))
+        .first,
   );
-  final spans = (text.textSpan! as TextSpan).children!.cast<TextSpan>();
-  return spans[1].style?.color;
+  final spans = (text.textSpan! as TextSpan).children!;
+  return spans.whereType<TextSpan>().single.style?.color;
 }

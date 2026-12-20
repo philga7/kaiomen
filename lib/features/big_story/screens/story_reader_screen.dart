@@ -1,19 +1,23 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_strings.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/kindling_colors.dart';
+import '../../../core/utils/reading_time.dart';
+import '../../../core/widgets/ledger/ledger_text_helpers.dart';
+import '../../../core/widgets/ledger/now_box.dart';
+import '../../../shared/widgets/passage_text.dart';
+import '../../../shared/widgets/reader_chrome.dart';
 import '../../gamification/providers/streak_provider.dart';
 import '../../ledger/providers/ledger_provider.dart';
 import '../data/sample_story.dart';
 
 /// Passage copy for [sampleStory] until a catalog exists.
 abstract final class _StoryReaderPlaceholder {
-  static const String introText =
-      '"In the quiet moments before the storm, a message of hope begins to '
-      'take root. This is where the story of redemption truly starts."';
   static const String endLabel = 'End of Part 1';
 
   static const List<_Verse> verses = [
@@ -120,6 +124,9 @@ class _StoryReaderBodyState extends State<_StoryReaderBody> {
   bool _showContinueButton = false;
 
   static const double _continueThreshold = 0.8;
+  static const _verses = _StoryReaderPlaceholder.verses;
+
+  late final int _minutes = readingMinutes(_verses.map((verse) => verse.text));
 
   @override
   void initState() {
@@ -160,23 +167,45 @@ class _StoryReaderBodyState extends State<_StoryReaderBody> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: KindlingColors.of(context).parchment,
-      appBar: const _StoryReaderAppBar(),
       body: Column(
         children: [
+          ReaderHeader(
+            kicker: AppStrings.bigStoryLabel,
+            title: sampleStory.title,
+            onBack: () =>
+                context.canPop() ? context.pop() : context.go('/home'),
+          ),
           Expanded(
             child: ListView(
               controller: _scrollController,
-              padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.xl,
+                AppSpacing.lg,
+                AppSpacing.xl,
+                AppSpacing.xl,
+              ),
               children: [
-                const _ContextCard(),
-                const SizedBox(height: 32),
-                ..._StoryReaderPlaceholder.verses.map(
-                  (verse) => Padding(
-                    padding: const EdgeInsets.only(bottom: 32),
-                    child: _PassageVerse(verse: verse),
+                ReaderMetaLine(
+                  verseCount: _verses.length,
+                  minutes: _minutes,
+                  position: AppStrings.storyMetaPosition(
+                    sampleStory.number,
+                    sampleStory.total,
+                    sampleStory.partLabel,
                   ),
                 ),
-                const _PassageDivider(),
+                const SizedBox(height: AppSpacing.lg),
+                NowBox(text: sampleStory.orientation),
+                const SizedBox(height: AppSpacing.xl),
+                for (final verse in _verses)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                    child: PassageText(
+                      verseNumber: verse.number,
+                      text: verse.text,
+                    ),
+                  ),
+                const SizedBox(height: AppSpacing.lg),
                 AnimatedOpacity(
                   opacity: _showContinueButton ? 1 : 0,
                   duration: const Duration(milliseconds: 300),
@@ -185,130 +214,13 @@ class _StoryReaderBodyState extends State<_StoryReaderBody> {
                     child: const _ContinueSection(),
                   ),
                 ),
-                const SizedBox(height: 80),
               ],
             ),
           ),
-          _ScrollProgressFooter(progress: _scrollProgress),
-        ],
-      ),
-    );
-  }
-}
-
-class _StoryReaderAppBar extends StatelessWidget
-    implements PreferredSizeWidget {
-  const _StoryReaderAppBar();
-
-  @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
-    return AppBar(
-      backgroundColor: KindlingColors.of(context).parchment,
-      elevation: 0,
-      scrolledUnderElevation: 0,
-      leading: IconButton(
-        tooltip: AppStrings.backTooltip,
-        icon: const Icon(Icons.arrow_back, color: AppColors.amber),
-        onPressed: () => Navigator.maybePop(context),
-      ),
-      title: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            sampleStory.title.toUpperCase(),
-            style: textTheme.labelLarge?.copyWith(
-              color: KindlingColors.of(context).amberInk,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 1.5,
-            ),
-          ),
-          Text(
-            '${AppStrings.storyPosition(sampleStory.number, sampleStory.total)} · '
-            '${sampleStory.partLabel}',
-            style: textTheme.labelSmall?.copyWith(
-              color: KindlingColors.of(context).textSecondary,
-            ),
-          ),
-        ],
-      ),
-      actions: [
-        IconButton(
-          tooltip: AppStrings.settingsTooltip,
-          icon: const Icon(Icons.settings, color: AppColors.amber),
-          onPressed: () {},
-        ),
-      ],
-      bottom: PreferredSize(
-        preferredSize: const Size.fromHeight(2),
-        child: Container(height: 2, color: KindlingColors.of(context).card),
-      ),
-    );
-  }
-}
-
-class _ContextCard extends StatelessWidget {
-  const _ContextCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: KindlingColors.of(context).card,
-        borderRadius: BorderRadius.circular(12),
-        border: const Border(
-          left: BorderSide(color: AppColors.amber, width: 4),
-        ),
-      ),
-      child: Stack(
-        children: [
-          Positioned(
-            top: 0,
-            right: 0,
-            child: Icon(
-              Icons.auto_stories,
-              size: 72,
-              color: AppColors.amber.withValues(alpha: 0.1),
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                _StoryReaderPlaceholder.introText,
-                style: textTheme.bodyLarge?.copyWith(
-                  color: KindlingColors.of(context).textPrimary,
-                  fontStyle: FontStyle.italic,
-                  height: 1.6,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  const Icon(
-                    Icons.keyboard_double_arrow_down,
-                    size: 16,
-                    color: AppColors.amber,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Swipe to read',
-                    style: textTheme.labelSmall?.copyWith(
-                      color: KindlingColors.of(context).amberInk,
-                      letterSpacing: 2,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ],
+          ReaderProgressFooter(
+            progress: _scrollProgress,
+            verseCount: _verses.length,
+            label: AppStrings.storyProgress,
           ),
         ],
       ),
@@ -316,208 +228,60 @@ class _ContextCard extends StatelessWidget {
   }
 }
 
-class _PassageVerse extends StatelessWidget {
-  const _PassageVerse({required this.verse});
-
-  final _Verse verse;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final passageStyle = textTheme.headlineSmall?.copyWith(
-      color: KindlingColors.of(context).textPrimary,
-      fontWeight: FontWeight.w400,
-      height: 1.8,
-      fontSize: 20,
-    );
-    final verseNumberStyle = textTheme.headlineSmall?.copyWith(
-      color: AppColors.amber,
-      fontWeight: FontWeight.bold,
-      fontSize: 20,
-      height: 1.8,
-    );
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 4,
-          height: 32,
-          margin: const EdgeInsets.only(right: 12, top: 4),
-          decoration: BoxDecoration(
-            color: AppColors.amber.withValues(alpha: 0.2),
-            borderRadius: BorderRadius.circular(999),
-          ),
-        ),
-        Expanded(
-          child: Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(text: '${verse.number} ', style: verseNumberStyle),
-                TextSpan(text: verse.text, style: passageStyle),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _PassageDivider extends StatelessWidget {
-  const _PassageDivider();
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 48),
-      child: Column(
-        children: [
-          Icon(
-            Icons.local_fire_department,
-            size: 40,
-            color: KindlingColors.of(
-              context,
-            ).textSecondary.withValues(alpha: 0.5),
-          ),
-          const SizedBox(height: 8),
-          Container(
-            width: 96,
-            height: 1,
-            color: KindlingColors.of(context).card,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ContinueSection extends ConsumerWidget {
+class _ContinueSection extends ConsumerStatefulWidget {
   const _ContinueSection();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final textTheme = Theme.of(context).textTheme;
-
-    return Padding(
-      padding: const EdgeInsets.only(top: 32),
-      child: Column(
-        children: [
-          FilledButton(
-            onPressed: () async {
-              final storyId =
-                  GoRouterState.of(context).pathParameters['id'] ?? '1';
-              // Reaching the end of the story counts as a day's reading.
-              await ref.read(streakProvider.notifier).recordReading();
-              try {
-                // The story's XP is paid with the quiz, so this line says 0.
-                await ref
-                    .read(ledgerProvider.notifier)
-                    .recordStoryCompleted(storyId: storyId);
-              } catch (_) {
-                // A missed history line must not block the quiz.
-              }
-              if (!context.mounted) return;
-              context.push('/quiz/$storyId');
-            },
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.amber,
-              foregroundColor: AppColors.surfaceLight,
-              minimumSize: const Size.fromHeight(56),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  'Continue to Summary',
-                  style: textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 2,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                const Icon(Icons.arrow_forward, size: 20),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-          Text(
-            _StoryReaderPlaceholder.endLabel.toUpperCase(),
-            style: textTheme.labelSmall?.copyWith(
-              color: KindlingColors.of(context).textSecondary,
-              letterSpacing: 2,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  ConsumerState<_ContinueSection> createState() => _ContinueSectionState();
 }
 
-class _ScrollProgressFooter extends StatelessWidget {
-  const _ScrollProgressFooter({required this.progress});
+class _ContinueSectionState extends ConsumerState<_ContinueSection> {
+  // Set while the finish is saving, so a double tap records it once and
+  // opens the quiz once.
+  bool _busy = false;
 
-  final double progress;
+  Future<void> _continue() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    final storyId = GoRouterState.of(context).pathParameters['id'] ?? '1';
+    try {
+      // Reaching the end of the story counts as a day's reading.
+      await ref.read(streakProvider.notifier).recordReading();
+      try {
+        // The story's XP is paid with the quiz, so this line says 0.
+        await ref
+            .read(ledgerProvider.notifier)
+            .recordStoryCompleted(storyId: storyId);
+      } catch (_) {
+        // A missed history line must not block the quiz.
+      }
+      if (!mounted) return;
+      // Not awaited: a later go() back to the story can leave that future
+      // open. The quiz route blocks taps once its first frame is up, so the
+      // button frees itself after that frame.
+      unawaited(context.push('/quiz/$storyId'));
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => _busy = false);
+      });
+    } catch (_) {
+      if (mounted) setState(() => _busy = false);
+      rethrow;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final percent = (progress * 100).round();
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: KindlingColors.of(context).parchment.withValues(alpha: 0.9),
-        border: Border(
-          top: BorderSide(color: KindlingColors.of(context).card, width: 2),
+    return Column(
+      children: [
+        ReaderPrimaryButton(
+          label: AppStrings.continueToSummary,
+          icon: Icons.arrow_forward,
+          isLoading: _busy,
+          onPressed: _continue,
         ),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(32, 12, 32, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Chapter Progress',
-                    style: textTheme.labelSmall?.copyWith(
-                      color: KindlingColors.of(context).amberInk,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1,
-                    ),
-                  ),
-                  Text(
-                    '$percent%',
-                    style: textTheme.labelSmall?.copyWith(
-                      color: KindlingColors.of(context).amberInk,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(999),
-                child: LinearProgressIndicator(
-                  value: progress,
-                  minHeight: 4,
-                  backgroundColor: KindlingColors.of(context).card,
-                  valueColor: const AlwaysStoppedAnimation<Color>(
-                    AppColors.amber,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+        const SizedBox(height: AppSpacing.lg),
+        const Kicker(_StoryReaderPlaceholder.endLabel),
+      ],
     );
   }
 }

@@ -5,6 +5,7 @@ abstract final class AppStrings {
   static const String markAsReadError =
       "Couldn't save your progress. Try again.";
   static const String chapterProgress = 'CHAPTER PROGRESS';
+  static const String storyProgress = 'STORY PROGRESS';
   static const String chapterLoadError = "Couldn't open this chapter.";
   static const String storyLoadError = "Couldn't open this story.";
   static const String backToHome = 'Back to home';
@@ -18,8 +19,42 @@ abstract final class AppStrings {
   static const String sampleStoryTitle = 'The Arrival';
   static const String sampleStoryPart = 'Part 1: The Protagonist';
 
+  /// NOW box copy for the sample story, Mark 1:1-5 (KIN-171; Phil to review).
+  static const String sampleStoryOrientation =
+      'Mark skips the birth story and starts in the desert. A man named John '
+      'is getting crowds ready for someone bigger who is on the way.';
+
   static String storyPosition(int number, int total) =>
       'Story $number of $total';
+
+  // Readers (KIN-171)
+  static const String bigStoryLabel = 'THE BIG STORY';
+
+  /// Translation chip in the reader header: the World English Bible.
+  static const String webChip = 'WEB';
+  static const String continueToSummary = 'Continue to Summary';
+
+  static String storyMetaPosition(int number, int total, String part) =>
+      '${storyPosition(number, total)} · $part';
+
+  static String chapterPosition(String index, String total) =>
+      'Chapter $index of $total';
+
+  /// Reader meta line, drawn uppercase: "3 verses · ~1 min · Chapter 1 of
+  /// 1,189". [position] is left out while it is unknown.
+  static String readerMeta({
+    required int verseCount,
+    required int minutes,
+    String? position,
+  }) => [
+    verseCount == 1 ? '1 verse' : '$verseCount verses',
+    '~$minutes min',
+    ?position,
+  ].join(' · ');
+
+  /// Mono label in the reader footer.
+  static String verseProgress(int verse, int total, int percent) =>
+      'verse $verse of $total · $percent%';
   static const String activePill = 'Active';
   static const String disciplineDuration = '6 min';
   static const String navBigStory = 'Big Story';

@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/kindling_colors.dart';
+import '../../../core/utils/reading_time.dart';
 import '../../../shared/widgets/passage_text.dart';
+import '../../../shared/widgets/reader_chrome.dart';
 import '../models/bible_text.dart';
 import '../providers/bible_content_provider.dart';
 import '../providers/chapter_reader_provider.dart';
@@ -58,10 +62,36 @@ class _ChapterReaderStatus extends StatelessWidget {
       backgroundColor: KindlingColors.of(context).parchment,
       body: Column(
         children: [
-          _ChapterReaderAppBar(chapterTitle: chapterTitle),
+          _ChapterReaderHeader(chapterTitle: chapterTitle),
           Expanded(child: Center(child: child)),
         ],
       ),
+    );
+  }
+}
+
+class _ChapterReaderHeader extends StatelessWidget {
+  const _ChapterReaderHeader({required this.chapterTitle});
+
+  final String chapterTitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return ReaderHeader(
+      kicker: AppStrings.disciplineLabel,
+      title: chapterTitle,
+      onBack: () => context.canPop() ? context.pop() : context.go('/home'),
+      actions: [
+        IconButton(
+          tooltip: AppStrings.settingsTooltip,
+          icon: Icon(
+            Icons.settings,
+            size: 20,
+            color: KindlingColors.of(context).amberInk,
+          ),
+          onPressed: () => context.push('/profile/settings'),
+        ),
+      ],
     );
   }
 }
@@ -78,7 +108,7 @@ class _ChapterReaderError extends StatelessWidget {
     return _ChapterReaderStatus(
       chapterTitle: chapterTitle,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -89,7 +119,7 @@ class _ChapterReaderError extends StatelessWidget {
                 color: KindlingColors.of(context).textPrimary,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.lg),
             TextButton(
               style: TextButton.styleFrom(
                 foregroundColor: KindlingColors.of(context).amberInk,
@@ -119,7 +149,10 @@ class _ChapterReaderBodyState extends ConsumerState<_ChapterReaderBody> {
   bool _showMarkAsRead = false;
 
   static const double _markAsReadThreshold = 0.8;
-  static const double _footerHeight = 88;
+
+  late final int _minutes = readingMinutes(
+    widget.chapter.verses.map((verse) => verse.text),
+  );
 
   @override
   void initState() {
@@ -174,304 +207,85 @@ class _ChapterReaderBodyState extends ConsumerState<_ChapterReaderBody> {
   @override
   Widget build(BuildContext context) {
     final isMarkingRead = ref.watch(chapterReaderProvider).isMarkingRead;
+    final chapter = widget.chapter;
+    final position = ref
+        .watch(
+          chapterPositionProvider((
+            book: chapter.bookSlug,
+            chapter: chapter.number,
+          )),
+        )
+        .value;
 
     return Scaffold(
       backgroundColor: KindlingColors.of(context).parchment,
-      body: Stack(
+      body: Column(
         children: [
-          Column(
-            children: [
-              _ChapterReaderAppBar(
-                chapterTitle:
-                    '${widget.chapter.bookName} ${widget.chapter.number}',
-              ),
-              Expanded(
-                child: NotificationListener<ScrollMetricsNotification>(
-                  onNotification: (_) {
-                    _onScroll();
-                    return false;
-                  },
-                  child: ListView(
-                    controller: _scrollController,
-                    padding: EdgeInsets.fromLTRB(
-                      24,
-                      32,
-                      24,
-                      _footerHeight + 16,
-                    ),
-                    children: [
-                      for (final verse in widget.chapter.verses)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 32),
-                          child: PassageText(
-                            verseNumber: verse.number,
-                            text: verse.text,
-                          ),
-                        ),
-                      // Inline after the last verse, so it never floats
-                      // over scripture (KIN-178).
-                      IgnorePointer(
-                        ignoring: !_showMarkAsRead || isMarkingRead,
-                        child: AnimatedOpacity(
-                          opacity: _showMarkAsRead ? 1 : 0,
-                          duration: const Duration(milliseconds: 300),
-                          child: Center(
-                            child: _MarkAsReadButton(
-                              isLoading: isMarkingRead,
-                              onPressed: _handleMarkAsRead,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+          _ChapterReaderHeader(
+            chapterTitle: '${chapter.bookName} ${chapter.number}',
+          ),
+          Expanded(
+            child: NotificationListener<ScrollMetricsNotification>(
+              onNotification: (_) {
+                _onScroll();
+                return false;
+              },
+              child: ListView(
+                controller: _scrollController,
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.xl,
+                  AppSpacing.lg,
+                  AppSpacing.xl,
+                  AppSpacing.xl,
                 ),
-              ),
-            ],
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: _ChapterProgressFooter(progress: _scrollProgress),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ChapterReaderAppBar extends StatelessWidget
-    implements PreferredSizeWidget {
-  const _ChapterReaderAppBar({required this.chapterTitle});
-
-  final String chapterTitle;
-
-  @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
-    return Material(
-      color: KindlingColors.of(context).parchment.withValues(alpha: 0.95),
-      child: SafeArea(
-        bottom: false,
-        child: Container(
-          height: kToolbarHeight,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(color: KindlingColors.of(context).card),
-            ),
-          ),
-          child: Row(
-            children: [
-              IconButton(
-                tooltip: AppStrings.backTooltip,
-                icon: const Icon(
-                  Icons.arrow_back_ios_new,
-                  color: AppColors.amber,
-                  size: 20,
-                ),
-                onPressed: () =>
-                    context.canPop() ? context.pop() : context.go('/home'),
-              ),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.local_fire_department,
-                          size: 14,
-                          color: AppColors.streakOrange,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          AppStrings.disciplineLabel,
-                          style: textTheme.labelSmall?.copyWith(
-                            color: AppColors.streakOrange,
-                            letterSpacing: 1.5,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      chapterTitle,
-                      style: textTheme.headlineSmall?.copyWith(
-                        color: AppColors.amber,
-                        fontStyle: FontStyle.italic,
-                        fontWeight: FontWeight.w400,
-                        height: 1.2,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              IconButton(
-                tooltip: AppStrings.settingsTooltip,
-                icon: const Icon(Icons.settings, color: AppColors.amber),
-                onPressed: () => context.push('/profile/settings'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _MarkAsReadButton extends StatelessWidget {
-  const _MarkAsReadButton({required this.isLoading, required this.onPressed});
-
-  final bool isLoading;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
-    return Material(
-      color: AppColors.amber,
-      elevation: 8,
-      shadowColor: AppColors.amber.withValues(alpha: 0.2),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(999),
-        side: BorderSide(
-          color: AppColors.textPrimary.withValues(alpha: 0.3),
-          width: 4,
-        ),
-      ),
-      child: InkWell(
-        onTap: isLoading ? null : onPressed,
-        borderRadius: BorderRadius.circular(999),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (isLoading)
-                const SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: AppColors.surfaceLight,
-                  ),
-                )
-              else
-                const Icon(
-                  Icons.check_circle,
-                  color: AppColors.surfaceLight,
-                  size: 20,
-                ),
-              const SizedBox(width: 8),
-              Text(
-                AppStrings.markAsRead,
-                style: textTheme.labelLarge?.copyWith(
-                  color: AppColors.surfaceLight,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1.5,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ChapterProgressFooter extends StatelessWidget {
-  const _ChapterProgressFooter({required this.progress});
-
-  final double progress;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final percent = (progress * 100).round();
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: KindlingColors.of(context).surface,
-        border: Border(
-          top: BorderSide(color: KindlingColors.of(context).card, width: 2),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: KindlingColors.of(
-              context,
-            ).textSecondary.withValues(alpha: 0.05),
-            offset: const Offset(0, -4),
-            blurRadius: 20,
-          ),
-        ],
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    AppStrings.chapterProgress,
-                    style: textTheme.labelSmall?.copyWith(
-                      color: KindlingColors.of(context).textSecondary,
-                      letterSpacing: 1.5,
-                      fontWeight: FontWeight.w600,
-                    ),
+                  ReaderMetaLine(
+                    verseCount: chapter.verses.length,
+                    minutes: _minutes,
+                    position: position == null
+                        ? null
+                        : AppStrings.chapterPosition(
+                            _grouped.format(position.index),
+                            _grouped.format(position.total),
+                          ),
                   ),
-                  Text(
-                    '$percent%',
-                    style: textTheme.bodyLarge?.copyWith(
-                      color: KindlingColors.of(context).amberInk,
-                      fontWeight: FontWeight.bold,
+                  const SizedBox(height: AppSpacing.xl),
+                  for (final verse in chapter.verses)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                      child: PassageText(
+                        verseNumber: verse.number,
+                        text: verse.text,
+                      ),
+                    ),
+                  const SizedBox(height: AppSpacing.lg),
+                  // Inline after the last verse, so it never floats over
+                  // scripture (KIN-178).
+                  IgnorePointer(
+                    ignoring: !_showMarkAsRead || isMarkingRead,
+                    child: AnimatedOpacity(
+                      opacity: _showMarkAsRead ? 1 : 0,
+                      duration: const Duration(milliseconds: 300),
+                      child: ReaderPrimaryButton(
+                        label: AppStrings.markAsRead,
+                        icon: Icons.check,
+                        isLoading: isMarkingRead,
+                        onPressed: _handleMarkAsRead,
+                      ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(999),
-                child: Container(
-                  height: 12,
-                  decoration: BoxDecoration(
-                    color: KindlingColors.of(context).card,
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(
-                      color: KindlingColors.of(
-                        context,
-                      ).textSecondary.withValues(alpha: 0.2),
-                    ),
-                  ),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: FractionallySizedBox(
-                      widthFactor: progress.clamp(0.0, 1.0),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: AppColors.streakOrange,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
+          ReaderProgressFooter(
+            progress: _scrollProgress,
+            verseCount: chapter.verses.length,
+          ),
+        ],
       ),
     );
   }
 }
+
+final _grouped = NumberFormat.decimalPattern('en_US');
