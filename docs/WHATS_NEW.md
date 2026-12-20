@@ -8,6 +8,17 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-12-20
 
+The Daily Quiz has the same calmer look as the readers.
+
+- The top shows the story you're being quizzed on and where you are, like "1 of 2", with a thin progress line for each question.
+- Questions are set in the book-style serif, with the Bible reference under them.
+- Answers sit in one list with a small letter tag on each. The right answer gets a "Correct" tag, and a wrong pick gets a "Not quite" tag with the same kind note as before, so the meaning never rests on color alone.
+- After you answer, a short "Why" note quotes the verse.
+- The bottom shows the XP the quiz can still give you, or that a retake has nothing more to earn. The last question's button now says Finish quiz.
+- With reduced motion turned on, answers no longer shrink when you press them.
+
+## 2026-12-20
+
 Chapters and Big Story readings now share one calmer reading page.
 
 - Scripture is set in the same book-style serif in both, with small amber verse numbers raised above the line. Screen readers still hear each verse number.

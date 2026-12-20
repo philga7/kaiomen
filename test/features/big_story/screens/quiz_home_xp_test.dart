@@ -88,11 +88,11 @@ void main() {
 
     await tester.tap(find.text('A dove'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Next Question'));
+    await tester.tap(find.text('Next question'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('B').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Next Question'));
+    await tester.tap(find.text('Finish quiz'));
     await tester.pumpAndSettle();
 
     expect(find.text('+50 XP'), findsOneWidget);

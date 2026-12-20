@@ -3,10 +3,19 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/kindling_colors.dart';
+import '../../../core/theme/ledger_text.dart';
+import '../../../core/widgets/ledger/label_chip.dart';
+import '../../../core/widgets/ledger/ledger_panel.dart';
+import '../../../core/widgets/ledger/ledger_text_helpers.dart';
+import '../../../core/widgets/ledger/now_box.dart';
+import '../data/sample_story.dart';
+import '../models/quiz_result.dart';
 import '../providers/quiz_results_provider.dart';
 
 /// Placeholder questions until a story catalog exists.
@@ -71,6 +80,14 @@ enum _OptionVisualState { normal, selected, correct, wrong }
 class QuizScreen extends ConsumerStatefulWidget {
   const QuizScreen({super.key});
 
+  static const headerRuleKey = Key('quiz-header-rule');
+
+  /// Progress segment for question [index], from 0.
+  static Key segmentKey(int index) => Key('quiz-segment-$index');
+
+  /// Answer row by its letter, such as "A".
+  static Key answerRowKey(String letter) => Key('quiz-answer-$letter');
+
   @override
   ConsumerState<QuizScreen> createState() => _QuizScreenState();
 }
@@ -102,7 +119,7 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
     // A quick tap fires down, up and tap in one frame, so hold the dip
     // for one tap duration to make it visible.
     _tapPulseTimer?.cancel();
-    _tapPulseTimer = Timer(_AnswerOptionCard._tapDuration, () {
+    _tapPulseTimer = Timer(_AnswerRow._tapDuration, () {
       if (mounted) setState(() => _tapPulseIndex = null);
     });
     setState(() {
@@ -169,292 +186,396 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
     return _OptionVisualState.normal;
   }
 
+  bool get _isLastQuestion => _questionIndex == _questions.length - 1;
+
+  /// The most XP finishing this quiz can still pay, counting unanswered
+  /// questions as correct. Mirrors [QuizResultsNotifier.recordFinish].
+  int _reachableXp(StoryQuizResult? previous) {
+    final remaining = _questions.length - _questionIndex - 1;
+    final best = _correctCount + remaining;
+    final bestCorrect = previous == null || best > previous.correctCount
+        ? best
+        : previous.correctCount;
+    final bestQuestions = previous == null || best > previous.correctCount
+        ? _questions.length
+        : previous.questionCount;
+    final owed = xpForQuizFinish(
+      correctCount: bestCorrect,
+      questionCount: bestQuestions,
+    );
+    final already = previous?.xpAwarded ?? 0;
+    return owed > already ? owed - already : 0;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final colors = KindlingColors.of(context);
     final textTheme = Theme.of(context).textTheme;
+    final storyId = GoRouterState.of(context).pathParameters['id'] ?? '1';
+    final previous = ref.watch(quizResultsProvider)[storyId];
 
     return Scaffold(
-      backgroundColor: KindlingColors.of(context).parchment,
-      appBar: AppBar(
-        backgroundColor: KindlingColors.of(context).parchment,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leading: IconButton(
-          tooltip: AppStrings.closeTooltip,
-          icon: const Icon(Icons.close, color: AppColors.amber),
-          onPressed: () => Navigator.maybePop(context),
-        ),
-        title: Text(
-          AppStrings.dailyQuizTitle,
-          style: textTheme.titleMedium?.copyWith(
-            color: KindlingColors.of(context).amberInk,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 1.5,
-          ),
-        ),
-        centerTitle: true,
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(2),
-          child: Container(height: 2, color: KindlingColors.of(context).card),
-        ),
-      ),
+      backgroundColor: colors.parchment,
       body: Column(
         children: [
+          _QuizHeader(
+            storyTitle: storyTitleFor(storyId),
+            current: _questionIndex + 1,
+            total: _questions.length,
+          ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.md + 2,
+                AppSpacing.lg,
+                AppSpacing.xl,
+              ),
               children: [
-                _ProgressSection(
+                _ProgressSegments(
                   current: _questionIndex + 1,
                   total: _questions.length,
                 ),
-                const SizedBox(height: 40),
-                Text(
-                  _question.text,
-                  style: textTheme.headlineSmall?.copyWith(
-                    color: KindlingColors.of(context).textPrimary,
-                    fontWeight: FontWeight.bold,
+                const SizedBox(height: AppSpacing.xl - 4),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xs,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _question.text,
+                        style: textTheme.headlineSmall?.copyWith(
+                          fontSize: 24,
+                          height: 31 / 24,
+                          fontWeight: FontWeight.w600,
+                          color: colors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        _question.reference.toUpperCase(),
+                        style: LedgerText.of(context).meta.copyWith(
+                          color: colors.textSecondary,
+                          letterSpacing: 12 * 0.06,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  _question.reference,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: KindlingColors.of(context).textSecondary,
-                    fontStyle: FontStyle.italic,
-                  ),
-                ),
-                const SizedBox(height: 32),
-                ...List.generate(_question.options.length, (index) {
-                  final option = _question.options[index];
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: _AnswerOptionCard(
-                      option: option,
-                      state: _optionState(index),
-                      explanation: index == _question.correctIndex
-                          ? _question.explanation
-                          : null,
-                      wrongMessage:
-                          index == _selectedIndex &&
-                              _hasAnswered &&
-                              index != _question.correctIndex
-                          ? _question.wrongMessage
-                          : null,
-                      onTapDown: _hasAnswered
-                          ? null
-                          : () => setState(() => _pressedIndex = index),
-                      onTapCancel: _hasAnswered
-                          ? null
-                          : () => setState(() => _pressedIndex = null),
-                      pressed:
-                          (!_hasAnswered && _pressedIndex == index) ||
-                          _tapPulseIndex == index,
-                      onTap: _hasAnswered ? null : () => _onOptionTap(index),
+                const SizedBox(height: AppSpacing.lg),
+                LedgerPanel(
+                  padding: EdgeInsets.zero,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(AppRadius.panel - 1),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (
+                          var index = 0;
+                          index < _question.options.length;
+                          index++
+                        )
+                          _answerRow(index),
+                      ],
                     ),
-                  );
-                }),
+                  ),
+                ),
+                if (_hasAnswered) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  NowBox(
+                    kicker: AppStrings.quizWhy,
+                    text: _question.explanation,
+                    textStyle: GoogleFonts.lora(
+                      fontSize: 15,
+                      height: 22 / 15,
+                      fontStyle: FontStyle.italic,
+                      color: colors.textPrimary,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
           if (_hasAnswered)
-            _NextQuestionBar(onPressed: _onNextQuestion, errorText: _saveError),
+            _QuizFooter(
+              xp: _reachableXp(previous),
+              upTo: !_isLastQuestion,
+              retake: previous != null,
+              buttonLabel: _isLastQuestion
+                  ? AppStrings.finishQuiz
+                  : AppStrings.nextQuestion,
+              busy: _finishing,
+              onPressed: _onNextQuestion,
+              errorText: _saveError,
+            ),
         ],
+      ),
+    );
+  }
+
+  Widget _answerRow(int index) {
+    final option = _question.options[index];
+    return _AnswerRow(
+      key: QuizScreen.answerRowKey(option.label),
+      option: option,
+      first: index == 0,
+      state: _optionState(index),
+      wrongMessage: _optionState(index) == _OptionVisualState.wrong
+          ? _question.wrongMessage
+          : null,
+      onTapDown: _hasAnswered
+          ? null
+          : () => setState(() => _pressedIndex = index),
+      onTapCancel: _hasAnswered
+          ? null
+          : () => setState(() => _pressedIndex = null),
+      pressed:
+          (!_hasAnswered && _pressedIndex == index) || _tapPulseIndex == index,
+      onTap: _hasAnswered ? null : () => _onOptionTap(index),
+    );
+  }
+}
+
+/// Close button, mono "DAILY QUIZ · story title" kicker, mono "1 of 2" and a 1px
+/// `rule` underneath.
+class _QuizHeader extends StatelessWidget {
+  const _QuizHeader({
+    required this.storyTitle,
+    required this.current,
+    required this.total,
+  });
+
+  final String storyTitle;
+  final int current;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = KindlingColors.of(context);
+
+    return Material(
+      color: colors.parchment,
+      child: SafeArea(
+        bottom: false,
+        child: DecoratedBox(
+          key: QuizScreen.headerRuleKey,
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: colors.rule)),
+          ),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              AppSpacing.xs,
+              AppSpacing.sm,
+              AppSpacing.lg,
+              AppSpacing.sm,
+            ),
+            child: Row(
+              children: [
+                IconButton(
+                  tooltip: AppStrings.closeTooltip,
+                  icon: Icon(Icons.close, size: 20, color: colors.textPrimary),
+                  onPressed: () => Navigator.maybePop(context),
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Kicker(AppStrings.dailyQuizKicker(storyTitle)),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Semantics(
+                  label: AppStrings.questionProgress(current, total),
+                  excludeSemantics: true,
+                  child: MetaText(AppStrings.quizPosition(current, total)),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
 }
 
-class _ProgressSection extends StatelessWidget {
-  const _ProgressSection({required this.current, required this.total});
+/// One 3px segment per question; amber for each one done or current.
+class _ProgressSegments extends StatelessWidget {
+  const _ProgressSegments({required this.current, required this.total});
 
   final int current;
   final int total;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final colors = KindlingColors.of(context);
 
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return ExcludeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+        child: Row(
           children: [
-            Text(
-              AppStrings.questionProgress(current, total),
-              style: textTheme.labelSmall?.copyWith(
-                color: KindlingColors.of(context).textSecondary,
-                letterSpacing: 2,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const Icon(
-              Icons.local_fire_department,
-              color: AppColors.streakOrange,
-              size: 24,
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: List.generate(total, (index) {
-            final isActive = index < current;
-            final isCurrent = index == current - 1;
-            return Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(right: index < total - 1 ? 8 : 0),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  height: 12,
-                  decoration: BoxDecoration(
-                    color: isActive || isCurrent
-                        ? AppColors.streakOrange
-                        : KindlingColors.of(context).card,
-                    borderRadius: BorderRadius.circular(999),
+            for (var index = 0; index < total; index++) ...[
+              if (index > 0) const SizedBox(width: AppSpacing.xs + 2),
+              Expanded(
+                child: SizedBox(
+                  height: 3,
+                  child: ColoredBox(
+                    key: QuizScreen.segmentKey(index),
+                    color: index < current ? AppColors.amber : colors.rule,
                   ),
                 ),
               ),
-            );
-          }),
+            ],
+          ],
         ),
-      ],
+      ),
     );
   }
 }
 
-class _AnswerOptionCard extends StatelessWidget {
-  const _AnswerOptionCard({
+/// A divided answer row: mono letter chip, the answer and, once answered, a
+/// CORRECT or NOT QUITE chip. Color always comes with words.
+class _AnswerRow extends StatelessWidget {
+  const _AnswerRow({
     required this.option,
     required this.state,
-    this.explanation,
+    required this.first,
     this.wrongMessage,
     this.onTap,
     this.onTapDown,
     this.onTapCancel,
     this.pressed = false,
+    super.key,
   });
 
   /// Press-down scale for the tap micro-interaction (KIN-42).
   static const double _pressedScale = 0.97;
   static const Duration _tapDuration = Duration(milliseconds: 150);
+  static const double _minHeight = 52;
+  static const double _barWidth = 3;
 
   final _QuizOption option;
-  final bool pressed;
   final _OptionVisualState state;
-  final String? explanation;
+
+  /// The first row has no top rule; the panel border is above it.
+  final bool first;
   final String? wrongMessage;
+  final bool pressed;
   final VoidCallback? onTap;
   final VoidCallback? onTapDown;
   final VoidCallback? onTapCancel;
 
   @override
   Widget build(BuildContext context) {
+    final colors = KindlingColors.of(context);
     final textTheme = Theme.of(context).textTheme;
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final duration = reduceMotion ? Duration.zero : _tapDuration;
 
-    final borderColor = switch (state) {
-      _OptionVisualState.selected => AppColors.amber,
-      _OptionVisualState.correct => AppColors.correctGreen,
-      _OptionVisualState.wrong => AppColors.wrongRose,
-      _OptionVisualState.normal => KindlingColors.of(context).card,
+    final tint = switch (state) {
+      _OptionVisualState.correct => colors.amberWash,
+      _OptionVisualState.selected => colors.card,
+      _ => null,
+    };
+    final letterVariant = switch (state) {
+      _OptionVisualState.correct => LabelChipVariant.positive,
+      _OptionVisualState.wrong => LabelChipVariant.caution,
+      _OptionVisualState.selected => LabelChipVariant.accent,
+      _OptionVisualState.normal => LabelChipVariant.neutral,
     };
 
-    final backgroundColor = switch (state) {
-      _OptionVisualState.selected => AppColors.amber.withValues(alpha: 0.08),
-      _OptionVisualState.correct => AppColors.correctGreen.withValues(
-        alpha: 0.08,
-      ),
-      _OptionVisualState.wrong => AppColors.wrongRose.withValues(alpha: 0.25),
-      _OptionVisualState.normal => KindlingColors.of(context).surface,
-    };
-
-    final labelColor = switch (state) {
-      _OptionVisualState.selected => AppColors.amber,
-      _OptionVisualState.correct => AppColors.correctGreen,
-      _OptionVisualState.wrong => KindlingColors.of(context).textPrimary,
-      _OptionVisualState.normal => KindlingColors.of(context).textSecondary,
-    };
-
-    final textColor = switch (state) {
-      _OptionVisualState.correct => AppColors.correctGreen,
-      _ => KindlingColors.of(context).textPrimary,
-    };
-
-    return GestureDetector(
-      onTapDown: onTapDown == null ? null : (_) => onTapDown!(),
-      onTapUp: onTapDown == null ? null : (_) => onTapCancel?.call(),
-      onTapCancel: onTapCancel,
-      onTap: onTap,
-      child: AnimatedScale(
-        scale: pressed ? _pressedScale : 1.0,
-        duration: _tapDuration,
-        curve: Curves.easeOut,
-        child: AnimatedContainer(
-          duration: _tapDuration,
+    return Semantics(
+      button: onTap != null,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: onTapDown == null ? null : (_) => onTapDown!(),
+        onTapUp: onTapDown == null ? null : (_) => onTapCancel?.call(),
+        onTapCancel: onTapCancel,
+        onTap: onTap,
+        child: AnimatedScale(
+          scale: pressed && !reduceMotion ? _pressedScale : 1.0,
+          duration: duration,
           curve: Curves.easeOut,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: backgroundColor,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: borderColor, width: 2),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Text(
-                    option.label,
-                    style: textTheme.labelLarge?.copyWith(
-                      color: labelColor,
-                      fontWeight: FontWeight.bold,
-                    ),
+          child: AnimatedContainer(
+            duration: duration,
+            curve: Curves.easeOut,
+            constraints: const BoxConstraints(minHeight: _minHeight),
+            decoration: BoxDecoration(
+              color: tint,
+              border: first
+                  ? null
+                  : Border(top: BorderSide(color: colors.rule)),
+            ),
+            child: Stack(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md + 2,
+                    vertical: AppSpacing.md,
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      option.text,
-                      style: textTheme.bodyLarge?.copyWith(
-                        color: textColor,
-                        fontWeight: FontWeight.w500,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: LabelChip(option.label, variant: letterVariant),
                       ),
-                    ),
-                  ),
-                  if (state == _OptionVisualState.correct)
-                    const Icon(
-                      Icons.check_circle,
-                      color: AppColors.correctGreen,
-                      size: 24,
-                    ),
-                ],
-              ),
-              if (explanation != null &&
-                  state == _OptionVisualState.correct) ...[
-                const SizedBox(height: 8),
-                Padding(
-                  padding: const EdgeInsets.only(left: 28),
-                  child: Text(
-                    explanation!,
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: AppColors.correctGreen,
-                      fontStyle: FontStyle.italic,
-                    ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              option.text,
+                              style: textTheme.bodyLarge?.copyWith(
+                                fontSize: 15,
+                                height: 22 / 15,
+                                color: colors.textPrimary,
+                              ),
+                            ),
+                            if (wrongMessage != null) ...[
+                              const SizedBox(height: AppSpacing.xs),
+                              Text(
+                                wrongMessage!,
+                                style: textTheme.bodyMedium?.copyWith(
+                                  color: colors.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      if (state == _OptionVisualState.correct ||
+                          state == _OptionVisualState.wrong) ...[
+                        const SizedBox(width: AppSpacing.sm),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: state == _OptionVisualState.correct
+                              ? const LabelChip(
+                                  AppStrings.quizCorrect,
+                                  variant: LabelChipVariant.positive,
+                                )
+                              : const LabelChip(
+                                  AppStrings.quizNotQuite,
+                                  variant: LabelChipVariant.caution,
+                                ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-              ],
-              if (wrongMessage != null) ...[
-                const SizedBox(height: 8),
-                Padding(
-                  padding: const EdgeInsets.only(left: 28),
-                  child: Text(
-                    wrongMessage!,
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: KindlingColors.of(context).textSecondary,
-                      fontStyle: FontStyle.italic,
-                    ),
+                if (state == _OptionVisualState.correct)
+                  PositionedDirectional(
+                    start: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: _barWidth,
+                    child: ColoredBox(color: colors.positiveInk),
                   ),
-                ),
               ],
-            ],
+            ),
           ),
         ),
       ),
@@ -462,65 +583,107 @@ class _AnswerOptionCard extends StatelessWidget {
   }
 }
 
-class _NextQuestionBar extends StatelessWidget {
-  const _NextQuestionBar({required this.onPressed, this.errorText});
+/// Pinned footer: a mono XP line and the primary Next question (or Finish
+/// quiz) button, with a save error above them when a finish fails.
+class _QuizFooter extends StatelessWidget {
+  const _QuizFooter({
+    required this.xp,
+    required this.upTo,
+    required this.retake,
+    required this.buttonLabel,
+    required this.busy,
+    required this.onPressed,
+    this.errorText,
+  });
 
+  final int xp;
+  final bool upTo;
+  final bool retake;
+  final String buttonLabel;
+  final bool busy;
   final Future<void> Function() onPressed;
   final String? errorText;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final colors = KindlingColors.of(context);
+    final meta = LedgerText.of(
+      context,
+    ).meta.copyWith(color: colors.textSecondary);
+
+    final xpLine = xp == 0
+        ? Text(AppStrings.retakeAlreadyEarned, style: meta)
+        : Text.rich(
+            TextSpan(
+              children: [
+                if (upTo) const TextSpan(text: AppStrings.quizXpUpTo),
+                TextSpan(
+                  text: AppStrings.quizXpAmount(xp),
+                  style: meta.copyWith(color: colors.amberInk),
+                ),
+                TextSpan(
+                  text: retake
+                      ? AppStrings.quizXpRetake
+                      : AppStrings.quizXpFirstTry,
+                ),
+              ],
+            ),
+            style: meta,
+          );
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: KindlingColors.of(context).parchment,
-        border: Border(
-          top: BorderSide(color: KindlingColors.of(context).card, width: 2),
-        ),
+        color: colors.parchment,
+        border: Border(top: BorderSide(color: colors.rule)),
       ),
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (errorText != null) ...[
                 Text(
                   errorText!,
-                  textAlign: TextAlign.center,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: AppColors.wrongRose,
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(color: colors.cautionInk),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.md),
               ],
-              FilledButton(
-                onPressed: () {
-                  onPressed();
-                },
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.amber,
-                  foregroundColor: AppColors.surfaceLight,
-                  minimumSize: const Size.fromHeight(52),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      AppStrings.nextQuestion,
-                      style: textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 2,
+              Row(
+                children: [
+                  Expanded(child: xpLine),
+                  const SizedBox(width: AppSpacing.md),
+                  FilledButton(
+                    onPressed: busy ? null : () => onPressed(),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.amber,
+                      foregroundColor: AppColors.surfaceLight,
+                      disabledBackgroundColor: busy ? AppColors.amber : null,
+                      disabledForegroundColor: busy
+                          ? AppColors.surfaceLight
+                          : null,
+                      minimumSize: const Size(0, 48),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.lg + 4,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.control),
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    const Icon(Icons.arrow_forward, size: 20),
-                  ],
-                ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(buttonLabel),
+                        const SizedBox(width: AppSpacing.sm),
+                        const Icon(Icons.arrow_forward, size: 18),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

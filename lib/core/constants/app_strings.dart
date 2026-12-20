@@ -91,8 +91,22 @@ abstract final class AppStrings {
   static const String guestStorageNudgeCta = 'Go to sign in';
   static const String guestStorageNudgeDismiss = 'Not now';
 
-  static const String dailyQuizTitle = 'Daily Quiz';
-  static const String nextQuestion = 'Next Question';
+  static const String nextQuestion = 'Next question';
+  static const String finishQuiz = 'Finish quiz';
+  static const String quizCorrect = 'Correct';
+  static const String quizNotQuite = 'Not quite';
+  static const String quizWhy = 'Why';
+
+  static String dailyQuizKicker(String storyTitle) =>
+      'Daily quiz · $storyTitle';
+
+  static String quizPosition(int current, int total) => '$current of $total';
+
+  // Quiz footer XP line, such as "Up to +75 XP · first try" (KIN-172).
+  static const String quizXpUpTo = 'Up to ';
+  static String quizXpAmount(int xp) => '+$xp XP';
+  static const String quizXpFirstTry = ' · first try';
+  static const String quizXpRetake = ' · retake';
   static const String perfectScoreBonus = '+25 bonus for perfect score';
   static const String retakeAlreadyEarned =
       "Already earned. This retake didn't add XP.";

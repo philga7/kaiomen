@@ -60,7 +60,7 @@ void main() {
     await gesture.up();
     await tester.pumpAndSettle();
     expect(scaleOf('A dove').scale, 1.0);
-    expect(find.text('Next Question'), findsOneWidget);
+    expect(find.text('Next question'), findsOneWidget);
   });
 
   testWidgets('a quick tap still dips the card before it settles (KIN-42)', (
@@ -124,23 +124,23 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('Next Question advances to question 2, not completion', (
+  testWidgets('Next question advances to question 2, not completion', (
     tester,
   ) async {
     final router = _router();
     addTearDown(router.dispose);
     await _pump(tester, router, _store());
 
-    expect(find.text('Question 1 of 2'), findsOneWidget);
+    expect(find.text('1 of 2'), findsOneWidget);
     await tester.tap(find.text('A dove'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Next Question'));
+    await tester.tap(find.text('Next question'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Question 2 of 2'), findsOneWidget);
+    expect(find.text('2 of 2'), findsOneWidget);
     expect(find.text('Story Complete!'), findsNothing);
     // Question 2 starts unanswered.
-    expect(find.text('Next Question'), findsNothing);
+    expect(find.text('Next question'), findsNothing);
   });
 
   testWidgets('answering both correctly completes with the perfect bonus', (
@@ -194,13 +194,13 @@ void main() {
     await _answerAndNext(tester, 'A dove');
     await _answerCorrectlyAndFinish(tester);
 
-    expect(find.text('Question 2 of 2'), findsOneWidget);
+    expect(find.text('2 of 2'), findsOneWidget);
     expect(find.text(AppStrings.quizSaveError), findsOneWidget);
     expect(find.text('Story Complete!'), findsNothing);
     expect(store.readStats().totalXp, 0);
 
     store.failQuizWrite = false;
-    await tester.tap(find.text('Next Question'));
+    await tester.tap(find.text('Finish quiz'));
     await tester.pumpAndSettle();
 
     expect(find.text('Story Complete!'), findsOneWidget);
@@ -261,7 +261,7 @@ void main() {
 Future<void> _answerAndNext(WidgetTester tester, String answer) async {
   await tester.tap(find.text(answer));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Next Question'));
+  await tester.tap(find.text('Next question'));
   await tester.pumpAndSettle();
 }
 
@@ -269,7 +269,7 @@ Future<void> _answerAndNext(WidgetTester tester, String answer) async {
 Future<void> _answerCorrectlyAndFinish(WidgetTester tester) async {
   await tester.tap(find.text('B').first);
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Next Question'));
+  await tester.tap(find.text('Finish quiz'));
   await tester.pumpAndSettle();
 }
 

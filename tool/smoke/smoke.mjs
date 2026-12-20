@@ -309,9 +309,9 @@ async function finishQuizForXp(browser, base) {
     await page.waitForURL(/\/quiz\/1\/?$/, { timeout: 30000 });
 
     await page.getByRole('button', { name: /A dove/ }).click();
-    await page.getByRole('button', { name: 'Next Question' }).click();
+    await page.getByRole('button', { name: 'Next question' }).click();
     await page.getByRole('button', { name: /John/ }).click();
-    await page.getByRole('button', { name: 'Next Question' }).click();
+    await page.getByRole('button', { name: 'Finish quiz' }).click();
     await page.waitForURL(/\/completion\/1\/?$/, { timeout: 30000 });
     if (new URL(page.url()).searchParams.has('perfect')) {
       throw new Error(`completion URL still carries a perfect flag: ${page.url()}`);

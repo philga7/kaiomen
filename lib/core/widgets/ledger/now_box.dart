@@ -10,6 +10,7 @@ class NowBox extends StatelessWidget {
   const NowBox({
     required this.text,
     this.kicker = AppStrings.ledgerNow,
+    this.textStyle,
     super.key,
   });
 
@@ -21,12 +22,16 @@ class NowBox extends StatelessWidget {
   /// "Why" works too.
   final String kicker;
 
+  /// Overrides the body text style, such as Lora italic for a quoted verse.
+  /// Merged over `bodyMedium` in `textPrimary`; the kicker keeps its style.
+  final TextStyle? textStyle;
+
   @override
   Widget build(BuildContext context) {
     final colors = KindlingColors.of(context);
-    final body = Theme.of(
-      context,
-    ).textTheme.bodyMedium?.copyWith(color: colors.textPrimary);
+    final body = Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(color: colors.textPrimary)
+        .merge(textStyle);
 
     return DecoratedBox(
       key: frameKey,
@@ -41,9 +46,10 @@ class NowBox extends StatelessWidget {
             children: [
               TextSpan(
                 text: LedgerText.kickerText(kicker),
-                style: LedgerText.of(
-                  context,
-                ).kicker.copyWith(color: colors.amberInk),
+                style: LedgerText.of(context).kicker.copyWith(
+                  color: colors.amberInk,
+                  fontStyle: FontStyle.normal,
+                ),
               ),
               const TextSpan(text: ' '),
               TextSpan(text: text),
