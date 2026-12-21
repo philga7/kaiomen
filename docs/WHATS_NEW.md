@@ -6,6 +6,13 @@ Each [`/kin-ship-loop`](../.cursor/skills/kin-ship-loop/SKILL.md) pull request a
 
 This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic-release. Nobody hand-edits `CHANGELOG.md` to mirror these notes.
 
+## 2026-12-21
+
+You can now finish a Big Story reading on a computer or tablet.
+
+- When the whole story fits on your screen, Continue to Summary shows right away. Before, it waited for you to scroll, so on a big screen it never appeared.
+- On a phone, it still fades in near the end of the story.
+
 ## 2026-12-20
 
 Home has the same calmer look as the readers and the quiz.
