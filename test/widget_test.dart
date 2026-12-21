@@ -32,9 +32,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Kaiomen'), findsOneWidget);
-    expect(find.text('The Big Story'), findsOneWidget);
-
-    await tester.scrollUntilVisible(find.text('Genesis 1'), 200);
+    expect(find.text('The Arrival'), findsOneWidget);
     expect(find.text('Genesis 1'), findsOneWidget);
   });
 }

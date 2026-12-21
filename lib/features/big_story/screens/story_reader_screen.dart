@@ -53,6 +53,11 @@ abstract final class _StoryReaderPlaceholder {
   ];
 }
 
+/// Reading minutes for [sampleStory], shown on Home's TODAY panel (KIN-173).
+final int sampleStoryMinutes = readingMinutes(
+  _StoryReaderPlaceholder.verses.map((verse) => verse.text),
+);
+
 class _Verse {
   const _Verse({required this.number, required this.text});
 

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/bible_content_service.dart';
 import '../../../core/services/local_store_service.dart';
+import '../../../core/utils/reading_time.dart';
 import '../../ledger/providers/ledger_provider.dart';
 import '../models/bible_text.dart';
 import '../models/discipline_progress.dart';
@@ -86,13 +87,13 @@ final disciplineCurrentChapterProvider = FutureProvider<ChapterRef>(
   retry: (_, _) => null,
 );
 
-/// First verse of the chapter [disciplineProvider] is on, or null when that
-/// chapter cannot be opened. Home shows this instead of a quote from another book.
+/// Reading minutes for the chapter [disciplineProvider] is on, or null when
+/// that chapter cannot be opened. Home shows it on the Discipline row.
 ///
 /// Looks the chapter up itself so a missing book does not listen to
 /// [disciplineCurrentChapterProvider]'s error (that error is how `/discipline`
 /// falls back to Home).
-final disciplineChapterTeaserProvider = FutureProvider<String?>((ref) async {
+final disciplineChapterMinutesProvider = FutureProvider<int?>((ref) async {
   final progress = ref.watch(disciplineProvider);
   final service = ref.watch(bibleContentServiceProvider);
   try {
@@ -104,7 +105,7 @@ final disciplineChapterTeaserProvider = FutureProvider<String?>((ref) async {
       progress.currentChapter,
     );
     if (chapter.verses.isEmpty) return null;
-    return chapter.verses.first.text;
+    return readingMinutes(chapter.verses.map((verse) => verse.text));
   } catch (_) {
     return null;
   }

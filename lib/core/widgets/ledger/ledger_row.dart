@@ -15,6 +15,7 @@ class LedgerRow extends StatelessWidget {
     required this.child,
     this.leading,
     this.figure,
+    this.figureColor,
     this.highlighted = false,
     this.leadingWidth = 56,
     super.key,
@@ -27,6 +28,9 @@ class LedgerRow extends StatelessWidget {
   final Widget child;
   final String? leading;
   final String? figure;
+
+  /// Defaults to `KindlingColors.textPrimary`; XP figures pass `amberInk`.
+  final Color? figureColor;
   final bool highlighted;
 
   /// Width of the leading meta column, so dates line up down a list.
@@ -53,7 +57,10 @@ class LedgerRow extends StatelessWidget {
           if (figure != null)
             Padding(
               padding: const EdgeInsetsDirectional.only(start: AppSpacing.md),
-              child: MetaText(figure!, color: colors.textPrimary),
+              child: MetaText(
+                figure!,
+                color: figureColor ?? colors.textPrimary,
+              ),
             ),
         ],
       ),

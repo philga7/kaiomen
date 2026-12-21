@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:kindling/core/constants/app_strings.dart';
 import 'package:kindling/core/models/sabbath_day.dart';
 import 'package:kindling/core/services/local_store_service.dart';
 import 'package:kindling/core/theme/app_theme.dart';
@@ -52,8 +51,8 @@ void main() {
         sabbathDay: SabbathDay.sunday,
       ),
     );
-    expect(find.text('Sabbath: Sunday'), findsOneWidget);
-    expect(find.text(AppStrings.noRestDay), findsNothing);
+    expect(find.textContaining('REST DAY SUN'), findsOneWidget);
+    expect(find.textContaining('NO REST DAY'), findsNothing);
   });
 
   testWidgets('shows "No rest day" when there is no rest day', (tester) async {
@@ -61,8 +60,8 @@ void main() {
       tester,
       const UserSettings(onboardingComplete: true, sabbathDay: null),
     );
-    expect(find.text(AppStrings.noRestDay), findsOneWidget);
-    expect(find.textContaining('Sabbath:'), findsNothing);
+    expect(find.textContaining('NO REST DAY'), findsOneWidget);
+    expect(find.textContaining('REST DAY SUN'), findsNothing);
   });
 
   testWidgets('a day changed in Settings shows without a reload', (
@@ -79,11 +78,11 @@ void main() {
 
     notifier.setSabbathDay(SabbathDay.friday);
     await tester.pump();
-    expect(find.text('Sabbath: Friday'), findsOneWidget);
+    expect(find.textContaining('REST DAY FRI'), findsOneWidget);
 
     notifier.setSabbathDay(null);
     await tester.pump();
-    expect(find.text(AppStrings.noRestDay), findsOneWidget);
-    expect(find.textContaining('Sabbath:'), findsNothing);
+    expect(find.textContaining('NO REST DAY'), findsOneWidget);
+    expect(find.textContaining('REST DAY FRI'), findsNothing);
   });
 }

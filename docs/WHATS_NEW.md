@@ -8,6 +8,16 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-12-20
 
+Home has the same calmer look as the readers and the quiz.
+
+- The top shows the Kaiomen name and your tier as a small tag. Under it, one line gives today's date, which day of your streak it is, and your rest day (or "No rest day").
+- A "Today" box puts your Big Story and your Discipline chapter side by side. The Big Story shows how long it takes, with a Start button, or Continue once you've begun. The Discipline shows your next chapter, about how long it takes, and a Read button.
+- A "Streak" box shows your streak in large numbers, your best streak, and this week from Sunday to Saturday: filled squares for days you read, a dashed outline for today, and a "Rest" square on your rest day. Under it is your XP, your tier, and how far you are from the next one.
+- A "Your ledger" box lists your last three readings and the XP each one earned, with a link to the full history on Profile. Before your first reading it shows one short line instead.
+- The "Keep your progress" reminder for guests stays at the top in the same flat style, on Home and on Profile.
+
+## 2026-12-20
+
 The Daily Quiz has the same calmer look as the readers.
 
 - The top shows the story you're being quizzed on and where you are, like "1 of 2", with a thin progress line for each question.

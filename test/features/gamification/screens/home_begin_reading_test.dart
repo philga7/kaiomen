@@ -34,51 +34,47 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  testWidgets(
-    'Begin Reading opens Genesis 1 on the first tap before the index loads',
-    (tester) async {
-      tester.view.physicalSize = const Size(1440, 1200);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+  testWidgets('Read opens Genesis 1 on the first tap before the index loads', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
 
-      final router = GoRouter(
-        initialLocation: '/home',
-        routes: [
-          GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
-          GoRoute(
-            path: '/chapter/:book/:chapter',
-            builder: (_, state) => Text('opened ${state.uri.path}'),
-          ),
-        ],
-      );
-      addTearDown(router.dispose);
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            bibleContentServiceProvider.overrideWithValue(_HangingBible()),
-            localStoreServiceProvider.overrideWithValue(
-              InMemoryLocalStore(
-                settings: const UserSettings(onboardingComplete: true),
-                currentBook: 'Genesis',
-                currentChapter: 1,
-              ),
-            ),
-            isGuestUserProvider.overrideWithValue(false),
-          ],
-          child: MaterialApp.router(
-            theme: AppTheme.light,
-            routerConfig: router,
-          ),
+    final router = GoRouter(
+      initialLocation: '/home',
+      routes: [
+        GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
+        GoRoute(
+          path: '/chapter/:book/:chapter',
+          builder: (_, state) => Text('opened ${state.uri.path}'),
         ),
-      );
-      await tester.pump();
+      ],
+    );
+    addTearDown(router.dispose);
 
-      await tester.ensureVisible(find.text('Begin Reading'));
-      await tester.tap(find.text('Begin Reading'));
-      await tester.pumpAndSettle();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          bibleContentServiceProvider.overrideWithValue(_HangingBible()),
+          localStoreServiceProvider.overrideWithValue(
+            InMemoryLocalStore(
+              settings: const UserSettings(onboardingComplete: true),
+              currentBook: 'Genesis',
+              currentChapter: 1,
+            ),
+          ),
+          isGuestUserProvider.overrideWithValue(false),
+        ],
+        child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+      ),
+    );
+    await tester.pump();
 
-      expect(find.text('opened /chapter/genesis/1'), findsOneWidget);
-    },
-  );
+    await tester.ensureVisible(find.text('Read'));
+    await tester.tap(find.text('Read'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('opened /chapter/genesis/1'), findsOneWidget);
+  });
 }
