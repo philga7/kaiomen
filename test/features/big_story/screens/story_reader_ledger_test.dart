@@ -20,10 +20,11 @@ Future<void> _pump(
   WidgetTester tester,
   ThemeData theme, {
   InMemoryLocalStore? store,
+  Size size = const Size(390, 844),
 }) async {
   tester.view
     ..devicePixelRatio = 1
-    ..physicalSize = const Size(390, 844);
+    ..physicalSize = size;
   addTearDown(tester.view.reset);
 
   final router = GoRouter(
@@ -104,6 +105,65 @@ void main() {
       closeTo(tester.getRect(find.byType(ListView)).width - 48, 0.5),
     );
     expect(find.text('verse 5 of 5 · 100%'), findsOneWidget);
+  });
+
+  double continueOpacity(WidgetTester tester) => tester
+      .widget<AnimatedOpacity>(
+        find.ancestor(
+          of: find.byType(ReaderPrimaryButton, skipOffstage: false),
+          matching: find.byType(AnimatedOpacity, skipOffstage: false),
+        ),
+      )
+      .opacity;
+
+  testWidgets('a story that fits on screen can be finished without scrolling', (
+    tester,
+  ) async {
+    await _pump(tester, AppTheme.light, size: const Size(1440, 900));
+
+    expect(continueOpacity(tester), 1);
+    expect(find.text('verse 5 of 5 · 100%'), findsOneWidget);
+
+    await tester.tap(find.byType(ReaderPrimaryButton));
+    await tester.pumpAndSettle();
+    expect(find.text('quiz'), findsOneWidget);
+  });
+
+  testWidgets('Continue shows once a resize makes the story fit', (
+    tester,
+  ) async {
+    // Short enough to scroll, tall enough that the list builds the button.
+    await _pump(tester, AppTheme.light, size: const Size(1440, 480));
+    expect(continueOpacity(tester), 0);
+
+    tester.view.physicalSize = const Size(1440, 900);
+    await tester.pumpAndSettle();
+    expect(continueOpacity(tester), 1);
+  });
+
+  testWidgets('on a phone, Continue stays hidden and ignores taps before 80%', (
+    tester,
+  ) async {
+    await _pump(tester, AppTheme.light);
+    expect(find.textContaining('verse 1 of 5 · 0%'), findsOneWidget);
+
+    final position = tester
+        .widget<ListView>(find.byType(ListView))
+        .controller!
+        .position;
+    position.jumpTo(position.maxScrollExtent * 0.7);
+    await tester.pumpAndSettle();
+    expect(continueOpacity(tester), 0);
+    await tester.tap(
+      find.byType(ReaderPrimaryButton, skipOffstage: false),
+      warnIfMissed: false,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('quiz'), findsNothing);
+
+    position.jumpTo(position.maxScrollExtent);
+    await tester.pumpAndSettle();
+    expect(continueOpacity(tester), 1);
   });
 
   testWidgets('back from a deep-linked story lands on home', (tester) async {

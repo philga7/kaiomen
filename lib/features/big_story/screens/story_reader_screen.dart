@@ -181,45 +181,53 @@ class _StoryReaderBodyState extends State<_StoryReaderBody> {
                 context.canPop() ? context.pop() : context.go('/home'),
           ),
           Expanded(
-            child: ListView(
-              controller: _scrollController,
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.xl,
-                AppSpacing.lg,
-                AppSpacing.xl,
-                AppSpacing.xl,
-              ),
-              children: [
-                ReaderMetaLine(
-                  verseCount: _verses.length,
-                  minutes: _minutes,
-                  position: AppStrings.storyMetaPosition(
-                    sampleStory.number,
-                    sampleStory.total,
-                    sampleStory.partLabel,
-                  ),
+            // Also fires on first layout and resize, so a story that fits on
+            // screen can be finished without scrolling (KIN-179).
+            child: NotificationListener<ScrollMetricsNotification>(
+              onNotification: (_) {
+                _onScroll();
+                return false;
+              },
+              child: ListView(
+                controller: _scrollController,
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.xl,
+                  AppSpacing.lg,
+                  AppSpacing.xl,
+                  AppSpacing.xl,
                 ),
-                const SizedBox(height: AppSpacing.lg),
-                NowBox(text: sampleStory.orientation),
-                const SizedBox(height: AppSpacing.xl),
-                for (final verse in _verses)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                    child: PassageText(
-                      verseNumber: verse.number,
-                      text: verse.text,
+                children: [
+                  ReaderMetaLine(
+                    verseCount: _verses.length,
+                    minutes: _minutes,
+                    position: AppStrings.storyMetaPosition(
+                      sampleStory.number,
+                      sampleStory.total,
+                      sampleStory.partLabel,
                     ),
                   ),
-                const SizedBox(height: AppSpacing.lg),
-                AnimatedOpacity(
-                  opacity: _showContinueButton ? 1 : 0,
-                  duration: const Duration(milliseconds: 300),
-                  child: IgnorePointer(
-                    ignoring: !_showContinueButton,
-                    child: const _ContinueSection(),
+                  const SizedBox(height: AppSpacing.lg),
+                  NowBox(text: sampleStory.orientation),
+                  const SizedBox(height: AppSpacing.xl),
+                  for (final verse in _verses)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                      child: PassageText(
+                        verseNumber: verse.number,
+                        text: verse.text,
+                      ),
+                    ),
+                  const SizedBox(height: AppSpacing.lg),
+                  AnimatedOpacity(
+                    opacity: _showContinueButton ? 1 : 0,
+                    duration: const Duration(milliseconds: 300),
+                    child: IgnorePointer(
+                      ignoring: !_showContinueButton,
+                      child: const _ContinueSection(),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           ReaderProgressFooter(
