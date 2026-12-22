@@ -16,6 +16,17 @@ class _FailLedgerWrite extends InMemoryLocalStore {
       Future.error(StateError('disk full'));
 }
 
+class _FailFirstLedgerWrite extends InMemoryLocalStore {
+  var _failed = false;
+
+  @override
+  Future<void> writeLedgerEntry(LedgerEntry entry) {
+    if (_failed) return super.writeLedgerEntry(entry);
+    _failed = true;
+    return Future.error(StateError('disk full'));
+  }
+}
+
 void main() {
   var now = DateTime(2026, 12, 19, 9);
 
@@ -129,6 +140,89 @@ void main() {
       throwsStateError,
     );
     expect(container.read(ledgerProvider).entries, isEmpty);
+  });
+
+  group('story completed, once per story per day (KIN-180)', () {
+    test('finishing the same story again that day adds no row', () async {
+      final store = InMemoryLocalStore();
+      final container = make(store);
+      final ledger = container.read(ledgerProvider.notifier);
+      await ledger.recordStoryCompleted(storyId: '1');
+      final first = store.ledger.single;
+      now = DateTime(2026, 12, 19, 23, 59);
+      await ledger.recordStoryCompleted(storyId: '1');
+
+      expect(store.ledger.single, same(first));
+      expect(container.read(ledgerProvider).entries, hasLength(1));
+    });
+
+    test('rereading on another day adds a row', () async {
+      final store = InMemoryLocalStore();
+      final ledger = make(store).read(ledgerProvider.notifier);
+      now = DateTime(2026, 12, 19, 23, 59);
+      await ledger.recordStoryCompleted(storyId: '1');
+      now = DateTime(2026, 12, 20, 0, 1);
+      await ledger.recordStoryCompleted(storyId: '1');
+
+      expect(store.ledger.map((e) => e.date), ['2026-12-19', '2026-12-20']);
+    });
+
+    test('two different stories on one day each get a row', () async {
+      final store = InMemoryLocalStore();
+      final ledger = make(store).read(ledgerProvider.notifier);
+      await ledger.recordStoryCompleted(storyId: '1');
+      await ledger.recordStoryCompleted(storyId: '2');
+
+      expect(store.ledger.map((e) => e.title), ['The Arrival', 'Story 2']);
+    });
+
+    test('a row already saved today with a random id counts', () async {
+      final saved = LedgerEntry(
+        id: 'storyCompleted-1-abc',
+        date: '2026-12-19',
+        kind: LedgerEntryKind.storyCompleted,
+        title: 'The Arrival',
+        xp: 0,
+        recordedAt: DateTime(2026, 12, 19, 8),
+      );
+      final store = InMemoryLocalStore()..ledger.add(saved);
+      await make(
+        store,
+      ).read(ledgerProvider.notifier).recordStoryCompleted(storyId: '1');
+
+      expect(store.ledger.single, same(saved));
+    });
+
+    test('a quiz row for the story does not count as finishing it', () async {
+      final store = InMemoryLocalStore();
+      final ledger = make(store).read(ledgerProvider.notifier);
+      await ledger.recordQuizScored(
+        storyId: '1',
+        correctCount: 2,
+        questionCount: 2,
+        xp: 75,
+      );
+      await ledger.recordStoryCompleted(storyId: '1');
+
+      expect(store.ledger.map((e) => e.kind), [
+        LedgerEntryKind.quizScored,
+        LedgerEntryKind.storyCompleted,
+      ]);
+    });
+
+    test('a failed save can be retried the same day', () async {
+      final store = _FailFirstLedgerWrite();
+      final container = make(store);
+      final ledger = container.read(ledgerProvider.notifier);
+      await expectLater(
+        ledger.recordStoryCompleted(storyId: '1'),
+        throwsStateError,
+      );
+      expect(container.read(ledgerProvider).entries, isEmpty);
+      await ledger.recordStoryCompleted(storyId: '1');
+
+      expect(store.ledger.single.title, 'The Arrival');
+    });
   });
 
   group('with real Hive', () {
