@@ -19,7 +19,11 @@ void main() {
 
   late ProviderContainer container;
 
-  Future<void> pumpHome(WidgetTester tester, UserSettings settings) async {
+  Future<void> pumpHome(
+    WidgetTester tester,
+    UserSettings settings, {
+    LocalStoreService? store,
+  }) async {
     tester.view.physicalSize = const Size(390, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -27,7 +31,7 @@ void main() {
     container = ProviderContainer(
       overrides: [
         localStoreServiceProvider.overrideWithValue(
-          InMemoryLocalStore(settings: settings),
+          store ?? InMemoryLocalStore(settings: settings),
         ),
         isGuestUserProvider.overrideWithValue(false),
       ],
@@ -85,4 +89,35 @@ void main() {
     expect(find.textContaining('NO REST DAY'), findsOneWidget);
     expect(find.textContaining('REST DAY FRI'), findsNothing);
   });
+
+  testWidgets('a day that could not be saved goes back to the stored day', (
+    tester,
+  ) async {
+    final reported = <FlutterErrorDetails>[];
+    final original = FlutterError.onError;
+    FlutterError.onError = reported.add;
+    addTearDown(() => FlutterError.onError = original);
+
+    const settings = UserSettings(
+      onboardingComplete: true,
+      sabbathDay: SabbathDay.sunday,
+    );
+    await pumpHome(tester, settings, store: _FailingWriteStore(settings));
+
+    container.read(settingsProvider.notifier).setSabbathDay(SabbathDay.friday);
+    await tester.pumpAndSettle();
+    FlutterError.onError = original;
+
+    expect(reported, hasLength(1));
+    expect(find.textContaining('REST DAY SUN'), findsOneWidget);
+    expect(find.textContaining('REST DAY FRI'), findsNothing);
+  });
+}
+
+class _FailingWriteStore extends InMemoryLocalStore {
+  _FailingWriteStore(UserSettings settings) : super(settings: settings);
+
+  @override
+  Future<void> writeSettings(UserSettings value) async =>
+      throw StateError('write failed');
 }
