@@ -8,6 +8,10 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-12-22
 
+**No user-visible change.**
+
+## 2026-12-22
+
 If your browser can't save a change you make in Settings, Kaiomen no longer looks as if it did. The setting goes back to your last saved choice right away. Before, the new choice stayed on screen until you reloaded.
 
 ## 2026-12-22
