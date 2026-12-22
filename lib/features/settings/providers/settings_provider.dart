@@ -41,22 +41,24 @@ class SettingsState {
   }
 }
 
+/// The settings that have a setter on [SettingsNotifier].
+enum _Field { sabbathDay, notificationTime, themeMode, readingPlan }
+
 class SettingsNotifier extends Notifier<SettingsState> {
+  /// How many times each field has been set. A failed write rolls its field
+  /// back only if the count is still the one it was queued with. Never reset,
+  /// so it also holds across a rebuild.
+  final Map<_Field, int> _changes = {};
+
   @override
-  SettingsState build() {
-    final stored = ref.watch(localStoreServiceProvider).readSettings();
-    return SettingsState(
-      themeMode: _themeModeFrom(stored.theme),
-      sabbathDay: stored.sabbathDay,
-      notificationTime: _parseTime(stored.notificationTime),
-      readingPlan: stored.readingPlan,
-    );
-  }
+  SettingsState build() =>
+      _stateFrom(ref.watch(localStoreServiceProvider).readSettings());
 
   /// A null [day] means no rest day.
   void setSabbathDay(SabbathDay? day) {
     state = state.copyWith(sabbathDay: day, clearSabbathDay: day == null);
     _queueWrite(
+      _Field.sabbathDay,
       (latest) => day == null
           ? latest.copyWith(clearSabbathDay: true)
           : latest.copyWith(sabbathDay: day),
@@ -66,18 +68,27 @@ class SettingsNotifier extends Notifier<SettingsState> {
   void setNotificationTime(TimeOfDay time) {
     state = state.copyWith(notificationTime: time);
     final formatted = _formatTime(time);
-    _queueWrite((latest) => latest.copyWith(notificationTime: formatted));
+    _queueWrite(
+      _Field.notificationTime,
+      (latest) => latest.copyWith(notificationTime: formatted),
+    );
   }
 
   void setThemeMode(ThemeMode mode) {
     state = state.copyWith(themeMode: mode);
     final preference = _preferenceFrom(mode);
-    _queueWrite((latest) => latest.copyWith(theme: preference));
+    _queueWrite(
+      _Field.themeMode,
+      (latest) => latest.copyWith(theme: preference),
+    );
   }
 
   void setReadingPlan(ReadingPlan plan) {
     state = state.copyWith(readingPlan: plan);
-    _queueWrite((latest) => latest.copyWith(readingPlan: plan));
+    _queueWrite(
+      _Field.readingPlan,
+      (latest) => latest.copyWith(readingPlan: plan),
+    );
   }
 
   /// Queues [change] on the app's settings write queue and returns that
@@ -86,23 +97,63 @@ class SettingsNotifier extends Notifier<SettingsState> {
   Future<void> queueWrite(UserSettings Function(UserSettings latest) change) =>
       ref.read(settingsWriteQueueProvider).write(change);
 
-  /// Setter writes are fire-and-forget; their errors are only reported.
-  void _queueWrite(UserSettings Function(UserSettings latest) change) {
+  /// Setter writes are fire-and-forget. An error is reported, and [field]
+  /// goes back to its stored value.
+  void _queueWrite(
+    _Field field,
+    UserSettings Function(UserSettings latest) change,
+  ) {
+    final changeNumber = _changes[field] = (_changes[field] ?? 0) + 1;
     unawaited(
       queueWrite(change).then<void>(
         (_) {},
         onError: (Object error, StackTrace stackTrace) {
-          FlutterError.reportError(
-            FlutterErrorDetails(exception: error, stack: stackTrace),
-          );
+          _report(error, stackTrace);
+          // A newer change to this field has its own write to settle it.
+          if (ref.mounted && _changes[field] == changeNumber) _rollBack(field);
         },
       ),
     );
   }
+
+  /// Reads the store now rather than remembering the old value: an earlier
+  /// queued write may have saved since, or this one may have saved before it
+  /// threw.
+  void _rollBack(_Field field) {
+    final SettingsState stored;
+    try {
+      stored = _stateFrom(ref.read(localStoreServiceProvider).readSettings());
+    } on Object catch (error, stackTrace) {
+      _report(error, stackTrace);
+      return;
+    }
+    state = switch (field) {
+      _Field.sabbathDay => state.copyWith(
+        sabbathDay: stored.sabbathDay,
+        clearSabbathDay: stored.sabbathDay == null,
+      ),
+      _Field.notificationTime => state.copyWith(
+        notificationTime: stored.notificationTime,
+      ),
+      _Field.themeMode => state.copyWith(themeMode: stored.themeMode),
+      _Field.readingPlan => state.copyWith(readingPlan: stored.readingPlan),
+    };
+  }
+
+  void _report(Object error, StackTrace stackTrace) => FlutterError.reportError(
+    FlutterErrorDetails(exception: error, stack: stackTrace),
+  );
 }
 
 final settingsProvider = NotifierProvider<SettingsNotifier, SettingsState>(
   SettingsNotifier.new,
+);
+
+SettingsState _stateFrom(UserSettings stored) => SettingsState(
+  themeMode: _themeModeFrom(stored.theme),
+  sabbathDay: stored.sabbathDay,
+  notificationTime: _parseTime(stored.notificationTime),
+  readingPlan: stored.readingPlan,
 );
 
 ThemeMode _themeModeFrom(ThemePreference preference) {

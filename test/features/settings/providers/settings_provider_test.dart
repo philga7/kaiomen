@@ -270,6 +270,269 @@ void main() {
       );
     });
   });
+
+  group('rollback after a failed write', () {
+    const stored = UserSettings(
+      onboardingComplete: true,
+      sabbathDay: SabbathDay.tuesday,
+      notificationTime: '21:30',
+      theme: ThemePreference.dark,
+      readingPlan: ReadingPlan.discipline,
+    );
+    const storedState = (
+      SabbathDay.tuesday,
+      TimeOfDay(hour: 21, minute: 30),
+      ThemeMode.dark,
+      ReadingPlan.discipline,
+    );
+
+    late List<FlutterErrorDetails> reported;
+
+    setUp(() {
+      reported = [];
+      final original = FlutterError.onError;
+      FlutterError.onError = reported.add;
+      addTearDown(() => FlutterError.onError = original);
+    });
+
+    ProviderContainer containerFor(LocalStoreService store) {
+      final c = ProviderContainer(
+        overrides: [localStoreServiceProvider.overrideWithValue(store)],
+      );
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    (SabbathDay?, TimeOfDay, ThemeMode, ReadingPlan) fields(
+      ProviderContainer container,
+    ) {
+      final s = container.read(settingsProvider);
+      return (s.sabbathDay, s.notificationTime, s.themeMode, s.readingPlan);
+    }
+
+    final setters = <String, void Function(SettingsNotifier)>{
+      'setSabbathDay': (n) => n.setSabbathDay(SabbathDay.friday),
+      'setSabbathDay(null)': (n) => n.setSabbathDay(null),
+      'setNotificationTime': (n) =>
+          n.setNotificationTime(const TimeOfDay(hour: 6, minute: 5)),
+      'setThemeMode': (n) => n.setThemeMode(ThemeMode.light),
+      'setReadingPlan': (n) => n.setReadingPlan(ReadingPlan.bigStory),
+    };
+
+    for (final MapEntry(key: name, value: set) in setters.entries) {
+      test('$name goes back to the stored value', () async {
+        final store = _FailingStore({0}, settings: stored);
+        final container = containerFor(store);
+
+        set(container.read(settingsProvider.notifier));
+        expect(fields(container), isNot(storedState));
+        await pumpEventQueue();
+
+        expect(fields(container), storedState);
+        expect(store.settings.toMap(), stored.toMap());
+        expect(reported.single.exception, isA<StateError>());
+
+        // The next write for the same field still persists.
+        set(container.read(settingsProvider.notifier));
+        final changed = fields(container);
+        await pumpEventQueue();
+        expect(fields(container), changed);
+        expect(fields(containerFor(store)), changed);
+        expect(reported, hasLength(1));
+      });
+
+      test('a failed $name leaves the other fields alone', () async {
+        final store = _FailingStore({0}, settings: stored);
+        final container = containerFor(store);
+        final notifier = container.read(settingsProvider.notifier);
+
+        set(notifier);
+        for (final other in setters.entries) {
+          final sameField = other.key.split('(').first == name.split('(').first;
+          if (!sameField) other.value(notifier);
+        }
+        await pumpEventQueue();
+
+        final sabbath = name.startsWith('setSabbathDay');
+        expect(fields(container), (
+          sabbath ? SabbathDay.tuesday : null,
+          name == 'setNotificationTime'
+              ? const TimeOfDay(hour: 21, minute: 30)
+              : const TimeOfDay(hour: 6, minute: 5),
+          name == 'setThemeMode' ? ThemeMode.dark : ThemeMode.light,
+          name == 'setReadingPlan'
+              ? ReadingPlan.discipline
+              : ReadingPlan.bigStory,
+        ));
+        expect(fields(containerFor(store)), fields(container));
+        expect(reported, hasLength(1));
+      });
+    }
+
+    test('a stored no rest day comes back as null', () async {
+      final store = _FailingStore({
+        0,
+      }, settings: const UserSettings(sabbathDay: null));
+      final container = containerFor(store);
+
+      container
+          .read(settingsProvider.notifier)
+          .setSabbathDay(SabbathDay.friday);
+      await pumpEventQueue();
+
+      expect(container.read(settingsProvider).sabbathDay, isNull);
+      expect(store.settings.sabbathDay, isNull);
+    });
+
+    // Theme changes in one burst, starting from dark. Each case lists which
+    // writes fail; the state must always end on what the store holds.
+    final bursts = <String, (Set<int>, List<ThemeMode>, ThemePreference)>{
+      'an older failure does not undo a newer change': (
+        {0},
+        [ThemeMode.light, ThemeMode.system],
+        ThemePreference.system,
+      ),
+      'an older failure does not undo a newer change to the same value': (
+        {0},
+        [ThemeMode.light, ThemeMode.system, ThemeMode.light],
+        ThemePreference.light,
+      ),
+      'a failure goes back to a change saved just before it': (
+        {1},
+        [ThemeMode.light, ThemeMode.system],
+        ThemePreference.light,
+      ),
+      'a middle failure is ignored once a newer change saves': (
+        {1},
+        [ThemeMode.light, ThemeMode.dark, ThemeMode.system],
+        ThemePreference.system,
+      ),
+      'two failures in a row go back to the stored value': (
+        {0, 1},
+        [ThemeMode.light, ThemeMode.system],
+        ThemePreference.dark,
+      ),
+    };
+
+    for (final MapEntry(key: name, value: (failOn, modes, expected))
+        in bursts.entries) {
+      test(name, () async {
+        final store = _FailingStore(failOn, settings: stored);
+        final container = containerFor(store);
+        final seen = <ThemeMode>[];
+        container.listen(
+          settingsProvider,
+          (_, next) => seen.add(next.themeMode),
+        );
+
+        modes.forEach(container.read(settingsProvider.notifier).setThemeMode);
+        await pumpEventQueue();
+
+        expect(store.settings.theme, expected);
+        expect(container.read(settingsProvider).themeMode.name, expected.name);
+        expect(reported, hasLength(failOn.length));
+        // The burst shows every pick; only a rollback adds one more.
+        expect(seen, [
+          ...modes,
+          if (modes.last.name != expected.name)
+            ThemeMode.values.byName(expected.name),
+        ]);
+      });
+    }
+
+    test('a write that saved before throwing keeps the new value', () async {
+      final store = _FailingStore({0}, settings: stored, saveFirst: true);
+      final container = containerFor(store);
+
+      container.read(settingsProvider.notifier).setThemeMode(ThemeMode.light);
+      await pumpEventQueue();
+
+      expect(store.settings.theme, ThemePreference.light);
+      expect(container.read(settingsProvider).themeMode, ThemeMode.light);
+      expect(reported, hasLength(1));
+    });
+
+    test('a rebuild does not let an old failure undo a newer change', () async {
+      final store = _FailingStore({0}, settings: stored);
+      final container = containerFor(store);
+
+      container.read(settingsProvider.notifier).setThemeMode(ThemeMode.light);
+      container.invalidate(settingsProvider);
+      expect(container.read(settingsProvider).themeMode, ThemeMode.dark);
+      container.read(settingsProvider.notifier).setThemeMode(ThemeMode.system);
+      await pumpEventQueue();
+
+      expect(container.read(settingsProvider).themeMode, ThemeMode.system);
+      expect(store.settings.theme, ThemePreference.system);
+      expect(reported, hasLength(1));
+    });
+
+    test('a failure after dispose is only reported', () async {
+      final store = _FailingStore({0}, settings: stored);
+      final container = containerFor(store);
+
+      container.read(settingsProvider.notifier).setThemeMode(ThemeMode.light);
+      container.dispose();
+      await pumpEventQueue();
+
+      expect(reported.single.exception, isA<StateError>());
+    });
+
+    test('an unreadable store is reported and keeps the state', () async {
+      final store = _FailingStore({0}, settings: stored);
+      final container = containerFor(store);
+
+      container.read(settingsProvider.notifier).setThemeMode(ThemeMode.light);
+      store.unreadable = true;
+      await pumpEventQueue();
+
+      expect(container.read(settingsProvider).themeMode, ThemeMode.light);
+      expect(reported, isNotEmpty);
+    });
+
+    test('a failed queueWrite from another caller changes no state', () async {
+      final store = _FailingStore({0}, settings: stored);
+      final container = containerFor(store);
+      final notifier = container.read(settingsProvider.notifier);
+
+      final write = notifier.queueWrite(
+        (latest) => latest.copyWith(onboardingComplete: false),
+      );
+      notifier.setThemeMode(ThemeMode.light);
+      await expectLater(write, throwsStateError);
+      await pumpEventQueue();
+
+      expect(container.read(settingsProvider).themeMode, ThemeMode.light);
+      expect(store.settings.theme, ThemePreference.light);
+      expect(reported, isEmpty);
+    });
+  });
+}
+
+/// Fails the settings writes whose 0-based position is in [failOn].
+class _FailingStore extends InMemoryLocalStore {
+  _FailingStore(this.failOn, {super.settings, this.saveFirst = false});
+
+  final Set<int> failOn;
+
+  /// Save the value and then throw, as a failed Hive compaction does.
+  final bool saveFirst;
+  bool unreadable = false;
+  int _writes = 0;
+
+  @override
+  UserSettings readSettings() =>
+      unreadable ? throw StateError('read failed') : super.readSettings();
+
+  @override
+  Future<void> writeSettings(UserSettings value) async {
+    final fails = failOn.contains(_writes++);
+    // Finish on a later event, so a rollback that runs too early or too late
+    // cannot find the next write already saved.
+    await Future<void>.delayed(Duration.zero);
+    if (!fails || saveFirst) await super.writeSettings(value);
+    if (fails) throw StateError('write failed');
+  }
 }
 
 class _FailOnceStore extends InMemoryLocalStore {
