@@ -67,12 +67,28 @@ class LedgerNotifier extends Notifier<LedgerLog> {
     xp: xp,
   );
 
-  Future<void> recordStoryCompleted({required String storyId, int xp = 0}) =>
-      _record(
-        kind: LedgerEntryKind.storyCompleted,
-        title: storyTitleFor(storyId),
-        xp: xp,
-      );
+  /// Logs finishing [storyId], once per story per calendar day (KIN-180).
+  /// Matched by day and title, so rows saved earlier with random ids count.
+  Future<void> recordStoryCompleted({
+    required String storyId,
+    int xp = 0,
+  }) async {
+    final date = DateUtils.isoDay(_now());
+    final title = storyTitleFor(storyId);
+    final logged = state.entries.any(
+      (entry) =>
+          entry.kind == LedgerEntryKind.storyCompleted &&
+          entry.date == date &&
+          entry.title == title,
+    );
+    if (logged) return;
+    await _record(
+      kind: LedgerEntryKind.storyCompleted,
+      title: title,
+      xp: xp,
+      date: date,
+    );
+  }
 
   /// [xp] is what this finish paid, so a retake that earns nothing logs 0.
   Future<void> recordQuizScored({
