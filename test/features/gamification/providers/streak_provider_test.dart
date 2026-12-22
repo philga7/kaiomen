@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
@@ -598,6 +599,36 @@ void main() {
       },
     );
 
+    test('a day that could not be saved stops counting', () async {
+      final reported = <FlutterErrorDetails>[];
+      final original = FlutterError.onError;
+      FlutterError.onError = reported.add;
+      addTearDown(() => FlutterError.onError = original);
+
+      await store.writeSettings(
+        const UserSettings(sabbathDay: SabbathDay.sunday),
+      );
+      await store.writeStats(stats);
+      final container = ProviderContainer(
+        overrides: [
+          localStoreServiceProvider.overrideWithValue(
+            const _FailingSettingsStore(),
+          ),
+          streakClockProvider.overrideWithValue(() => asOf),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      container
+          .read(settingsProvider.notifier)
+          .setSabbathDay(SabbathDay.wednesday);
+      expect((await readStreak(container)).graceResetAvailable, isFalse);
+      await pumpEventQueue();
+
+      expect(reported, hasLength(1));
+      expect((await readStreak(container)).graceResetAvailable, isTrue);
+    });
+
     test('recordReading uses the new day', () async {
       final container = await seeded(day: SabbathDay.sunday);
       await readStreak(container);
@@ -666,4 +697,12 @@ void main() {
       expect((await readStreak(container)).graceResetAvailable, isTrue);
     });
   });
+}
+
+class _FailingSettingsStore extends LocalStoreService {
+  const _FailingSettingsStore();
+
+  @override
+  Future<void> writeSettings(UserSettings settings) async =>
+      throw StateError('write failed');
 }

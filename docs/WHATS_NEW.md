@@ -6,6 +6,10 @@ Each [`/kin-ship-loop`](../.cursor/skills/kin-ship-loop/SKILL.md) pull request a
 
 This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic-release. Nobody hand-edits `CHANGELOG.md` to mirror these notes.
 
+## 2026-12-22
+
+If your browser can't save a change you make in Settings, Kaiomen no longer looks as if it did. The setting goes back to your last saved choice right away. Before, the new choice stayed on screen until you reloaded.
+
 ## 2026-12-21
 
 You can now finish a Big Story reading on a computer or tablet.
