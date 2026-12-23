@@ -1,3 +1,5 @@
+import '../../../core/utils/saved_values.dart';
+
 class UserStats {
   const UserStats({
     this.streakCount = 0,
@@ -9,11 +11,11 @@ class UserStats {
 
   factory UserStats.fromMap(Map<String, dynamic> map) {
     return UserStats(
-      streakCount: (map['streak_count'] as num?)?.toInt() ?? 0,
-      longestStreak: (map['longest_streak'] as num?)?.toInt() ?? 0,
-      totalXp: (map['total_xp'] as num?)?.toInt() ?? 0,
-      lastReadDate: map['last_read_date'] as String?,
-      graceResetsUsed: (map['grace_resets_used'] as num?)?.toInt() ?? 0,
+      streakCount: savedInt(map['streak_count']) ?? 0,
+      longestStreak: savedInt(map['longest_streak']) ?? 0,
+      totalXp: savedInt(map['total_xp']) ?? 0,
+      lastReadDate: savedString(map['last_read_date']),
+      graceResetsUsed: savedInt(map['grace_resets_used']) ?? 0,
     );
   }
 
