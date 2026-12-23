@@ -8,6 +8,10 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-12-23
 
+**No user-visible change.**
+
+## 2026-12-23
+
 Kaiomen now opens even when Google's servers can't be reached.
 
 ## 2026-12-23
