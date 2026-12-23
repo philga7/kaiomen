@@ -14,14 +14,12 @@ import '../../../support/in_memory_local_store.dart';
 
 /// [persistFn] stands in for the browser. The real persistence service and
 /// the shared settings write queue are used either way.
-ProviderContainer _container(
-  InMemoryLocalStore store, {
-  PersistFn? persistFn,
-}) {
+ProviderContainer _container(InMemoryLocalStore store, {PersistFn? persistFn}) {
   final container = ProviderContainer(
     overrides: [
       localStoreServiceProvider.overrideWithValue(store),
-      if (persistFn != null) storagePersistFnProvider.overrideWithValue(persistFn),
+      if (persistFn != null)
+        storagePersistFnProvider.overrideWithValue(persistFn),
     ],
   );
   addTearDown(container.dispose);
@@ -53,6 +51,19 @@ class _FailOnceSettingsStore extends InMemoryLocalStore {
   }
 }
 
+/// Keeps every settings write, in order.
+class _RecordingSettingsStore extends InMemoryLocalStore {
+  _RecordingSettingsStore();
+
+  final writes = <UserSettings>[];
+
+  @override
+  Future<void> writeSettings(UserSettings value) {
+    writes.add(value);
+    return super.writeSettings(value);
+  }
+}
+
 Future<StoragePersistResult> _granted() async => StoragePersistResult.granted;
 
 void main() {
@@ -81,10 +92,7 @@ void main() {
           theme: ThemePreference.dark,
         ),
       );
-      final container = _container(
-        store,
-        persistFn: _granted,
-      );
+      final container = _container(store, persistFn: _granted);
       expect(container.read(onboardingProvider), isFalse);
 
       await container.read(onboardingProvider.notifier).complete();
@@ -98,6 +106,32 @@ void main() {
       expect(store.settings.storagePersistResult, StoragePersistResult.granted);
     });
 
+    test('complete() saves the notice flag in the same write', () async {
+      final store = _RecordingSettingsStore();
+      final container = _container(store, persistFn: _granted);
+
+      await container.read(onboardingProvider.notifier).complete();
+      await pumpEventQueue();
+
+      expect(store.writes.first.onboardingComplete, isTrue);
+      expect(store.writes.first.privacyNoticeSeen, isTrue);
+      expect(store.settings.privacyNoticeSeen, isTrue);
+    });
+
+    // A guest can reach sign-in, and so complete(), long after onboarding.
+    test('complete() leaves a reader who onboarded earlier unseen', () async {
+      final store = InMemoryLocalStore(
+        settings: const UserSettings(onboardingComplete: true),
+      );
+      final container = _container(store, persistFn: _granted);
+
+      await container.read(onboardingProvider.notifier).complete();
+      await pumpEventQueue();
+
+      expect(store.settings.onboardingComplete, isTrue);
+      expect(store.settings.privacyNoticeSeen, isFalse);
+    });
+
     test('complete() reports and keeps incomplete when write fails', () async {
       final store = _ThrowingSettingsStore();
       final container = _container(store);
@@ -109,6 +143,7 @@ void main() {
       await container.read(onboardingProvider.notifier).complete();
 
       expect(container.read(onboardingProvider), isFalse);
+      expect(store.settings.privacyNoticeSeen, isFalse);
       expect(reported, isNotEmpty);
       expect(reported.first.exception, isA<StateError>());
     });
@@ -126,10 +161,7 @@ void main() {
         final store = DeferredSettingsStore(
           settings: const UserSettings(sabbathDay: SabbathDay.friday),
         );
-        final container = _container(
-          store,
-          persistFn: _granted,
-        );
+        final container = _container(store, persistFn: _granted);
 
         container.read(settingsProvider.notifier).setSabbathDay(picked);
         final completed = container

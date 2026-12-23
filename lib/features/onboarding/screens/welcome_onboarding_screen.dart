@@ -6,6 +6,7 @@ import '../../../core/constants/app_flags.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/kindling_colors.dart';
 import '../providers/onboarding_provider.dart';
+import '../widgets/privacy_notice.dart';
 
 class WelcomeOnboardingScreen extends ConsumerWidget {
   const WelcomeOnboardingScreen({super.key});
@@ -64,6 +65,11 @@ class WelcomeOnboardingScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
+              ),
+              const SizedBox(height: 12),
+              PrivacyNotice(
+                onPrivacyTap: () =>
+                    context.push(onboardingStepLocation('/privacy', from)),
               ),
               FilledButton(
                 onPressed: () => context.push(

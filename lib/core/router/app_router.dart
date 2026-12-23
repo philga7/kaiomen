@@ -14,6 +14,7 @@ import '../../features/onboarding/providers/onboarding_provider.dart';
 import '../../features/onboarding/screens/commitment_onboarding_screen.dart';
 import '../../features/onboarding/screens/sabbath_onboarding_screen.dart';
 import '../../features/onboarding/screens/welcome_onboarding_screen.dart';
+import '../../features/settings/screens/privacy_screen.dart';
 import '../../features/settings/screens/settings_screen.dart';
 import '../../shared/widgets/app_shell.dart';
 import '../constants/app_flags.dart';
@@ -39,14 +40,15 @@ bool _isUnder(String path, String prefix) =>
 /// `/sign-in` goes to Welcome carrying the original location (path + query)
 /// as `from`; `/` and `/home` carry none. After onboarding, `/onboarding/*`
 /// goes to `/home`. While [signInEnabled] is false, `/sign-in` goes to Welcome
-/// before onboarding and to `/home` after. Returns null to leave [location]
-/// alone.
+/// before onboarding and to `/home` after. `/privacy` is open to everyone.
+/// Returns null to leave [location] alone.
 String? appRedirect(
   Uri location, {
   required bool onboardingComplete,
   bool signInEnabled = AppFlags.signInEnabled,
 }) {
   final path = location.path;
+  if (_isUnder(path, '/privacy')) return null;
   if (!signInEnabled && _isUnder(path, '/sign-in')) {
     return onboardingComplete ? _homeLocation : _welcomeLocation;
   }
@@ -64,6 +66,8 @@ String? appRedirect(
 ///
 /// Onboarding:
 /// welcome --push--> commitment --push--> sabbath --go--> home
+///
+/// Privacy is pushed from welcome or settings, or opened by its address.
 ///
 /// Tabs (home, discipline, profile) live in a [StatefulShellRoute] so each
 /// keeps its own stack; everything else is full-screen on the root navigator.
@@ -166,6 +170,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/sign-in',
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const SignInScreen(),
+      ),
+      GoRoute(
+        path: '/privacy',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const PrivacyScreen(),
       ),
       GoRoute(
         path: '/onboarding/welcome',

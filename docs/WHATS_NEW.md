@@ -6,6 +6,14 @@ Each [`/kin-ship-loop`](../.cursor/skills/kin-ship-loop/SKILL.md) pull request a
 
 This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic-release. Nobody hand-edits `CHANGELOG.md` to mirror these notes.
 
+## 2026-12-23
+
+Kaiomen now has a privacy page, in plain words.
+
+- A short line on the Welcome screen links to it. You can also open it any time from the end of Settings, or go straight to `/privacy`.
+- Settings has a new switch, "Share how you use Kaiomen". It starts on, and your choice is remembered in this browser.
+- Nothing is being counted yet. The page and the switch are here first, so you can choose before any counting starts.
+
 ## 2026-12-22
 
 **No user-visible change.**

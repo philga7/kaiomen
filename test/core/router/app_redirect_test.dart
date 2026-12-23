@@ -24,6 +24,7 @@ void main() {
       ),
       ('/story/1', '/onboarding/welcome?from=%2Fstory%2F1'),
       ('/discipline', '/onboarding/welcome?from=%2Fdiscipline'),
+      ('/privacy-policy', '/onboarding/welcome?from=%2Fprivacy-policy'),
       ('/does-not-exist', '/onboarding/welcome?from=%2Fdoes-not-exist'),
     ]) {
       test('$location -> $expected', () {
@@ -37,6 +38,9 @@ void main() {
       '/onboarding/welcome',
       '/onboarding/commitment?from=%2Fprofile',
       '/onboarding/sabbath',
+      '/privacy',
+      '/privacy/',
+      '/privacy?from=%2Fprofile',
     ]) {
       test('$location is left alone', () {
         expect(_redirect(location, onboardingComplete: false), isNull);
@@ -62,6 +66,8 @@ void main() {
       '/chapter/mark/5',
       '/story/1',
       '/sign-in',
+      '/privacy',
+      '/privacy?from=%2Fprofile',
     ]) {
       test('$location is left alone', () {
         expect(_redirect(location, onboardingComplete: true), isNull);

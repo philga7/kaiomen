@@ -22,6 +22,7 @@ import 'package:kindling/features/onboarding/screens/commitment_onboarding_scree
 import 'package:kindling/features/onboarding/screens/sabbath_onboarding_screen.dart';
 import 'package:kindling/features/onboarding/screens/welcome_onboarding_screen.dart';
 import 'package:kindling/features/settings/models/user_settings.dart';
+import 'package:kindling/features/settings/screens/privacy_screen.dart';
 import 'package:kindling/features/settings/screens/settings_screen.dart';
 import 'package:kindling/shared/widgets/app_shell.dart';
 
@@ -192,6 +193,7 @@ void main() {
       ('/quiz/1', QuizScreen),
       ('/completion/1', CompletionScreen),
       ('/sign-in', SignInScreen),
+      ('/privacy', PrivacyScreen),
       ('/onboarding/welcome', WelcomeOnboardingScreen),
       ('/onboarding/commitment', CommitmentOnboardingScreen),
       ('/onboarding/sabbath', SabbathOnboardingScreen),
@@ -711,6 +713,116 @@ void main() {
     });
   });
 
+  group('privacy page', () {
+    Future<void> back(WidgetTester tester) async {
+      await tester.tap(find.byTooltip(AppStrings.backTooltip));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('opens from Welcome, and back keeps the parked deep link', (
+      tester,
+    ) async {
+      await _pumpApp(
+        tester,
+        location: '/chapter/mark/5',
+        store: _onboardedStore(onboarded: false),
+      );
+
+      await _tapText(tester, AppStrings.privacyLink);
+      expect(find.byType(PrivacyScreen), findsOneWidget);
+      expect(find.byType(AppShell), findsNothing);
+
+      await back(tester);
+      expect(find.byType(PrivacyScreen), findsNothing);
+      expect(
+        _locationOf(tester, WelcomeOnboardingScreen),
+        '/onboarding/welcome?from=%2Fchapter%2Fmark%2F5',
+      );
+
+      await _finishOnboarding(tester);
+      expect(_location, '/chapter/mark/5');
+    });
+
+    testWidgets('opens from Settings, and back returns there', (tester) async {
+      await _pumpApp(tester, location: '/profile/settings');
+
+      await tester.scrollUntilVisible(
+        find.text(AppStrings.privacyLink),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await _tapText(tester, AppStrings.privacyLink);
+      expect(find.byType(PrivacyScreen), findsOneWidget);
+
+      await back(tester);
+      expect(find.byType(PrivacyScreen), findsNothing);
+      expect(find.byType(SettingsScreen), findsOneWidget);
+      expect(_location, '/profile/settings');
+      expect(_selectedIndex(tester), 2);
+    });
+
+    testWidgets('by address before onboarding, back lands on Welcome', (
+      tester,
+    ) async {
+      await _pumpApp(
+        tester,
+        location: '/privacy',
+        store: _onboardedStore(onboarded: false),
+      );
+      expect(find.byType(PrivacyScreen), findsOneWidget);
+      expect(_location, '/privacy');
+
+      await back(tester);
+      expect(
+        _locationOf(tester, WelcomeOnboardingScreen),
+        '/onboarding/welcome',
+      );
+    });
+
+    testWidgets('refreshed after Welcome, back still keeps from', (
+      tester,
+    ) async {
+      await _pumpApp(
+        tester,
+        location: '/onboarding/welcome?from=%2Fprofile',
+        store: _onboardedStore(onboarded: false),
+      );
+      await _tapText(tester, AppStrings.privacyLink);
+      final address = _locationOf(tester, PrivacyScreen);
+
+      await _pumpApp(
+        tester,
+        location: address,
+        store: _onboardedStore(onboarded: false),
+      );
+      expect(find.byType(PrivacyScreen), findsOneWidget);
+
+      await back(tester);
+      expect(
+        _locationOf(tester, WelcomeOnboardingScreen),
+        '/onboarding/welcome?from=%2Fprofile',
+      );
+    });
+
+    testWidgets('by address after onboarding, back lands on Home', (
+      tester,
+    ) async {
+      await _pumpApp(tester, location: '/privacy');
+      expect(find.byType(PrivacyScreen), findsOneWidget);
+
+      await back(tester);
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(_location, '/home');
+    });
+
+    testWidgets('an outside address in from is never followed', (tester) async {
+      await _pumpApp(tester, location: '/privacy?from=%2F%2Fevil.com');
+
+      await back(tester);
+      expect(_location, '/home');
+    });
+  });
+
   group('refresh', () {
     for (final (location, screen, resolved) in <(String, Type, String)>[
       ('/home', HomeScreen, '/home'),
@@ -719,6 +831,7 @@ void main() {
       ('/profile', ProfileScreen, '/profile'),
       ('/profile/settings', SettingsScreen, '/profile/settings'),
       ('/story/1', StoryReaderScreen, '/story/1'),
+      ('/privacy', PrivacyScreen, '/privacy'),
     ]) {
       testWidgets('a fresh router at $location renders the same screen', (
         tester,
