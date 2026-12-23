@@ -1,3 +1,5 @@
+## [0.24.0](https://github.com/philga7/kaiomen/compare/v0.23.0...v0.24.0) (2026-12-23)
+
 ## [0.23.0](https://github.com/philga7/kaiomen/compare/v0.22.0...v0.23.0) (2026-12-23)
 
 ## [0.22.0](https://github.com/philga7/kaiomen/compare/v0.21.3...v0.22.0) (2026-12-22)
