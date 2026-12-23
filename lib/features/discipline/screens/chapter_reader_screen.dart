@@ -10,6 +10,7 @@ import '../../../core/theme/kindling_colors.dart';
 import '../../../core/utils/reading_time.dart';
 import '../../../shared/widgets/passage_text.dart';
 import '../../../shared/widgets/reader_chrome.dart';
+import '../../gamification/widgets/grace_reset_offer.dart';
 import '../models/bible_text.dart';
 import '../providers/bible_content_provider.dart';
 import '../providers/chapter_reader_provider.dart';
@@ -150,6 +151,9 @@ class _ChapterReaderBodyState extends ConsumerState<_ChapterReaderBody> {
 
   static const double _markAsReadThreshold = 0.8;
 
+  // Set for the whole finish, so a double tap asks and saves once.
+  bool _finishing = false;
+
   late final int _minutes = readingMinutes(
     widget.chapter.verses.map((verse) => verse.text),
   );
@@ -190,10 +194,30 @@ class _ChapterReaderBodyState extends ConsumerState<_ChapterReaderBody> {
   }
 
   Future<void> _handleMarkAsRead() async {
+    if (_finishing) return;
+    _finishing = true;
+    try {
+      await _finishChapter();
+    } finally {
+      _finishing = false;
+    }
+  }
+
+  Future<void> _finishChapter() async {
+    // Asked before anything is saved, so backing out records nothing.
+    final chapter = widget.chapter;
+    final grace = await offerGraceReset(context, ref);
+    if (grace == null || !mounted) return;
+    // The tabs stay live behind the offer. If they opened another chapter
+    // here, this answer was not about that one.
+    if (widget.chapter.bookSlug != chapter.bookSlug ||
+        widget.chapter.number != chapter.number) {
+      return;
+    }
     final success = await ref.read(chapterReaderProvider.notifier).markAsRead((
-      book: widget.chapter.bookSlug,
-      chapter: widget.chapter.number,
-    ));
+      book: chapter.bookSlug,
+      chapter: chapter.number,
+    ), keepStreakAsOf: grace.keepStreakAsOf);
     if (!mounted) return;
     if (success) {
       context.go('/home');

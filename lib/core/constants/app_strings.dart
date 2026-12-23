@@ -143,6 +143,13 @@ abstract final class AppStrings {
 
   static String ledgerStoryFallbackTitle(String storyId) => 'Story $storyId';
 
+  // Grace Reset offer (§5.4)
+  static const String graceResetTitle = 'Grace is free.';
+  static const String graceResetBody =
+      'Keep your streak going, or start a new one. The story continues.';
+  static const String graceResetKeep = 'Keep my streak';
+  static const String graceResetFresh = 'Start fresh';
+
   // Home (KIN-173)
   static const String homeToday = 'Today';
   static const String homeStreak = 'Streak';

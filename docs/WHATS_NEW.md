@@ -6,6 +6,10 @@ Each [`/kin-ship-loop`](../.cursor/skills/kin-ship-loop/SKILL.md) pull request a
 
 This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic-release. Nobody hand-edits `CHANGELOG.md` to mirror these notes.
 
+## 2026-12-23
+
+Missed a single day? When you finish a chapter or a story, Kaiomen now asks first: **Keep my streak** or **Start fresh**. Grace is free. Before, the streak simply started over at 1. If you close the question without choosing, nothing is saved and you can finish again when you're ready.
+
 ## 2026-12-22
 
 **No user-visible change.**
