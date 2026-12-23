@@ -1,3 +1,5 @@
+import '../../../core/utils/saved_values.dart';
+
 /// What a [LedgerEntry] records.
 enum LedgerEntryKind { chapterRead, storyCompleted, quizScored, restDay }
 
@@ -16,19 +18,30 @@ class LedgerEntry {
     this.xp,
   });
 
+  /// A map with no readable date or kind has no true line to show, so the
+  /// whole entry comes back as not [isReadable].
   factory LedgerEntry.fromMap(Map<String, dynamic> map) {
+    final date = savedString(map['date']);
+    final kind = LedgerEntryKind.values.asNameMap()[map['kind']];
+    final recordedAt = savedInt(map['recorded_at']) ?? 0;
     return LedgerEntry(
-      id: map['id'] as String,
-      date: map['date'] as String,
-      kind: LedgerEntryKind.values.byName(map['kind'] as String),
-      title: map['title'] as String? ?? '',
-      detail: map['detail'] as String?,
-      xp: (map['xp'] as num?)?.toInt(),
+      id: savedString(map['id']) ?? '',
+      date: kind == null ? '' : date ?? '',
+      kind: kind ?? LedgerEntryKind.chapterRead,
+      title: savedString(map['title']) ?? '',
+      detail: savedString(map['detail']),
+      xp: savedInt(map['xp']),
       recordedAt: DateTime.fromMicrosecondsSinceEpoch(
-        (map['recorded_at'] as num?)?.toInt() ?? 0,
+        recordedAt >= -_maxEpochMicroseconds &&
+                recordedAt <= _maxEpochMicroseconds
+            ? recordedAt
+            : 0,
       ),
     );
   }
+
+  /// The furthest a [DateTime] reaches from 1970; beyond it, it throws.
+  static const int _maxEpochMicroseconds = 8640000000000000 * 1000;
 
   /// Stable, unique id. Rest days use `rest-YYYY-MM-DD` so a day logs once.
   final String id;
@@ -49,6 +62,9 @@ class LedgerEntry {
 
   /// When the entry was written; orders entries inside one [date].
   final DateTime recordedAt;
+
+  /// False for a damaged record. The reading history leaves those out.
+  bool get isReadable => date.isNotEmpty;
 
   /// Local month, `YYYY-MM`.
   String get month => date.substring(0, 7);

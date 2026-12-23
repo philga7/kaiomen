@@ -1,4 +1,5 @@
 import 'package:kindling/core/models/sabbath_day.dart';
+import 'package:kindling/core/utils/saved_values.dart';
 
 import 'storage_persist_result.dart';
 
@@ -22,23 +23,24 @@ class UserSettings {
     this.storagePersistResult = StoragePersistResult.unknown,
     this.guestNudgeHomeDismissedAt,
     this.readingPlan = ReadingPlan.bigStory,
+    this.restMessageDismissedOn,
   });
 
   factory UserSettings.fromMap(Map<String, dynamic> map) {
-    final sabbathValue = (map['sabbath_day'] as num?)?.toInt();
-    final dismissedRaw = map['guest_nudge_home_dismissed_at'] as String?;
+    final sabbathValue = savedInt(map['sabbath_day']);
+    final dismissedRaw = savedString(map['guest_nudge_home_dismissed_at']);
     return UserSettings(
       sabbathDay: sabbathValue == null
           ? SabbathDay.sunday
           : sabbathDayFromStorage(sabbathValue),
-      notificationEnabled: map['notification_enabled'] as bool? ?? true,
-      notificationTime: map['notification_time'] as String? ?? defaultNotificationTime,
+      notificationEnabled: savedBool(map['notification_enabled']) ?? true,
+      notificationTime: savedString(map['notification_time']) ?? defaultNotificationTime,
       theme: ThemePreference.values.asNameMap()[map['theme']] ??
           ThemePreference.system,
       notificationTone:
           NotificationTone.values.asNameMap()[map['notification_tone']] ??
               NotificationTone.gentle,
-      onboardingComplete: map['onboarding_complete'] as bool? ?? false,
+      onboardingComplete: savedBool(map['onboarding_complete']) ?? false,
       storagePersistResult:
           StoragePersistResult.values.asNameMap()[map['storage_persist_result']] ??
               StoragePersistResult.unknown,
@@ -46,6 +48,7 @@ class UserSettings {
           dismissedRaw == null ? null : DateTime.tryParse(dismissedRaw),
       readingPlan: ReadingPlan.values.asNameMap()[map['reading_plan']] ??
           ReadingPlan.bigStory,
+      restMessageDismissedOn: _isoDayOrNull(map['rest_message_dismissed_on']),
     );
   }
 
@@ -64,6 +67,10 @@ class UserSettings {
   final DateTime? guestNudgeHomeDismissedAt;
   final ReadingPlan readingPlan;
 
+  /// Local calendar day (`YYYY-MM-DD`) the Home rest message was last
+  /// dismissed on.
+  final String? restMessageDismissedOn;
+
   Map<String, dynamic> toMap() {
     return {
       'sabbath_day': sabbathDayToStorage(sabbathDay),
@@ -76,6 +83,7 @@ class UserSettings {
       'guest_nudge_home_dismissed_at':
           guestNudgeHomeDismissedAt?.toUtc().toIso8601String(),
       'reading_plan': readingPlan.name,
+      'rest_message_dismissed_on': restMessageDismissedOn,
     };
   }
 
@@ -91,6 +99,7 @@ class UserSettings {
     DateTime? guestNudgeHomeDismissedAt,
     bool clearGuestNudgeHomeDismissedAt = false,
     ReadingPlan? readingPlan,
+    String? restMessageDismissedOn,
   }) {
     return UserSettings(
       sabbathDay: clearSabbathDay ? null : sabbathDay ?? this.sabbathDay,
@@ -105,6 +114,14 @@ class UserSettings {
           ? null
           : guestNudgeHomeDismissedAt ?? this.guestNudgeHomeDismissedAt,
       readingPlan: readingPlan ?? this.readingPlan,
+      restMessageDismissedOn:
+          restMessageDismissedOn ?? this.restMessageDismissedOn,
     );
   }
+
+  static final _isoDay = RegExp(r'^\d{4}-\d{2}-\d{2}$');
+
+  /// [raw] when it looks like `YYYY-MM-DD`; anything else reads as null.
+  static String? _isoDayOrNull(Object? raw) =>
+      raw is String && _isoDay.hasMatch(raw) ? raw : null;
 }

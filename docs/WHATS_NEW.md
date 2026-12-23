@@ -10,6 +10,21 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 Kaiomen now opens even when Google's servers can't be reached.
 
+## 2026-12-23
+
+If one saved value can't be read, Kaiomen now opens anyway. That value goes back to its starting point, or that ledger line is left out, and everything else stays as you left it. Before, one bad value could stop the app from opening.
+
+## 2026-12-23
+
+On your rest day, Home now shows a short message: "Rest is part of the practice. The story will be here tomorrow."
+
+- Close it and it stays away for the rest of that day. It comes back on your next rest day.
+- You can still read whenever you like, and it counts the same as any other day. If you have no rest day set, you won't see it.
+
+## 2026-12-23
+
+Missed a single day? When you finish a chapter or a story, Kaiomen now asks first: **Keep my streak** or **Start fresh**. Grace is free. Before, the streak simply started over at 1. If you close the question without choosing, nothing is saved and you can finish again when you're ready.
+
 ## 2026-12-22
 
 **No user-visible change.**

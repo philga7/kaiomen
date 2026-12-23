@@ -13,6 +13,7 @@ import '../../../core/widgets/ledger/now_box.dart';
 import '../../../shared/widgets/passage_text.dart';
 import '../../../shared/widgets/reader_chrome.dart';
 import '../../gamification/providers/streak_provider.dart';
+import '../../gamification/widgets/grace_reset_offer.dart';
 import '../../ledger/providers/ledger_provider.dart';
 import '../data/sample_story.dart';
 
@@ -252,14 +253,29 @@ class _ContinueSectionState extends ConsumerState<_ContinueSection> {
   // Set while the finish is saving, so a double tap records it once and
   // opens the quiz once.
   bool _busy = false;
+  // Set while Grace Reset is being offered; no spinner behind the dialog.
+  bool _offering = false;
 
   Future<void> _continue() async {
-    if (_busy) return;
-    setState(() => _busy = true);
+    if (_busy || _offering) return;
     final storyId = GoRouterState.of(context).pathParameters['id'] ?? '1';
+    // Asked before anything is saved, so backing out records nothing.
+    _offering = true;
+    final GraceResetDecision? grace;
+    try {
+      grace = await offerGraceReset(context, ref);
+    } finally {
+      _offering = false;
+    }
+    if (grace == null || !mounted) return;
+    setState(() => _busy = true);
     try {
       // Reaching the end of the story counts as a day's reading.
-      await ref.read(streakProvider.notifier).recordReading();
+      final streak = ref.read(streakProvider.notifier);
+      if (grace.keepStreakAsOf != null) {
+        await streak.invokeGraceReset(now: grace.keepStreakAsOf);
+      }
+      await streak.recordReading(now: grace.keepStreakAsOf);
       try {
         // The story's XP is paid with the quiz, so this line says 0.
         await ref
