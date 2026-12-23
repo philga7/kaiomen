@@ -22,6 +22,7 @@ class UserSettings {
     this.storagePersistResult = StoragePersistResult.unknown,
     this.guestNudgeHomeDismissedAt,
     this.readingPlan = ReadingPlan.bigStory,
+    this.restMessageDismissedOn,
   });
 
   factory UserSettings.fromMap(Map<String, dynamic> map) {
@@ -46,6 +47,7 @@ class UserSettings {
           dismissedRaw == null ? null : DateTime.tryParse(dismissedRaw),
       readingPlan: ReadingPlan.values.asNameMap()[map['reading_plan']] ??
           ReadingPlan.bigStory,
+      restMessageDismissedOn: _isoDayOrNull(map['rest_message_dismissed_on']),
     );
   }
 
@@ -64,6 +66,10 @@ class UserSettings {
   final DateTime? guestNudgeHomeDismissedAt;
   final ReadingPlan readingPlan;
 
+  /// Local calendar day (`YYYY-MM-DD`) the Home rest message was last
+  /// dismissed on.
+  final String? restMessageDismissedOn;
+
   Map<String, dynamic> toMap() {
     return {
       'sabbath_day': sabbathDayToStorage(sabbathDay),
@@ -76,6 +82,7 @@ class UserSettings {
       'guest_nudge_home_dismissed_at':
           guestNudgeHomeDismissedAt?.toUtc().toIso8601String(),
       'reading_plan': readingPlan.name,
+      'rest_message_dismissed_on': restMessageDismissedOn,
     };
   }
 
@@ -91,6 +98,7 @@ class UserSettings {
     DateTime? guestNudgeHomeDismissedAt,
     bool clearGuestNudgeHomeDismissedAt = false,
     ReadingPlan? readingPlan,
+    String? restMessageDismissedOn,
   }) {
     return UserSettings(
       sabbathDay: clearSabbathDay ? null : sabbathDay ?? this.sabbathDay,
@@ -105,6 +113,14 @@ class UserSettings {
           ? null
           : guestNudgeHomeDismissedAt ?? this.guestNudgeHomeDismissedAt,
       readingPlan: readingPlan ?? this.readingPlan,
+      restMessageDismissedOn:
+          restMessageDismissedOn ?? this.restMessageDismissedOn,
     );
   }
+
+  static final _isoDay = RegExp(r'^\d{4}-\d{2}-\d{2}$');
+
+  /// [raw] when it looks like `YYYY-MM-DD`; anything else reads as null.
+  static String? _isoDayOrNull(Object? raw) =>
+      raw is String && _isoDay.hasMatch(raw) ? raw : null;
 }

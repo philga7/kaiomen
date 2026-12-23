@@ -6,6 +6,13 @@ Each [`/kin-ship-loop`](../.cursor/skills/kin-ship-loop/SKILL.md) pull request a
 
 This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic-release. Nobody hand-edits `CHANGELOG.md` to mirror these notes.
 
+## 2026-12-23
+
+On your rest day, Home now shows a short message: "Rest is part of the practice. The story will be here tomorrow."
+
+- Close it and it stays away for the rest of that day. It comes back on your next rest day.
+- You can still read whenever you like, and it counts the same as any other day. If you have no rest day set, you won't see it.
+
 ## 2026-12-22
 
 **No user-visible change.**

@@ -14,6 +14,7 @@ void main() {
     'storage_persist_result': 'unknown',
     'guest_nudge_home_dismissed_at': null,
     'reading_plan': 'bigStory',
+    'rest_message_dismissed_on': null,
   };
 
   test('defaults encode to the expected map', () {
@@ -165,5 +166,29 @@ void main() {
       UserSettings.fromMap({'reading_plan': 'nope'}).readingPlan,
       ReadingPlan.bigStory,
     );
+  });
+
+  test('rest_message_dismissed_on survives fromMap, copyWith and toMap', () {
+    final settings = UserSettings.fromMap({
+      'rest_message_dismissed_on': '2026-12-20',
+    }).copyWith(theme: ThemePreference.dark, clearSabbathDay: true);
+
+    expect(settings.toMap()['rest_message_dismissed_on'], '2026-12-20');
+  });
+
+  test('a missing or garbage rest_message_dismissed_on reads as none', () {
+    for (final raw in [null, '', 'soon', '2026-12-20T09:30:00', 20261220]) {
+      final settings = UserSettings.fromMap({
+        'theme': 'dark',
+        'rest_message_dismissed_on': raw,
+      });
+
+      expect(
+        settings.toMap()['rest_message_dismissed_on'],
+        isNull,
+        reason: '$raw',
+      );
+      expect(settings.theme, ThemePreference.dark);
+    }
   });
 }

@@ -152,6 +152,10 @@ abstract final class AppStrings {
   static const String homeRead = 'Read';
   static const String homeRestCell = 'REST';
 
+  /// Shown on the reader's rest day (tech spec §5.5).
+  static const String homeRestMessage =
+      'Rest is part of the practice. The story will be here tomorrow.';
+
   /// One plain line in YOUR LEDGER before anything is logged (Phil to review).
   static const String homeLedgerEmpty =
       'Your reading history starts with your first chapter.';
