@@ -138,20 +138,22 @@ List<Object> _wrongFor(Object? good) => [
 ];
 
 void main() {
-  /// Every field in turn holds every wrong type. It must read as its default
-  /// while the other fields keep their values.
+  /// Every field in [values] in turn holds every wrong type. It must read as
+  /// its default while the other fields keep their values. A field that is not
+  /// in [values] starts at its default.
   void expectFieldDefaults(
     String model,
-    Map<String, Object> good,
+    Map<String, Object> values,
     Map<String, dynamic> defaults,
     Map<String, dynamic> Function(Map<String, dynamic>) read,
   ) {
+    final good = {...defaults, ...values};
     group('$model.fromMap', () {
       test('reads a well-typed map unchanged', () {
         expect(read(good), good);
       });
 
-      for (final field in good.keys) {
+      for (final field in values.keys) {
         test('falls back to the default for a wrong-typed $field', () {
           final expected = {...good, field: defaults[field]}
             ..removeWhere((key, _) => !defaults.containsKey(key));
@@ -303,6 +305,7 @@ void main() {
 
       expect(store.readStats().toMap(), {..._stats, 'streak_count': 0});
       expect(store.readSettings().toMap(), {
+        ...const UserSettings().toMap(),
         ..._settings,
         'notification_time': defaultNotificationTime,
       });
