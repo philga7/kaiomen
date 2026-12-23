@@ -1,3 +1,5 @@
+import '../../../core/utils/saved_values.dart';
+
 enum DisciplinePlan { canonical, chronological }
 
 class DisciplineProgress {
@@ -9,14 +11,14 @@ class DisciplineProgress {
   });
 
   factory DisciplineProgress.fromMap(Map<String, dynamic> map) {
-    final rawChapters = map['completed_chapters'] as List? ?? const [];
+    final rawChapters = savedList(map['completed_chapters']);
     return DisciplineProgress(
       activePlan: DisciplinePlan.values.asNameMap()[map['active_plan']] ??
           DisciplinePlan.canonical,
-      currentBook: map['current_book'] as String? ?? 'Genesis',
-      currentChapter: (map['current_chapter'] as num?)?.toInt() ?? 1,
+      currentBook: savedString(map['current_book']) ?? 'Genesis',
+      currentChapter: savedInt(map['current_chapter']) ?? 1,
       completedChapters: List<String>.unmodifiable(
-        rawChapters.map((chapter) => chapter as String),
+        rawChapters.whereType<String>(),
       ),
     );
   }
