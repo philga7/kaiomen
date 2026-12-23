@@ -1,3 +1,5 @@
+import '../../../core/utils/saved_values.dart';
+
 class BigStoryProgress {
   const BigStoryProgress({
     this.currentStoryIndex = 0,
@@ -6,16 +8,20 @@ class BigStoryProgress {
   });
 
   factory BigStoryProgress.fromMap(Map<String, dynamic> map) {
-    final rawStories = map['completed_stories'] as List? ?? const [];
-    final rawScores = map['quiz_scores'] as Map? ?? const {};
+    final rawStories = savedList(map['completed_stories']);
+    final rawScores = savedMap(map['quiz_scores']);
     return BigStoryProgress(
-      currentStoryIndex: (map['current_story_index'] as num?)?.toInt() ?? 0,
+      currentStoryIndex: savedInt(map['current_story_index']) ?? 0,
       completedStories: List<int>.unmodifiable(
-        rawStories.map((story) => (story as num).toInt()),
+        rawStories.map(savedInt).nonNulls,
       ),
       quizScores: Map<int, int>.unmodifiable({
         for (final entry in rawScores.entries)
-          int.parse(entry.key.toString()): (entry.value as num).toInt(),
+          if ((int.tryParse(entry.key.toString()), savedInt(entry.value)) case (
+            final story?,
+            final score?,
+          ))
+            story: score,
       }),
     );
   }

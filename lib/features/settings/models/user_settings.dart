@@ -1,4 +1,5 @@
 import 'package:kindling/core/models/sabbath_day.dart';
+import 'package:kindling/core/utils/saved_values.dart';
 
 import 'storage_persist_result.dart';
 
@@ -25,20 +26,20 @@ class UserSettings {
   });
 
   factory UserSettings.fromMap(Map<String, dynamic> map) {
-    final sabbathValue = (map['sabbath_day'] as num?)?.toInt();
-    final dismissedRaw = map['guest_nudge_home_dismissed_at'] as String?;
+    final sabbathValue = savedInt(map['sabbath_day']);
+    final dismissedRaw = savedString(map['guest_nudge_home_dismissed_at']);
     return UserSettings(
       sabbathDay: sabbathValue == null
           ? SabbathDay.sunday
           : sabbathDayFromStorage(sabbathValue),
-      notificationEnabled: map['notification_enabled'] as bool? ?? true,
-      notificationTime: map['notification_time'] as String? ?? defaultNotificationTime,
+      notificationEnabled: savedBool(map['notification_enabled']) ?? true,
+      notificationTime: savedString(map['notification_time']) ?? defaultNotificationTime,
       theme: ThemePreference.values.asNameMap()[map['theme']] ??
           ThemePreference.system,
       notificationTone:
           NotificationTone.values.asNameMap()[map['notification_tone']] ??
               NotificationTone.gentle,
-      onboardingComplete: map['onboarding_complete'] as bool? ?? false,
+      onboardingComplete: savedBool(map['onboarding_complete']) ?? false,
       storagePersistResult:
           StoragePersistResult.values.asNameMap()[map['storage_persist_result']] ??
               StoragePersistResult.unknown,

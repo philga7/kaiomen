@@ -6,6 +6,10 @@ Each [`/kin-ship-loop`](../.cursor/skills/kin-ship-loop/SKILL.md) pull request a
 
 This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic-release. Nobody hand-edits `CHANGELOG.md` to mirror these notes.
 
+## 2026-12-23
+
+If one saved value can't be read, Kaiomen now opens anyway. That value goes back to its starting point, or that ledger line is left out, and everything else stays as you left it. Before, one bad value could stop the app from opening.
+
 ## 2026-12-22
 
 **No user-visible change.**
