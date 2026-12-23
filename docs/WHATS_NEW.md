@@ -8,6 +8,10 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-12-23
 
+Kaiomen now opens even when Google's servers can't be reached.
+
+## 2026-12-23
+
 If one saved value can't be read, Kaiomen now opens anyway. That value goes back to its starting point, or that ledger line is left out, and everything else stays as you left it. Before, one bad value could stop the app from opening.
 
 ## 2026-12-23
