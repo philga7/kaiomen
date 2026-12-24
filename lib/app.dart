@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'features/auth/providers/guest_sign_in_provider.dart';
 import 'features/settings/providers/settings_provider.dart';
 
 class App extends ConsumerWidget {
@@ -10,6 +11,7 @@ class App extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(guestSignInProvider);
     final themeMode = ref.watch(settingsProvider).themeMode;
 
     return MaterialApp.router(

@@ -5,7 +5,11 @@ import path from 'node:path';
 import { chromium, webkit } from 'playwright';
 import pngjs from 'pngjs';
 
-import { isForbiddenFirebaseRequest } from './classify.mjs';
+import {
+  isForbiddenFirebaseRequest,
+  isGuestSignUp,
+  isGuestSignUpBody,
+} from './classify.mjs';
 import { fetchFollowing } from './fetch.mjs';
 import { startStaticServer } from './server.mjs';
 
@@ -78,6 +82,44 @@ async function grantAccess(context, base) {
     if (!sameOrigin(request.url(), origin)) return route.continue();
     return route.continue({ headers: { ...request.headers(), ...headers } });
   });
+}
+
+// Aborts the silent guest sign-in (KIN-26), so CI never creates a real account.
+// Call it after grantAccess: Playwright runs the last registered route first.
+async function blockGuestSignUp(context) {
+  let onboarded = false;
+  let early = 0;
+  let late = 0;
+  let notGuest = 0;
+  await context.route(
+    (url) => isGuestSignUp(url.href),
+    (route) => {
+      if (!isGuestSignUpBody(route.request().postData())) notGuest += 1;
+      else if (onboarded) late += 1;
+      else early += 1;
+      return route.abort();
+    },
+  );
+  return {
+    // Call it just before pressing Get Started.
+    allow() {
+      onboarded = true;
+    },
+    async expectAfterOnboarding() {
+      if (early > 0) {
+        throw new Error('guest sign-in was tried before onboarding finished');
+      }
+      for (let waited = 0; late === 0 && waited < 20000; waited += 250) {
+        await new Promise((resolve) => setTimeout(resolve, 250));
+      }
+      if (late === 0) {
+        throw new Error('guest sign-in was never tried after onboarding');
+      }
+      if (notGuest > 0) {
+        throw new Error('a sign-up that was not a guest one was tried');
+      }
+    },
+  };
 }
 
 async function confirmBuild(base) {
@@ -288,6 +330,7 @@ async function finishQuizForXp(browser, base) {
     serviceWorkers: 'block',
   });
   await grantAccess(context, base);
+  const guest = await blockGuestSignUp(context);
   const violations = [];
   context.on('request', (request) => {
     let pathname = '';
@@ -312,6 +355,7 @@ async function finishQuizForXp(browser, base) {
     await page.waitForURL(/\/onboarding\/welcome\/?$/, { timeout: 60000 });
     await page.getByRole('button', { name: /CONTINUE/ }).click();
     await page.getByRole('button', { name: /^Continue$/ }).click();
+    guest.allow();
     await page.getByRole('button', { name: /Get Started/ }).click();
     await page.waitForURL(/\/home\/?$/, { timeout: 30000 });
     await expectVisible(page, '0 XP');
@@ -334,6 +378,7 @@ async function finishQuizForXp(browser, base) {
     await expectVisible(page, '75 XP');
     // A logged quiz means the Big Story has started (KIN-173).
     await expectVisible(page, 'Continue');
+    await guest.expectAfterOnboarding();
     if (violations.length > 0) {
       throw new Error(`Firebase sign-in or write: ${violations.join(', ')}`);
     }
@@ -397,6 +442,7 @@ async function runPass(browser, base, label) {
     serviceWorkers: 'block',
   });
   await grantAccess(context, base);
+  const guest = await blockGuestSignUp(context);
   const violations = [];
   let genesisFetches = 0;
   context.on('request', (request) => {
@@ -455,6 +501,7 @@ async function runPass(browser, base, label) {
 
     await page.getByRole('button', { name: /CONTINUE/ }).click();
     await page.getByRole('button', { name: /^Continue$/ }).click();
+    guest.allow();
     await page.getByRole('button', { name: /Get Started/ }).click();
     await page.waitForURL(/\/profile\/?(\?|$)/, { timeout: 30000 });
     await expectGuestZero(page, { streak: '0 Days' });
@@ -532,6 +579,7 @@ async function runPass(browser, base, label) {
 
     await finishQuizForXp(browser, base);
 
+    await guest.expectAfterOnboarding();
     if (violations.length > 0) {
       throw new Error(
         `Firebase sign-in or write: ${violations.join(', ')}`,
