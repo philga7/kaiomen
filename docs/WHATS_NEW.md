@@ -6,6 +6,13 @@ Each [`/kin-ship-loop`](../.cursor/skills/kin-ship-loop/SKILL.md) pull request a
 
 This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic-release. Nobody hand-edits `CHANGELOG.md` to mirror these notes.
 
+## 2026-12-24
+
+When your streak reaches 7, 30, 100 or 365 days, Home now says so with a short card, such as "7 days. A full week of reading."
+
+- It stays until you close it, your streak count changes, or you reload Kaiomen. After that, you'll only see it again if you start a new streak and reach that number again.
+- There's no notification and nothing is shared. If you close Kaiomen before seeing the card, you won't see it later.
+
 ## 2026-12-23
 
 **No user-visible change.**

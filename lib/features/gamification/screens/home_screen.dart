@@ -24,10 +24,12 @@ import '../../ledger/providers/ledger_provider.dart';
 import '../../settings/providers/guest_storage_nudge_provider.dart';
 import '../../settings/providers/settings_provider.dart';
 import '../../settings/widgets/guest_storage_nudge_card.dart';
+import '../providers/milestone_card_provider.dart';
 import '../providers/rest_message_provider.dart';
 import '../providers/stats_provider.dart';
 import '../providers/streak_provider.dart';
 import '../providers/xp_provider.dart';
+import '../widgets/milestone_card.dart';
 import '../widgets/rest_message_card.dart';
 
 /// Home in the Ledger look (KIN-173): a mono status line, then the TODAY,
@@ -41,6 +43,7 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final milestone = ref.watch(milestoneCardProvider);
     final showRestMessage = ref.watch(showRestMessageProvider);
     final showNudge = ref.watch(showHomeGuestNudgeProvider);
 
@@ -56,6 +59,14 @@ class HomeScreen extends ConsumerWidget {
         ),
         children: [
           const _StatusLine(),
+          if (milestone != null) ...[
+            MilestoneCard(
+              days: milestone,
+              onDismiss: () =>
+                  ref.read(milestoneCardProvider.notifier).dismiss(),
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
           if (showRestMessage) ...[
             RestMessageCard(
               onDismiss: () => ref.read(restMessageProvider.notifier).dismiss(),
