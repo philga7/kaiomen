@@ -332,7 +332,7 @@ async function finishQuizForXp(browser, base) {
     await page.getByRole('button', { name: 'Return Home' }).click();
     await page.waitForURL(/\/home\/?$/, { timeout: 30000 });
     await expectVisible(page, '75 XP');
-    // A logged quiz means the Big Story has started (KIN-173).
+    // Finishing the quiz finishes the story (KIN-127).
     await expectVisible(page, 'Continue');
     if (violations.length > 0) {
       throw new Error(`Firebase sign-in or write: ${violations.join(', ')}`);

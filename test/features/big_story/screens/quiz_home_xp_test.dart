@@ -103,7 +103,7 @@ void main() {
 
     expect(find.text('75 XP · Seeker'), findsOneWidget);
     expect(find.text('+75 XP'), findsOneWidget);
-    // A logged quiz means the Big Story has started (KIN-173).
+    // The finished quiz completed the story (KIN-127).
     expect(find.text(AppStrings.continueLabel), findsOneWidget);
     expect(find.text(AppStrings.startLabel), findsNothing);
 
@@ -111,6 +111,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('75 XP'), findsOneWidget);
-    expect(store.readBigStoryProgress().completedStories, isEmpty);
+    expect(store.readBigStoryProgress().completedStories, [0]);
   });
 }

@@ -6,6 +6,14 @@ Each [`/kin-ship-loop`](../.cursor/skills/kin-ship-loop/SKILL.md) pull request a
 
 This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic-release. Nobody hand-edits `CHANGELOG.md` to mirror these notes.
 
+## 2026-12-24
+
+Kaiomen now remembers which Big Story you've finished.
+
+- Finish the quiz, with any score, and the story counts as done. It's still done after you reload, and your best score is kept if you retake the quiz.
+- On Home, the Big Story button says Continue once you've finished a story. Before, it changed as soon as you'd read one. If you've read a story but not finished its quiz, it now says Start until you do.
+- If you finished the quiz before today, you still see Continue.
+
 ## 2026-12-23
 
 **No user-visible change.**

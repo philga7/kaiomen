@@ -17,6 +17,8 @@ import '../../../core/widgets/ledger/ledger_panel.dart';
 import '../../../core/widgets/ledger/ledger_row.dart';
 import '../../../core/widgets/ledger/ledger_text_helpers.dart';
 import '../../big_story/data/sample_story.dart';
+import '../../big_story/providers/big_story_provider.dart';
+import '../../big_story/providers/quiz_results_provider.dart';
 import '../../big_story/screens/story_reader_screen.dart';
 import '../../discipline/providers/discipline_provider.dart';
 import '../../ledger/models/ledger_entry.dart';
@@ -228,16 +230,11 @@ class _TodayPanel extends ConsumerWidget {
     ).meta.copyWith(fontSize: 13, fontWeight: FontWeight.w500);
     final progress = ref.watch(disciplineProvider);
     final minutes = ref.watch(disciplineChapterMinutesProvider).asData?.value;
-    // Big Story progress is not saved yet (KIN-15); a logged story or quiz
-    // means the reader has started the track.
-    final started = ref
-        .watch(ledgerProvider)
-        .entries
-        .any(
-          (entry) =>
-              entry.kind == LedgerEntryKind.storyCompleted ||
-              entry.kind == LedgerEntryKind.quizScored,
-        );
+    // Quizzes finished before KIN-127 saved a result but no story progress.
+    final hasFinishedStory =
+        (ref.watch(bigStoryProvider).value?.completedStories.isNotEmpty ??
+            false) ||
+        ref.watch(quizResultsProvider).byStory.containsKey(sampleStory.id);
 
     TextStyle? lora(double size, double lineHeight) =>
         textTheme.headlineSmall?.copyWith(
@@ -314,7 +311,7 @@ class _TodayPanel extends ConsumerWidget {
                         ),
                       ),
                       child: Text(
-                        started
+                        hasFinishedStory
                             ? AppStrings.continueLabel
                             : AppStrings.startLabel,
                       ),
