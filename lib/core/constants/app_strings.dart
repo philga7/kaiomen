@@ -163,6 +163,16 @@ abstract final class AppStrings {
   static const String homeRestMessage =
       'Rest is part of the practice. The story will be here tomorrow.';
 
+  /// Streak milestone card on Home (KIN-159).
+  static String milestoneTitle(int days) => '$days days.';
+  static String milestoneLine(int days) => switch (days) {
+    7 => 'A full week of reading.',
+    30 => 'A month in the story.',
+    100 => 'One hundred days of reading.',
+    365 => 'A whole year.',
+    _ => '',
+  };
+
   /// One plain line in YOUR LEDGER before anything is logged (Phil to review).
   static const String homeLedgerEmpty =
       'Your reading history starts with your first chapter.';

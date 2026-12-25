@@ -8,6 +8,13 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-12-24
 
+When your streak reaches 7, 30, 100 or 365 days, Home now says so with a short card, such as "7 days. A full week of reading."
+
+- It stays until you close it, your streak count changes, or you reload Kaiomen. After that, you'll only see it again if you start a new streak and reach that number again.
+- There's no notification and nothing is shared. If you close Kaiomen before seeing the card, you won't see it later.
+
+## 2026-12-24
+
 Kaiomen now remembers which Big Story you've finished.
 
 - Finish the quiz, with any score, and the story counts as done. It's still done after you reload, and your best score is kept if you retake the quiz.
