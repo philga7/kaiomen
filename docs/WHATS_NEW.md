@@ -8,6 +8,10 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-12-24
 
+**No user-visible change.**
+
+## 2026-12-24
+
 When your streak reaches 7, 30, 100 or 365 days, Home now says so with a short card, such as "7 days. A full week of reading."
 
 - It stays until you close it, your streak count changes, or you reload Kaiomen. After that, you'll only see it again if you start a new streak and reach that number again.

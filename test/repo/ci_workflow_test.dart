@@ -120,12 +120,45 @@ void main() {
       final skips = RegExp(
         r"if: steps\.changes\.outputs\.docs_only != 'true'",
       ).allMatches(job.substring(test)).length;
-      expect(skips, 4, reason: 'version, build, stamp, and upload skip');
+      expect(
+        skips,
+        5,
+        reason: 'version, build, size check, stamp, and upload skip',
+      );
       expect(
         lines.join('\n'),
         contains("needs.test.outputs.docs_only != 'true'"),
       );
     });
+
+    test(
+      'the web bundle size check runs on the fresh build, before upload',
+      () {
+        final job = analyzeJob();
+        final name = job.indexOf('- name: Check web bundle size');
+        final build = job.indexOf('flutter build web --release');
+        final upload = job.indexOf('actions/upload-artifact@v4');
+        expect(name, greaterThan(build));
+        expect(upload, greaterThan(name));
+
+        // The whole step: no other key or shell fallback can hide a failure,
+        // such as a missing script.
+        final step = job.substring(name, job.indexOf('\n      - ', name));
+        expect(step.trimRight().split('\n').map((line) => line.trim()), [
+          '- name: Check web bundle size',
+          "if: steps.changes.outputs.docs_only != 'true'",
+          'run: tool/check_web_bundle_size.sh',
+        ]);
+
+        // CI runs the script directly, so git must keep it executable.
+        final tracked = Process.runSync('git', [
+          'ls-files',
+          '-s',
+          'tool/check_web_bundle_size.sh',
+        ]);
+        expect(tracked.stdout, startsWith('100755 '));
+      },
+    );
 
     test(
       'checks brand icons with npm ci && npm run check before web build',
