@@ -1,30 +1,46 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_strings.dart';
+import '../../../core/services/auth_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/kindling_colors.dart';
 import '../../onboarding/providers/onboarding_provider.dart';
 import '../providers/auth_provider.dart';
 
 class SignInScreen extends ConsumerWidget {
-  const SignInScreen({super.key});
+  const SignInScreen({super.key, this.isWeb = kIsWeb});
+
+  /// Apple sign-in is for the native app only (KIN-24). Passed in by tests,
+  /// where [kIsWeb] is false.
+  final bool isWeb;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
-    final isLoading = ref.watch(authProvider).isLoading;
+    final AuthState(:isLoading, :outcome) = ref.watch(authProvider);
+    final errorLine = switch (outcome) {
+      SignInOutcome.popupBlocked => AppStrings.signInPopupBlocked,
+      SignInOutcome.unavailable => AppStrings.signInUnavailable,
+      SignInOutcome.failed => AppStrings.signInFailed,
+      SignInOutcome.signedIn || SignInOutcome.cancelled || null => null,
+    };
 
     final from = GoRouterState.of(context).uri.queryParameters['from'];
     final onboarding = ref.read(onboardingProvider.notifier);
 
-    Future<void> handleAuth(Future<bool> action) async {
-      final success = await action;
-      if (!success) return;
+    Future<void> finish() async {
       await onboarding.complete();
       if (!context.mounted) return;
       context.go(onboardingExitLocation(from));
+    }
+
+    Future<void> handleAuth(Future<bool> action) async {
+      // The reader can leave while the window is open. Their remaining
+      // onboarding steps still count.
+      if (await action && context.mounted) await finish();
     }
 
     return Scaffold(
@@ -47,19 +63,21 @@ class SignInScreen extends ConsumerWidget {
                   children: [
                     const _SignInHero(),
                     const SizedBox(height: 40),
-                    _AuthButton(
-                      label: 'Continue with Apple',
-                      backgroundColor: AppColors.parchmentDark,
-                      foregroundColor: AppColors.surfaceLight,
-                      borderColor: AppColors.parchmentDark,
-                      shadowColor: KindlingColors.of(context).textSecondary,
-                      icon: const Icon(Icons.apple, size: 20),
-                      isLoading: isLoading,
-                      onPressed: () => handleAuth(
-                        ref.read(authProvider.notifier).signInWithApple(),
+                    if (!isWeb) ...[
+                      _AuthButton(
+                        label: 'Continue with Apple',
+                        backgroundColor: AppColors.parchmentDark,
+                        foregroundColor: AppColors.surfaceLight,
+                        borderColor: AppColors.parchmentDark,
+                        shadowColor: KindlingColors.of(context).textSecondary,
+                        icon: const Icon(Icons.apple, size: 20),
+                        isLoading: isLoading,
+                        onPressed: () => handleAuth(
+                          ref.read(authProvider.notifier).signInWithApple(),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 16),
+                      const SizedBox(height: 16),
+                    ],
                     _AuthButton(
                       label: 'Continue with Google',
                       backgroundColor: AppColors.surfaceLight,
@@ -102,11 +120,7 @@ class SignInScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 16),
                     TextButton(
-                      onPressed: isLoading
-                          ? null
-                          : () => handleAuth(
-                              ref.read(authProvider.notifier).continueAsGuest(),
-                            ),
+                      onPressed: isLoading ? null : finish,
                       style: TextButton.styleFrom(
                         foregroundColor: KindlingColors.of(context).amberInk,
                         minimumSize: const Size.fromHeight(52),
@@ -119,6 +133,19 @@ class SignInScreen extends ConsumerWidget {
                         ),
                       ),
                     ),
+                    if (errorLine != null) ...[
+                      const SizedBox(height: 16),
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          errorLine,
+                          textAlign: TextAlign.center,
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: KindlingColors.of(context).cautionInk,
+                          ),
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 32),
                     Text(
                       'By continuing you agree to our Terms & Privacy.',

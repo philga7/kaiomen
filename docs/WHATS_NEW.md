@@ -12,6 +12,10 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-12-25
 
+**No user-visible change.**
+
+## 2026-12-25
+
 Kaiomen now has a privacy page, in plain words.
 
 - A short line on the Welcome screen links to it. You can also open it any time from the end of Settings, or go straight to `/privacy`.
