@@ -19,6 +19,7 @@ dependencies:
   firebase_core: ^4.11.0
   firebase_auth: ^6.5.4
   cloud_firestore: ^6.6.0
+  firebase_analytics: ^12.4.3
 
   # Auth
   sign_in_with_apple: ^8.1.0

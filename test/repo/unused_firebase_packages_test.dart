@@ -3,12 +3,10 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 // KIN-143: these Firebase packages were unused and bloated the web bundle.
-// KIN-93 may re-add `firebase_analytics` when analytics events are wired;
-// that change should remove it from this list.
+// KIN-93 brought `firebase_analytics` back, behind one service file.
 const _droppedPackages = [
   'firebase_messaging',
   'firebase_remote_config',
-  'firebase_analytics',
 ];
 
 void main() {
@@ -30,6 +28,39 @@ void main() {
             isTrue,
             reason: name);
       }
+    });
+
+    test('only analytics_service.dart uses firebase_analytics', () {
+      final users = [
+        for (final file in Directory('lib').listSync(recursive: true))
+          if (file is File &&
+              file.path.endsWith('.dart') &&
+              file.readAsStringSync().contains('package:firebase_analytics'))
+            file.path.replaceAll(r'\', '/'),
+      ];
+      expect(users, ['lib/core/services/analytics_service.dart']);
+    });
+
+    // The native SDK starts by itself at launch, before the gate in
+    // analytics_service.dart can run.
+    test('analytics stays off by default in native builds', () {
+      expect(
+        File('android/app/src/main/AndroidManifest.xml').readAsStringSync(),
+        matches(
+          RegExp(
+            r'android:name="firebase_analytics_collection_enabled"\s+'
+            r'android:value="false"',
+          ),
+        ),
+      );
+      expect(
+        File('ios/Runner/Info.plist').readAsStringSync(),
+        matches(
+          RegExp(
+            r'<key>FIREBASE_ANALYTICS_COLLECTION_ENABLED</key>\s*<false/>',
+          ),
+        ),
+      );
     });
   });
 }
