@@ -5,6 +5,7 @@ import '../../../core/utils/xp_calculator.dart';
 import '../../gamification/providers/xp_provider.dart';
 import '../../ledger/providers/ledger_provider.dart';
 import '../models/quiz_result.dart';
+import 'big_story_provider.dart';
 
 /// XP for finishing a quiz once: 50, plus 25 when every question is correct.
 ///
@@ -22,6 +23,7 @@ class QuizResultsNotifier extends Notifier<QuizResultRecord> {
       ref.watch(localStoreServiceProvider).readQuizResults();
 
   /// Saves the best score for [storyId] and pays only the positive XP difference.
+  /// Then marks the story completed in [bigStoryProvider].
   Future<void> recordFinish({
     required String storyId,
     required int correctCount,
@@ -68,6 +70,18 @@ class QuizResultsNotifier extends Notifier<QuizResultRecord> {
       Error.throwWithStackTrace(error, stack);
     }
     state = next;
+    // Route ids are 1-based; progress indexes are 0-based.
+    final storyNumber = int.tryParse(storyId);
+    if (storyNumber != null) {
+      try {
+        // The best score, so one saved before progress was still counts.
+        await ref
+            .read(bigStoryProvider.notifier)
+            .completeStory(storyNumber - 1, quizScore: bestCorrect);
+      } catch (_) {
+        // The score and XP are saved; missed progress must not undo them.
+      }
+    }
     try {
       // Logs this attempt's score and what it paid, 0 on a retake.
       await ref
