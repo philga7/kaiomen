@@ -14,13 +14,22 @@ class ChapterReaderNotifier extends Notifier<ChapterReaderState> {
   @override
   ChapterReaderState build() => const ChapterReaderState();
 
-  Future<bool> markAsRead(ChapterRef chapterRef) async {
+  /// Saves the chapter and records the day. [keepStreakAsOf] is set when the
+  /// reader accepted Grace Reset; it runs only once the chapter is saved.
+  Future<bool> markAsRead(
+    ChapterRef chapterRef, {
+    DateTime? keepStreakAsOf,
+  }) async {
     state = const ChapterReaderState(isMarkingRead: true);
     try {
       await ref
           .read(disciplineProvider.notifier)
           .markChapterRead(chapterRef.book, chapterRef.chapter);
-      await ref.read(streakProvider.notifier).recordReading();
+      final streak = ref.read(streakProvider.notifier);
+      if (keepStreakAsOf != null) {
+        await streak.invokeGraceReset(now: keepStreakAsOf);
+      }
+      await streak.recordReading(now: keepStreakAsOf);
       return true;
     } catch (_) {
       return false;

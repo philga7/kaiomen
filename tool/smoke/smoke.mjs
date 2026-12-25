@@ -332,7 +332,7 @@ async function finishQuizForXp(browser, base) {
     await page.getByRole('button', { name: 'Return Home' }).click();
     await page.waitForURL(/\/home\/?$/, { timeout: 30000 });
     await expectVisible(page, '75 XP');
-    // A logged quiz means the Big Story has started (KIN-173).
+    // Finishing the quiz finishes the story (KIN-127).
     await expectVisible(page, 'Continue');
     if (violations.length > 0) {
       throw new Error(`Firebase sign-in or write: ${violations.join(', ')}`);
@@ -351,6 +351,38 @@ async function finishQuizForXp(browser, base) {
       `${page.url()}\n${buttons.join(' | ')}\n${error}\n`,
     );
     throw error;
+  } finally {
+    await context.close();
+  }
+}
+
+// The app must open when the Firebase scripts can't load (KIN-181).
+async function openWithoutFirebase(browser, base) {
+  const context = await browser.newContext({
+    locale: 'en-US',
+    viewport: { width: 390, height: 844 },
+    serviceWorkers: 'block',
+  });
+  await grantAccess(context, base);
+  let blocked = 0;
+  await context.route('https://www.gstatic.com/firebasejs/**', (route) => {
+    blocked += 1;
+    return route.abort();
+  });
+  const page = await context.newPage();
+  try {
+    await openFresh(page, base, '/', /CONTINUE/);
+    await page.waitForURL(/\/onboarding\/welcome\/?$/, { timeout: 60000 });
+    if (blocked === 0) {
+      throw new Error('no Firebase script was requested, so none was blocked');
+    }
+  } catch (error) {
+    fs.mkdirSync(artifactsDir, { recursive: true });
+    await page
+      .screenshot({ path: path.join(artifactsDir, 'no-firebase-failed.png') })
+      .catch(() => {});
+    const message = error instanceof Error ? error.message : String(error);
+    throw new Error(`with the Firebase scripts blocked: ${message}`);
   } finally {
     await context.close();
   }
@@ -540,6 +572,10 @@ async function runBrowser(browserType, name, base, { passes }) {
     for (let pass = 1; pass <= passes; pass += 1) {
       console.log(`${name} pass ${pass}`);
       await runPass(browser, base, `${name}-${pass}`);
+    }
+    if (name === 'chromium') {
+      console.log('chromium without Firebase');
+      await openWithoutFirebase(browser, base);
     }
   } finally {
     await browser.close();

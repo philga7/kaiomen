@@ -1,3 +1,5 @@
+import '../../../core/utils/saved_values.dart';
+
 /// Best saved quiz finish for one story.
 class StoryQuizResult {
   const StoryQuizResult({
@@ -9,10 +11,10 @@ class StoryQuizResult {
 
   factory StoryQuizResult.fromMap(Map<String, dynamic> map) {
     return StoryQuizResult(
-      correctCount: (map['correct_count'] as num?)?.toInt() ?? 0,
-      questionCount: (map['question_count'] as num?)?.toInt() ?? 0,
-      xpAwarded: (map['xp_awarded'] as num?)?.toInt() ?? 0,
-      lastAward: (map['last_award'] as num?)?.toInt(),
+      correctCount: savedInt(map['correct_count']) ?? 0,
+      questionCount: savedInt(map['question_count']) ?? 0,
+      xpAwarded: savedInt(map['xp_awarded']) ?? 0,
+      lastAward: savedInt(map['last_award']),
     );
   }
 
@@ -47,13 +49,12 @@ class QuizResultRecord {
   const QuizResultRecord({this.byStory = const {}});
 
   factory QuizResultRecord.fromMap(Map<String, dynamic> map) {
-    final raw = map['by_story'] as Map? ?? const {};
+    final raw = savedMap(map['by_story']);
     return QuizResultRecord(
       byStory: Map.unmodifiable({
         for (final entry in raw.entries)
-          entry.key.toString(): StoryQuizResult.fromMap(
-            Map<String, dynamic>.from(entry.value as Map),
-          ),
+          if (entry.value case final Map<Object?, Object?> result)
+            entry.key.toString(): StoryQuizResult.fromMap(savedFields(result)),
       }),
     );
   }

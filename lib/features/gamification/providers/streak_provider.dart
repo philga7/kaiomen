@@ -394,4 +394,7 @@ class StreakNotifier extends AsyncNotifier<StreakSnapshot> {
 
 final streakProvider = AsyncNotifierProvider<StreakNotifier, StreakSnapshot>(
   StreakNotifier.new,
+  // Built from local data: retrying won't fix a failed read, and a finish
+  // waiting on the snapshot would stall until the retries ran out.
+  retry: (_, _) => null,
 );

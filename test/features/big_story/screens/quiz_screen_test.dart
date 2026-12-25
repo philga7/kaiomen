@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +9,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:kindling/core/services/local_store_service.dart';
 import 'package:kindling/core/theme/app_theme.dart';
 import 'package:kindling/core/constants/app_strings.dart';
+import 'package:kindling/features/big_story/models/big_story_progress.dart';
 import 'package:kindling/features/big_story/models/quiz_result.dart';
 import 'package:kindling/features/big_story/screens/completion_screen.dart';
 import 'package:kindling/features/big_story/screens/quiz_screen.dart';
@@ -26,6 +29,36 @@ class _FailQuizWrite extends InMemoryLocalStore {
   Future<void> writeQuizResults(QuizResultRecord results) {
     if (failQuizWrite) return Future.error(StateError('disk full'));
     return super.writeQuizResults(results);
+  }
+}
+
+class _FailProgressWrite extends InMemoryLocalStore {
+  _FailProgressWrite()
+    : super(settings: const UserSettings(onboardingComplete: true));
+
+  @override
+  Future<void> writeBigStoryProgress(BigStoryProgress progress) =>
+      Future.error(StateError('disk full'));
+}
+
+/// Holds the quiz result save until [release] completes.
+class _SlowQuizWrite extends InMemoryLocalStore {
+  _SlowQuizWrite()
+    : super(settings: const UserSettings(onboardingComplete: true));
+
+  final release = Completer<void>();
+  var progressWrites = 0;
+
+  @override
+  Future<void> writeQuizResults(QuizResultRecord results) async {
+    await release.future;
+    await super.writeQuizResults(results);
+  }
+
+  @override
+  Future<void> writeBigStoryProgress(BigStoryProgress progress) {
+    progressWrites++;
+    return super.writeBigStoryProgress(progress);
   }
 }
 
@@ -204,6 +237,48 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Story Complete!'), findsOneWidget);
+    expect(store.readStats().totalXp, 75);
+  });
+
+  testWidgets('a failed progress save still pays and completes (KIN-127)', (
+    tester,
+  ) async {
+    final router = _router();
+    addTearDown(router.dispose);
+    final store = _FailProgressWrite();
+    await _pump(tester, router, store);
+
+    await _answerAndNext(tester, 'A dove');
+    await _answerCorrectlyAndFinish(tester);
+
+    expect(find.text('Story Complete!'), findsOneWidget);
+    expect(store.readQuizResults()['1']?.correctCount, 2);
+    expect(store.readStats().totalXp, 75);
+    expect(store.readBigStoryProgress().completedStories, isEmpty);
+  });
+
+  testWidgets('a double tap on Finish quiz, then leaving mid-save, still saves '
+      'the story once (KIN-127)', (tester) async {
+    final router = _router();
+    addTearDown(router.dispose);
+    final store = _SlowQuizWrite();
+    await _pump(tester, router, store);
+
+    await _answerAndNext(tester, 'A dove');
+    await tester.tap(find.text('B').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Finish quiz'));
+    await tester.tap(find.text('Finish quiz'));
+    await tester.pump();
+
+    router.go('/home');
+    await tester.pumpAndSettle();
+    store.release.complete();
+    await tester.pumpAndSettle();
+
+    expect(router.state.uri.path, '/home');
+    expect(store.readBigStoryProgress().completedStories, [0]);
+    expect(store.progressWrites, 1);
     expect(store.readStats().totalXp, 75);
   });
 

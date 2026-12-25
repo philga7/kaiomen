@@ -14,6 +14,48 @@ Kaiomen now has a privacy page, in plain words.
 - Settings has a new switch, "Share how you use Kaiomen". It starts on, and your choice is remembered in this browser.
 - Nothing is being counted yet. The page and the switch are here first, so you can choose before any counting starts.
 
+## 2026-12-24
+
+**No user-visible change.**
+
+## 2026-12-24
+
+When your streak reaches 7, 30, 100 or 365 days, Home now says so with a short card, such as "7 days. A full week of reading."
+
+- It stays until you close it, your streak count changes, or you reload Kaiomen. After that, you'll only see it again if you start a new streak and reach that number again.
+- There's no notification and nothing is shared. If you close Kaiomen before seeing the card, you won't see it later.
+
+## 2026-12-24
+
+Kaiomen now remembers which Big Story you've finished.
+
+- Finish the quiz, with any score, and the story counts as done. It's still done after you reload, and your best score is kept if you retake the quiz.
+- On Home, the Big Story button says Continue once you've finished a story. Before, it changed as soon as you'd read one. If you've read a story but not finished its quiz, it now says Start until you do.
+- If you finished the quiz before today, you still see Continue.
+
+## 2026-12-23
+
+**No user-visible change.**
+
+## 2026-12-23
+
+Kaiomen now opens even when Google's servers can't be reached.
+
+## 2026-12-23
+
+If one saved value can't be read, Kaiomen now opens anyway. That value goes back to its starting point, or that ledger line is left out, and everything else stays as you left it. Before, one bad value could stop the app from opening.
+
+## 2026-12-23
+
+On your rest day, Home now shows a short message: "Rest is part of the practice. The story will be here tomorrow."
+
+- Close it and it stays away for the rest of that day. It comes back on your next rest day.
+- You can still read whenever you like, and it counts the same as any other day. If you have no rest day set, you won't see it.
+
+## 2026-12-23
+
+Missed a single day? When you finish a chapter or a story, Kaiomen now asks first: **Keep my streak** or **Start fresh**. Grace is free. Before, the streak simply started over at 1. If you close the question without choosing, nothing is saved and you can finish again when you're ready.
+
 ## 2026-12-22
 
 **No user-visible change.**

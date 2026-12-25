@@ -67,8 +67,10 @@ class LocalStoreService {
       _quizResults.put(recordKey, results);
 
   /// Every reading-history entry, in storage order. Empty on installs that
-  /// predate the log: nothing is back-filled (KIN-170).
-  List<LedgerEntry> readLedgerEntries() => _ledger.values.toList();
+  /// predate the log: nothing is back-filled (KIN-170). Damaged entries are
+  /// left out but stay in the box (KIN-67).
+  List<LedgerEntry> readLedgerEntries() =>
+      _ledger.values.where((entry) => entry.isReadable).toList();
 
   /// Saves [entry] under its own id. The log is append-only.
   Future<void> writeLedgerEntry(LedgerEntry entry) =>

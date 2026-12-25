@@ -32,4 +32,22 @@ void main() {
       );
     });
   });
+
+  group('KIN-181 opens without Firebase', () {
+    final main = File('lib/main.dart').readAsStringSync();
+    final runApp = main.indexOf('runApp(');
+
+    test('main.dart starts Firebase without waiting for it', () {
+      final call = main.indexOf('Firebase.initializeApp(');
+      expect(call, isNonNegative);
+      expect(call, lessThan(runApp));
+      expect(main, isNot(matches(RegExp(r'await\s+Firebase\.initializeApp'))));
+    });
+
+    test('main.dart still opens local storage before runApp', () {
+      final init = main.indexOf('await LocalStoreService.init();');
+      expect(init, isNonNegative);
+      expect(init, lessThan(runApp));
+    });
+  });
 }
