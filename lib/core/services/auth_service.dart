@@ -13,6 +13,9 @@ class AuthUser {
   final bool isGuest;
 }
 
+/// How a sign-in the reader asked for ended.
+enum SignInOutcome { signedIn, cancelled, popupBlocked, unavailable, failed }
+
 /// The Firebase calls, so tests can replace them. Use only once Firebase is
 /// ready.
 abstract interface class AuthBackend {
@@ -22,7 +25,13 @@ abstract interface class AuthBackend {
   /// has a new uid, so nothing may assume that the uid is permanent.
   AuthUser? get currentUser;
 
+  /// The current user, then each change to it, including token refreshes.
+  Stream<AuthUser?> get userChanges;
+
   Future<AuthUser> signInAsGuest();
+
+  /// Opens Google's window. Web only.
+  Future<AuthUser> signInWithGoogle();
 }
 
 class FirebaseAuthBackend implements AuthBackend {
@@ -32,14 +41,22 @@ class FirebaseAuthBackend implements AuthBackend {
   FirebaseAuth get _auth => FirebaseAuth.instance;
 
   @override
-  AuthUser? get currentUser {
-    final user = _auth.currentUser;
-    return user == null ? null : _toAuthUser(user);
-  }
+  AuthUser? get currentUser => _toAuthUserOrNull(_auth.currentUser);
+
+  @override
+  Stream<AuthUser?> get userChanges =>
+      _auth.userChanges().map(_toAuthUserOrNull);
 
   @override
   Future<AuthUser> signInAsGuest() async =>
       _toAuthUser((await _auth.signInAnonymously()).user!);
+
+  @override
+  Future<AuthUser> signInWithGoogle() async =>
+      _toAuthUser((await _auth.signInWithPopup(GoogleAuthProvider())).user!);
+
+  static AuthUser? _toAuthUserOrNull(User? user) =>
+      user == null ? null : _toAuthUser(user);
 
   static AuthUser _toAuthUser(User user) =>
       AuthUser(uid: user.uid, isGuest: user.isAnonymous);
@@ -52,12 +69,16 @@ class AuthService {
     Duration timeout = const Duration(seconds: 15),
   }) : _ready = ready,
        _backend = backend,
-       _timeout = timeout;
+       _timeout = timeout {
+    _ready.then((_) => _started = true).ignore();
+  }
 
   final Future<void> _ready;
   final AuthBackend _backend;
   final Duration _timeout;
 
+  /// Whether [_ready] has completed, for a caller that can't wait for it.
+  bool _started = false;
   Future<AuthUser?>? _running;
   Future<AuthUser>? _signingIn;
 
@@ -88,6 +109,38 @@ class AuthService {
     }
   }
 
+  /// Opens Google's sign-in window. Never throws. Call it straight from the
+  /// tap: browsers block a window that opens late, so nothing is awaited before
+  /// the backend call, not even a guest sign-in that is still running.
+  Future<SignInOutcome> signInWithGoogle() async {
+    if (!_started) return SignInOutcome.unavailable;
+    try {
+      await _backend.signInWithGoogle();
+      return SignInOutcome.signedIn;
+    } on Object catch (error) {
+      final code = _code(error);
+      debugPrint('Google sign-in failed: $code');
+      return switch (code) {
+        'popup-closed-by-user' ||
+        'cancelled-popup-request' => SignInOutcome.cancelled,
+        'popup-blocked' => SignInOutcome.popupBlocked,
+        'network-request-failed' => SignInOutcome.unavailable,
+        _ => SignInOutcome.failed,
+      };
+    }
+  }
+
+  /// The saved user once Firebase has started, then each change. Emits nothing
+  /// when Firebase can't start.
+  Stream<AuthUser?> get userChanges async* {
+    try {
+      await _ready;
+    } on Object {
+      return;
+    }
+    yield* _backend.userChanges;
+  }
+
   /// A sign-in can't be cancelled, so one that outlives its timeout is joined
   /// by the next call instead of starting a second guest.
   Future<AuthUser> _signIn() =>
@@ -112,4 +165,9 @@ final authServiceProvider = Provider<AuthService>(
     ready: ref.watch(firebaseReadyProvider),
     backend: ref.watch(authBackendProvider),
   ),
+);
+
+/// Null until Firebase has started, and while nobody is signed in.
+final authUserProvider = StreamProvider<AuthUser?>(
+  (ref) => ref.watch(authServiceProvider).userChanges,
 );

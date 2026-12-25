@@ -77,6 +77,12 @@ abstract final class AppStrings {
   /// Read out while a Ledger panel shows its skeleton bars.
   static const String ledgerLoading = 'Loading';
 
+  static const String signInPopupBlocked =
+      'Your browser blocked the sign-in window. Allow pop-ups and try again.';
+  static const String signInUnavailable =
+      "Couldn't reach Google. Check your connection and try again.";
+  static const String signInFailed = "Sign-in didn't work. Try again.";
+
   static const String guestStorageNudgeTitle = 'Keep your progress';
   static const String guestStorageNudgeBody =
       'Right now your streak and reading live only on this device. Some '
