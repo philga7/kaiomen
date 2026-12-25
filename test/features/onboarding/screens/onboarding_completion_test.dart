@@ -173,7 +173,9 @@ void main() {
     testWidgets('welcome without from adds no query', (tester) async {
       await _pumpAt(tester, '/onboarding/welcome');
 
+      expect(_store.settings.privacyNoticeSeen, isFalse);
       await _tapText(tester, 'CONTINUE');
+      expect(_store.settings.privacyNoticeSeen, isTrue);
 
       expect(
         _locationOf(tester, CommitmentOnboardingScreen),
@@ -191,6 +193,7 @@ void main() {
       );
 
       await _tapText(tester, 'I already have an account');
+      expect(_store.settings.privacyNoticeSeen, isTrue);
 
       expect(_locationOf(tester, SignInScreen), '/sign-in?from=%2Fprofile');
     });

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kindling/app.dart';
+import 'package:kindling/core/router/app_router.dart';
 import 'package:kindling/core/services/analytics_service.dart';
 import 'package:kindling/core/services/auth_service.dart';
 import 'package:kindling/core/services/firebase_ready.dart';
@@ -35,6 +36,17 @@ class _FailingStore extends InMemoryLocalStore {
     if (failing) throw StateError('write failed');
     await super.writeSettings(value);
   }
+}
+
+/// Reads settings once for onboarding and once for the switch, then throws.
+class _UnreadableNoticeStore extends InMemoryLocalStore {
+  _UnreadableNoticeStore() : super(settings: _open);
+
+  int _reads = 0;
+
+  @override
+  UserSettings readSettings() =>
+      ++_reads > 1 ? throw StateError('unreadable') : settings;
 }
 
 void main() {
@@ -348,6 +360,7 @@ void main() {
       await _settle();
       expect(backend.calls, isEmpty);
 
+      app.read(onboardingProvider.notifier).markNoticeSeen();
       await app.read(onboardingProvider.notifier).complete();
       app
           .read(analyticsServiceProvider)
@@ -363,10 +376,16 @@ void main() {
       final app = container(settings: const UserSettings());
       app.listen(analyticsCollectionProvider, (_, _) {});
       app.read(settingsProvider.notifier).setAnalyticsEnabled(false);
+      app.read(onboardingProvider.notifier).markNoticeSeen();
       await app.read(onboardingProvider.notifier).complete();
       await _settle();
 
       expect(backend.calls, isEmpty);
+    });
+
+    test('settings that cannot be read keep it closed', () {
+      final app = container(store: _UnreadableNoticeStore());
+      expect(app.read(analyticsAllowedProvider), isFalse);
     });
 
     group('a settings save that fails', () {
@@ -469,17 +488,34 @@ void main() {
         expect(backend.calls, [true]);
       });
 
-      testWidgets('starts when onboarding ends in this visit', (tester) async {
-        await pumpApp(
-          tester,
-          container(settings: const UserSettings()),
-          location: '/onboarding/sabbath',
-        );
+      testWidgets('starts when onboarding from Welcome ends in this visit', (
+        tester,
+      ) async {
+        final app = container(settings: const UserSettings());
+        await pumpApp(tester, app, location: '/onboarding/welcome');
+        await tester.tap(find.text('CONTINUE'));
+        await tester.pumpAndSettle();
+        app.read(routerProvider).go('/onboarding/sabbath');
+        await tester.pumpAndSettle();
         expect(backend.calls, isEmpty);
 
         await finishOnboarding(tester);
         expect(backend.calls, [true]);
       });
+
+      for (final step in ['commitment', 'sabbath']) {
+        testWidgets('never starts for a reader who opened $step directly', (
+          tester,
+        ) async {
+          final app = container(settings: const UserSettings());
+          await pumpApp(tester, app, location: '/onboarding/$step');
+          app.read(routerProvider).go('/onboarding/sabbath');
+          await tester.pumpAndSettle();
+
+          await finishOnboarding(tester);
+          expect(backend.calls, isEmpty);
+        });
+      }
 
       testWidgets('follows the switch in Settings', (tester) async {
         await pumpApp(tester, container(), location: '/profile/settings');

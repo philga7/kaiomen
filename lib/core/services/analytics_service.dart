@@ -148,10 +148,14 @@ final siteHostProvider = Provider<String>((ref) => Uri.base.host);
 /// "Share how you use Kaiomen".
 final analyticsAllowedProvider = Provider<bool>((ref) {
   if (ref.watch(siteHostProvider) != _countedSite) return false;
-  // The notice is saved in the same write that completes onboarding, just
-  // before this turns true, so reading it here is never too early.
+  // The notice is saved when the reader leaves Welcome, on the same queue as
+  // the write that turns this true, so reading it here is never too early.
   if (!ref.watch(onboardingProvider)) return false;
-  if (!ref.watch(localStoreServiceProvider).readSettings().privacyNoticeSeen) {
+  try {
+    final settings = ref.watch(localStoreServiceProvider).readSettings();
+    if (!settings.privacyNoticeSeen) return false;
+  } on Object {
+    // The app watches this, so a store that can't be read must not throw here.
     return false;
   }
   // What the switch shows, which is ahead of what is stored while a change

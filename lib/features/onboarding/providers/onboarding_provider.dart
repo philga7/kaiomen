@@ -14,35 +14,44 @@ class OnboardingNotifier extends Notifier<bool> {
   bool build() =>
       ref.watch(localStoreServiceProvider).readSettings().onboardingComplete;
 
+  /// Records that the reader went on from Welcome, where the privacy notice
+  /// is. Nothing is counted for a reader who opens a later step directly, so
+  /// [complete] must not set this. Never blocks the way out of Welcome.
+  void markNoticeSeen() => unawaited(
+    ref
+        .read(settingsProvider.notifier)
+        .queueWrite((latest) => latest.copyWith(privacyNoticeSeen: true))
+        .onError(
+          (error, stack) =>
+              _reportSaveError(error, stack, 'privacy_notice_seen'),
+        ),
+  );
+
   Future<void> complete() async {
     try {
       // Same queue as the settings setters, so a rest-day pick made just
-      // before this call is saved first and never overwritten. The privacy
-      // notice on Welcome is marked seen in the same write, except for a
-      // reader who onboarded earlier and is only signing in now.
+      // before this call is saved first and never overwritten.
       await ref
           .read(settingsProvider.notifier)
-          .queueWrite(
-            (latest) => latest.copyWith(
-              onboardingComplete: true,
-              privacyNoticeSeen: latest.onboardingComplete ? null : true,
-            ),
-          );
+          .queueWrite((latest) => latest.copyWith(onboardingComplete: true));
     } on Object catch (error, stack) {
-      FlutterError.reportError(
-        FlutterErrorDetails(
-          exception: error,
-          stack: stack,
-          library: 'kindling',
-          context: ErrorDescription('while saving onboarding_complete'),
-        ),
-      );
+      _reportSaveError(error, stack, 'onboarding_complete');
       return;
     }
     state = true;
     // Fire-and-forget: never block the onboarding exit on persist().
     unawaited(ref.read(storagePersistenceServiceProvider).requestPersistence());
   }
+
+  static void _reportSaveError(Object error, StackTrace stack, String field) =>
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'kindling',
+          context: ErrorDescription('while saving $field'),
+        ),
+      );
 }
 
 final onboardingProvider = NotifierProvider<OnboardingNotifier, bool>(
