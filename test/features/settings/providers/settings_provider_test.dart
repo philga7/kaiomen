@@ -105,15 +105,37 @@ void main() {
       expectOthersUntouched(store.settings);
     });
 
-    test('a synchronous burst of all four setters stores all four', () async {
+    test('setAnalyticsEnabled writes only its field', () async {
+      final store = InMemoryLocalStore(settings: seeded);
+      final container = containerFor(store);
+      expect(container.read(settingsProvider).analyticsEnabled, isTrue);
+
+      container.read(settingsProvider.notifier).setAnalyticsEnabled(false);
+      expect(container.read(settingsProvider).analyticsEnabled, isFalse);
+      await pumpEventQueue();
+
+      expect(store.settings.analyticsEnabled, isFalse);
+      expect(store.settings.privacyNoticeSeen, isFalse);
+      expect(store.settings.theme, ThemePreference.dark);
+      expectOthersUntouched(store.settings);
+      // A relaunch reads it back.
+      expect(
+        containerFor(store).read(settingsProvider).analyticsEnabled,
+        isFalse,
+      );
+    });
+
+    test('a synchronous burst of all five setters stores all five', () async {
       final store = InMemoryLocalStore(settings: seeded);
       final notifier = containerFor(store).read(settingsProvider.notifier);
       notifier.setSabbathDay(SabbathDay.friday);
       notifier.setNotificationTime(const TimeOfDay(hour: 21, minute: 30));
       notifier.setThemeMode(ThemeMode.light);
       notifier.setReadingPlan(ReadingPlan.discipline);
+      notifier.setAnalyticsEnabled(false);
       await pumpEventQueue();
 
+      expect(store.settings.analyticsEnabled, isFalse);
       expect(store.settings.sabbathDay, SabbathDay.friday);
       expect(store.settings.notificationTime, '21:30');
       expect(store.settings.theme, ThemePreference.light);
@@ -278,12 +300,14 @@ void main() {
       notificationTime: '21:30',
       theme: ThemePreference.dark,
       readingPlan: ReadingPlan.discipline,
+      analyticsEnabled: false,
     );
     const storedState = (
       SabbathDay.tuesday,
       TimeOfDay(hour: 21, minute: 30),
       ThemeMode.dark,
       ReadingPlan.discipline,
+      false,
     );
 
     late List<FlutterErrorDetails> reported;
@@ -303,11 +327,17 @@ void main() {
       return c;
     }
 
-    (SabbathDay?, TimeOfDay, ThemeMode, ReadingPlan) fields(
+    (SabbathDay?, TimeOfDay, ThemeMode, ReadingPlan, bool) fields(
       ProviderContainer container,
     ) {
       final s = container.read(settingsProvider);
-      return (s.sabbathDay, s.notificationTime, s.themeMode, s.readingPlan);
+      return (
+        s.sabbathDay,
+        s.notificationTime,
+        s.themeMode,
+        s.readingPlan,
+        s.analyticsEnabled,
+      );
     }
 
     final setters = <String, void Function(SettingsNotifier)>{
@@ -317,6 +347,7 @@ void main() {
           n.setNotificationTime(const TimeOfDay(hour: 6, minute: 5)),
       'setThemeMode': (n) => n.setThemeMode(ThemeMode.light),
       'setReadingPlan': (n) => n.setReadingPlan(ReadingPlan.bigStory),
+      'setAnalyticsEnabled': (n) => n.setAnalyticsEnabled(true),
     };
 
     for (final MapEntry(key: name, value: set) in setters.entries) {
@@ -363,6 +394,7 @@ void main() {
           name == 'setReadingPlan'
               ? ReadingPlan.discipline
               : ReadingPlan.bigStory,
+          name != 'setAnalyticsEnabled',
         ));
         expect(fields(containerFor(store)), fields(container));
         expect(reported, hasLength(1));

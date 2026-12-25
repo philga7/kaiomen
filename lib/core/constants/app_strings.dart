@@ -223,4 +223,46 @@ abstract final class AppStrings {
 
   static String homeLedgerTitle(String title, String? detail) =>
       detail == null ? title : '$title · $detail';
+
+  // Privacy (KIN-183). Approved word for word by Phil on 2026-12-22, so
+  // reword only with a new approval.
+
+  /// Line above CONTINUE on Welcome; [privacyLink] follows it as the link.
+  static const String privacyNotice =
+      'We count things like chapters finished to make Kaiomen better. No ads. ';
+  static const String privacyLink = 'Privacy';
+  static const String shareUsage = 'Share how you use Kaiomen';
+  static const String privacyTitle = 'Your privacy';
+
+  /// Paragraphs of the privacy page. Each [lead] is drawn bold.
+  static const List<({String lead, String body})> privacySections = [
+    (
+      lead: 'What stays on your device.',
+      body:
+          ' Your streak, XP, settings and reading history are saved in this '
+          'browser.',
+    ),
+    (
+      lead: 'What we count.',
+      body:
+          ' We use Google Analytics to see things like how many people finish '
+          'a chapter or a quiz. It also gives us basic details such as your '
+          'browser and rough location. It uses cookies.',
+    ),
+    (
+      lead: "What we don't do.",
+      body:
+          " We don't show ads, sell your data, or send your name to analytics.",
+    ),
+    (
+      lead: 'Your guest account.',
+      body:
+          ' Kaiomen makes an anonymous account for this browser. It has no '
+          'name or email.',
+    ),
+    (
+      lead: 'Turn it off.',
+      body: ' Go to Settings and switch off "$shareUsage".',
+    ),
+  ];
 }

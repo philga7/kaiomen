@@ -17,6 +17,7 @@ class SettingsState {
     ), // = defaultNotificationTime
     this.themeMode = ThemeMode.system,
     this.readingPlan = ReadingPlan.bigStory,
+    this.analyticsEnabled = true,
   });
 
   /// Null means no rest day.
@@ -24,6 +25,7 @@ class SettingsState {
   final TimeOfDay notificationTime;
   final ThemeMode themeMode;
   final ReadingPlan readingPlan;
+  final bool analyticsEnabled;
 
   SettingsState copyWith({
     SabbathDay? sabbathDay,
@@ -31,18 +33,26 @@ class SettingsState {
     TimeOfDay? notificationTime,
     ThemeMode? themeMode,
     ReadingPlan? readingPlan,
+    bool? analyticsEnabled,
   }) {
     return SettingsState(
       sabbathDay: clearSabbathDay ? null : sabbathDay ?? this.sabbathDay,
       notificationTime: notificationTime ?? this.notificationTime,
       themeMode: themeMode ?? this.themeMode,
       readingPlan: readingPlan ?? this.readingPlan,
+      analyticsEnabled: analyticsEnabled ?? this.analyticsEnabled,
     );
   }
 }
 
 /// The settings that have a setter on [SettingsNotifier].
-enum _Field { sabbathDay, notificationTime, themeMode, readingPlan }
+enum _Field {
+  sabbathDay,
+  notificationTime,
+  themeMode,
+  readingPlan,
+  analyticsEnabled,
+}
 
 class SettingsNotifier extends Notifier<SettingsState> {
   /// How many times each field has been set. A failed write rolls its field
@@ -88,6 +98,14 @@ class SettingsNotifier extends Notifier<SettingsState> {
     _queueWrite(
       _Field.readingPlan,
       (latest) => latest.copyWith(readingPlan: plan),
+    );
+  }
+
+  void setAnalyticsEnabled(bool enabled) {
+    state = state.copyWith(analyticsEnabled: enabled);
+    _queueWrite(
+      _Field.analyticsEnabled,
+      (latest) => latest.copyWith(analyticsEnabled: enabled),
     );
   }
 
@@ -137,6 +155,9 @@ class SettingsNotifier extends Notifier<SettingsState> {
       ),
       _Field.themeMode => state.copyWith(themeMode: stored.themeMode),
       _Field.readingPlan => state.copyWith(readingPlan: stored.readingPlan),
+      _Field.analyticsEnabled => state.copyWith(
+        analyticsEnabled: stored.analyticsEnabled,
+      ),
     };
   }
 
@@ -154,6 +175,7 @@ SettingsState _stateFrom(UserSettings stored) => SettingsState(
   sabbathDay: stored.sabbathDay,
   notificationTime: _parseTime(stored.notificationTime),
   readingPlan: stored.readingPlan,
+  analyticsEnabled: stored.analyticsEnabled,
 );
 
 ThemeMode _themeModeFrom(ThemePreference preference) {
