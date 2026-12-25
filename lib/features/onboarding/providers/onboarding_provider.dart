@@ -17,10 +17,17 @@ class OnboardingNotifier extends Notifier<bool> {
   Future<void> complete() async {
     try {
       // Same queue as the settings setters, so a rest-day pick made just
-      // before this call is saved first and never overwritten.
+      // before this call is saved first and never overwritten. The privacy
+      // notice on Welcome is marked seen in the same write, except for a
+      // reader who onboarded earlier and is only signing in now.
       await ref
           .read(settingsProvider.notifier)
-          .queueWrite((latest) => latest.copyWith(onboardingComplete: true));
+          .queueWrite(
+            (latest) => latest.copyWith(
+              onboardingComplete: true,
+              privacyNoticeSeen: latest.onboardingComplete ? null : true,
+            ),
+          );
     } on Object catch (error, stack) {
       FlutterError.reportError(
         FlutterErrorDetails(

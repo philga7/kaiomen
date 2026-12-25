@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/kindling_colors.dart';
 import '../models/user_settings.dart';
 import '../providers/settings_provider.dart';
+import '../widgets/privacy_settings_card.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -98,6 +99,8 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
           ),
+          const SizedBox(height: 32),
+          const PrivacySettingsCard(),
           const SizedBox(height: 32),
           Text(
             'Settings sync when you\'re signed in.',

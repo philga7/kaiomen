@@ -6,9 +6,36 @@ Each [`/kin-ship-loop`](../.cursor/skills/kin-ship-loop/SKILL.md) pull request a
 
 This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic-release. Nobody hand-edits `CHANGELOG.md` to mirror these notes.
 
+## 2026-12-25
+
+**No user-visible change.**
+
+## 2026-12-25
+
+Kaiomen now has a privacy page, in plain words.
+
+- A short line on the Welcome screen links to it. You can also open it any time from the end of Settings, or go straight to `/privacy`.
+- Settings has a new switch, "Share how you use Kaiomen". It starts on, and your choice is remembered in this browser.
+- Nothing is being counted yet. The page and the switch are here first, so you can choose before any counting starts.
+
 ## 2026-12-24
 
 **No user-visible change.**
+
+## 2026-12-24
+
+When your streak reaches 7, 30, 100 or 365 days, Home now says so with a short card, such as "7 days. A full week of reading."
+
+- It stays until you close it, your streak count changes, or you reload Kaiomen. After that, you'll only see it again if you start a new streak and reach that number again.
+- There's no notification and nothing is shared. If you close Kaiomen before seeing the card, you won't see it later.
+
+## 2026-12-24
+
+Kaiomen now remembers which Big Story you've finished.
+
+- Finish the quiz, with any score, and the story counts as done. It's still done after you reload, and your best score is kept if you retake the quiz.
+- On Home, the Big Story button says Continue once you've finished a story. Before, it changed as soon as you'd read one. If you've read a story but not finished its quiz, it now says Start until you do.
+- If you finished the quiz before today, you still see Continue.
 
 ## 2026-12-23
 

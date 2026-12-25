@@ -17,6 +17,8 @@ import '../../../core/widgets/ledger/ledger_panel.dart';
 import '../../../core/widgets/ledger/ledger_row.dart';
 import '../../../core/widgets/ledger/ledger_text_helpers.dart';
 import '../../big_story/data/sample_story.dart';
+import '../../big_story/providers/big_story_provider.dart';
+import '../../big_story/providers/quiz_results_provider.dart';
 import '../../big_story/screens/story_reader_screen.dart';
 import '../../discipline/providers/discipline_provider.dart';
 import '../../ledger/models/ledger_entry.dart';
@@ -24,10 +26,12 @@ import '../../ledger/providers/ledger_provider.dart';
 import '../../settings/providers/guest_storage_nudge_provider.dart';
 import '../../settings/providers/settings_provider.dart';
 import '../../settings/widgets/guest_storage_nudge_card.dart';
+import '../providers/milestone_card_provider.dart';
 import '../providers/rest_message_provider.dart';
 import '../providers/stats_provider.dart';
 import '../providers/streak_provider.dart';
 import '../providers/xp_provider.dart';
+import '../widgets/milestone_card.dart';
 import '../widgets/rest_message_card.dart';
 
 /// Home in the Ledger look (KIN-173): a mono status line, then the TODAY,
@@ -41,6 +45,7 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final milestone = ref.watch(milestoneCardProvider);
     final showRestMessage = ref.watch(showRestMessageProvider);
     final showNudge = ref.watch(showHomeGuestNudgeProvider);
 
@@ -56,6 +61,14 @@ class HomeScreen extends ConsumerWidget {
         ),
         children: [
           const _StatusLine(),
+          if (milestone != null) ...[
+            MilestoneCard(
+              days: milestone,
+              onDismiss: () =>
+                  ref.read(milestoneCardProvider.notifier).dismiss(),
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
           if (showRestMessage) ...[
             RestMessageCard(
               onDismiss: () => ref.read(restMessageProvider.notifier).dismiss(),
@@ -228,16 +241,11 @@ class _TodayPanel extends ConsumerWidget {
     ).meta.copyWith(fontSize: 13, fontWeight: FontWeight.w500);
     final progress = ref.watch(disciplineProvider);
     final minutes = ref.watch(disciplineChapterMinutesProvider).asData?.value;
-    // Big Story progress is not saved yet (KIN-15); a logged story or quiz
-    // means the reader has started the track.
-    final started = ref
-        .watch(ledgerProvider)
-        .entries
-        .any(
-          (entry) =>
-              entry.kind == LedgerEntryKind.storyCompleted ||
-              entry.kind == LedgerEntryKind.quizScored,
-        );
+    // Quizzes finished before KIN-127 saved a result but no story progress.
+    final hasFinishedStory =
+        (ref.watch(bigStoryProvider).value?.completedStories.isNotEmpty ??
+            false) ||
+        ref.watch(quizResultsProvider).byStory.containsKey(sampleStory.id);
 
     TextStyle? lora(double size, double lineHeight) =>
         textTheme.headlineSmall?.copyWith(
@@ -314,7 +322,7 @@ class _TodayPanel extends ConsumerWidget {
                         ),
                       ),
                       child: Text(
-                        started
+                        hasFinishedStory
                             ? AppStrings.continueLabel
                             : AppStrings.startLabel,
                       ),

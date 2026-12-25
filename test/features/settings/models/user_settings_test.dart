@@ -11,6 +11,8 @@ void main() {
     'theme': 'system',
     'notification_tone': 'gentle',
     'onboarding_complete': false,
+    'privacy_notice_seen': false,
+    'analytics_enabled': true,
     'storage_persist_result': 'unknown',
     'guest_nudge_home_dismissed_at': null,
     'reading_plan': 'bigStory',
@@ -99,6 +101,31 @@ void main() {
 
     expect(map['onboarding_complete'], isTrue);
     expect(UserSettings.fromMap(map).onboardingComplete, isTrue);
+  });
+
+  test('legacy map without the privacy fields reads as not seen and on', () {
+    final settings = UserSettings.fromMap({
+      'sabbath_day': 6,
+      'theme': 'dark',
+      'onboarding_complete': true,
+      'reading_plan': 'discipline',
+    });
+
+    expect(settings.privacyNoticeSeen, isFalse);
+    expect(settings.analyticsEnabled, isTrue);
+    expect(settings.onboardingComplete, isTrue);
+  });
+
+  test('the privacy fields round-trip and survive an unrelated copyWith', () {
+    final settings = const UserSettings(
+      privacyNoticeSeen: true,
+      analyticsEnabled: false,
+    ).copyWith(theme: ThemePreference.dark);
+    final map = settings.toMap();
+
+    expect(map['privacy_notice_seen'], isTrue);
+    expect(map['analytics_enabled'], isFalse);
+    expect(UserSettings.fromMap(map).toMap(), map);
   });
 
   test('copyWith(onboardingComplete: true) keeps the other fields', () {
