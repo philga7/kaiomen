@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { isForbiddenFirebaseRequest } from './classify.mjs';
+import {
+  isForbiddenFirebaseRequest,
+  isGuestSignUp,
+  isGuestSignUpBody,
+} from './classify.mjs';
 
 test('allows Firebase startup and ignores the app origin', () => {
   assert.equal(
@@ -34,13 +38,6 @@ test('rejects Auth sign-in and Firestore writes', () => {
   );
   assert.equal(
     isForbiddenFirebaseRequest(
-      'https://identitytoolkit.googleapis.com/v1/accounts:signUp',
-      'POST',
-    ),
-    true,
-  );
-  assert.equal(
-    isForbiddenFirebaseRequest(
       'https://securetoken.googleapis.com/v1/token',
       'POST',
     ),
@@ -60,4 +57,44 @@ test('rejects Auth sign-in and Firestore writes', () => {
     ),
     true,
   );
+});
+
+test('expects the guest sign-up, and only that Auth call', () => {
+  const signUp =
+    'https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=k';
+  assert.equal(isGuestSignUp(signUp), true);
+  assert.equal(isForbiddenFirebaseRequest(signUp, 'POST'), false);
+
+  for (const other of [
+    'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword',
+    'https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp',
+    'https://identitytoolkit.googleapis.com/v1/accounts:lookup',
+    'https://securetoken.googleapis.com/v1/token',
+    'https://example.com/?next=identitytoolkit.googleapis.com/v1/accounts:signUp',
+    'not a url',
+  ]) {
+    assert.equal(isGuestSignUp(other), false, other);
+  }
+});
+
+test('rejects a sign-up the smoke would not block', () => {
+  assert.equal(
+    isForbiddenFirebaseRequest(
+      'https://staging-identitytoolkit.googleapis.com/v1/accounts:signUp',
+      'POST',
+    ),
+    true,
+  );
+});
+
+test('tells a guest sign-up from an email one by its body', () => {
+  assert.equal(isGuestSignUpBody('{"returnSecureToken":true}'), true);
+  assert.equal(isGuestSignUpBody(null), true);
+  for (const body of [
+    '{"email":"a@example.com","password":"x","returnSecureToken":true}',
+    '{"idToken":"t","returnSecureToken":true}',
+    'not json',
+  ]) {
+    assert.equal(isGuestSignUpBody(body), false, body);
+  }
 });

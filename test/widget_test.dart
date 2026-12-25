@@ -5,8 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
 
 import 'package:kindling/app.dart';
+import 'package:kindling/core/services/auth_service.dart';
 import 'package:kindling/core/services/local_store_service.dart';
 import 'package:kindling/features/settings/models/user_settings.dart';
+
+import 'support/fake_auth_backend.dart';
 
 void main() {
   late Directory tempDir;
@@ -28,7 +31,12 @@ void main() {
   testWidgets('App loads home screen once onboarded', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const ProviderScope(child: App()));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [authBackendProvider.overrideWithValue(FakeAuthBackend())],
+        child: const App(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Kaiomen'), findsOneWidget);
