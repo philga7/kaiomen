@@ -24,6 +24,12 @@ class _CountingAuthService implements AuthService {
     calls++;
     return null;
   }
+
+  @override
+  Future<SignInOutcome> signInWithGoogle() => throw UnimplementedError();
+
+  @override
+  Stream<AuthUser?> get userChanges => const Stream.empty();
 }
 
 InMemoryLocalStore _store({required bool onboarded}) =>

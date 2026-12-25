@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kindling/core/services/auth_service.dart';
@@ -187,6 +188,115 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+  });
+
+  group('signInWithGoogle', () {
+    for (final (code, outcome) in [
+      ('popup-closed-by-user', SignInOutcome.cancelled),
+      ('cancelled-popup-request', SignInOutcome.cancelled),
+      ('popup-blocked', SignInOutcome.popupBlocked),
+      ('network-request-failed', SignInOutcome.unavailable),
+      ('operation-not-allowed', SignInOutcome.failed),
+    ]) {
+      test('$code gives ${outcome.name}', () async {
+        final service = _service(
+          FakeAuthBackend(
+            onGoogleSignIn: () async => throw FirebaseAuthException(code: code),
+          ),
+        );
+        await pumpEventQueue();
+
+        expect(await service.signInWithGoogle(), outcome);
+      });
+    }
+
+    test('an error that is not from Firebase gives failed', () async {
+      final service = _service(
+        FakeAuthBackend(onGoogleSignIn: () async => throw StateError('odd')),
+      );
+      await pumpEventQueue();
+
+      expect(await service.signInWithGoogle(), SignInOutcome.failed);
+    });
+
+    test('success gives signedIn', () async {
+      final backend = FakeAuthBackend(currentUser: _guest);
+      final service = _service(backend);
+      await pumpEventQueue();
+
+      expect(await service.signInWithGoogle(), SignInOutcome.signedIn);
+      expect(backend.currentUser?.isGuest, isFalse);
+    });
+
+    for (final (name, ready) in [
+      ('has not started', () => Completer<void>().future),
+      (
+        'failed to start',
+        () => Future<void>.error(StateError('no Firebase'))..ignore(),
+      ),
+    ]) {
+      test(
+        'gives unavailable with no backend call when Firebase $name',
+        () async {
+          final backend = FakeAuthBackend();
+          final service = _service(backend, ready: ready());
+          await pumpEventQueue();
+
+          expect(await service.signInWithGoogle(), SignInOutcome.unavailable);
+          expect(backend.googleSignIns, 0);
+        },
+      );
+    }
+
+    test('calls the backend in the same turn, even while a guest sign-in is '
+        'running', () async {
+      final backend = FakeAuthBackend(
+        onSignIn: () => Completer<AuthUser>().future,
+      );
+      final service = _service(backend);
+      unawaited(service.ensureGuest());
+      await pumpEventQueue();
+      expect(backend.signIns, 1);
+
+      unawaited(service.signInWithGoogle());
+
+      expect(backend.googleSignIns, 1);
+    });
+  });
+
+  group('userChanges', () {
+    test(
+      'waits for Firebase, then gives the saved user and each change',
+      () async {
+        final ready = Completer<void>();
+        final backend = FakeAuthBackend(currentUser: _guest);
+        final service = _service(backend, ready: ready.future);
+        final seen = <String?>[];
+        final subscription = service.userChanges.listen(
+          (user) => seen.add(user?.uid),
+        );
+        addTearDown(subscription.cancel);
+        await pumpEventQueue();
+        expect(seen, isEmpty);
+
+        ready.complete();
+        await pumpEventQueue();
+        expect(seen, ['guest']);
+
+        await service.signInWithGoogle();
+        await pumpEventQueue();
+        expect(seen, ['guest', 'google-1']);
+      },
+    );
+
+    test('ends without an error when Firebase fails to start', () async {
+      final service = _service(
+        FakeAuthBackend(),
+        ready: Future.error(StateError('no Firebase')),
+      );
+
+      expect(await service.userChanges.toList(), isEmpty);
+    });
   });
 
   group('providers', () {

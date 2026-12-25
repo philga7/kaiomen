@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:kindling/core/constants/app_flags.dart';
 import 'package:kindling/core/models/sabbath_day.dart';
 import 'package:kindling/core/router/app_router.dart';
+import 'package:kindling/core/services/auth_service.dart';
+import 'package:kindling/core/services/firebase_ready.dart';
 import 'package:kindling/core/services/local_store_service.dart';
 import 'package:kindling/features/auth/screens/sign_in_screen.dart';
 import 'package:kindling/features/gamification/screens/home_screen.dart';
@@ -13,6 +15,7 @@ import 'package:kindling/features/onboarding/screens/commitment_onboarding_scree
 import 'package:kindling/features/onboarding/screens/sabbath_onboarding_screen.dart';
 import 'package:kindling/features/settings/screens/settings_screen.dart';
 
+import '../../../support/fake_auth_backend.dart';
 import '../../../support/in_memory_local_store.dart';
 
 late InMemoryLocalStore _store;
@@ -56,6 +59,8 @@ Future<void> _pumpAt(
     overrides: [
       localStoreServiceProvider.overrideWithValue(_store),
       signInEnabledProvider.overrideWithValue(signInEnabled),
+      firebaseReadyProvider.overrideWithValue(Future.value()),
+      authBackendProvider.overrideWithValue(FakeAuthBackend()),
     ],
   );
   addTearDown(_container.dispose);

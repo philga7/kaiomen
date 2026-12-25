@@ -1,12 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/services/auth_service.dart';
 import '../../../core/services/local_store_service.dart';
 import '../../../core/services/settings_write_queue.dart';
 import '../../discipline/providers/discipline_provider.dart';
 import '../models/guest_storage_nudge.dart';
 
-/// Until KIN-24–27 wire auth, every post-onboarding user is treated as a guest.
-final isGuestUserProvider = Provider<bool>((ref) => true);
+/// True with no user, or while the user is not known yet, so the nudge never
+/// waits for Firebase.
+final isGuestUserProvider = Provider<bool>(
+  (ref) => ref.watch(authUserProvider).value?.isGuest ?? true,
+);
 
 final showProfileGuestNudgeProvider = Provider<bool>((ref) {
   return showProfileGuestNudge(isGuest: ref.watch(isGuestUserProvider));
