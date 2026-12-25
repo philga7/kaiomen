@@ -10,7 +10,7 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 Kaiomen now counts basic usage, with Google Analytics.
 
-- It counts visits and the basics Google adds by itself, such as your browser, your rough location and the pages you open. A page's address can show which chapter or story it is. Your name and email are never sent.
+- It counts visits and the basics Google adds by itself, such as your browser and your rough location. It isn't set up to log every page you open, but the page addresses it does get can still show a chapter or story. Your name and email are never sent.
 - It applies only on kaiomen.informedcrew.com, and only if you started from the Welcome screen after the privacy line was added there. If you set up Kaiomen before that, nothing is counted.
 - To turn it off, go to Settings and switch off "Share how you use Kaiomen". Counting stops right away in that tab. If Kaiomen is open in other tabs, reload them too.
 
