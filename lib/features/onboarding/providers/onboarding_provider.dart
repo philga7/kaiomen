@@ -21,7 +21,7 @@ class OnboardingNotifier extends Notifier<bool> {
     ref
         .read(settingsProvider.notifier)
         .queueWrite((latest) => latest.copyWith(privacyNoticeSeen: true))
-        .onError(
+        .onError<Object>(
           (error, stack) =>
               _reportSaveError(error, stack, 'privacy_notice_seen'),
         ),
