@@ -12,6 +12,8 @@ import 'package:kindling/core/widgets/ledger/hairline_progress.dart';
 import 'package:kindling/core/widgets/ledger/label_chip.dart';
 import 'package:kindling/core/widgets/ledger/ledger_panel.dart';
 import 'package:kindling/core/widgets/ledger/ledger_row.dart';
+import 'package:kindling/features/big_story/models/big_story_progress.dart';
+import 'package:kindling/features/big_story/models/quiz_result.dart';
 import 'package:kindling/features/discipline/models/bible_text.dart';
 import 'package:kindling/features/discipline/providers/bible_content_provider.dart';
 import 'package:kindling/features/gamification/models/user_stats.dart';
@@ -99,6 +101,8 @@ void main() {
       lastReadDate: '2026-12-17',
     ),
     List<LedgerEntry> ledger = const [],
+    BigStoryProgress bigStory = const BigStoryProgress(),
+    QuizResultRecord quizResults = const QuizResultRecord(),
     double width = 390,
     bool guest = false,
     DateTime? now,
@@ -110,6 +114,8 @@ void main() {
     final store = InMemoryLocalStore(
       settings: UserSettings(onboardingComplete: true, sabbathDay: sabbath),
       stats: stats,
+      bigStoryProgress: bigStory,
+      quizResults: quizResults,
       currentBook: 'Genesis',
       currentChapter: 2,
     )..ledger.addAll(ledger);
@@ -235,15 +241,68 @@ void main() {
       expect(router.state.uri.path, '/story/1');
     });
 
-    testWidgets('Continue once the Big Story has been started', (tester) async {
+    testWidgets('Continue once a story is finished (KIN-127)', (tester) async {
+      final router = await pumpHome(
+        tester,
+        bigStory: const BigStoryProgress(
+          currentStoryIndex: 1,
+          completedStories: [0],
+          quizScores: {0: 0},
+        ),
+      );
+      expect(find.text('Start'), findsNothing);
+
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, '/story/1');
+    });
+
+    testWidgets('Continue for a quiz finished before progress was saved '
+        '(KIN-127)', (tester) async {
+      await pumpHome(
+        tester,
+        quizResults: const QuizResultRecord(
+          byStory: {
+            '1': StoryQuizResult(
+              correctCount: 0,
+              questionCount: 2,
+              xpAwarded: 50,
+            ),
+          },
+        ),
+      );
+      expect(find.text('Continue'), findsOneWidget);
+      expect(find.text('Start'), findsNothing);
+    });
+
+    testWidgets('Start when the only quiz result is for an unknown story '
+        '(KIN-127)', (tester) async {
+      await pumpHome(
+        tester,
+        quizResults: const QuizResultRecord(
+          byStory: {
+            '999': StoryQuizResult(
+              correctCount: 2,
+              questionCount: 2,
+              xpAwarded: 75,
+            ),
+          },
+        ),
+      );
+      expect(find.text('Start'), findsOneWidget);
+      expect(find.text('Continue'), findsNothing);
+    });
+
+    testWidgets('Start while a story is read but its quiz is not finished '
+        '(KIN-127)', (tester) async {
       await pumpHome(
         tester,
         ledger: [
           _entry('2026-12-16', LedgerEntryKind.storyCompleted, 'The Arrival'),
         ],
       );
-      expect(find.text('Continue'), findsOneWidget);
-      expect(find.text('Start'), findsNothing);
+      expect(find.text('Start'), findsOneWidget);
+      expect(find.text('Continue'), findsNothing);
     });
 
     testWidgets('Discipline row: minutes, next chapter and Read', (
