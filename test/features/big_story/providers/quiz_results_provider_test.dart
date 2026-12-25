@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
 import 'package:kindling/core/services/local_store_service.dart';
+import 'package:kindling/features/big_story/models/big_story_progress.dart';
 import 'package:kindling/features/big_story/models/quiz_result.dart';
+import 'package:kindling/features/big_story/providers/big_story_provider.dart';
 import 'package:kindling/features/big_story/providers/quiz_results_provider.dart';
 import 'package:kindling/features/gamification/models/user_stats.dart';
 import 'package:kindling/features/gamification/providers/stats_provider.dart';
@@ -37,6 +39,12 @@ class _FailQuizWrite extends InMemoryLocalStore {
     if (failQuizWrite) return Future.error(StateError('disk full'));
     return super.writeQuizResults(results);
   }
+}
+
+class _FailProgressWrite extends InMemoryLocalStore {
+  @override
+  Future<void> writeBigStoryProgress(BigStoryProgress progress) =>
+      Future.error(StateError('disk full'));
 }
 
 void main() {
@@ -102,7 +110,91 @@ void main() {
     );
     expect(container.read(xpProvider).totalXp, 75);
     expect(container.read(quizResultsProvider)['1']?.xpAwarded, 75);
-    expect(store.readBigStoryProgress().quizScores, isEmpty);
+    expect(store.readBigStoryProgress().quizScores, {0: 2});
+  });
+
+  group('Big Story progress (KIN-127)', () {
+    for (final score in [0, 1, 2]) {
+      test('a finish with $score correct completes the story and survives a '
+          'reload', () async {
+        await createContainer()
+            .read(quizResultsProvider.notifier)
+            .recordFinish(storyId: '1', correctCount: score, questionCount: 2);
+
+        await Hive.close();
+        await LocalStoreService.init();
+
+        final progress = createContainer().read(bigStoryProvider).requireValue;
+        expect(progress.completedStories, [0]);
+        expect(progress.quizScores, {0: score});
+      });
+    }
+
+    test('a worse retake keeps the best score', () async {
+      final container = createContainer();
+      final notifier = container.read(quizResultsProvider.notifier);
+      for (final score in [2, 0]) {
+        await notifier.recordFinish(
+          storyId: '1',
+          correctCount: score,
+          questionCount: 2,
+        );
+      }
+
+      expect(store.readBigStoryProgress().completedStories, [0]);
+      expect(store.readBigStoryProgress().quizScores, {0: 2});
+    });
+
+    test('a retake after a finish saved before progress was keeps that best '
+        'score', () async {
+      await store.writeQuizResults(
+        const QuizResultRecord(
+          byStory: {
+            '1': StoryQuizResult(
+              correctCount: 2,
+              questionCount: 2,
+              xpAwarded: 75,
+            ),
+          },
+        ),
+      );
+      await createContainer()
+          .read(quizResultsProvider.notifier)
+          .recordFinish(storyId: '1', correctCount: 1, questionCount: 2);
+
+      expect(store.readBigStoryProgress().quizScores, {0: 2});
+    });
+
+    test(
+      'a failed progress save keeps the result, XP and ledger line',
+      () async {
+        final store = _FailProgressWrite();
+        final container = ProviderContainer(
+          overrides: [localStoreServiceProvider.overrideWithValue(store)],
+        );
+        addTearDown(container.dispose);
+
+        await container
+            .read(quizResultsProvider.notifier)
+            .recordFinish(storyId: '1', correctCount: 2, questionCount: 2);
+
+        expect(store.quizResults['1']?.correctCount, 2);
+        expect(store.stats.totalXp, 75);
+        expect(store.ledger.single.xp, 75);
+        expect(store.bigStoryProgress.completedStories, isEmpty);
+      },
+    );
+
+    for (final id in ['0', '2', '51', 'abc']) {
+      test('route id "$id" is saved as a quiz only, not as progress', () async {
+        await createContainer()
+            .read(quizResultsProvider.notifier)
+            .recordFinish(storyId: id, correctCount: 2, questionCount: 2);
+
+        expect(store.readQuizResults()[id]?.xpAwarded, 75);
+        expect(store.readBigStoryProgress().completedStories, isEmpty);
+      });
+    }
   });
 
   test('lastAward records what each finish paid', () async {
