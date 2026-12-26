@@ -17,6 +17,11 @@ class WelcomeOnboardingScreen extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final from = GoRouterState.of(context).uri.queryParameters['from'];
 
+    void leaveTo(String path) {
+      ref.read(onboardingProvider.notifier).markNoticeSeen();
+      context.push(onboardingStepLocation(path, from));
+    }
+
     return Scaffold(
       backgroundColor: KindlingColors.of(context).parchment,
       body: SafeArea(
@@ -72,9 +77,7 @@ class WelcomeOnboardingScreen extends ConsumerWidget {
                     context.push(onboardingStepLocation('/privacy', from)),
               ),
               FilledButton(
-                onPressed: () => context.push(
-                  onboardingStepLocation('/onboarding/commitment', from),
-                ),
+                onPressed: () => leaveTo('/onboarding/commitment'),
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.amber,
                   foregroundColor: AppColors.surfaceLight,
@@ -101,8 +104,7 @@ class WelcomeOnboardingScreen extends ConsumerWidget {
               if (signInEnabled) ...[
                 const SizedBox(height: 16),
                 TextButton(
-                  onPressed: () =>
-                      context.push(onboardingStepLocation('/sign-in', from)),
+                  onPressed: () => leaveTo('/sign-in'),
                   child: Text(
                     'I already have an account',
                     style: textTheme.labelSmall?.copyWith(

@@ -106,16 +106,42 @@ void main() {
       expect(store.settings.storagePersistResult, StoragePersistResult.granted);
     });
 
-    test('complete() saves the notice flag in the same write', () async {
+    test('markNoticeSeen() is saved by the time complete() is', () async {
       final store = _RecordingSettingsStore();
       final container = _container(store, persistFn: _granted);
 
+      container.read(onboardingProvider.notifier).markNoticeSeen();
       await container.read(onboardingProvider.notifier).complete();
+
+      expect(store.writes.first.privacyNoticeSeen, isTrue);
+      expect(store.writes.first.onboardingComplete, isFalse);
+      expect(store.settings.privacyNoticeSeen, isTrue);
+      expect(store.settings.onboardingComplete, isTrue);
+    });
+
+    test('complete() alone leaves the notice unseen', () async {
+      final store = InMemoryLocalStore();
+      final container = _container(store, persistFn: _granted);
+
+      await container.read(onboardingProvider.notifier).complete();
+
+      expect(store.settings.onboardingComplete, isTrue);
+      expect(store.settings.privacyNoticeSeen, isFalse);
+    });
+
+    test('markNoticeSeen() reports a failed write and stays unseen', () async {
+      final store = _ThrowingSettingsStore();
+      final container = _container(store);
+      final reported = <FlutterErrorDetails>[];
+      final previous = FlutterError.onError;
+      FlutterError.onError = reported.add;
+      addTearDown(() => FlutterError.onError = previous);
+
+      container.read(onboardingProvider.notifier).markNoticeSeen();
       await pumpEventQueue();
 
-      expect(store.writes.first.onboardingComplete, isTrue);
-      expect(store.writes.first.privacyNoticeSeen, isTrue);
-      expect(store.settings.privacyNoticeSeen, isTrue);
+      expect(store.settings.privacyNoticeSeen, isFalse);
+      expect(reported.single.exception, isA<StateError>());
     });
 
     // A guest can reach sign-in, and so complete(), long after onboarding.

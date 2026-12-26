@@ -67,8 +67,9 @@ class UserSettings {
   final bool onboardingComplete;
   final StoragePersistResult storagePersistResult;
 
-  /// Whether onboarding was finished with the privacy notice on Welcome.
-  /// False for anyone who onboarded before the notice existed.
+  /// Whether the reader went on from Welcome with the privacy notice on it.
+  /// False for anyone who onboarded before the notice existed, or who opened a
+  /// later onboarding step directly.
   final bool privacyNoticeSeen;
 
   /// The "Share how you use Kaiomen" switch in Settings.
