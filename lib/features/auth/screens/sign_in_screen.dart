@@ -9,6 +9,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/kindling_colors.dart';
 import '../../onboarding/providers/onboarding_provider.dart';
 import '../providers/auth_provider.dart';
+import '../providers/sign_in_count_provider.dart';
 
 class SignInScreen extends ConsumerWidget {
   const SignInScreen({super.key, this.isWeb = kIsWeb});
@@ -21,10 +22,12 @@ class SignInScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
     final AuthState(:isLoading, :outcome) = ref.watch(authProvider);
+    final guestSigningIn = ref.watch(guestSigningInProvider);
     final errorLine = switch (outcome) {
       SignInOutcome.popupBlocked => AppStrings.signInPopupBlocked,
       SignInOutcome.unavailable => AppStrings.signInUnavailable,
       SignInOutcome.failed => AppStrings.signInFailed,
+      SignInOutcome.tapAgain => AppStrings.signInTapAgain,
       SignInOutcome.signedIn || SignInOutcome.cancelled || null => null,
     };
 
@@ -37,10 +40,13 @@ class SignInScreen extends ConsumerWidget {
       context.go(onboardingExitLocation(from));
     }
 
-    Future<void> handleAuth(Future<bool> action) async {
-      // The reader can leave while the window is open. Their remaining
-      // onboarding steps still count.
-      if (await action && context.mounted) await finish();
+    Future<void> handleAuth(Future<bool> action, {bool isGoogle = true}) async {
+      // Read before the wait: the reader can leave while the window is open.
+      final countGoogleSignIn = ref.read(countGoogleSignInProvider);
+      if (!await action) return;
+      if (isGoogle) countGoogleSignIn();
+      // A reader who left still has their remaining onboarding steps to do.
+      if (context.mounted) await finish();
     }
 
     return Scaffold(
@@ -74,12 +80,15 @@ class SignInScreen extends ConsumerWidget {
                         isLoading: isLoading,
                         onPressed: () => handleAuth(
                           ref.read(authProvider.notifier).signInWithApple(),
+                          isGoogle: false,
                         ),
                       ),
                       const SizedBox(height: 16),
                     ],
                     _AuthButton(
-                      label: 'Continue with Google',
+                      label: guestSigningIn
+                          ? AppStrings.signInOneMoment
+                          : 'Continue with Google',
                       backgroundColor: AppColors.surfaceLight,
                       foregroundColor: AppColors.textPrimary,
                       borderColor: KindlingColors.of(context).card,
@@ -90,9 +99,13 @@ class SignInScreen extends ConsumerWidget {
                         color: AppColors.textPrimary,
                       ),
                       isLoading: isLoading,
-                      onPressed: () => handleAuth(
-                        ref.read(authProvider.notifier).signInWithGoogle(),
-                      ),
+                      onPressed: guestSigningIn
+                          ? null
+                          : () => handleAuth(
+                              ref
+                                  .read(authProvider.notifier)
+                                  .signInWithGoogle(),
+                            ),
                     ),
                     const SizedBox(height: 16),
                     Row(
@@ -262,7 +275,7 @@ class _AuthButton extends StatelessWidget {
   final Color borderColor;
   final Color shadowColor;
   final Widget icon;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final bool isLoading;
 
   @override

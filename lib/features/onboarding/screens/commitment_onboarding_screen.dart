@@ -7,13 +7,16 @@ import '../../../core/theme/kindling_colors.dart';
 import '../providers/onboarding_provider.dart';
 
 enum CommitmentDuration {
-  fiveMin('5 min'),
-  tenMin('10 min'),
+  fiveMin('5 min', minutes: 5),
+  tenMin('10 min', minutes: 10),
   decideLater("I'll decide later");
 
-  const CommitmentDuration(this.label);
+  const CommitmentDuration(this.label, {this.minutes});
 
   final String label;
+
+  /// Null when no time was picked.
+  final int? minutes;
 }
 
 class CommitmentOnboardingScreen extends StatefulWidget {
@@ -28,11 +31,14 @@ class _CommitmentOnboardingScreenState
     extends State<CommitmentOnboardingScreen> {
   CommitmentDuration _selected = CommitmentDuration.tenMin;
 
-  void _goToSabbath() => context.push(
+  /// [minutes] is not saved. It only goes along to the last step, which reads
+  /// it when onboarding ends.
+  void _goToSabbath({int? minutes}) => context.push(
     onboardingStepLocation(
       '/onboarding/sabbath',
       GoRouterState.of(context).uri.queryParameters['from'],
     ),
+    extra: minutes,
   );
 
   @override
@@ -110,7 +116,7 @@ class _CommitmentOnboardingScreenState
                 ),
               ),
               FilledButton(
-                onPressed: _goToSabbath,
+                onPressed: () => _goToSabbath(minutes: _selected.minutes),
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.amber,
                   foregroundColor: AppColors.surfaceLight,

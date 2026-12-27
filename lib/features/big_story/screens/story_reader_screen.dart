@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_strings.dart';
+import '../../../core/services/analytics_service.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/kindling_colors.dart';
 import '../../../core/utils/reading_time.dart';
@@ -29,27 +30,27 @@ abstract final class _StoryReaderPlaceholder {
     _Verse(
       number: 2,
       text:
-          'As it is written in Isaiah the prophet: “Behold, I send my messenger '
-          'before your face, who will prepare your way,',
+          'As it is written in the prophets, “Behold, I send my messenger '
+          'before your face, who will prepare your way before you:',
     ),
     _Verse(
       number: 3,
       text:
-          'the voice of one crying in the wilderness: ‘Prepare the way of the '
-          'Lord, make his paths straight,’”',
+          'the voice of one crying in the wilderness, ‘Make ready the way of '
+          'the Lord! Make his paths straight!’”',
     ),
     _Verse(
       number: 4,
       text:
-          'John appeared, baptizing in the wilderness and proclaiming a baptism '
-          'of repentance for the forgiveness of sins.',
+          'John came baptizing in the wilderness and preaching the baptism of '
+          'repentance for forgiveness of sins.',
     ),
     _Verse(
       number: 5,
       text:
-          'And all the country of Judea and all Jerusalem were going out to him '
-          'and were being baptized by him in the river Jordan, confessing their '
-          'sins.',
+          'All the country of Judea and all those of Jerusalem went out to '
+          'him. They were baptized by him in the Jordan river, confessing '
+          'their sins.',
     ),
   ];
 }
@@ -117,14 +118,14 @@ class _StoryNotFound extends StatelessWidget {
   }
 }
 
-class _StoryReaderBody extends StatefulWidget {
+class _StoryReaderBody extends ConsumerStatefulWidget {
   const _StoryReaderBody();
 
   @override
-  State<_StoryReaderBody> createState() => _StoryReaderBodyState();
+  ConsumerState<_StoryReaderBody> createState() => _StoryReaderBodyState();
 }
 
-class _StoryReaderBodyState extends State<_StoryReaderBody> {
+class _StoryReaderBodyState extends ConsumerState<_StoryReaderBody> {
   final ScrollController _scrollController = ScrollController();
   double _scrollProgress = 0;
   bool _showContinueButton = false;
@@ -138,6 +139,18 @@ class _StoryReaderBodyState extends State<_StoryReaderBody> {
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
+    // This state lasts as long as the story page, so this counts one opening.
+    // The route is checked after the first frame: a page built underneath the
+    // quiz, as when a browser restores its history, was not opened.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
+      ref
+          .read(analyticsServiceProvider)
+          .storyStarted(
+            storyId: int.parse(sampleStory.id),
+            storyTitle: storyTitleFor(sampleStory.id),
+          );
+    });
   }
 
   @override

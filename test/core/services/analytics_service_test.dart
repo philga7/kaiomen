@@ -500,7 +500,8 @@ void main() {
         expect(backend.calls, isEmpty);
 
         await finishOnboarding(tester);
-        expect(backend.calls, [true]);
+        expect(backend.calls.first, true);
+        expect(backend.calls.whereType<bool>(), hasLength(1));
       });
 
       for (final step in ['commitment', 'sabbath']) {

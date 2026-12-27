@@ -1,9 +1,37 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Deny all until KIN-18 adds per-user rules for Firestore sync.
-    match /{document=**} {
-      allow read, write: if false;
+    // A reader's own saved progress (KIN-18). Guests keep theirs on the
+    // device, so only an account with Google linked may use the server.
+    function isOwner(uid) {
+      return request.auth != null
+          && request.auth.uid == uid
+          && 'google.com' in request.auth.token.firebase.identities;
+    }
+
+    match /users/{uid} {
+      allow get, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+          && request.resource.data.keys().hasOnly([
+               'schema', 'updated_at', 'stats', 'settings',
+               'big_story_progress', 'discipline_progress', 'quiz_results'])
+          && request.resource.data.schema == 1
+          && request.resource.data.updated_at == request.time
+          && request.resource.data.stats is map
+          && request.resource.data.settings is map
+          && request.resource.data.big_story_progress is map
+          && request.resource.data.discipline_progress is map
+          && request.resource.data.quiz_results is map;
+
+      // One document per month of reading history, such as 2026-12.
+      match /ledger/{month} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+            && month.matches('^[0-9]{4}-[0-9]{2}$')
+            && request.resource.data.keys().hasOnly(['entries', 'updated_at'])
+            && request.resource.data.entries is map
+            && request.resource.data.updated_at == request.time;
+      }
     }
   }
 }
