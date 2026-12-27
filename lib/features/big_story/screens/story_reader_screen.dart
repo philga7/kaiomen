@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_strings.dart';
+import '../../../core/services/analytics_service.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/kindling_colors.dart';
 import '../../../core/utils/reading_time.dart';
@@ -117,14 +118,14 @@ class _StoryNotFound extends StatelessWidget {
   }
 }
 
-class _StoryReaderBody extends StatefulWidget {
+class _StoryReaderBody extends ConsumerStatefulWidget {
   const _StoryReaderBody();
 
   @override
-  State<_StoryReaderBody> createState() => _StoryReaderBodyState();
+  ConsumerState<_StoryReaderBody> createState() => _StoryReaderBodyState();
 }
 
-class _StoryReaderBodyState extends State<_StoryReaderBody> {
+class _StoryReaderBodyState extends ConsumerState<_StoryReaderBody> {
   final ScrollController _scrollController = ScrollController();
   double _scrollProgress = 0;
   bool _showContinueButton = false;
@@ -138,6 +139,18 @@ class _StoryReaderBodyState extends State<_StoryReaderBody> {
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
+    // This state lasts as long as the story page, so this counts one opening.
+    // The route is checked after the first frame: a page built underneath the
+    // quiz, as when a browser restores its history, was not opened.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
+      ref
+          .read(analyticsServiceProvider)
+          .storyStarted(
+            storyId: int.parse(sampleStory.id),
+            storyTitle: storyTitleFor(sampleStory.id),
+          );
+    });
   }
 
   @override

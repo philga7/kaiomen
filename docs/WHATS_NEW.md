@@ -8,6 +8,13 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-12-27
 
+Kaiomen now also counts how many stories are started and finished.
+
+- It counts which story you opened, by its number and title, and how many quiz answers you got right when you finish it, including retakes.
+- As before, it's counted only on kaiomen.informedcrew.com, and only if you started from the Welcome screen after the privacy line was added there. If you set up Kaiomen before that, nothing is counted. You can switch counting off in Settings with "Share how you use Kaiomen".
+
+## 2026-12-27
+
 Kaiomen now also counts how many people finish the setup steps.
 
 - Along with that, it counts whether you picked 5 or 10 minutes a day and whether you chose a rest day. It never sends which day.
