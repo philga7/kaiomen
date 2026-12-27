@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/services/analytics_service.dart';
 import '../../gamification/providers/streak_provider.dart';
 import 'bible_content_provider.dart';
 import 'discipline_provider.dart';
@@ -22,7 +23,7 @@ class ChapterReaderNotifier extends Notifier<ChapterReaderState> {
   }) async {
     state = const ChapterReaderState(isMarkingRead: true);
     try {
-      await ref
+      final bookName = await ref
           .read(disciplineProvider.notifier)
           .markChapterRead(chapterRef.book, chapterRef.chapter);
       final streak = ref.read(streakProvider.notifier);
@@ -30,6 +31,14 @@ class ChapterReaderNotifier extends Notifier<ChapterReaderState> {
         await streak.invokeGraceReset(now: keepStreakAsOf);
       }
       await streak.recordReading(now: keepStreakAsOf);
+      // Counted only once every save worked, so a retry can't count twice.
+      ref
+          .read(analyticsServiceProvider)
+          .chapterRead(
+            book: bookName,
+            chapter: chapterRef.chapter,
+            plan: ref.read(disciplineProvider).activePlan.name,
+          );
       return true;
     } catch (_) {
       return false;
