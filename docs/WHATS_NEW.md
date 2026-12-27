@@ -8,6 +8,10 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-12-27
 
+**No user-visible change.**
+
+## 2026-12-27
+
 Kaiomen now also counts how reading streaks go.
 
 - It counts when your streak gets longer, when a streak ends and a new one starts, when you choose "Keep my streak", and when you reach 7, 30, 100 or 365 days. Each one is sent with the number of days in the streak. Reading again on the same day adds nothing.
