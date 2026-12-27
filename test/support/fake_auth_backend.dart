@@ -4,7 +4,7 @@ import 'package:kindling/core/services/auth_service.dart';
 
 /// [AuthBackend] without Firebase. Each sign-in runs [onSignIn] or
 /// [onGoogleSignIn], or succeeds with the next id, and becomes [currentUser]
-/// once it succeeds.
+/// once it succeeds. A guest who adds Google keeps their id.
 class FakeAuthBackend implements AuthBackend {
   FakeAuthBackend({AuthUser? currentUser, this.onSignIn, this.onGoogleSignIn})
     : _currentUser = currentUser;
@@ -32,6 +32,9 @@ class FakeAuthBackend implements AuthBackend {
   int signIns = 0;
   int googleSignIns = 0;
 
+  /// The `openExisting` of each Google sign-in.
+  final openExistingCalls = <bool>[];
+
   @override
   Future<AuthUser> signInAsGuest() async {
     signIns++;
@@ -43,10 +46,14 @@ class FakeAuthBackend implements AuthBackend {
   }
 
   @override
-  Future<AuthUser> signInWithGoogle() async {
+  Future<AuthUser> signInWithGoogle({bool openExisting = false}) async {
     googleSignIns++;
+    openExistingCalls.add(openExisting);
+    final guest = openExisting || _currentUser?.isGuest != true
+        ? null
+        : _currentUser;
     final user = onGoogleSignIn == null
-        ? AuthUser(uid: 'google-$googleSignIns', isGuest: false)
+        ? AuthUser(uid: guest?.uid ?? 'google-$googleSignIns', isGuest: false)
         : await onGoogleSignIn!();
     currentUser = user;
     return user;

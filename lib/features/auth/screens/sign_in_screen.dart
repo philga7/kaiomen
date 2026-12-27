@@ -22,10 +22,12 @@ class SignInScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
     final AuthState(:isLoading, :outcome) = ref.watch(authProvider);
+    final guestSigningIn = ref.watch(guestSigningInProvider);
     final errorLine = switch (outcome) {
       SignInOutcome.popupBlocked => AppStrings.signInPopupBlocked,
       SignInOutcome.unavailable => AppStrings.signInUnavailable,
       SignInOutcome.failed => AppStrings.signInFailed,
+      SignInOutcome.tapAgain => AppStrings.signInTapAgain,
       SignInOutcome.signedIn || SignInOutcome.cancelled || null => null,
     };
 
@@ -84,7 +86,9 @@ class SignInScreen extends ConsumerWidget {
                       const SizedBox(height: 16),
                     ],
                     _AuthButton(
-                      label: 'Continue with Google',
+                      label: guestSigningIn
+                          ? AppStrings.signInOneMoment
+                          : 'Continue with Google',
                       backgroundColor: AppColors.surfaceLight,
                       foregroundColor: AppColors.textPrimary,
                       borderColor: KindlingColors.of(context).card,
@@ -95,9 +99,13 @@ class SignInScreen extends ConsumerWidget {
                         color: AppColors.textPrimary,
                       ),
                       isLoading: isLoading,
-                      onPressed: () => handleAuth(
-                        ref.read(authProvider.notifier).signInWithGoogle(),
-                      ),
+                      onPressed: guestSigningIn
+                          ? null
+                          : () => handleAuth(
+                              ref
+                                  .read(authProvider.notifier)
+                                  .signInWithGoogle(),
+                            ),
                     ),
                     const SizedBox(height: 16),
                     Row(
@@ -267,7 +275,7 @@ class _AuthButton extends StatelessWidget {
   final Color borderColor;
   final Color shadowColor;
   final Widget icon;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final bool isLoading;
 
   @override
