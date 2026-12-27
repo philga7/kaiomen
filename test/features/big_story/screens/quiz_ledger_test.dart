@@ -74,7 +74,7 @@ void main() {
         );
         expect(question.style?.fontFamily, contains('Lora'));
 
-        final reference = tester.widget<Text>(find.text('MATTHEW 3:16'));
+        final reference = tester.widget<Text>(find.text('MARK 1:10'));
         expect(reference.style?.fontFamily, contains('GeistMono'));
       });
 
@@ -122,7 +122,7 @@ void main() {
 
         final why = tester.widget<NowBox>(find.byType(NowBox));
         expect(why.kicker, 'Why');
-        expect(why.text, '"The Holy Spirit descended like a dove."');
+        expect(why.text, '"the Spirit descending on him like a dove"');
         expect(why.textStyle?.fontStyle, FontStyle.italic);
         expect(why.textStyle?.fontFamily, contains('Lora'));
 
