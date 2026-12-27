@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/models/sabbath_day.dart';
+import '../../../core/services/analytics_service.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../ledger/providers/ledger_provider.dart';
 import '../../settings/providers/settings_provider.dart';
@@ -276,6 +277,16 @@ class StreakNotifier extends AsyncNotifier<StreakSnapshot> {
       _snapshotFromStats(updated, asOf, reachedMilestone: crossed),
     );
 
+    // The streak never drops to 0: a late read restarts it at 1. That read
+    // counts as the end of the old streak, not as a longer one.
+    final analytics = ref.read(analyticsServiceProvider);
+    if (nextStreak > previousStreak) {
+      analytics.streakExtended(streakCount: nextStreak);
+    } else {
+      analytics.streakBroken(streakCount: previousStreak);
+    }
+    if (crossed != null) analytics.milestoneReached(days: crossed);
+
     if (last != null && nextStreak > 1) {
       await _logRestDays(last, today, sabbathDay);
     }
@@ -354,6 +365,9 @@ class StreakNotifier extends AsyncNotifier<StreakSnapshot> {
 
     final updated = ref.read(statsProvider);
     state = AsyncData(_snapshotFromStats(updated, asOf));
+    ref
+        .read(analyticsServiceProvider)
+        .graceResetUsed(streakCount: updated.streakCount);
 
     // The bridge moves lastReadDate past any Sabbath in the gap, so log
     // those rest days now; the next read will not see them (KIN-170). The

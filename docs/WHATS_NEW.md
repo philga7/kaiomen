@@ -6,6 +6,13 @@ Each [`/kin-ship-loop`](../.cursor/skills/kin-ship-loop/SKILL.md) pull request a
 
 This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic-release. Nobody hand-edits `CHANGELOG.md` to mirror these notes.
 
+## 2026-12-27
+
+Kaiomen now also counts how reading streaks go.
+
+- It counts when your streak gets longer, when a streak ends and a new one starts, when you choose "Keep my streak", and when you reach 7, 30, 100 or 365 days. Each one is sent with the number of days in the streak. Reading again on the same day adds nothing.
+- As before, it's counted only on kaiomen.informedcrew.com, and only if you started from the Welcome screen after the privacy line was added there. If you set up Kaiomen before that, nothing is counted. You can switch counting off in Settings with "Share how you use Kaiomen".
+
 ## 2026-12-25
 
 Kaiomen now counts basic usage, with Google Analytics.
