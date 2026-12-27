@@ -22,6 +22,7 @@ const _errorLines = [
   AppStrings.signInPopupBlocked,
   AppStrings.signInUnavailable,
   AppStrings.signInFailed,
+  AppStrings.signInTapAgain,
 ];
 
 late InMemoryLocalStore _store;
@@ -75,6 +76,10 @@ Future<void> _tapGoogle(WidgetTester tester) async {
   await tester.tap(find.text(_googleLabel));
   await tester.pumpAndSettle();
 }
+
+InkWell _googleInkWell(WidgetTester tester, String label) => tester.widget(
+  find.ancestor(of: find.text(label), matching: find.byType(InkWell)),
+);
 
 void _expectStillHere({String? line}) {
   expect(find.byType(SignInScreen), findsOneWidget);
@@ -157,14 +162,7 @@ void main() {
     final popup = Completer<AuthUser>();
     final backend = FakeAuthBackend(onGoogleSignIn: () => popup.future);
     await _pump(tester, backend);
-    final onTap = tester
-        .widget<InkWell>(
-          find.ancestor(
-            of: find.text(_googleLabel),
-            matching: find.byType(InkWell),
-          ),
-        )
-        .onTap!;
+    final onTap = _googleInkWell(tester, _googleLabel).onTap!;
 
     onTap();
     expect(backend.googleSignIns, 1);
@@ -178,6 +176,78 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(HomeScreen), findsOneWidget);
   });
+
+  testWidgets('an account in use asks for a second tap, which opens it', (
+    tester,
+  ) async {
+    final backend = FakeAuthBackend(
+      currentUser: const AuthUser(uid: 'guest', isGuest: true),
+      onGoogleSignIn: () async =>
+          throw FirebaseAuthException(code: 'credential-already-in-use'),
+    );
+    await _pump(tester, backend);
+
+    await _tapGoogle(tester);
+    _expectStillHere(line: AppStrings.signInTapAgain);
+    expect(backend.openExistingCalls, [false]);
+
+    backend.onGoogleSignIn = null;
+    await _tapGoogle(tester);
+
+    expect(backend.openExistingCalls, [false, true]);
+    expect(find.byType(HomeScreen), findsOneWidget);
+  });
+
+  testWidgets('closing the second window does not start over', (tester) async {
+    var code = 'credential-already-in-use';
+    final backend = FakeAuthBackend(
+      onGoogleSignIn: () async => throw FirebaseAuthException(code: code),
+    );
+    await _pump(tester, backend);
+    await _tapGoogle(tester);
+
+    code = 'popup-closed-by-user';
+    await _tapGoogle(tester);
+    _expectStillHere();
+    await _tapGoogle(tester);
+
+    expect(backend.openExistingCalls, [false, true, true]);
+  });
+
+  for (final succeeds in [true, false]) {
+    testWidgets('the button waits for a guest sign-in that '
+        '${succeeds ? 'succeeds' : 'fails'}', (tester) async {
+      final guest = Completer<AuthUser>();
+      final backend = FakeAuthBackend(onSignIn: () => guest.future);
+      await _pump(tester, backend);
+      final onTap = _googleInkWell(tester, _googleLabel).onTap!;
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(SignInScreen)),
+      );
+      unawaited(container.read(authServiceProvider).ensureGuest());
+      await tester.idle();
+      // The screen has not been redrawn yet, so the old button can still be
+      // tapped.
+      onTap();
+      expect(backend.googleSignIns, 0);
+
+      await tester.pumpAndSettle();
+      expect(find.text(_googleLabel), findsNothing);
+      expect(_googleInkWell(tester, AppStrings.signInOneMoment).onTap, isNull);
+
+      succeeds
+          ? guest.complete(const AuthUser(uid: 'guest', isGuest: true))
+          : guest.completeError(StateError('refused'));
+      await tester.pumpAndSettle();
+      expect(find.text(AppStrings.signInOneMoment), findsNothing);
+
+      _googleInkWell(tester, _googleLabel).onTap!();
+      expect(backend.googleSignIns, 1);
+      await tester.pumpAndSettle();
+      expect(backend.currentUser?.uid, succeeds ? 'guest' : 'google-1');
+    });
+  }
 
   testWidgets('an old message is gone when the screen opens again', (
     tester,

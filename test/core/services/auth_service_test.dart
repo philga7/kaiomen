@@ -194,6 +194,9 @@ void main() {
     for (final (code, outcome) in [
       ('popup-closed-by-user', SignInOutcome.cancelled),
       ('cancelled-popup-request', SignInOutcome.cancelled),
+      ('user-cancelled', SignInOutcome.cancelled),
+      ('provider-already-linked', SignInOutcome.signedIn),
+      ('credential-already-in-use', SignInOutcome.tapAgain),
       ('popup-blocked', SignInOutcome.popupBlocked),
       ('network-request-failed', SignInOutcome.unavailable),
       ('operation-not-allowed', SignInOutcome.failed),
@@ -264,6 +267,51 @@ void main() {
     });
   });
 
+  group('guestSigningIn', () {
+    for (final succeeds in [true, false]) {
+      test('is true until the guest sign-in '
+          '${succeeds ? 'succeeds' : 'fails'}', () async {
+        final guest = Completer<AuthUser>();
+        final service = _service(FakeAuthBackend(onSignIn: () => guest.future));
+        expect(service.guestSigningIn.value, isFalse);
+
+        final result = service.ensureGuest();
+        await pumpEventQueue();
+        expect(service.guestSigningIn.value, isTrue);
+
+        succeeds
+            ? guest.complete(_guest)
+            : guest.completeError(StateError('refused'));
+        await result;
+        expect(service.guestSigningIn.value, isFalse);
+      });
+    }
+
+    testWidgets('stays true when the guest sign-in outlives its timeout', (
+      tester,
+    ) async {
+      final slow = Completer<AuthUser>();
+      final service = _service(FakeAuthBackend(onSignIn: () => slow.future));
+      unawaited(service.ensureGuest());
+      await tester.pump(_timeout);
+      expect(service.guestSigningIn.value, isTrue);
+
+      slow.complete(_guest);
+      await tester.pump();
+      expect(service.guestSigningIn.value, isFalse);
+    });
+
+    test('stays false when there is a saved user', () async {
+      final service = _service(FakeAuthBackend(currentUser: _guest));
+      var changes = 0;
+      service.guestSigningIn.addListener(() => changes++);
+
+      await service.ensureGuest();
+
+      expect(changes, 0);
+    });
+  });
+
   group('userChanges', () {
     test(
       'waits for Firebase, then gives the saved user and each change',
@@ -271,9 +319,9 @@ void main() {
         final ready = Completer<void>();
         final backend = FakeAuthBackend(currentUser: _guest);
         final service = _service(backend, ready: ready.future);
-        final seen = <String?>[];
+        final seen = <(String?, bool?)>[];
         final subscription = service.userChanges.listen(
-          (user) => seen.add(user?.uid),
+          (user) => seen.add((user?.uid, user?.isGuest)),
         );
         addTearDown(subscription.cancel);
         await pumpEventQueue();
@@ -281,11 +329,11 @@ void main() {
 
         ready.complete();
         await pumpEventQueue();
-        expect(seen, ['guest']);
+        expect(seen, [('guest', true)]);
 
         await service.signInWithGoogle();
         await pumpEventQueue();
-        expect(seen, ['guest', 'google-1']);
+        expect(seen, [('guest', true), ('guest', false)]);
       },
     );
 
