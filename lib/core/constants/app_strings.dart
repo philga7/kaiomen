@@ -82,6 +82,9 @@ abstract final class AppStrings {
   static const String signInUnavailable =
       "Couldn't reach Google. Check your connection and try again.";
   static const String signInFailed = "Sign-in didn't work. Try again.";
+  static const String signInTapAgain =
+      'You already have an account. Tap again to open it.';
+  static const String signInOneMoment = 'One moment';
 
   static const String guestStorageNudgeTitle = 'Keep your progress';
   static const String guestStorageNudgeBody =
@@ -121,9 +124,9 @@ abstract final class AppStrings {
 
   static const String quizQuestion1 =
       'What came down on Jesus when he was baptized?';
-  static const String quizQuestion1Reference = 'Matthew 3:16';
+  static const String quizQuestion1Reference = 'Mark 1:10';
   static const String quizQuestion1Explanation =
-      '"The Holy Spirit descended like a dove."';
+      '"the Spirit descending on him like a dove"';
   static const String quizOptionDove = 'A dove';
   static const String quizOptionFire = 'Fire';
   static const String quizOptionCloud = 'A cloud';
@@ -132,7 +135,7 @@ abstract final class AppStrings {
   static const String quizQuestion2 = 'Who baptized Jesus in the Jordan River?';
   static const String quizQuestion2Reference = 'Mark 1:9';
   static const String quizQuestion2Explanation =
-      '"Jesus was baptized by John in the Jordan."';
+      '"was baptized by John in the Jordan"';
   static const String quizOptionPeter = 'Peter';
   static const String quizOptionJohn = 'John';
   static const String quizOptionAndrew = 'Andrew';
@@ -230,8 +233,9 @@ abstract final class AppStrings {
   static String homeLedgerTitle(String title, String? detail) =>
       detail == null ? title : '$title · $detail';
 
-  // Privacy (KIN-183). Approved word for word by Phil on 2026-12-22, so
-  // reword only with a new approval.
+  // Privacy (KIN-183). Approved word for word by Phil on 2026-12-22, and the
+  // first two paragraphs of the page again on 2026-12-27. Reword only with a
+  // new approval.
 
   /// Line above CONTINUE on Welcome; [privacyLink] follows it as the link.
   static const String privacyNotice =
@@ -243,7 +247,7 @@ abstract final class AppStrings {
   /// Paragraphs of the privacy page. Each [lead] is drawn bold.
   static const List<({String lead, String body})> privacySections = [
     (
-      lead: 'What stays on your device.',
+      lead: "What's saved on your device.",
       body:
           ' Your streak, XP, settings and reading history are saved in this '
           'browser.',
@@ -251,9 +255,11 @@ abstract final class AppStrings {
     (
       lead: 'What we count.',
       body:
-          ' We use Google Analytics to see things like how many people finish '
-          'a chapter or a quiz. It also gives us basic details such as your '
-          'browser and rough location. It uses cookies.',
+          ' We use Google Analytics to see how people use Kaiomen: the daily '
+          'time you pick, whether you choose a rest day, the chapters and '
+          'stories you finish, your quiz scores, and how long streaks last. '
+          'It also gives us basic details such as your browser and rough '
+          'location. It uses cookies.',
     ),
     (
       lead: "What we don't do.",

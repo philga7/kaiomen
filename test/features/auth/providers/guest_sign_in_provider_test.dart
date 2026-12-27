@@ -26,7 +26,11 @@ class _CountingAuthService implements AuthService {
   }
 
   @override
-  Future<SignInOutcome> signInWithGoogle() => throw UnimplementedError();
+  Future<SignInOutcome> signInWithGoogle({bool openExisting = false}) =>
+      throw UnimplementedError();
+
+  @override
+  final guestSigningIn = ValueNotifier(false);
 
   @override
   Stream<AuthUser?> get userChanges => const Stream.empty();
