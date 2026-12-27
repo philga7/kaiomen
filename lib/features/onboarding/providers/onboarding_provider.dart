@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/services/analytics_service.dart';
 import '../../../core/services/local_store_service.dart';
 import '../../../core/services/storage_persistence_service.dart';
 import '../../settings/providers/settings_provider.dart';
@@ -27,7 +28,11 @@ class OnboardingNotifier extends Notifier<bool> {
         ),
   );
 
-  Future<void> complete() async {
+  /// Ends onboarding and saves it. A reader who did the last step passes
+  /// [sabbathSet], whether they took a rest day, and [timeMinutes], null when
+  /// they picked no time. That is counted once. Sign-in skips the steps, so it
+  /// passes nothing and is not counted as finishing them.
+  Future<void> complete({bool? sabbathSet, int? timeMinutes}) async {
     try {
       // Same queue as the settings setters, so a rest-day pick made just
       // before this call is saved first and never overwritten.
@@ -38,7 +43,14 @@ class OnboardingNotifier extends Notifier<bool> {
       _reportSaveError(error, stack, 'onboarding_complete');
       return;
     }
+    final isFirst = !state;
     state = true;
+    // After the line above: nothing may be counted until it is true.
+    if (isFirst && sabbathSet != null) {
+      ref
+          .read(analyticsServiceProvider)
+          .onboardingComplete(timeMinutes: timeMinutes, sabbathSet: sabbathSet);
+    }
     // Fire-and-forget: never block the onboarding exit on persist().
     unawaited(ref.read(storagePersistenceServiceProvider).requestPersistence());
   }

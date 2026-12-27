@@ -8,6 +8,14 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-12-27
 
+Kaiomen now also counts how many people finish the setup steps.
+
+- Along with that, it counts whether you picked 5 or 10 minutes a day and whether you chose a rest day. It never sends which day.
+- As before, it's counted only on kaiomen.informedcrew.com, and only if you started from the Welcome screen. If you've already set up Kaiomen, nothing new is counted.
+- It's counted once, as you finish setup, before you can open Settings. To stop counting after that, switch off "Share how you use Kaiomen" in Settings.
+
+## 2026-12-27
+
 The privacy page now says more exactly what Kaiomen counts.
 
 - It names your daily time, whether you choose a rest day, the chapters and stories you finish, your quiz scores, and how long streaks last. Counting for these starts with the next updates.

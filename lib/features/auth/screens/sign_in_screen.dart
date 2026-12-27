@@ -9,6 +9,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/kindling_colors.dart';
 import '../../onboarding/providers/onboarding_provider.dart';
 import '../providers/auth_provider.dart';
+import '../providers/sign_in_count_provider.dart';
 
 class SignInScreen extends ConsumerWidget {
   const SignInScreen({super.key, this.isWeb = kIsWeb});
@@ -39,10 +40,13 @@ class SignInScreen extends ConsumerWidget {
       context.go(onboardingExitLocation(from));
     }
 
-    Future<void> handleAuth(Future<bool> action) async {
-      // The reader can leave while the window is open. Their remaining
-      // onboarding steps still count.
-      if (await action && context.mounted) await finish();
+    Future<void> handleAuth(Future<bool> action, {bool isGoogle = true}) async {
+      // Read before the wait: the reader can leave while the window is open.
+      final countGoogleSignIn = ref.read(countGoogleSignInProvider);
+      if (!await action) return;
+      if (isGoogle) countGoogleSignIn();
+      // A reader who left still has their remaining onboarding steps to do.
+      if (context.mounted) await finish();
     }
 
     return Scaffold(
@@ -76,6 +80,7 @@ class SignInScreen extends ConsumerWidget {
                         isLoading: isLoading,
                         onPressed: () => handleAuth(
                           ref.read(authProvider.notifier).signInWithApple(),
+                          isGoogle: false,
                         ),
                       ),
                       const SizedBox(height: 16),
