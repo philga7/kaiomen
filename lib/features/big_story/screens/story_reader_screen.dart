@@ -29,27 +29,27 @@ abstract final class _StoryReaderPlaceholder {
     _Verse(
       number: 2,
       text:
-          'As it is written in Isaiah the prophet: “Behold, I send my messenger '
-          'before your face, who will prepare your way,',
+          'As it is written in the prophets, “Behold, I send my messenger '
+          'before your face, who will prepare your way before you:',
     ),
     _Verse(
       number: 3,
       text:
-          'the voice of one crying in the wilderness: ‘Prepare the way of the '
-          'Lord, make his paths straight,’”',
+          'the voice of one crying in the wilderness, ‘Make ready the way of '
+          'the Lord! Make his paths straight!’”',
     ),
     _Verse(
       number: 4,
       text:
-          'John appeared, baptizing in the wilderness and proclaiming a baptism '
-          'of repentance for the forgiveness of sins.',
+          'John came baptizing in the wilderness and preaching the baptism of '
+          'repentance for forgiveness of sins.',
     ),
     _Verse(
       number: 5,
       text:
-          'And all the country of Judea and all Jerusalem were going out to him '
-          'and were being baptized by him in the river Jordan, confessing their '
-          'sins.',
+          'All the country of Judea and all those of Jerusalem went out to '
+          'him. They were baptized by him in the Jordan river, confessing '
+          'their sins.',
     ),
   ];
 }

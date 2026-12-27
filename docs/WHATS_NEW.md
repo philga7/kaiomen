@@ -6,6 +6,13 @@ Each [`/kin-ship-loop`](../.cursor/skills/kin-ship-loop/SKILL.md) pull request a
 
 This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic-release. Nobody hand-edits `CHANGELOG.md` to mirror these notes.
 
+## 2026-12-27
+
+The Arrival now shows the World English Bible text.
+
+- The five verses of Mark 1:1-5 in the story now match the Bible you read elsewhere in Kaiomen.
+- The quiz explanations now quote that same text, and the first one points to Mark 1:10.
+
 ## 2026-12-25
 
 Kaiomen now counts basic usage, with Google Analytics.
