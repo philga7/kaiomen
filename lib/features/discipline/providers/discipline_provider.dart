@@ -16,13 +16,14 @@ class DisciplineNotifier extends Notifier<DisciplineProgress> {
       ref.watch(localStoreServiceProvider).readDisciplineProgress();
 
   /// Marks run one at a time so each builds on the previous saved state.
-  Future<void> markChapterRead(String bookSlug, int chapter) {
+  /// Returns the book name the chapter was saved under.
+  Future<String> markChapterRead(String bookSlug, int chapter) {
     final mark = _pendingMark.then((_) => _markChapterRead(bookSlug, chapter));
     _pendingMark = mark.then((_) {}, onError: (_) {});
     return mark;
   }
 
-  Future<void> _markChapterRead(String bookSlug, int chapter) async {
+  Future<String> _markChapterRead(String bookSlug, int chapter) async {
     final books = await ref.read(bibleContentServiceProvider).loadBooks();
     final slug = bookSlug.trim().toLowerCase();
     final index = books.indexWhere((candidate) => candidate.slug == slug);
@@ -53,6 +54,7 @@ class DisciplineNotifier extends Notifier<DisciplineProgress> {
     } catch (_) {
       // The chapter is saved; a missed history line must not undo it.
     }
+    return book.name;
   }
 
   static ({String bookName, int chapter}) _nextPosition(
