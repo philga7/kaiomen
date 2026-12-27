@@ -14,7 +14,17 @@ class AuthUser {
 }
 
 /// How a sign-in the reader asked for ended.
-enum SignInOutcome { signedIn, cancelled, popupBlocked, unavailable, failed }
+enum SignInOutcome {
+  signedIn,
+  cancelled,
+  popupBlocked,
+  unavailable,
+  failed,
+
+  /// The Google account already has a Kaiomen account, and only another tap can
+  /// open it. That tap passes `openExisting`.
+  tapAgain,
+}
 
 /// The Firebase calls, so tests can replace them. Use only once Firebase is
 /// ready.
@@ -30,15 +40,26 @@ abstract interface class AuthBackend {
 
   Future<AuthUser> signInAsGuest();
 
-  /// Opens Google's window. Web only.
-  Future<AuthUser> signInWithGoogle();
+  /// Opens Google's window. Web only. A guest keeps their uid, unless that
+  /// Google account already has a Kaiomen account: then the guest is replaced.
+  /// [openExisting] skips the guest and signs in to the Google account itself.
+  Future<AuthUser> signInWithGoogle({bool openExisting = false});
 }
 
+/// The Google account already has a Kaiomen account.
+const _accountInUse = 'credential-already-in-use';
+
 class FirebaseAuthBackend implements AuthBackend {
-  const FirebaseAuthBackend();
+  /// Tests pass their own [auth].
+  const FirebaseAuthBackend({FirebaseAuth Function() auth = _instance})
+    : _lookUp = auth;
+
+  final FirebaseAuth Function() _lookUp;
+
+  static FirebaseAuth _instance() => FirebaseAuth.instance;
 
   // Looked up on each use: it throws until Firebase has started.
-  FirebaseAuth get _auth => FirebaseAuth.instance;
+  FirebaseAuth get _auth => _lookUp();
 
   @override
   AuthUser? get currentUser => _toAuthUserOrNull(_auth.currentUser);
@@ -52,8 +73,30 @@ class FirebaseAuthBackend implements AuthBackend {
       _toAuthUser((await _auth.signInAnonymously()).user!);
 
   @override
-  Future<AuthUser> signInWithGoogle() async =>
-      _toAuthUser((await _auth.signInWithPopup(GoogleAuthProvider())).user!);
+  Future<AuthUser> signInWithGoogle({bool openExisting = false}) async {
+    final user = _auth.currentUser;
+    // Nothing is awaited before either window opens, or the browser blocks it.
+    final result = user != null && user.isAnonymous && !openExisting
+        ? await _linkGuest(user)
+        : await _auth.signInWithPopup(GoogleAuthProvider());
+    return _toAuthUser(result.user!);
+  }
+
+  Future<UserCredential> _linkGuest(User guest) async {
+    try {
+      return await guest.linkWithPopup(GoogleAuthProvider());
+    } on FirebaseAuthException catch (inUse) {
+      final credential = inUse.credential;
+      if (inUse.code != _accountInUse || credential == null) rethrow;
+      try {
+        return await _auth.signInWithCredential(credential);
+      } on FirebaseAuthException catch (error) {
+        if (error.code == 'network-request-failed') rethrow;
+        // The credential can be unusable. A new window still works.
+        throw inUse;
+      }
+    }
+  }
 
   static AuthUser? _toAuthUserOrNull(User? user) =>
       user == null ? null : _toAuthUser(user);
@@ -81,6 +124,11 @@ class AuthService {
   bool _started = false;
   Future<AuthUser?>? _running;
   Future<AuthUser>? _signingIn;
+  final _guestSigningIn = ValueNotifier(false);
+
+  /// Whether a guest sign-in is on its way. Google must wait for it: a guest
+  /// reply that arrives after Google finishes replaces the Google user.
+  ValueListenable<bool> get guestSigningIn => _guestSigningIn;
 
   /// The saved user, or a new guest. Null when it could not sign in.
   /// Never throws. Calls made while one is running share its result.
@@ -111,18 +159,21 @@ class AuthService {
 
   /// Opens Google's sign-in window. Never throws. Call it straight from the
   /// tap: browsers block a window that opens late, so nothing is awaited before
-  /// the backend call, not even a guest sign-in that is still running.
-  Future<SignInOutcome> signInWithGoogle() async {
+  /// the backend call. The button must be off while [guestSigningIn] is true.
+  Future<SignInOutcome> signInWithGoogle({bool openExisting = false}) async {
     if (!_started) return SignInOutcome.unavailable;
     try {
-      await _backend.signInWithGoogle();
+      await _backend.signInWithGoogle(openExisting: openExisting);
       return SignInOutcome.signedIn;
     } on Object catch (error) {
       final code = _code(error);
       debugPrint('Google sign-in failed: $code');
       return switch (code) {
         'popup-closed-by-user' ||
+        'user-cancelled' ||
         'cancelled-popup-request' => SignInOutcome.cancelled,
+        'provider-already-linked' => SignInOutcome.signedIn,
+        _accountInUse => SignInOutcome.tapAgain,
         'popup-blocked' => SignInOutcome.popupBlocked,
         'network-request-failed' => SignInOutcome.unavailable,
         _ => SignInOutcome.failed,
@@ -143,10 +194,14 @@ class AuthService {
 
   /// A sign-in can't be cancelled, so one that outlives its timeout is joined
   /// by the next call instead of starting a second guest.
-  Future<AuthUser> _signIn() =>
-      _signingIn ??= _backend.signInAsGuest().whenComplete(() {
-        _signingIn = null;
-      });
+  Future<AuthUser> _signIn() {
+    if (_signingIn case final running?) return running;
+    _guestSigningIn.value = true;
+    return _signingIn = _backend.signInAsGuest().whenComplete(() {
+      _signingIn = null;
+      _guestSigningIn.value = false;
+    });
+  }
 
   /// Never the message, which can hold request details.
   static String _code(Object error) => switch (error) {
@@ -166,6 +221,15 @@ final authServiceProvider = Provider<AuthService>(
     backend: ref.watch(authBackendProvider),
   ),
 );
+
+/// [AuthService.guestSigningIn], for widgets to watch.
+final guestSigningInProvider = Provider<bool>((ref) {
+  final signingIn = ref.watch(authServiceProvider).guestSigningIn;
+  void refresh() => ref.invalidateSelf();
+  signingIn.addListener(refresh);
+  ref.onDispose(() => signingIn.removeListener(refresh));
+  return signingIn.value;
+});
 
 /// Null until Firebase has started, and while nobody is signed in.
 final authUserProvider = StreamProvider<AuthUser?>(

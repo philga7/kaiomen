@@ -22,9 +22,19 @@ class _SabbathOnboardingScreenState
     extends ConsumerState<SabbathOnboardingScreen> {
   SabbathDay _selectedDay = SabbathDay.sunday;
 
-  Future<void> _finish() async {
-    final from = GoRouterState.of(context).uri.queryParameters['from'];
-    await ref.read(onboardingProvider.notifier).complete();
+  Future<void> _finish(SabbathDay? day) async {
+    final route = GoRouterState.of(context);
+    final from = route.uri.queryParameters['from'];
+    // The time picked on the step before. Missing when this step was opened
+    // directly or refreshed.
+    final minutes = route.extra;
+    ref.read(settingsProvider.notifier).setSabbathDay(day);
+    await ref
+        .read(onboardingProvider.notifier)
+        .complete(
+          sabbathSet: day != null,
+          timeMinutes: minutes is int ? minutes : null,
+        );
     if (mounted) context.go(onboardingExitLocation(from));
   }
 
@@ -90,12 +100,7 @@ class _SabbathOnboardingScreenState
                           ),
                           const SizedBox(height: 32),
                           TextButton(
-                            onPressed: () {
-                              ref
-                                  .read(settingsProvider.notifier)
-                                  .setSabbathDay(null);
-                              _finish();
-                            },
+                            onPressed: () => _finish(null),
                             child: Text(
                               'No thanks',
                               style: textTheme.labelSmall?.copyWith(
@@ -110,12 +115,7 @@ class _SabbathOnboardingScreenState
                     ),
                   ),
                   FilledButton(
-                    onPressed: () {
-                      ref
-                          .read(settingsProvider.notifier)
-                          .setSabbathDay(_selectedDay);
-                      _finish();
-                    },
+                    onPressed: () => _finish(_selectedDay),
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.amber,
                       foregroundColor: AppColors.surfaceLight,

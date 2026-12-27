@@ -13,6 +13,51 @@ Kaiomen now also counts chapters finished in The Discipline.
 - When you tap Mark as Read and it saves, it counts which book and chapter it was, and your reading plan. Finishing the same chapter again counts again. Just opening a chapter doesn't add this.
 - As before, it's counted only on kaiomen.informedcrew.com, and only if you started from the Welcome screen after the privacy line was added there. If you set up Kaiomen before that, nothing is counted. You can switch counting off in Settings with "Share how you use Kaiomen".
 
+## 2026-12-27
+
+Kaiomen now also counts how many stories are started and finished.
+
+- It counts which story you opened, by its number and title, and how many quiz answers you got right when you finish it, including retakes.
+- As before, it's counted only on kaiomen.informedcrew.com, and only if you started from the Welcome screen after the privacy line was added there. If you set up Kaiomen before that, nothing is counted. You can switch counting off in Settings with "Share how you use Kaiomen".
+
+## 2026-12-27
+
+Kaiomen now also counts how many people finish the setup steps.
+
+- Along with that, it counts whether you picked 5 or 10 minutes a day and whether you chose a rest day. It never sends which day.
+- As before, it's counted only on kaiomen.informedcrew.com, and only if you started from the Welcome screen. If you've already set up Kaiomen, nothing new is counted.
+- It's counted once, as you finish setup, before you can open Settings. To stop counting after that, switch off "Share how you use Kaiomen" in Settings.
+
+## 2026-12-27
+
+The privacy page now says more exactly what Kaiomen counts.
+
+- It names your daily time, whether you choose a rest day, the chapters and stories you finish, your quiz scores, and how long streaks last. Counting for these starts with the next updates.
+- Your streak, XP, settings and reading history are still saved in your browser.
+
+## 2026-12-27
+
+**No user-visible change.**
+
+## 2026-12-27
+
+**No user-visible change.**
+
+## 2026-12-27
+
+**No user-visible change.**
+
+## 2026-12-27
+
+**No user-visible change.**
+
+## 2026-12-27
+
+The Arrival now shows the World English Bible text.
+
+- The five verses of Mark 1:1-5 in the story now match the Bible you read elsewhere in Kaiomen.
+- The quiz explanations now quote that same text, and the first one points to Mark 1:10.
+
 ## 2026-12-25
 
 Kaiomen now counts basic usage, with Google Analytics.

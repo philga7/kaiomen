@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/services/analytics_service.dart';
 import '../../../core/services/local_store_service.dart';
 import '../../../core/utils/xp_calculator.dart';
 import '../../gamification/providers/xp_provider.dart';
 import '../../ledger/providers/ledger_provider.dart';
+import '../data/sample_story.dart';
 import '../models/quiz_result.dart';
 import 'big_story_provider.dart';
 
@@ -23,7 +25,8 @@ class QuizResultsNotifier extends Notifier<QuizResultRecord> {
       ref.watch(localStoreServiceProvider).readQuizResults();
 
   /// Saves the best score for [storyId] and pays only the positive XP difference.
-  /// Then marks the story completed in [bigStoryProvider].
+  /// Then counts the finish and marks the story completed in
+  /// [bigStoryProvider].
   Future<void> recordFinish({
     required String storyId,
     required int correctCount,
@@ -73,6 +76,13 @@ class QuizResultsNotifier extends Notifier<QuizResultRecord> {
     // Route ids are 1-based; progress indexes are 0-based.
     final storyNumber = int.tryParse(storyId);
     if (storyNumber != null) {
+      // Counted here so only a saved finish is, with this attempt's score. A
+      // typed address can open the quiz of a story that doesn't exist.
+      if (storyId == sampleStory.id) {
+        ref
+            .read(analyticsServiceProvider)
+            .storyCompleted(storyId: storyNumber, quizScore: correctCount);
+      }
       try {
         // The best score, so one saved before progress was still counts.
         await ref
