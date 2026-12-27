@@ -8,6 +8,13 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-12-27
 
+Kaiomen now also counts how reading streaks go.
+
+- It counts when your streak gets longer, when a streak ends and a new one starts, when you choose "Keep my streak", and when you reach 7, 30, 100 or 365 days. Each one is sent with the number of days in the streak. Reading again on the same day adds nothing.
+- As before, it's counted only on kaiomen.informedcrew.com, and only if you started from the Welcome screen after the privacy line was added there. If you set up Kaiomen before that, nothing is counted. You can switch counting off in Settings with "Share how you use Kaiomen".
+
+## 2026-12-27
+
 Kaiomen now also counts chapters finished in The Discipline.
 
 - When you tap Mark as Read and it saves, it counts which book and chapter it was, and your reading plan. Finishing the same chapter again counts again. Just opening a chapter doesn't add this.
