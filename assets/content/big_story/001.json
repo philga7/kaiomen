@@ -1,0 +1,47 @@
+{
+  "id": 1,
+  "title": "The Arrival",
+  "part": 1,
+  "passages": [
+    {
+      "book": "mark",
+      "start": "1:1",
+      "end": "1:20"
+    }
+  ],
+  "context_card": "Mark tells the story of Jesus, but he skips the birth and opens in the wilderness. A man named John is baptizing people in a river. It's a sign that they want to turn from the wrong they've done.",
+  "summary": "John draws big crowds, but he keeps pointing to someone greater, someone whose sandals he isn't fit to untie. Then Jesus comes to be baptized, and a voice from the sky says, “You are my beloved Son.” Right after that high point come forty days in the wilderness, where Satan, the enemy of God, tempts him. After John is arrested, Jesus starts to preach: the wait is over, God's rule is close, so turn around and believe the good news. He calls four fishermen. They leave their work at once, and two of them leave their father in the boat.",
+  "bridge": "Jesus said, “The time is fulfilled,” because people had been waiting for this for centuries. After a few more scenes with him, we'll go back to the beginning and see what they were waiting for.",
+  "questions": [
+    {
+      "question": "What came down on Jesus after he was baptized?",
+      "options": [
+        "The Spirit, like a dove",
+        "Fire",
+        "Rain",
+        "An angel"
+      ],
+      "correct_index": 0,
+      "quote": "he saw the heavens parting and the Spirit descending on him like a dove",
+      "reference": "Mark 1:10"
+    },
+    {
+      "question": "What did Simon and Andrew do when Jesus called them?",
+      "options": [
+        "Asked for proof",
+        "Finished the day's fishing",
+        "Left their nets and followed him",
+        "Went to ask John"
+      ],
+      "correct_index": 2,
+      "quote": "Immediately they left their nets, and followed him.",
+      "reference": "Mark 1:18"
+    }
+  ],
+  "estimated_minutes": 5,
+  "sources": [
+    "John Wesley, Explanatory Notes upon the Bible: Mark 1:4, 1:7, 1:12, 1:15, 1:18",
+    "Adam Clarke, Commentary on the Bible: Matthew 3:2, Mark 1:15",
+    "Daniel Whedon, Popular Commentary on the New Testament, Vol. 1: Mark 1:2, 1:4"
+  ]
+}

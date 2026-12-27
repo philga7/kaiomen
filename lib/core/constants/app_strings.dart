@@ -124,9 +124,9 @@ abstract final class AppStrings {
 
   static const String quizQuestion1 =
       'What came down on Jesus when he was baptized?';
-  static const String quizQuestion1Reference = 'Matthew 3:16';
+  static const String quizQuestion1Reference = 'Mark 1:10';
   static const String quizQuestion1Explanation =
-      '"The Holy Spirit descended like a dove."';
+      '"the Spirit descending on him like a dove"';
   static const String quizOptionDove = 'A dove';
   static const String quizOptionFire = 'Fire';
   static const String quizOptionCloud = 'A cloud';
@@ -135,7 +135,7 @@ abstract final class AppStrings {
   static const String quizQuestion2 = 'Who baptized Jesus in the Jordan River?';
   static const String quizQuestion2Reference = 'Mark 1:9';
   static const String quizQuestion2Explanation =
-      '"Jesus was baptized by John in the Jordan."';
+      '"was baptized by John in the Jordan"';
   static const String quizOptionPeter = 'Peter';
   static const String quizOptionJohn = 'John';
   static const String quizOptionAndrew = 'Andrew';
