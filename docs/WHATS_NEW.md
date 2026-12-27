@@ -8,6 +8,10 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-12-27
 
+**No user-visible change.**
+
+## 2026-12-27
+
 The Arrival now shows the World English Bible text.
 
 - The five verses of Mark 1:1-5 in the story now match the Bible you read elsewhere in Kaiomen.
