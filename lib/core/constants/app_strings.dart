@@ -82,6 +82,9 @@ abstract final class AppStrings {
   static const String signInUnavailable =
       "Couldn't reach Google. Check your connection and try again.";
   static const String signInFailed = "Sign-in didn't work. Try again.";
+  static const String signInTapAgain =
+      'You already have an account. Tap again to open it.';
+  static const String signInOneMoment = 'One moment';
 
   static const String guestStorageNudgeTitle = 'Keep your progress';
   static const String guestStorageNudgeBody =
