@@ -233,8 +233,9 @@ abstract final class AppStrings {
   static String homeLedgerTitle(String title, String? detail) =>
       detail == null ? title : '$title · $detail';
 
-  // Privacy (KIN-183). Approved word for word by Phil on 2026-12-22, so
-  // reword only with a new approval.
+  // Privacy (KIN-183). Approved word for word by Phil on 2026-12-22, and the
+  // first two paragraphs of the page again on 2026-12-27. Reword only with a
+  // new approval.
 
   /// Line above CONTINUE on Welcome; [privacyLink] follows it as the link.
   static const String privacyNotice =
@@ -246,7 +247,7 @@ abstract final class AppStrings {
   /// Paragraphs of the privacy page. Each [lead] is drawn bold.
   static const List<({String lead, String body})> privacySections = [
     (
-      lead: 'What stays on your device.',
+      lead: "What's saved on your device.",
       body:
           ' Your streak, XP, settings and reading history are saved in this '
           'browser.',
@@ -254,9 +255,11 @@ abstract final class AppStrings {
     (
       lead: 'What we count.',
       body:
-          ' We use Google Analytics to see things like how many people finish '
-          'a chapter or a quiz. It also gives us basic details such as your '
-          'browser and rough location. It uses cookies.',
+          ' We use Google Analytics to see how people use Kaiomen: the daily '
+          'time you pick, whether you choose a rest day, the chapters and '
+          'stories you finish, your quiz scores, and how long streaks last. '
+          'It also gives us basic details such as your browser and rough '
+          'location. It uses cookies.',
     ),
     (
       lead: "What we don't do.",

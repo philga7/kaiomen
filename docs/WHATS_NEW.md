@@ -8,6 +8,13 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-12-27
 
+The privacy page now says more exactly what Kaiomen counts.
+
+- It names your daily time, whether you choose a rest day, the chapters and stories you finish, your quiz scores, and how long streaks last. Counting for these starts with the next updates.
+- Your streak, XP, settings and reading history are still saved in your browser.
+
+## 2026-12-27
+
 **No user-visible change.**
 
 ## 2026-12-27

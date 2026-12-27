@@ -22,14 +22,16 @@ const _notice =
     'We count things like chapters finished to make Kaiomen better. No ads. ';
 const _page = <(String, String)>[
   (
-    'What stays on your device.',
+    "What's saved on your device.",
     ' Your streak, XP, settings and reading history are saved in this browser.',
   ),
   (
     'What we count.',
-    ' We use Google Analytics to see things like how many people finish a '
-        'chapter or a quiz. It also gives us basic details such as your '
-        'browser and rough location. It uses cookies.',
+    ' We use Google Analytics to see how people use Kaiomen: the daily time '
+        'you pick, whether you choose a rest day, the chapters and stories '
+        'you finish, your quiz scores, and how long streaks last. It also '
+        'gives us basic details such as your browser and rough location. It '
+        'uses cookies.',
   ),
   (
     "What we don't do.",
