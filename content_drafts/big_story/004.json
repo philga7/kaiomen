@@ -1,0 +1,47 @@
+{
+  "id": 4,
+  "title": "Who Do You Say I Am?",
+  "part": 1,
+  "passages": [
+    {
+      "book": "mark",
+      "start": "8:27",
+      "end": "9:8"
+    }
+  ],
+  "context_card": "“Christ” is a title, not a last name: it was for a king, or someone set apart by God. A cross was how Rome put people to death. Moses and Elijah are great figures from the older part of the Bible.",
+  "summary": "Jesus asks his friends who they say he is, and Peter answers, “You are the Christ.” Then Jesus says openly he must suffer, be killed, and rise again after three days. Peter tells him off, and Jesus calls him Satan: Peter has in mind “the things of men,” not the things of God. Anyone who wants to follow him, Jesus says, must take up a cross, whatever it costs. Six days later, on a mountain, his clothes shine white like snow, Elijah and Moses appear, and a voice from a cloud says, “This is my beloved Son. Listen to him.”",
+  "bridge": "Peter got the title right, but he argued when Jesus said he would suffer. Next, we go back to the very beginning of the Bible, to start finding out what people had been waiting for.",
+  "questions": [
+    {
+      "question": "Who did Peter say Jesus was?",
+      "options": [
+        "John the Baptizer",
+        "Elijah",
+        "One of the prophets",
+        "The Christ"
+      ],
+      "correct_index": 3,
+      "quote": "Peter answered, “You are the Christ.”",
+      "reference": "Mark 8:29"
+    },
+    {
+      "question": "What did the voice from the cloud tell Jesus' friends to do?",
+      "options": [
+        "Make three tents",
+        "Tell no one",
+        "Listen to Jesus",
+        "Go back down the mountain"
+      ],
+      "correct_index": 2,
+      "quote": "This is my beloved Son. Listen to him.",
+      "reference": "Mark 9:7"
+    }
+  ],
+  "estimated_minutes": 5,
+  "sources": [
+    "John Wesley, Explanatory Notes upon the Bible: Mark 8:31, 8:32, 9:7",
+    "Adam Clarke, Commentary on the Bible: Matthew 1:16, Mark 8:31, 8:34",
+    "Easton's Bible Dictionary: Messiah"
+  ]
+}

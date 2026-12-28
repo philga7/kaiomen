@@ -1,0 +1,47 @@
+{
+  "id": 3,
+  "title": "The Storm",
+  "part": 1,
+  "passages": [
+    {
+      "book": "mark",
+      "start": "4:35",
+      "end": "5:20"
+    }
+  ],
+  "context_card": "Jesus has been teaching from a boat. Now he and his friends cross to the other side of the sea, where most people aren't Jewish. There they meet a man with what Mark calls unclean spirits, or demons.",
+  "summary": "Storm waves fill the boat while Jesus sleeps, and his friends wake him: doesn't he care they're dying? At his command all goes calm, and they're very afraid: “Who then is this, that even the wind and the sea obey him?” Across the sea, a man lives among tombs, hurting himself, too strong for chains. Jesus orders the spirits out and lets them enter a herd of pigs, which drown. People see the man in his right mind, become afraid, and beg Jesus to leave. Jesus sends him home to tell his friends what the Lord has done for him.",
+  "bridge": "His friends are still asking: who is this? Next, Jesus asks them what they say.",
+  "questions": [
+    {
+      "question": "What was Jesus doing while the waves filled the boat?",
+      "options": [
+        "Rowing",
+        "Praying",
+        "Sleeping",
+        "Teaching"
+      ],
+      "correct_index": 2,
+      "quote": "He himself was in the stern, asleep on the cushion",
+      "reference": "Mark 4:38"
+    },
+    {
+      "question": "The man begged to go with Jesus. What did Jesus tell him to do?",
+      "options": [
+        "Go home and tell his friends",
+        "Get into the boat",
+        "Keep it a secret",
+        "Wait there for him"
+      ],
+      "correct_index": 0,
+      "quote": "Go to your house, to your friends, and tell them what great things the Lord has done for you",
+      "reference": "Mark 5:19"
+    }
+  ],
+  "estimated_minutes": 6,
+  "sources": [
+    "John Wesley, Explanatory Notes upon the Bible: Mark 4:36, 5:19",
+    "Adam Clarke, Commentary on the Bible: Mark 4:36, 4:39, 4:41, 5:1",
+    "Easton's Bible Dictionary: Decapolis"
+  ]
+}

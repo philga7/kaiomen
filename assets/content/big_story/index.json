@@ -6,6 +6,13 @@
       "part": 1,
       "passages": [{ "book": "mark", "start": "1:1", "end": "1:20" }],
       "minutes": 5
+    },
+    {
+      "id": 2,
+      "title": "Power to Forgive",
+      "part": 1,
+      "passages": [{ "book": "mark", "start": "2:1", "end": "2:17" }],
+      "minutes": 5
     }
   ]
 }
