@@ -4,6 +4,189 @@ Short record of product/engineering choices that agents and humans should not re
 
 ---
 
+## 2026-12-27 — Kaiomen is proprietary to Sandiebeach LLC
+
+**Status:** Accepted (Phil, 2026-12-27)
+**Jira:** [KIN-203](https://informedcrew.atlassian.net/browse/KIN-203) (epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75)), PR #130
+
+### Context
+
+The repo had no license of its own. Phil's other Sandiebeach LLC repos, informed-news and informed-flow, already carry a proprietary one.
+
+### Decision
+
+1. **License.** [LICENSE](../LICENSE) is the Sandiebeach LLC proprietary license, all rights reserved, copyright 2026. `package.json` says `UNLICENSED` and stays private.
+2. **What is claimed.** [COPYRIGHT.md](../COPYRIGHT.md) lists the app, the original content written for it, the name and artwork, and the project docs.
+3. **What is not claimed.** The World English Bible text is in the public domain. Open-source packages and the tooling in [THIRD_PARTY.md](../THIRD_PARTY.md) keep their own licenses.
+
+### Consequences
+
+- If the repo is ever made public, reading the source is allowed and using it is not.
+- `test/repo/license_test.dart` pins the wording.
+
+---
+
+## 2026-12-27 — The "main requires CI" rule is off until releases have a deploy key
+
+**Status:** Accepted (Phil, 2026-12-27). Updates item 6 of 2026-11-13 and item 7 of 2026-11-01.
+**Jira:** [KIN-73](https://informedcrew.atlassian.net/browse/KIN-73) (still **Backlog**)
+
+### Context
+
+Those entries say the GitHub plan has no rulesets. That is out of date: on 2026-12-27 GitHub was enforcing a ruleset on `main`, "main requires CI" (squash only, the Flutter check required, no bypass). It also refused the version commit that Semantic Release pushes to `main`, which blocked the release and the production deploy.
+
+### Decision
+
+1. **The rule is Disabled.** Phil turned it off on 2026-12-27 so releases could go through, after removing a misnamed "PR Title" check from it.
+2. **It goes back on only after the release deploy key exists.** The steps are in [CONTRIBUTING.md](../CONTRIBUTING.md), "Required CI on `main`": create the key, then let deploy keys bypass the rule.
+3. **Until then the merge gate is process,** as before: Phil says "ship it" and the required check is green.
+
+### Consequences
+
+- Turning the rule on without the key stops every release and production deploy.
+
+---
+
+## 2026-12-26 — Google accounts save progress; guests stay on the device
+
+**Status:** Accepted (Phil, 2026-12-26). Partly built, and nothing is on for readers yet.
+**Jira:** [KIN-18](https://informedcrew.atlassian.net/browse/KIN-18) (sync: [KIN-188](https://informedcrew.atlassian.net/browse/KIN-188) to [KIN-192](https://informedcrew.atlassian.net/browse/KIN-192)), [KIN-27](https://informedcrew.atlassian.net/browse/KIN-27) (linking: [KIN-193](https://informedcrew.atlassian.net/browse/KIN-193) to [KIN-196](https://informedcrew.atlassian.net/browse/KIN-196))
+
+### Context
+
+Progress lives in one browser, so clearing that browser loses it. A guest account lives in the same storage, so it can't bring progress back.
+
+### Decision
+
+1. **Only Google accounts sync.** A guest's progress never leaves the browser.
+2. **Nothing already earned is lost when two devices meet.** Finished chapters and stories from both count, and the best quiz score, XP and longest streak win. If both devices changed the streak, the later last-read day wins; the two runs join up when the later one covers every day in between, not counting rest days.
+3. **Link, don't replace.** Adding Google to a guest keeps the same account.
+4. **Signing out clears this browser's progress,** after it is safely in the account. If something hasn't been saved, the app says so first.
+5. **Readers can delete their account themselves,** from the day sign-in is on.
+6. **The new privacy wording ships in the same release that turns the Google button on.** Phil approved that wording on 2026-12-26. Its "What we count" paragraph is now the 2026-12-27 version (see the analytics entry).
+7. **Stay on Firebase's free Spark plan.** If a sync is refused, the app carries on with local progress.
+
+### Consequences
+
+- **Shipped in v0.31.0:** the merge rules ([KIN-188](https://informedcrew.atlassian.net/browse/KIN-188), nothing calls them yet), the Firestore rules ([KIN-189](https://informedcrew.atlassian.net/browse/KIN-189)) and linking ([KIN-193](https://informedcrew.atlassian.net/browse/KIN-193)). Phil published the Firestore rules on 2026-12-27, so a Google reader can reach only their own data and everyone else is refused. They replace the deny-all rules from [KIN-58](https://informedcrew.atlassian.net/browse/KIN-58).
+- **Not built:** loading and saving, syncing while in use, reading history, the account section and account deletion ([KIN-190](https://informedcrew.atlassian.net/browse/KIN-190), [KIN-191](https://informedcrew.atlassian.net/browse/KIN-191), [KIN-192](https://informedcrew.atlassian.net/browse/KIN-192), [KIN-194](https://informedcrew.atlassian.net/browse/KIN-194), [KIN-195](https://informedcrew.atlassian.net/browse/KIN-195)).
+- **The button is still hidden** (`AppFlags.signInEnabled` is false). [KIN-196](https://informedcrew.atlassian.net/browse/KIN-196) turns it on, after the parts above and Phil's remaining Google and Firebase console steps.
+
+---
+
+## 2026-12-26 — The Big Story launches with 10 reviewed stories
+
+**Status:** Accepted (Phil, 2026-12-26). Partly built.
+**Jira:** [KIN-20](https://informedcrew.atlassian.net/browse/KIN-20) (app: [KIN-197](https://informedcrew.atlassian.net/browse/KIN-197) to [KIN-200](https://informedcrew.atlassian.net/browse/KIN-200)), [KIN-21](https://informedcrew.atlassian.net/browse/KIN-21) and [KIN-22](https://informedcrew.atlassian.net/browse/KIN-22) (words: [KIN-201](https://informedcrew.atlassian.net/browse/KIN-201)), [KIN-187](https://informedcrew.atlassian.net/browse/KIN-187)
+
+### Context
+
+The app had one story written into the code, and its verses weren't our WEB text. Fifty stories is a long pole, and the Content Spec that the tickets name does not exist.
+
+### Decision
+
+1. **Launch with 10 stories,** then add more in batches. Readers see "Story 3 of 10", counting what they can open, not "of 50".
+2. **Stories are files.** Each live story is one JSON file in `assets/content/big_story/` plus a line in `index.json`.
+3. **Bible text is by reference.** A story file names its passages and the app reads our bundled WEB text. Only short checked quotes sit in the file.
+4. **Drafts stay out of the app.** They go in `content_drafts/big_story/` (created with the first drafts, [KIN-201](https://informedcrew.atlassian.net/browse/KIN-201)), which is not bundled, because anything in the live folder is public.
+5. **Our own words, checked against public-domain commentators** (Wesley, Clarke, and Whedon for the New Testament) in the Christian Open Library. The framing is that God's invitation is open to everyone.
+6. **Phil reviews every story before it goes live,** about five at a time.
+7. **Story numbers are fixed once readers have progress,** because progress is saved by number.
+
+### Consequences
+
+- **Shipped in v0.31.0:** The Arrival shows our WEB text ([KIN-187](https://informedcrew.atlassian.net/browse/KIN-187)), and the story files, loader and checks are in ([KIN-197](https://informedcrew.atlassian.net/browse/KIN-197)) with story 1's approved words. The reader still shows the built-in sample until [KIN-198](https://informedcrew.atlassian.net/browse/KIN-198).
+- Story 2's words are approved and wait for [KIN-201](https://informedcrew.atlassian.net/browse/KIN-201), which also drafts stories 3 to 5.
+- This narrows the vertical slice in [ROADMAP.md](ROADMAP.md) to a number. The 50-story goal in [VISION.md](VISION.md) stands.
+
+---
+
+## 2026-12-23 — When a Big Story counts
+
+**Status:** Accepted (Phil, 2026-12-21 for the ledger, 2026-12-23 for completion)
+**Jira:** [KIN-180](https://informedcrew.atlassian.net/browse/KIN-180), [KIN-127](https://informedcrew.atlassian.net/browse/KIN-127), [KIN-15](https://informedcrew.atlassian.net/browse/KIN-15)
+
+### Decision
+
+1. **A story counts as finished after its quiz,** with any score. Reading it without the quiz leaves Home on Start.
+2. **The ledger lists a finished story at most once per story per day.** Reading it again on another day adds a row. Quiz rows and XP totals are unchanged.
+
+### Consequences
+
+- Home's button says Continue once a story is finished, and Start until then. This updates the label rule from 2026-11-04.
+- Before a second story can be opened, readers who finished the quiz before [KIN-127](https://informedcrew.atlassian.net/browse/KIN-127) need their progress filled in from the saved quiz result. That follow-up is proposed in PR #114 and not filed.
+
+---
+
+## 2026-12-22 — Analytics is back, behind a privacy notice
+
+**Status:** Accepted (Phil, 2026-12-22; privacy wording updated 2026-12-27)
+**Jira:** [KIN-183](https://informedcrew.atlassian.net/browse/KIN-183), [KIN-93](https://informedcrew.atlassian.net/browse/KIN-93), [KIN-36](https://informedcrew.atlassian.net/browse/KIN-36) to [KIN-39](https://informedcrew.atlassian.net/browse/KIN-39) (epic [KIN-6](https://informedcrew.atlassian.net/browse/KIN-6))
+
+### Context
+
+[KIN-143](https://informedcrew.atlassian.net/browse/KIN-143) removed `firebase_analytics` because nothing used it. Launch needs to show whether people finish chapters and stories.
+
+### Decision
+
+1. **`firebase_analytics` returns,** used only in `lib/core/services/analytics_service.dart`.
+2. **Notice first.** A line on Welcome links to a `/privacy` page, and Settings has a "Share how you use Kaiomen" switch, on by default.
+3. **Four conditions, checked on every call.** The site is `kaiomen.informedcrew.com`, onboarding is complete, the notice was seen, and the switch is on. Previews, CI and localhost never count.
+4. **Never sent:** the user id, a name, an email, or which rest day was picked.
+5. **Page tracking is turned off in Google Analytics,** not in our code (Phil, 2026-12-25).
+6. **The privacy page names what is counted** (Phil, 2026-12-27): daily time, whether a rest day is chosen, chapters and stories finished, quiz scores and streak lengths.
+
+### Consequences
+
+- Counting started with v0.30.0. The event names are in the tech spec, 5.8.
+- A reader who skips Welcome by opening a later step is not counted. Claude chose that while building [KIN-93](https://informedcrew.atlassian.net/browse/KIN-93) and flagged it in PR #119. Phil can change it.
+- [KIN-40](https://informedcrew.atlassian.net/browse/KIN-40) stays open for the `sign_in` event, which can't be checked until [KIN-196](https://informedcrew.atlassian.net/browse/KIN-196).
+- **Open:** whether readers in the EU and UK must opt in. Decide before Kaiomen opens to the public.
+
+---
+
+## 2026-12-22 — Launch choices for sign-in, streaks and saved data
+
+**Status:** Accepted (Phil, 2026-12-22: "All as recommended")
+**Jira:** [KIN-26](https://informedcrew.atlassian.net/browse/KIN-26), [KIN-181](https://informedcrew.atlassian.net/browse/KIN-181), [KIN-25](https://informedcrew.atlassian.net/browse/KIN-25), [KIN-24](https://informedcrew.atlassian.net/browse/KIN-24), [KIN-98](https://informedcrew.atlassian.net/browse/KIN-98), [KIN-159](https://informedcrew.atlassian.net/browse/KIN-159), [KIN-28](https://informedcrew.atlassian.net/browse/KIN-28), [KIN-67](https://informedcrew.atlassian.net/browse/KIN-67)
+
+### Decision
+
+1. **Guest sign-in is silent,** right after onboarding. If it fails, the reader carries on and the app tries again at the next launch.
+2. **The app opens without waiting for Firebase** ([KIN-181](https://informedcrew.atlassian.net/browse/KIN-181)).
+3. **Google sign-in uses a popup,** through `firebase_auth`. The button stays hidden until linking works (see 2026-12-26).
+4. **Apple sign-in moves to the native app.** It is off the web launch list.
+5. **Grace Reset is offered just before a late read is recorded,** when exactly one day was missed: "Keep my streak" or "Start fresh". [KIN-29](https://informedcrew.atlassian.net/browse/KIN-29) is closed because this covers it.
+6. **Milestones get a quiet card on Home** at 7, 30, 100 and 365 days, with no full-screen animation. [KIN-30](https://informedcrew.atlassian.net/browse/KIN-30) is folded in.
+7. **The rest day gets a message on Home,** dismissed for that day. There is no gold calendar.
+8. **A saved value of the wrong type falls back to its default** instead of blocking startup. A box that won't open at all is [KIN-186](https://informedcrew.atlassian.net/browse/KIN-186), which still needs a plan.
+
+### Consequences
+
+- All of these are live except the hidden Google button and [KIN-186](https://informedcrew.atlassian.net/browse/KIN-186).
+- A guest's id can change after a Google server error, so nothing may depend on it being permanent.
+- The rule about no notifications on the rest day is now [KIN-185](https://informedcrew.atlassian.net/browse/KIN-185). It is deferred, since the app sends no notifications yet.
+
+---
+
+## 2026-12-22 — Keep CanvasKit, and warn when the web app grows
+
+**Status:** Accepted (Phil, 2026-12-22)
+**Jira:** [KIN-91](https://informedcrew.atlassian.net/browse/KIN-91) (script), [KIN-182](https://informedcrew.atlassian.net/browse/KIN-182) (CI step); offline loading is [KIN-184](https://informedcrew.atlassian.net/browse/KIN-184)
+
+### Decision
+
+1. **Keep CanvasKit,** Flutter's default web renderer.
+2. **CI warns when `main.dart.js` is more than 10% over a committed baseline** (`tool/web_bundle_baseline`, 3,111,408 bytes, from v0.22.0). Growth never fails the build.
+3. **The baseline is fixed,** not "the last build", so slow growth still trips it. A pull request that adds weight on purpose raises it in the same change.
+4. **Offline loading is separate work** and needs its own plan.
+
+### Consequences
+
+- The step fails only when the script, the baseline or the built file is missing or broken.
+
+---
+
 ## 2026-12-19 — Wide-window tab bar stays, slim and under the content column
 
 **Status:** Accepted (Phil, 2026-12-19)
@@ -27,6 +210,73 @@ The QA walk of v0.15.0 at 1248x671 saw the rail and an 80px full-width tab bar t
 
 ---
 
+## 2026-12-19 — Claude builds everything; Cursor is no longer used
+
+**Status:** Accepted (Phil, 2026-12-18 and 2026-12-19). Supersedes the Cursor half of 2026-11-01 and both 2026-11-15 process entries.
+**Jira:** none
+
+### Context
+
+The log splits work between Claude and Cursor. Phil no longer uses Cursor, so catch-ups and rebases left to it did not happen.
+
+### Decision
+
+1. **Builder labels no longer matter.** Claude can take tickets labelled for Cursor, including workflow edits when Phil asks for them.
+2. **An overnight build runs every night at 12:17 AM ET** (on since 2026-12-22). It opens pull requests for tickets Phil has put in scope, one at a time, and never merges. It does not edit workflows, the roadmap, this log, the vision or the skills, unless Phil makes an exception for one ticket.
+3. **Docs catch-ups are Claude pull requests,** made when Phil asks. They still leave What's New alone.
+4. **A stale branch gets `main` merged into it,** keeping every What's New entry. No force-push; the squash merge flattens it.
+
+What does not change: Phil decides every merge, and the weekday work-hours rule.
+
+### Consequences
+
+- `AGENTS.md`, `CLAUDE.md` and the `kin-ship-loop` skill still describe the Cursor steps. `AGENTS.md` wins over this log, so until a separate pull request updates those files, items 1, 3 and 4 apply only where Phil has said so for the work at hand.
+
+---
+
+## 2026-12-19 — The Ledger look, in Kaiomen's colors
+
+**Status:** Accepted (Phil, 2026-12-19)
+**Jira:** epic [KIN-167](https://informedcrew.atlassian.net/browse/KIN-167), children [KIN-168](https://informedcrew.atlassian.net/browse/KIN-168) to [KIN-175](https://informedcrew.atlassian.net/browse/KIN-175)
+
+### Decision
+
+1. **Use the structure of Phil's Ledger design system** from informed-news, and keep Kaiomen's palette and both themes.
+2. **Type.** Lora for scripture, titles and quiz questions. Geist replaces Inter for the interface. Geist Mono for dates, XP, verse numbers and chips.
+3. **Color.** No new hues. Shades such as `rule`, `ruleStrong`, `amberInk` and `amberWash` derive from the palette.
+4. **Shape.** 1px bordered panels, no shadows or gradients, one amber accent per screen. A signal color always comes with words.
+5. **Scope is every proposed screen,** not a first wave.
+6. **Mark as Read sits after the last verse,** not floating or docked ([KIN-178](https://informedcrew.atlassian.net/browse/KIN-178)).
+
+### Consequences
+
+- **Done:** tokens, widgets, reading history, both readers, quiz and Home ([KIN-168](https://informedcrew.atlassian.net/browse/KIN-168) to [KIN-173](https://informedcrew.atlassian.net/browse/KIN-173)).
+- **To do:** Profile as "Your ledger" ([KIN-174](https://informedcrew.atlassian.net/browse/KIN-174)), then onboarding, Settings, Sign-in and Completion ([KIN-175](https://informedcrew.atlassian.net/browse/KIN-175)).
+
+---
+
+## 2026-12-18 — One CI run per change, and releases inside CI
+
+**Status:** Accepted (Phil, 2026-12-18)
+**Jira:** [KIN-161](https://informedcrew.atlassian.net/browse/KIN-161), [KIN-162](https://informedcrew.atlassian.net/browse/KIN-162)
+
+### Context
+
+Each pull request built the web app twice, and each merge ran the tests twice. GitHub Actions minutes are limited.
+
+### Decision
+
+1. **Build the web app once per CI run.** The preview deploys that same build.
+2. **Docs-only pull requests skip the web build, preview and smoke.** Analyze and tests still run, because tests check the docs.
+3. **`release.yml` is gone.** Semantic Release and Production deploy are jobs in `ci.yml`, after the analyze job.
+4. **The PR title check no longer runs on a push,** since a push can't change the title.
+
+### Consequences
+
+- Older entries that name `release.yml` carry a note.
+
+---
+
 ## 2026-12-17 — Cloudflare hosting setup: kaiomen-web, previews, and Access
 
 **Status:** Accepted (Phil, 2026-12-17)
@@ -41,7 +291,7 @@ The 2026-12-17 entry below moved hosting to Cloudflare. This entry records how i
 1. **One assets-only Worker, `kaiomen-web`.** No Worker script, no binding, no `run_worker_first`, so every request is a free static-asset request. `not_found_handling` is `single-page-application`. A repo test pins all of that. `wrangler.jsonc` is the config.
 2. **Pinned Wrangler from GitHub Actions only.** `wrangler@4.173.1`, the version informed-news runs; `wrangler preview` needs 4.135 or later. Not `cf`: one pinned tool across both apps. Workers Builds stays disconnected.
 3. **Previews.** A pull request gets the Preview `pr-<N>`, deleted when it closes. A push to `main` gets the Preview `main`, which replaces the Vercel stable alias.
-4. **Production.** `deploy-web.yml` deploys a tag with `wrangler deploy`, called by `release.yml` under the same hold (`PRODUCTION_DEPLOY`), or run by hand with an older tag to roll back. It then reads `version.json` through Access and requires the tag's sha. Until KIN-156 the production address is the Worker's `workers.dev` address.
+4. **Production.** `deploy-web.yml` deploys a tag with `wrangler deploy`, called by `release.yml` under the same hold (`PRODUCTION_DEPLOY`), or run by hand with an older tag to roll back. **Since 2026-12-18 ([KIN-162](https://informedcrew.atlassian.net/browse/KIN-162)):** the caller is the Production deploy job in `ci.yml`; `release.yml` no longer exists. It then reads `version.json` through Access and requires the tag's sha. Until KIN-156 the production address is the Worker's `workers.dev` address.
 5. **Cloudflare Access on the Worker, "All traffic".** Every address, previews included, is behind sign-in. The `kaiomen-ci-smoke` service token gets Web smoke and the production check through, sent as headers to the Worker's own origin only. This replaces Vercel Authentication and its bypass secret. `workers_dev` and `preview_urls` stayed off until Access was on, then went on together on 2026-12-18. A second policy, "Kaiomen Cloudflare account", lets members of the Cloudflare account sign in.
 6. **First deploy through the connector.** Phil chose to let the Cloudflare connector create the Worker once, on 2026-12-17: a one-page placeholder with `workers_dev` and `preview_urls` off and no domain. That kept a production deploy out of pull-request jobs.
 7. **Headers.** `Cache-Control: no-cache` on every file. Vercel's immutable rule for content-hashed files matched nothing, because Flutter's web output has none. informed-news's security headers on every file (Phil, 2026-12-18): `nosniff`, `X-Frame-Options: DENY`, `frame-ancestors 'none'`, `strict-origin-when-cross-origin`, and HSTS for a year without `includeSubDomains`. Also `X-Robots-Tag: noindex` until production is public.
@@ -143,7 +393,7 @@ Previews already deploy to `kindling-preview.vercel.app`. `pubspec.yaml` is stil
 Phil, 2026-11-17 and 2026-11-20:
 
 1. **Host.** Production is `kindling.informedcrew.com`. It is separate from the preview alias. DNS, the certificate, the Firebase authorized domain, and the API-key referrer restriction are done. The Apple Services ID stays with [KIN-24](https://informedcrew.atlassian.net/browse/KIN-24). [KIN-94](https://informedcrew.atlassian.net/browse/KIN-94) stays open for that leftover.
-2. **Trigger.** Production deploys from the semantic-release job in `.github/workflows/release.yml` when that run creates a `v*` tag. A push to `main` still publishes a preview. It does not deploy production. `preview.yml` and `ci.yml` stay preview-only. `git.deploymentEnabled` stays false.
+2. **Trigger.** Production deploys from the semantic-release job in `.github/workflows/release.yml` when that run creates a `v*` tag. A push to `main` still publishes a preview. It does not deploy production. `preview.yml` and `ci.yml` stay preview-only. **Since 2026-12-18 ([KIN-162](https://informedcrew.atlassian.net/browse/KIN-162)):** `release.yml` is gone, and the release and production jobs are in `ci.yml`. `git.deploymentEnabled` stays false.
 3. **Hold.** The production job also requires the repository variable `PRODUCTION_DEPLOY` to be `true`. It stays unset until Phil says go, and only after [KIN-103](https://informedcrew.atlassian.net/browse/KIN-103) and [KIN-137](https://informedcrew.atlassian.net/browse/KIN-137) are on `main`. A pull request titled `ci(...)` does not cut a tag.
 4. **Version.** A tagged build passes `--build-name` from the tag and `--build-number=0`. `pubspec.yaml` stays `1.0.0+1`. A preview reports the latest reachable `v*` tag, build number `0`, and that commit's sha. `version.json` keeps `app_name`, `package_name`, `version`, `build_number`, and `sha`.
 5. **Rollback.** `vercel rollback` (or Instant Rollback) points `kindling.informedcrew.com` at the previous production deployment. It does not move the preview alias.
@@ -152,13 +402,14 @@ Phil, 2026-11-17 and 2026-11-20:
 ### Consequences
 
 - The first tagged release after this lands does not go live on its own.
+- **2026-12-18:** Phil set `PRODUCTION_DEPLOY` to `true`. Each new release tag now deploys to production.
 - QA tells a preview from a release by the sha. Both can show the same `0.x` version until the next tag.
 
 ---
 
 ## 2026-11-17 — No agent activity on weekday work hours
 
-**Status:** Accepted (Phil). Recorded in `AGENTS.md` and `CLAUDE.md` already; this entry is the decision-log catch-up. Jira [KIN-142](https://informedcrew.atlassian.net/browse/KIN-142) is still **In Progress**.
+**Status:** Accepted (Phil). Recorded in `AGENTS.md` and `CLAUDE.md` already; this entry is the decision-log catch-up. [KIN-142](https://informedcrew.atlassian.net/browse/KIN-142) is **Done**.
 **Jira:** [KIN-142](https://informedcrew.atlassian.net/browse/KIN-142) (epic [KIN-140](https://informedcrew.atlassian.net/browse/KIN-140))
 
 ### Context
@@ -179,6 +430,7 @@ No agent activity Monday to Friday, 9:00am to 6:00pm America/New_York. The zone 
 ## 2026-11-15 — Cursor catch-up records the roadmap; Claude writes What's New
 
 **Status:** Accepted (Phil, 2026-11-15, this wave's catch-up)
+**Superseded in part 2026-12-19:** Cursor is no longer used.
 **Jira:** [KIN-126](https://informedcrew.atlassian.net/browse/KIN-126), [KIN-129](https://informedcrew.atlassian.net/browse/KIN-129) (epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75)). The same split applies to later Claude TDD waves.
 
 ### Context
@@ -200,6 +452,7 @@ Claude's TDD pull requests can edit the app, the tests, and `docs/WHATS_NEW.md`.
 ## 2026-11-15 — A Cursor agent rebases a stale Claude branch
 
 **Status:** Accepted (Phil, 2026-11-15: match informed-news, with no token change and no workflow change)
+**Superseded in part 2026-12-19:** Cursor is no longer used.
 **Jira:** [KIN-135](https://informedcrew.atlassian.net/browse/KIN-135) (no epic). Discovered on [PR #55](https://github.com/philga7/kindling/pull/55) ([KIN-129](https://informedcrew.atlassian.net/browse/KIN-129)).
 
 ### Context
@@ -351,6 +604,7 @@ Phil's words for each question below, quoted: "Yes to all."
 ## 2026-11-01 — Claude builds small TDD tickets; Cursor keeps SDD
 
 **Status:** Accepted (Phil, 2026-11-01 10:10 PM ET: "Yes to all." That covers grill items 1, 2, 6, and 8. At 10:11 PM ET, one by one: 3 yes, 4 yes, 5 yes, 7 yes. Item 7 was revised on 2026-11-03: the merge gate is process, not a ruleset.)
+**Superseded in part 2026-12-19:** Cursor is no longer used.
 **Jira:** [KIN-113](https://informedcrew.atlassian.net/browse/KIN-113), [KIN-114](https://informedcrew.atlassian.net/browse/KIN-114), [KIN-115](https://informedcrew.atlassian.net/browse/KIN-115), [KIN-116](https://informedcrew.atlassian.net/browse/KIN-116), [KIN-117](https://informedcrew.atlassian.net/browse/KIN-117), [KIN-119](https://informedcrew.atlassian.net/browse/KIN-119) (epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75))
 
 ### Context
@@ -448,7 +702,7 @@ The web app could be built in CI and opened by hand. Nothing asserted boot, the 
 2. **Target.** CI runs the command after that run's preview deploy. It sends `VERCEL_AUTOMATION_BYPASS_SECRET` only as the `x-vercel-protection-bypass` header, plus `x-vercel-set-bypass-cookie`, inside a fresh browser context. The secret is not a query parameter. There is no HAR and no Playwright trace. When the secret or the preview URL is missing, the command smokes the local build. Before a remote run it reads `/version.json` and stops when `sha` is not this commit.
 3. **Alias.** `kindling-preview.vercel.app` stays behind Vercel Authentication. It is not a public origin. This supersedes point 4 of the 2026-10-28 preview entry, and it supersedes that entry's ruling-out of a Protection Bypass secret. Per-PR URLs stay protected. Smoke uses the run's own URL because a parallel deploy can re-point the alias mid-run.
 4. **What a pass covers.** Boot, the onboarding gate, the `/profile` deep link, Genesis 1 cold and warm at 390px, the light and dark gutter at 1440px, and the host checks (the shell for a deep link, JavaScript for `main.dart.js`, a missing asset not served as HTML). Chromium runs the pass twice, each time in a new context with empty storage. WebKit is best-effort. Semantics are enabled only in the smoke, by clicking `flt-semantics-placeholder`.
-5. **Firebase.** `Firebase.initializeApp` on boot is allowed. An Auth sign-in or a Firestore write fails the smoke. The script does not sign in.
+5. **Firebase.** `Firebase.initializeApp` on boot is allowed. An Auth sign-in or a Firestore write fails the smoke. The script does not sign in. **Since 2026-12-25 ([KIN-26](https://informedcrew.atlassian.net/browse/KIN-26)):** the silent guest sign-up after onboarding is expected. The smoke blocks it, so CI creates no accounts, and fails if it comes early or never comes. Any other sign-in still fails.
 6. **Hosting.** The SPA rewrite matches extensionless paths, so a missing file such as `/assets/nope.json` is a 404. `version.json` carries the commit `sha`. Cache-Control is recorded for `/`, `main.dart.js`, and one book JSON, and is not changed here.
 7. **CI.** The smoke job is advisory (`continue-on-error`) until [KIN-73](https://informedcrew.atlassian.net/browse/KIN-73). Vercel deploy steps are `continue-on-error` so an outage does not fail the Flutter analyze job. The alias step runs before the preview comment.
 8. **Color guard.** A repo test bans new light-only `AppColors` surface and body tokens under `lib/features`. Existing sample and brand sites stay allowlisted. `app_button.dart` and `app_card.dart` are empty. This pass does not repaint screens.
