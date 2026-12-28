@@ -73,9 +73,9 @@ We stay on **`0.x`** until an intentional `1.0.0` decision. Baseline tag: **`v0.
 
 ## Required CI on `main` (operator steps)
 
-Not enforced yet. The repo is private on a plan without GitHub Pro, so the rulesets and branch-protection APIs return `403 Upgrade to GitHub Pro or make this repository public`. Until then the merge gate is the ship-loop rule above.
+**Off since 2026-12-27.** The ruleset "main requires CI" exists on GitHub and is disabled. While it was on, it refused the version commit that Semantic Release pushes to `main`, which blocked the release and the production deploy. Until it is back on, the merge gate is the ship-loop rule above. See the 2026-12-27 decision in [docs/DECISIONS.md](docs/DECISIONS.md).
 
-When the plan allows it, an admin runs these in order (the deploy key must exist before the ruleset, or the next release can't push its commit):
+To turn it back on, an admin runs these in order. The deploy key must exist first, or the next release can't push its commit:
 
 1. **Release deploy key.** A ruleset blocks direct pushes, and on a personal-account repo the GitHub Actions app can't be a bypass actor, so the Release job pushes over SSH with a write deploy key. The Semantic Release job in `ci.yml` already passes `RELEASE_DEPLOY_KEY` to checkout; while the secret is unset it falls back to `GITHUB_TOKEN`.
 
@@ -86,19 +86,23 @@ When the plan allows it, an admin runs these in order (the deploy key must exist
    rm -P release_key release_key.pub
    ```
 
-2. **Ruleset** requiring the CI job, with deploy keys as the only bypass (`15368` is the GitHub Actions app):
+2. **Ruleset** requiring the CI job, with deploy keys as the only bypass (`15368` is the GitHub Actions app). One already exists (id `27249921`), so update it instead of adding a second. A `PUT` replaces the whole rule list, so this includes the rules it already had on 2026-12-27 (squash only, no deletion, no force-push). Compare with `gh api repos/philga7/kaiomen/rulesets/27249921` first, in case they changed:
 
    ```bash
-   gh api -X POST repos/philga7/kaiomen/rulesets --input - <<'JSON'
+   gh api -X PUT repos/philga7/kaiomen/rulesets/27249921 --input - <<'JSON'
    {"name":"main requires CI","target":"branch","enforcement":"active",
-    "conditions":{"ref_name":{"include":["refs/heads/main"],"exclude":[]}},
+    "conditions":{"ref_name":{"include":["~DEFAULT_BRANCH"],"exclude":[]}},
     "bypass_actors":[{"actor_id":null,"actor_type":"DeployKey","bypass_mode":"always"}],
-    "rules":[{"type":"required_status_checks","parameters":{"strict_required_status_checks_policy":false,"do_not_enforce_on_create":false,
+    "rules":[{"type":"deletion"},{"type":"non_fast_forward"},
+     {"type":"pull_request","parameters":{"allowed_merge_methods":["squash"],"dismiss_stale_reviews_on_push":true,
+      "require_code_owner_review":false,"require_extra_approval_for_unattributed_changes":true,"require_last_push_approval":false,
+      "required_approving_review_count":0,"required_review_thread_resolution":false,"required_reviewers":[]}},
+     {"type":"required_status_checks","parameters":{"strict_required_status_checks_policy":false,"do_not_enforce_on_create":false,
       "required_status_checks":[{"context":"KIN analyze & test (Flutter)","integration_id":15368}]}}]}
    JSON
    ```
 
-3. **Verify:** `gh api repos/philga7/kaiomen/rulesets` lists it; a PR with a failing test can't merge; the next Semantic Release job pushes its `chore(release)` commit.
+3. **Verify:** `gh api repos/philga7/kaiomen/rulesets` lists it as `active`; a PR with a failing test can't merge; the next Semantic Release job pushes its `chore(release)` commit.
 
 After that, land everything (including plan-file cleanups) through a PR. If the CI job is renamed, update the ruleset's required context in the same change, or every merge blocks on a check that never reports.
 

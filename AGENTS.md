@@ -40,7 +40,7 @@ CI runs `flutter analyze --fatal-infos`, `flutter test`, and `flutter build web 
 - Exception: the automatic Claude Code PR review (`claude-review`) runs at any hour, because it only posts review comments (KIN-160). Building, commits, pushes, merges and Jira writes stay on the clock.
 - Merges happen only after 6:00pm ET on weekdays, or at weekends, because a merge to `main` starts semantic-release and the preview deploy.
 - Phil can override for a specific action by saying so explicitly.
-- No workflow enforces this yet. Enforcement is a separate Cursor ticket.
+- No workflow enforces this yet. Enforcement is a separate ticket.
 
 ## Agent responsibilities
 
@@ -80,7 +80,9 @@ Repo-local skills live under `.cursor/skills/` (see [docs/AGENT_SKILLS.md](docs/
 4. **Ship:** `/kin-ship-loop` — In Progress → (chosen approach) → `docs/WHATS_NEW.md` (or **No user-visible change.**) → PR/merge when asked → Done → delete SDD plan.
 5. **Product invariants still win** (Hive-first, services for Firebase, no v1 social/leaderboards). Keep throwaway prototypes off the default product entry routes.
 
-Claude TDD pull requests update `docs/WHATS_NEW.md` themselves. When one is behind `origin/main` or conflicts with it, do not mention @claude. Claude cannot fetch, merge, or force-push. The project bot launches a short Cursor cloud agent that rebases the existing branch onto `origin/main`, keeps every What's New entry from both sides, changes no behavior, and pushes with `git push --force-with-lease` (never a bare `--force`; stop if the lease fails). That push starts CI and the Opus review ([KIN-135](https://informedcrew.atlassian.net/browse/KIN-135)). `docs/ROADMAP.md`, `docs/DECISIONS.md`, `docs/VISION.md`, and repo skills are updated in a Cursor catch-up pull request, once per wave. Repo skills win over `.cursor/rules/`.
+**Cursor (now Grok Build) is paused** (Phil, 2026-12-27). Claude builds most things for now, whichever builder a ticket names. Cursor comes back once a Grok upgrade can develop at Claude's level, and Phil says when. The skill keeps the steps that apply again then.
+
+Claude TDD pull requests update `docs/WHATS_NEW.md` themselves. When one is behind `origin/main` and needs it, or conflicts with it, a Claude session merges `origin/main` into the branch, keeps every What's New entry from both sides, changes no behavior beyond the conflict, runs the tests, and pushes normally. No rebase and no force-push. The `@claude` issue builder cannot fetch or merge, so do not mention @claude for this. `docs/ROADMAP.md`, `docs/DECISIONS.md`, `docs/VISION.md`, and repo skills are updated in a separate docs catch-up pull request, which a Claude session writes when Phil asks. Repo skills win over `.cursor/rules/`.
 
 ### Skill cheat sheet
 

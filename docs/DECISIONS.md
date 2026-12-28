@@ -114,7 +114,7 @@ The app had one story written into the code, and its verses weren't our WEB text
 ### Consequences
 
 - Home's button says Continue once a story is finished, and Start until then. This updates the label rule from 2026-11-04.
-- Before a second story can be opened, readers who finished the quiz before [KIN-127](https://informedcrew.atlassian.net/browse/KIN-127) need their progress filled in from the saved quiz result. That follow-up is proposed in PR #114 and not filed.
+- Before a second story can be opened, readers who finished the quiz before [KIN-127](https://informedcrew.atlassian.net/browse/KIN-127) need their progress filled in from the saved quiz result. That is [KIN-204](https://informedcrew.atlassian.net/browse/KIN-204), which ships before [KIN-199](https://informedcrew.atlassian.net/browse/KIN-199) opens story 2.
 
 ---
 
@@ -210,27 +210,28 @@ The QA walk of v0.15.0 at 1248x671 saw the rail and an 80px full-width tab bar t
 
 ---
 
-## 2026-12-19 — Claude builds everything; Cursor is no longer used
+## 2026-12-19 — Claude builds most things while Cursor is paused
 
-**Status:** Accepted (Phil, 2026-12-18 and 2026-12-19). Supersedes the Cursor half of 2026-11-01 and both 2026-11-15 process entries.
+**Status:** Accepted (Phil, 2026-12-18 and 2026-12-19). **Corrected 2026-12-27 (Phil):** this entry first said Cursor was gone for good. It is paused. The Cursor steps in 2026-11-01 and both 2026-11-15 process entries are inactive until it returns.
 **Jira:** none
 
 ### Context
 
-The log splits work between Claude and Cursor. Phil no longer uses Cursor, so catch-ups and rebases left to it did not happen.
+The log splits work between Claude and Cursor (now Grok Build). Phil is not using Cursor for now, so catch-ups and rebases left to it did not happen.
 
 ### Decision
 
-1. **Builder labels no longer matter.** Claude can take tickets labelled for Cursor, including workflow edits when Phil asks for them.
-2. **An overnight build runs every night at 12:17 AM ET** (on since 2026-12-22). It opens pull requests for tickets Phil has put in scope, one at a time, and never merges. It does not edit workflows, the roadmap, this log, the vision or the skills, unless Phil makes an exception for one ticket.
-3. **Docs catch-ups are Claude pull requests,** made when Phil asks. They still leave What's New alone.
-4. **A stale branch gets `main` merged into it,** keeping every What's New entry. No force-push; the squash merge flattens it.
+1. **Claude builds most things for now.** Claude can take tickets labelled for Cursor, including workflow edits when Phil asks for them.
+2. **Cursor comes back** once a Grok upgrade can develop at Claude's level. Phil says when.
+3. **An overnight build runs every night at 12:17 AM ET** (on since 2026-12-22). It opens pull requests for tickets Phil has put in scope, one at a time, and never merges. It does not edit workflows, the roadmap, this log, the vision or the skills, unless Phil makes an exception for one ticket.
+4. **Docs catch-ups are Claude pull requests** for now, made when Phil asks. They still leave What's New alone.
+5. **A stale branch gets `main` merged into it,** keeping every What's New entry. No force-push; the squash merge flattens it.
 
 What does not change: Phil decides every merge, and the weekday work-hours rule.
 
 ### Consequences
 
-- `AGENTS.md`, `CLAUDE.md` and the `kin-ship-loop` skill still describe the Cursor steps. `AGENTS.md` wins over this log, so until a separate pull request updates those files, items 1, 3 and 4 apply only where Phil has said so for the work at hand.
+- `AGENTS.md`, `CLAUDE.md` and the `kin-ship-loop` skill follow this since 2026-12-27. The skill, "Builder tag and split", keeps the rules that apply again when Cursor is back.
 
 ---
 
@@ -430,7 +431,7 @@ No agent activity Monday to Friday, 9:00am to 6:00pm America/New_York. The zone 
 ## 2026-11-15 — Cursor catch-up records the roadmap; Claude writes What's New
 
 **Status:** Accepted (Phil, 2026-11-15, this wave's catch-up)
-**Superseded in part 2026-12-19:** Cursor is no longer used.
+**Paused in part since 2026-12-19:** the Cursor steps are inactive until Cursor is back.
 **Jira:** [KIN-126](https://informedcrew.atlassian.net/browse/KIN-126), [KIN-129](https://informedcrew.atlassian.net/browse/KIN-129) (epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75)). The same split applies to later Claude TDD waves.
 
 ### Context
@@ -452,7 +453,7 @@ Claude's TDD pull requests can edit the app, the tests, and `docs/WHATS_NEW.md`.
 ## 2026-11-15 — A Cursor agent rebases a stale Claude branch
 
 **Status:** Accepted (Phil, 2026-11-15: match informed-news, with no token change and no workflow change)
-**Superseded in part 2026-12-19:** Cursor is no longer used.
+**Paused in part since 2026-12-19:** the Cursor steps are inactive until Cursor is back.
 **Jira:** [KIN-135](https://informedcrew.atlassian.net/browse/KIN-135) (no epic). Discovered on [PR #55](https://github.com/philga7/kindling/pull/55) ([KIN-129](https://informedcrew.atlassian.net/browse/KIN-129)).
 
 ### Context
@@ -604,7 +605,7 @@ Phil's words for each question below, quoted: "Yes to all."
 ## 2026-11-01 — Claude builds small TDD tickets; Cursor keeps SDD
 
 **Status:** Accepted (Phil, 2026-11-01 10:10 PM ET: "Yes to all." That covers grill items 1, 2, 6, and 8. At 10:11 PM ET, one by one: 3 yes, 4 yes, 5 yes, 7 yes. Item 7 was revised on 2026-11-03: the merge gate is process, not a ruleset.)
-**Superseded in part 2026-12-19:** Cursor is no longer used.
+**Paused in part since 2026-12-19:** the Cursor steps are inactive until Cursor is back.
 **Jira:** [KIN-113](https://informedcrew.atlassian.net/browse/KIN-113), [KIN-114](https://informedcrew.atlassian.net/browse/KIN-114), [KIN-115](https://informedcrew.atlassian.net/browse/KIN-115), [KIN-116](https://informedcrew.atlassian.net/browse/KIN-116), [KIN-117](https://informedcrew.atlassian.net/browse/KIN-117), [KIN-119](https://informedcrew.atlassian.net/browse/KIN-119) (epic [KIN-75](https://informedcrew.atlassian.net/browse/KIN-75))
 
 ### Context

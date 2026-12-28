@@ -119,7 +119,7 @@ Still required before go-live: Phil sets `PRODUCTION_DEPLOY` to `true`, after th
 
 Still required before the host is public: Phil says production may leave Cloudflare Access. Until that separate yes, every address stays behind Access. Previews stay behind Access after that too.
 
-KIN-67 is optional Hive hardening before the app is public. KIN-68 is done. KIN-73 stays the process merge gate; there is still no GitHub Pro ruleset.
+KIN-67 is optional Hive hardening before the app is public. KIN-68 is done. KIN-73 stays the process merge gate; the `main` ruleset exists but is off (see [CONTRIBUTING.md](../CONTRIBUTING.md)).
 
 ## Retiring Vercel (KIN-156)
 

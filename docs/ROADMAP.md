@@ -33,11 +33,12 @@ Launch scope is Phil's, 2026-12-18: accounts and sync, Big Story content and pro
 | 4 | [KIN-194](https://informedcrew.atlassian.net/browse/KIN-194) | Linking 2: account section and sign out — **To Do** | KIN-191 |
 | 5 | [KIN-195](https://informedcrew.atlassian.net/browse/KIN-195) | Linking 3: delete my account — **To Do** | KIN-192, KIN-194 |
 | 6 | [KIN-198](https://informedcrew.atlassian.net/browse/KIN-198) | Stories 2: reader, quiz and completion read story files — **To Do** | ready |
-| 7 | [KIN-199](https://informedcrew.atlassian.net/browse/KIN-199) | Stories 3: next story, locked stories, Home — **To Do** | KIN-198 |
-| 8 | [KIN-200](https://informedcrew.atlassian.net/browse/KIN-200) | Stories 4: list of stories — **To Do** | KIN-199 |
-| 9 | [KIN-201](https://informedcrew.atlassian.net/browse/KIN-201) | Story words, batch 1: add story 2, draft 3 to 5 — **To Do** | ready; Phil reviews 3 to 5 |
-| 10 | [KIN-202](https://informedcrew.atlassian.net/browse/KIN-202) | Browser address stays on `/privacy` after going back to Settings — **To Do** | ready, after the ready rows above |
-| 11 | [KIN-196](https://informedcrew.atlassian.net/browse/KIN-196) | Linking 4: turn on the Google button — **To Do** | rows 1 to 5, and Phil's console steps |
+| 7 | [KIN-204](https://informedcrew.atlassian.net/browse/KIN-204) | Count The Arrival as finished for readers from before story progress was saved — **To Do** | ready |
+| 8 | [KIN-199](https://informedcrew.atlassian.net/browse/KIN-199) | Stories 3: next story, locked stories, Home — **To Do** | KIN-198, KIN-204 |
+| 9 | [KIN-200](https://informedcrew.atlassian.net/browse/KIN-200) | Stories 4: list of stories — **To Do** | KIN-199 |
+| 10 | [KIN-201](https://informedcrew.atlassian.net/browse/KIN-201) | Story words, batch 1: add story 2, draft 3 to 5 — **To Do** | ready; Phil reviews 3 to 5 |
+| 11 | [KIN-202](https://informedcrew.atlassian.net/browse/KIN-202) | Browser address stays on `/privacy` after going back to Settings — **To Do** | ready, after the ready rows above |
+| 12 | [KIN-196](https://informedcrew.atlassian.net/browse/KIN-196) | Linking 4: turn on the Google button — **To Do** | rows 1 to 5, and Phil's console steps |
 
 Also in launch scope, and needing a person: [KIN-22](https://informedcrew.atlassian.net/browse/KIN-22) and [KIN-63](https://informedcrew.atlassian.net/browse/KIN-63) (story review), [KIN-40](https://informedcrew.atlassian.net/browse/KIN-40) (check the `sign_in` event after KIN-196), [KIN-46](https://informedcrew.atlassian.net/browse/KIN-46) then [KIN-47](https://informedcrew.atlassian.net/browse/KIN-47) (dark mode), [KIN-60](https://informedcrew.atlassian.net/browse/KIN-60) and [KIN-61](https://informedcrew.atlassian.net/browse/KIN-61) (QA passes). [KIN-18](https://informedcrew.atlassian.net/browse/KIN-18), [KIN-20](https://informedcrew.atlassian.net/browse/KIN-20) and [KIN-27](https://informedcrew.atlassian.net/browse/KIN-27) are umbrellas: close each when its parts are Done. [KIN-24](https://informedcrew.atlassian.net/browse/KIN-24) (Apple sign-in) moved to native-later on 2026-12-22.
 
