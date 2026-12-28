@@ -18,7 +18,6 @@ import '../../../core/widgets/ledger/ledger_row.dart';
 import '../../../core/widgets/ledger/ledger_text_helpers.dart';
 import '../../big_story/data/sample_story.dart';
 import '../../big_story/providers/big_story_provider.dart';
-import '../../big_story/providers/quiz_results_provider.dart';
 import '../../discipline/providers/discipline_provider.dart';
 import '../../ledger/models/ledger_entry.dart';
 import '../../ledger/providers/ledger_provider.dart';
@@ -240,11 +239,8 @@ class _TodayPanel extends ConsumerWidget {
     ).meta.copyWith(fontSize: 13, fontWeight: FontWeight.w500);
     final progress = ref.watch(disciplineProvider);
     final minutes = ref.watch(disciplineChapterMinutesProvider).asData?.value;
-    // Quizzes finished before KIN-127 saved a result but no story progress.
     final hasFinishedStory =
-        (ref.watch(bigStoryProvider).value?.completedStories.isNotEmpty ??
-            false) ||
-        ref.watch(quizResultsProvider).byStory.containsKey(sampleStory.id);
+        ref.watch(bigStoryProvider).value?.completedStories.isNotEmpty ?? false;
 
     TextStyle? lora(double size, double lineHeight) =>
         textTheme.headlineSmall?.copyWith(

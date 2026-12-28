@@ -58,6 +58,9 @@ class QuizResultsNotifier extends Notifier<QuizResultRecord> {
       ),
     );
     final store = ref.read(localStoreServiceProvider);
+    // Loaded before this result is saved, or it would count this finish as one
+    // from before progress was saved (KIN-204).
+    final bigStory = ref.read(bigStoryProvider.notifier);
     final saved = state;
     await store.writeQuizResults(next);
     try {
@@ -82,9 +85,7 @@ class QuizResultsNotifier extends Notifier<QuizResultRecord> {
           .storyCompleted(storyId: storyNumber, quizScore: correctCount);
       try {
         // The best score, so one saved before progress was still counts.
-        await ref
-            .read(bigStoryProvider.notifier)
-            .completeStory(storyNumber - 1, quizScore: bestCorrect);
+        await bigStory.completeStory(storyNumber - 1, quizScore: bestCorrect);
       } catch (_) {
         // The score and XP are saved; missed progress must not undo them.
       }

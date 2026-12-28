@@ -12,6 +12,9 @@ const _storyCount = 50;
 /// Questions per story quiz, so the highest score.
 const _maxQuizScore = 2;
 
+/// Route id of the first story in the saved quiz results; its index is 0.
+const _firstStoryId = '1';
+
 /// Stories unlock in order (Tech Spec §5.2).
 extension BigStoryUnlock on BigStoryProgress {
   /// Whether the 0-based [storyIndex] is open to read: the first story always,
@@ -27,12 +30,61 @@ extension BigStoryUnlock on BigStoryProgress {
 /// [BigStoryProgress.currentStoryIndex] is the story after the furthest one
 /// completed, so it equals the story count once the last one is done.
 class BigStoryNotifier extends AsyncNotifier<BigStoryProgress> {
-  Future<void> _pendingCompletion = Future.value();
+  Future<void> _pendingSave = Future.value();
 
   // Returned without a Future so saved progress shows on the first read.
   @override
-  FutureOr<BigStoryProgress> build() =>
-      ref.watch(localStoreServiceProvider).readBigStoryProgress();
+  FutureOr<BigStoryProgress> build() {
+    final store = ref.watch(localStoreServiceProvider);
+    final filledIn = _filledIn(store);
+    if (filledIn == null) return store.readBigStoryProgress();
+    _enqueue(() async {
+      // Read again: a save ahead of this one may have changed progress, or
+      // already filled it in.
+      if (_filledIn(store) case final latest?) {
+        await store.writeBigStoryProgress(latest);
+      }
+    }).ignore(); // After a failed save, the next launch tries again.
+    return filledIn;
+  }
+
+  /// Saved progress with the first story completed, for a quiz finished before
+  /// progress was saved (KIN-204). Null when there is nothing to fill in.
+  ///
+  /// Reads the store, not `quizResultsProvider`, which itself uses this one.
+  static BigStoryProgress? _filledIn(LocalStoreService store) {
+    final saved = store.readBigStoryProgress();
+    if (saved.completedStories.contains(0)) return null;
+    final result = store.readQuizResults()[_firstStoryId];
+    if (result == null) return null;
+    return _completed(saved, 0, result.correctCount.clamp(0, _maxQuizScore));
+  }
+
+  /// [progress] with [storyIndex] completed; nothing in it is lowered.
+  static BigStoryProgress _completed(
+    BigStoryProgress progress,
+    int storyIndex,
+    int quizScore,
+  ) {
+    final completed = progress.completedStories;
+    return progress.copyWith(
+      currentStoryIndex: max(progress.currentStoryIndex, storyIndex + 1),
+      completedStories: completed.contains(storyIndex)
+          ? completed
+          : List.unmodifiable([...completed, storyIndex]),
+      quizScores: Map.unmodifiable({
+        ...progress.quizScores,
+        storyIndex: max(progress.quizScores[storyIndex] ?? 0, quizScore),
+      }),
+    );
+  }
+
+  /// Runs [save] after every earlier one, whether or not those worked.
+  Future<void> _enqueue(Future<void> Function() save) {
+    final result = _pendingSave.then((_) => save());
+    _pendingSave = result.then((_) {}, onError: (_) {});
+    return result;
+  }
 
   /// Records that the quiz for [storyIndex] was finished with [quizScore]
   /// (any score unlocks the next story). A retake keeps the best score.
@@ -41,14 +93,9 @@ class BigStoryNotifier extends AsyncNotifier<BigStoryProgress> {
   /// [StateError] for a locked story, or the store's error when the save
   /// fails; progress is unchanged in each case.
   ///
-  /// Completions run one at a time so each builds on the previous saved state.
-  Future<void> completeStory(int storyIndex, {required int quizScore}) {
-    final completion = _pendingCompletion.then(
-      (_) => _completeStory(storyIndex, quizScore),
-    );
-    _pendingCompletion = completion.then((_) {}, onError: (_) {});
-    return completion;
-  }
+  /// Saves run one at a time so each builds on the previous saved state.
+  Future<void> completeStory(int storyIndex, {required int quizScore}) =>
+      _enqueue(() => _completeStory(storyIndex, quizScore));
 
   Future<void> _completeStory(int storyIndex, int quizScore) async {
     RangeError.checkValueInInterval(
@@ -63,17 +110,7 @@ class BigStoryNotifier extends AsyncNotifier<BigStoryProgress> {
       throw StateError('Big Story $storyIndex is locked');
     }
 
-    final completed = progress.completedStories;
-    final updated = progress.copyWith(
-      currentStoryIndex: max(progress.currentStoryIndex, storyIndex + 1),
-      completedStories: completed.contains(storyIndex)
-          ? completed
-          : List.unmodifiable([...completed, storyIndex]),
-      quizScores: Map.unmodifiable({
-        ...progress.quizScores,
-        storyIndex: max(progress.quizScores[storyIndex] ?? 0, quizScore),
-      }),
-    );
+    final updated = _completed(progress, storyIndex, quizScore);
     await ref.read(localStoreServiceProvider).writeBigStoryProgress(updated);
     state = AsyncData(updated);
   }
