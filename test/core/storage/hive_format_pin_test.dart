@@ -36,6 +36,7 @@ void main() {
       expect(HiveBoxNames.disciplineProgress, 'discipline_progress');
       expect(HiveBoxNames.quizResults, 'quiz_results');
       expect(HiveBoxNames.ledger, 'ledger');
+      expect(HiveBoxNames.sync, 'sync');
     });
 
     test('record key is pinned', () {
