@@ -18,6 +18,7 @@ abstract final class HiveBoxNames {
   static const String disciplineProgress = 'discipline_progress';
   static const String quizResults = 'quiz_results';
   static const String ledger = 'ledger';
+  static const String sync = 'sync';
 }
 
 /// Idempotent — safe to call more than once (tests, hot restart).

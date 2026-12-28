@@ -15,6 +15,10 @@ The Arrival is now the whole story, not a short sample.
 - A link to a quiz or result for a story that isn't there now says "Couldn't open this story." Before, such a quiz could still add XP.
 - If you already finished The Arrival, it stays finished, and taking the quiz again pays no XP you've already earned.
 
+## 2026-12-28
+
+**No user-visible change.**
+
 ## 2026-12-27
 
 **No user-visible change.**

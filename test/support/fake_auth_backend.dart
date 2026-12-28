@@ -45,6 +45,11 @@ class FakeAuthBackend implements AuthBackend {
     return user;
   }
 
+  Future<void> Function(String uid)? onRefreshSignIn;
+
+  @override
+  Future<void> refreshSignIn(String uid) async => onRefreshSignIn?.call(uid);
+
   @override
   Future<AuthUser> signInWithGoogle({bool openExisting = false}) async {
     googleSignIns++;

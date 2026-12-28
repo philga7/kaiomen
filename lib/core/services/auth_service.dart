@@ -44,6 +44,11 @@ abstract interface class AuthBackend {
   /// Google account already has a Kaiomen account: then the guest is replaced.
   /// [openExisting] skips the guest and signs in to the Google account itself.
   Future<AuthUser> signInWithGoogle({bool openExisting = false});
+
+  /// Asks the server for a new sign-in token for [uid]. Throws when it refuses,
+  /// as it does for a deleted account, when it can't be reached, and when
+  /// [uid] is no longer the current user.
+  Future<void> refreshSignIn(String uid);
 }
 
 /// The Google account already has a Kaiomen account.
@@ -80,6 +85,15 @@ class FirebaseAuthBackend implements AuthBackend {
         ? await _linkGuest(user)
         : await _auth.signInWithPopup(GoogleAuthProvider());
     return _toAuthUser(result.user!);
+  }
+
+  @override
+  Future<void> refreshSignIn(String uid) async {
+    final user = _auth.currentUser;
+    if (user == null || user.uid != uid) {
+      throw StateError('That user is not signed in');
+    }
+    await user.getIdToken(true);
   }
 
   Future<UserCredential> _linkGuest(User guest) async {
@@ -152,7 +166,7 @@ class AuthService {
       return await attempt().timeout(_timeout);
     } on Object catch (error) {
       expired = true;
-      debugPrint('Guest sign-in failed: ${_code(error)}');
+      debugPrint('Guest sign-in failed: ${firebaseErrorCode(error)}');
       return null;
     }
   }
@@ -166,7 +180,7 @@ class AuthService {
       await _backend.signInWithGoogle(openExisting: openExisting);
       return SignInOutcome.signedIn;
     } on Object catch (error) {
-      final code = _code(error);
+      final code = firebaseErrorCode(error);
       debugPrint('Google sign-in failed: $code');
       return switch (code) {
         'popup-closed-by-user' ||
@@ -202,13 +216,6 @@ class AuthService {
       _guestSigningIn.value = false;
     });
   }
-
-  /// Never the message, which can hold request details.
-  static String _code(Object error) => switch (error) {
-    FirebaseException(:final code) => code,
-    TimeoutException() => 'timeout',
-    _ => 'unknown',
-  };
 }
 
 final authBackendProvider = Provider<AuthBackend>(

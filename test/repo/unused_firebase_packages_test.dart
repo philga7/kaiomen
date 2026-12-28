@@ -30,16 +30,21 @@ void main() {
       }
     });
 
-    test('only analytics_service.dart uses firebase_analytics', () {
-      final users = [
-        for (final file in Directory('lib').listSync(recursive: true))
-          if (file is File &&
-              file.path.endsWith('.dart') &&
-              file.readAsStringSync().contains('package:firebase_analytics'))
-            file.path.replaceAll(r'\', '/'),
-      ];
-      expect(users, ['lib/core/services/analytics_service.dart']);
-    });
+    for (final (package, service) in [
+      ('firebase_analytics', 'analytics_service.dart'),
+      ('cloud_firestore', 'progress_sync_service.dart'),
+    ]) {
+      test('only $service uses $package', () {
+        final users = [
+          for (final file in Directory('lib').listSync(recursive: true))
+            if (file is File &&
+                file.path.endsWith('.dart') &&
+                file.readAsStringSync().contains('package:$package'))
+              file.path.replaceAll(r'\', '/'),
+        ];
+        expect(users, ['lib/core/services/$service']);
+      });
+    }
 
     // The native SDK starts by itself at launch, before the gate in
     // analytics_service.dart can run.
