@@ -13,7 +13,9 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  testWidgets('/story/1 header is The Arrival, Story 1 of 1', (tester) async {
+  testWidgets('/story/1 header is The Arrival, first of the live stories', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -38,7 +40,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('The Arrival'), findsOneWidget);
-    expect(find.textContaining('STORY 1 OF 1'), findsOneWidget);
+    expect(find.textContaining('STORY 1 OF $liveStoryCount'), findsOneWidget);
     expect(find.textContaining('PART 1: THE PROTAGONIST'), findsOneWidget);
     expect(find.textContaining('OF 50'), findsNothing);
     expect(find.text(AppStrings.storyLoadError), findsNothing);

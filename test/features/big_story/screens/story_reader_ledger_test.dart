@@ -70,7 +70,9 @@ void main() {
       expect(find.widgetWithText(LabelChip, AppStrings.webChip), findsOne);
 
       expect(
-        find.textContaining(RegExp(r'^20 VERSES · ~5 MIN · STORY 1 OF 1')),
+        find.textContaining(
+          RegExp('^20 VERSES · ~5 MIN · STORY 1 OF $liveStoryCount'),
+        ),
         findsOneWidget,
       );
 

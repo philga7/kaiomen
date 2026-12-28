@@ -167,7 +167,7 @@ void main() {
     expect(find.text('MARK 1:1–20'), findsOneWidget);
     expect(
       find.textContaining(
-        '20 VERSES · ~5 MIN · STORY 1 OF 1 · PART 1: THE PROTAGONIST',
+        '20 VERSES · ~5 MIN · STORY 1 OF $liveStoryCount · PART 1: THE PROTAGONIST',
       ),
       findsOneWidget,
     );

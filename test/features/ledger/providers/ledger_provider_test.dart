@@ -173,9 +173,9 @@ void main() {
       final store = InMemoryLocalStore();
       final ledger = make(store).read(ledgerProvider.notifier);
       await ledger.recordStoryCompleted(storyId: '1');
-      await ledger.recordStoryCompleted(storyId: '2');
+      await ledger.recordStoryCompleted(storyId: '999');
 
-      expect(store.ledger.map((e) => e.title), ['The Arrival', 'Story 2']);
+      expect(store.ledger.map((e) => e.title), ['The Arrival', 'Story 999']);
     });
 
     test('a row already saved today with a random id counts', () async {

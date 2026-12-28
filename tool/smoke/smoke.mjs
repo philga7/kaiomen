@@ -318,7 +318,7 @@ async function openSampleFromHome(page) {
   await page.keyboard.press('Enter');
   await page.waitForURL(/\/story\/1\/?$/, { timeout: 30000 });
   await expectVisible(page, 'THE ARRIVAL');
-  await expectVisible(page, 'Story 1 of 1');
+  await expectVisible(page, 'Story 1 of ');
   await page.getByRole('button', { name: 'Back' }).click();
   await page.waitForURL(/\/home\/?$/, { timeout: 30000 });
 }

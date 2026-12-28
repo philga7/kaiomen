@@ -895,7 +895,7 @@ void main() {
     testWidgets('/story/1 still opens the sample', (tester) async {
       await _pumpApp(tester, location: '/story/1');
       expect(find.text('The Arrival'), findsOneWidget);
-      expect(find.textContaining('STORY 1 OF 1'), findsOneWidget);
+      expect(find.textContaining('STORY 1 OF $liveStoryCount'), findsOneWidget);
       expect(find.text(AppStrings.storyLoadError), findsNothing);
     });
 

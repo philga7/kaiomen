@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -27,6 +28,12 @@ class FileAssetBundle extends CachingAssetBundle {
     return SynchronousFuture(replace[key] ?? File(key).readAsStringSync());
   }
 }
+
+/// How many stories are live, so tests still hold when one is added.
+final liveStoryCount =
+    (jsonDecode(File('assets/content/big_story/index.json').readAsStringSync())
+            as Map<String, dynamic>)['stories']
+        .length;
 
 /// The bundled story files, for a test that fakes the Bible itself.
 final bundledStoryOverride = storyServiceProvider.overrideWith(
