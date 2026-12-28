@@ -13,6 +13,7 @@ class _FakeFirebaseAuth extends Fake implements FirebaseAuth {
   AuthCredential? usedCredential;
   Object? linkError;
   Object? credentialError;
+  Object? tokenError;
 
   @override
   Future<UserCredential> signInWithPopup(AuthProvider provider) async {
@@ -44,6 +45,13 @@ class _FakeUser extends Fake implements User {
 
   @override
   final bool isAnonymous;
+
+  @override
+  Future<String?> getIdToken([bool forceRefresh = false]) async {
+    _auth.calls.add('getIdToken $forceRefresh');
+    if (_auth.tokenError case final error?) throw error;
+    return 'token';
+  }
 
   @override
   Future<UserCredential> linkWithPopup(AuthProvider provider) async {
@@ -153,6 +161,33 @@ void main() {
         await expectLater(backend.signInWithGoogle(), throwsCode(thrown));
       });
     }
+  });
+
+  group('refreshSignIn', () {
+    test('asks the server for a new token', () async {
+      beGuest();
+
+      await backend.refreshSignIn('guest');
+
+      expect(auth.calls, ['getIdToken true']);
+    });
+
+    test('throws when the server refuses', () async {
+      beGuest();
+      auth.tokenError = FirebaseAuthException(code: 'user-token-expired');
+
+      await expectLater(
+        backend.refreshSignIn('guest'),
+        throwsA(same(auth.tokenError)),
+      );
+    });
+
+    test('throws when someone else, or nobody, is signed in', () async {
+      await expectLater(backend.refreshSignIn('guest'), throwsStateError);
+      beGuest();
+      await expectLater(backend.refreshSignIn('other'), throwsStateError);
+      expect(auth.calls, isEmpty);
+    });
   });
 
   test('another linking error does not sign in, credential or not', () async {

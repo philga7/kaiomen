@@ -3,11 +3,14 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
 import 'package:kindling/core/services/local_store_service.dart';
+import 'package:kindling/core/storage/hive_registry.dart';
 import 'package:kindling/features/big_story/models/big_story_progress.dart';
 import 'package:kindling/features/big_story/models/quiz_result.dart';
 import 'package:kindling/features/discipline/models/discipline_progress.dart';
 import 'package:kindling/features/gamification/models/user_stats.dart';
 import 'package:kindling/features/settings/models/user_settings.dart';
+import 'package:kindling/features/sync/models/sync_state.dart';
+import 'package:kindling/features/sync/models/synced_progress.dart';
 
 void main() {
   late Directory tempDir;
@@ -101,5 +104,60 @@ void main() {
     await LocalStoreService.init();
 
     expect(store.readStats().toMap(), const UserStats().toMap());
+  });
+
+  group('sync state', () {
+    const state = SyncState(
+      uid: 'reader',
+      base: SyncedProgress(
+        stats: stats,
+        settings: settings,
+        bigStory: bigStory,
+        discipline: discipline,
+        quizResults: quizResults,
+      ),
+    );
+
+    test('is null before the first sync', () {
+      expect(store.readSyncState(), isNull);
+    });
+
+    test('persists across close and re-init', () async {
+      await store.writeSyncState(state);
+      await Hive.close();
+
+      await LocalStoreService.init();
+
+      final read = store.readSyncState();
+      expect(read?.uid, 'reader');
+      expect(read?.base.toMap(), state.base.toMap());
+    });
+
+    test('clear forgets it', () async {
+      await store.writeSyncState(state);
+
+      await store.clearSyncState();
+
+      expect(store.readSyncState(), isNull);
+    });
+
+    for (final (name, saved) in <(String, Object)>[
+      ('not a map', 'reader'),
+      ('no uid', {'base': <String, dynamic>{}}),
+      ('a wrong-typed uid', {'uid': 7, 'base': <String, dynamic>{}}),
+      ('an empty uid', {'uid': '', 'base': <String, dynamic>{}}),
+      ('a wrong-typed base', {'uid': 'reader', 'base': 'x'}),
+    ]) {
+      test('reads as null when it is damaged: $name', () async {
+        await Hive.box<Object?>(
+          HiveBoxNames.sync,
+        ).put(LocalStoreService.recordKey, saved);
+        await Hive.close();
+
+        await LocalStoreService.init();
+
+        expect(store.readSyncState(), isNull);
+      });
+    }
   });
 }
