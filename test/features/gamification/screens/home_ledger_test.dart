@@ -23,6 +23,7 @@ import 'package:kindling/features/ledger/models/ledger_entry.dart';
 import 'package:kindling/features/settings/models/user_settings.dart';
 import 'package:kindling/features/settings/providers/guest_storage_nudge_provider.dart';
 
+import '../../../support/file_asset_bundle.dart';
 import '../../../support/in_memory_local_store.dart';
 
 /// Friday, Dec 18 2026, mid-morning.
@@ -140,6 +141,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          bundledStoryOverride,
           bibleContentServiceProvider.overrideWithValue(_GenesisBible()),
           localStoreServiceProvider.overrideWithValue(store),
           isGuestUserProvider.overrideWithValue(guest),
@@ -218,7 +220,7 @@ void main() {
       expect(
         find.descendant(
           of: storyRow,
-          matching: find.text('Story 1 of 1 · 1 min'),
+          matching: find.text('Story 1 of 1 · 5 min'),
         ),
         findsOneWidget,
       );
@@ -489,7 +491,7 @@ void main() {
     for (final label in [
       'FRI DEC 18 · DAY 4 · REST DAY SUN',
       'TODAY',
-      'Story 1 of 1 · 1 min',
+      'Story 1 of 1 · 5 min',
       'The Arrival',
       'Genesis 2',
       '120 XP · Seeker',

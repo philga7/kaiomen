@@ -8,6 +8,7 @@ import 'package:kindling/features/gamification/providers/streak_provider.dart';
 import 'package:kindling/features/ledger/models/ledger_entry.dart';
 import 'package:kindling/features/ledger/providers/ledger_provider.dart';
 
+import '../../../support/file_asset_bundle.dart';
 import '../../../support/in_memory_local_store.dart';
 
 class _FailLedgerWrite extends InMemoryLocalStore {
@@ -33,6 +34,7 @@ void main() {
   ProviderContainer make(LocalStoreService store) {
     final container = ProviderContainer(
       overrides: [
+        ...bundledContentOverrides,
         localStoreServiceProvider.overrideWithValue(store),
         streakClockProvider.overrideWithValue(() => now),
       ],
@@ -171,9 +173,9 @@ void main() {
       final store = InMemoryLocalStore();
       final ledger = make(store).read(ledgerProvider.notifier);
       await ledger.recordStoryCompleted(storyId: '1');
-      await ledger.recordStoryCompleted(storyId: '2');
+      await ledger.recordStoryCompleted(storyId: '999');
 
-      expect(store.ledger.map((e) => e.title), ['The Arrival', 'Story 2']);
+      expect(store.ledger.map((e) => e.title), ['The Arrival', 'Story 999']);
     });
 
     test('a row already saved today with a random id counts', () async {

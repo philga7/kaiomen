@@ -18,6 +18,7 @@ import 'package:kindling/features/gamification/providers/streak_provider.dart';
 import 'package:kindling/features/gamification/widgets/grace_reset_offer.dart';
 import 'package:kindling/features/settings/models/user_settings.dart';
 
+import '../../../support/file_asset_bundle.dart';
 import '../../../support/in_memory_local_store.dart';
 
 const _title = 'Grace is free.';
@@ -57,7 +58,7 @@ class _UnreadableStreak extends StreakNotifier {
 
 enum _Reader {
   chapter('/chapter/mark/5', 'Mark as Read'),
-  story('/story/1', 'Continue to Summary');
+  story('/story/1', 'Take the quiz');
 
   const _Reader(this.path, this.finishLabel);
 
@@ -112,6 +113,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          bundledStoryOverride,
           bibleContentServiceProvider.overrideWithValue(_Bible()),
           localStoreServiceProvider.overrideWithValue(store),
           streakClockProvider.overrideWithValue(clock ?? () => _wednesday),
@@ -131,7 +133,11 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.drag(find.byType(ListView), const Offset(0, -3000));
+    // Twice: the lazy list only learns its length as it scrolls.
+    for (var i = 0; i < 2; i++) {
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, -10000));
+      await tester.pumpAndSettle();
+    }
     await tester.pumpAndSettle();
   }
 
@@ -310,7 +316,7 @@ void main() {
         var now = DateTime(2026, 11, 17, 12);
         await pump(tester, reader, clock: () => now);
         final container = ProviderScope.containerOf(
-          tester.element(find.byType(ListView)),
+          tester.element(find.byType(Scrollable).last),
         );
         final before = await container.read(streakProvider.future);
         expect(before.graceResetAvailable, isFalse);
@@ -363,6 +369,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            ...bundledContentOverrides,
             localStoreServiceProvider.overrideWithValue(
               InMemoryLocalStore(stats: _missedOneDay()),
             ),
@@ -407,6 +414,7 @@ void main() {
       );
       final container = ProviderContainer(
         overrides: [
+          bundledStoryOverride,
           bibleContentServiceProvider.overrideWithValue(_Bible()),
           localStoreServiceProvider.overrideWithValue(store),
           streakClockProvider.overrideWithValue(() => _wednesday),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kindling/app.dart';
+import 'package:kindling/core/constants/app_strings.dart';
 import 'package:kindling/core/router/app_router.dart';
 import 'package:kindling/core/services/analytics_service.dart';
 import 'package:kindling/core/services/auth_service.dart';
@@ -16,6 +17,7 @@ import 'package:kindling/features/gamification/models/user_stats.dart';
 import 'package:kindling/features/settings/models/user_settings.dart';
 import 'package:kindling/features/settings/providers/settings_provider.dart';
 
+import '../../support/file_asset_bundle.dart';
 import '../../support/fake_analytics_backend.dart';
 import '../../support/fake_auth_backend.dart';
 import '../../support/in_memory_local_store.dart';
@@ -92,6 +94,7 @@ Future<ProviderContainer> _pump(
   _analytics = FakeAnalyticsBackend(error: analyticsError);
   final container = ProviderContainer(
     overrides: [
+      ...bundledContentOverrides,
       siteHostProvider.overrideWithValue('kaiomen.informedcrew.com'),
       localStoreServiceProvider.overrideWithValue(
         store ?? InMemoryLocalStore(settings: _onboarded),
@@ -118,9 +121,13 @@ Future<void> _openFromHome(WidgetTester tester, [String button = 'Start']) =>
     _tap(tester, find.widgetWithText(FilledButton, button));
 
 Future<void> _continueToQuiz(WidgetTester tester) async {
-  await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
+  await tester.drag(
+    find.byType(SingleChildScrollView).last,
+    const Offset(0, -10000),
+  );
   await tester.pumpAndSettle();
-  await _tap(tester, find.text('Continue to Summary'));
+  await tester.pumpAndSettle();
+  await _tap(tester, find.text('Take the quiz'));
   expect(find.byType(QuizScreen), findsOneWidget);
 }
 
@@ -212,21 +219,25 @@ void main() {
       await _pump(tester);
       await _openFromHome(tester);
       await _continueToQuiz(tester);
-      await _takeQuiz(tester, 'A dove', 'John');
+      await _takeQuiz(
+        tester,
+        'The Spirit, like a dove',
+        'Left their nets and followed him',
+      );
       _expectEvents([_started, _completed(2)]);
 
       // A worse retake sends its own score, not the best one.
       await _tap(tester, find.text('Return Home'));
       await _openFromHome(tester, 'Continue');
       await _continueToQuiz(tester);
-      await _takeQuiz(tester, 'Fire', 'Peter');
+      await _takeQuiz(tester, 'Fire', 'Asked for proof');
 
       _expectEvents([_started, _completed(2), _started, _completed(0)]);
     });
 
     testWidgets('a double tap on Finish quiz counts once', (tester) async {
       await _pump(tester, location: '/quiz/1');
-      await _answerBoth(tester, 'A dove', 'Peter');
+      await _answerBoth(tester, 'The Spirit, like a dove', 'Asked for proof');
       await tester.tap(find.text('Finish quiz'));
       await tester.tap(find.text('Finish quiz'));
       await tester.pumpAndSettle();
@@ -238,7 +249,8 @@ void main() {
       tester,
     ) async {
       await _pump(tester, location: '/quiz/7');
-      await _takeQuiz(tester, 'A dove', 'John');
+      // There is no quiz to take.
+      expect(find.text(AppStrings.storyLoadError), findsOneWidget);
 
       _expectEvents([]);
     });
@@ -247,7 +259,11 @@ void main() {
       await _pump(tester);
       await _openFromHome(tester);
       await _continueToQuiz(tester);
-      await _answerBoth(tester, 'A dove', 'John');
+      await _answerBoth(
+        tester,
+        'The Spirit, like a dove',
+        'Left their nets and followed him',
+      );
       await _tap(tester, find.byTooltip('Close'));
 
       _expectEvents([_started]);
@@ -267,7 +283,11 @@ void main() {
       tester,
     ) async {
       final app = await _pump(tester, location: '/quiz/1');
-      await _takeQuiz(tester, 'A dove', 'John');
+      await _takeQuiz(
+        tester,
+        'The Spirit, like a dove',
+        'Left their nets and followed him',
+      );
       final router = app.read(routerProvider);
       final finished = router.routerDelegate.currentConfiguration;
       router.go('/home');
@@ -286,7 +306,11 @@ void main() {
           ..failScore = failing == 'score'
           ..failXp = failing == 'XP';
         await _pump(tester, location: '/quiz/1', store: store);
-        await _answerBoth(tester, 'A dove', 'John');
+        await _answerBoth(
+          tester,
+          'The Spirit, like a dove',
+          'Left their nets and followed him',
+        );
         await _tap(tester, find.text('Finish quiz'));
         expect(find.byType(QuizScreen), findsOneWidget);
         expect(_events, isEmpty);
@@ -308,7 +332,11 @@ void main() {
     await _pump(tester, analyticsError: StateError('blocked'));
     await _openFromHome(tester);
     await _continueToQuiz(tester);
-    await _takeQuiz(tester, 'A dove', 'John');
+    await _takeQuiz(
+      tester,
+      'The Spirit, like a dove',
+      'Left their nets and followed him',
+    );
 
     expect(tester.takeException(), isNull);
     expect(_events, hasLength(2));

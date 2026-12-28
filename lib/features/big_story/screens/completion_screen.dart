@@ -5,17 +5,12 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/kindling_colors.dart';
+import '../../../core/utils/xp_calculator.dart';
 import '../../gamification/providers/stats_provider.dart';
 import '../../gamification/providers/streak_provider.dart';
-import '../data/sample_story.dart';
 import '../providers/quiz_results_provider.dart';
-
-/// Passage reference until a story catalog exists. The XP lines come from
-/// the saved quiz result.
-abstract final class _CompletionPlaceholder {
-  static const String reference = 'Mark 1:1–20';
-  static const int xpAwarded = 50;
-}
+import '../providers/story_provider.dart';
+import '../widgets/story_status.dart';
 
 class CompletionScreen extends ConsumerWidget {
   const CompletionScreen({super.key});
@@ -25,7 +20,17 @@ class CompletionScreen extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final size = MediaQuery.sizeOf(context);
     final stats = ref.watch(statsProvider);
-    final storyId = GoRouterState.of(context).pathParameters['id'] ?? '1';
+    final storyId = GoRouterState.of(context).pathParameters['id'] ?? '';
+    final live = ref.watch(storyProvider(storyId));
+    final reference = ref.watch(storyReferenceProvider(storyId));
+    if (live.hasError) return StoryStatus.error(id: storyId);
+    final title = live.value?.story.title;
+    if (title == null || reference.isLoading) {
+      return StoryStatus.loading(id: storyId);
+    }
+    // The finish is already saved and paid, so a reference that can't load
+    // must not turn this page into an error.
+    final passage = reference.value;
     final result = ref.watch(quizResultsProvider)[storyId];
     final streak =
         ref.watch(streakProvider).value?.streakCount ?? stats.streakCount;
@@ -87,8 +92,7 @@ class CompletionScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          '${sampleStory.title} · '
-                          '${_CompletionPlaceholder.reference}',
+                          passage == null ? title : '$title · $passage',
                           textAlign: TextAlign.center,
                           style: textTheme.labelSmall?.copyWith(
                             color: KindlingColors.of(context).textSecondary,
@@ -133,8 +137,9 @@ class _XpAwardCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final award = lastAward;
     final paidNothing = award == 0;
-    final upgradeOnly = award != null && award > 0 && award < 50;
-    final shownXp = upgradeOnly ? award : _CompletionPlaceholder.xpAwarded;
+    const storyXp = XPCalculator.storySessionXp;
+    final upgradeOnly = award != null && award > 0 && award < storyXp;
+    final shownXp = upgradeOnly ? award : storyXp;
     final showBonus = perfect && !upgradeOnly;
 
     return Container(

@@ -10,7 +10,7 @@ import '../../settings/models/user_settings.dart';
 import 'synced_progress.dart';
 
 /// A last-read date further ahead than this is bad data, as in KIN-158.
-const _maxSkewDays = 2;
+const maxLastReadSkewDays = 2;
 
 /// Combines this device's progress with the account's.
 ///
@@ -237,7 +237,7 @@ DateTime? _usableDay(UserStats stats, DateTime today) {
       ? null
       : DateTime.tryParse(stats.lastReadDate ?? '');
   if (day == null) return null;
-  return DateUtils.calendarDaysBetween(today, day) > _maxSkewDays
+  return DateUtils.calendarDaysBetween(today, day) > maxLastReadSkewDays
       ? null
       : DateUtils.calendarDay(day);
 }

@@ -5,7 +5,6 @@ import '../../../core/services/local_store_service.dart';
 import '../../../core/utils/xp_calculator.dart';
 import '../../gamification/providers/xp_provider.dart';
 import '../../ledger/providers/ledger_provider.dart';
-import '../data/sample_story.dart';
 import '../models/quiz_result.dart';
 import 'big_story_provider.dart';
 
@@ -25,6 +24,7 @@ class QuizResultsNotifier extends Notifier<QuizResultRecord> {
       ref.watch(localStoreServiceProvider).readQuizResults();
 
   /// Saves the best score for [storyId] and pays only the positive XP difference.
+  /// The caller must have loaded [storyId] as a live story (`storyProvider`).
   /// Then counts the finish and marks the story completed in
   /// [bigStoryProvider].
   Future<void> recordFinish({
@@ -58,6 +58,9 @@ class QuizResultsNotifier extends Notifier<QuizResultRecord> {
       ),
     );
     final store = ref.read(localStoreServiceProvider);
+    // Loaded before this result is saved, or it would count this finish as one
+    // from before progress was saved (KIN-204).
+    final bigStory = ref.read(bigStoryProvider.notifier);
     final saved = state;
     await store.writeQuizResults(next);
     try {
@@ -76,18 +79,13 @@ class QuizResultsNotifier extends Notifier<QuizResultRecord> {
     // Route ids are 1-based; progress indexes are 0-based.
     final storyNumber = int.tryParse(storyId);
     if (storyNumber != null) {
-      // Counted here so only a saved finish is, with this attempt's score. A
-      // typed address can open the quiz of a story that doesn't exist.
-      if (storyId == sampleStory.id) {
-        ref
-            .read(analyticsServiceProvider)
-            .storyCompleted(storyId: storyNumber, quizScore: correctCount);
-      }
+      // Counted here so only a saved finish is, with this attempt's score.
+      ref
+          .read(analyticsServiceProvider)
+          .storyCompleted(storyId: storyNumber, quizScore: correctCount);
       try {
         // The best score, so one saved before progress was still counts.
-        await ref
-            .read(bigStoryProvider.notifier)
-            .completeStory(storyNumber - 1, quizScore: bestCorrect);
+        await bigStory.completeStory(storyNumber - 1, quizScore: bestCorrect);
       } catch (_) {
         // The score and XP are saved; missed progress must not undo them.
       }

@@ -7,6 +7,7 @@ import '../../features/discipline/models/discipline_progress.dart';
 import '../../features/gamification/models/user_stats.dart';
 import '../../features/ledger/models/ledger_entry.dart';
 import '../../features/settings/models/user_settings.dart';
+import '../../features/sync/models/sync_state.dart';
 import '../storage/hive_registry.dart';
 
 class LocalStoreService {
@@ -24,6 +25,7 @@ class LocalStoreService {
       Hive.openBox<DisciplineProgress>(HiveBoxNames.disciplineProgress),
       Hive.openBox<QuizResultRecord>(HiveBoxNames.quizResults),
       Hive.openBox<LedgerEntry>(HiveBoxNames.ledger),
+      Hive.openBox<Object?>(HiveBoxNames.sync),
     ]);
   }
 
@@ -37,6 +39,9 @@ class LocalStoreService {
   Box<QuizResultRecord> get _quizResults =>
       Hive.box<QuizResultRecord>(HiveBoxNames.quizResults);
   Box<LedgerEntry> get _ledger => Hive.box<LedgerEntry>(HiveBoxNames.ledger);
+
+  /// Plain maps, so it needs no adapter.
+  Box<Object?> get _sync => Hive.box<Object?>(HiveBoxNames.sync);
 
   UserStats readStats() => _stats.get(recordKey) ?? const UserStats();
 
@@ -75,6 +80,14 @@ class LocalStoreService {
   /// Saves [entry] under its own id. The log is append-only.
   Future<void> writeLedgerEntry(LedgerEntry entry) =>
       _ledger.put(entry.id, entry);
+
+  /// Null before the first sync, and when the saved value is damaged.
+  SyncState? readSyncState() => SyncState.fromSaved(_sync.get(recordKey));
+
+  Future<void> writeSyncState(SyncState state) =>
+      _sync.put(recordKey, state.toMap());
+
+  Future<void> clearSyncState() => _sync.delete(recordKey);
 }
 
 final localStoreServiceProvider = Provider<LocalStoreService>(

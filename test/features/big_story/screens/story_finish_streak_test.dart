@@ -9,6 +9,7 @@ import 'package:kindling/features/big_story/screens/story_reader_screen.dart';
 import 'package:kindling/features/gamification/providers/streak_provider.dart';
 import 'package:kindling/features/ledger/models/ledger_entry.dart';
 
+import '../../../support/file_asset_bundle.dart';
 import '../../../support/in_memory_local_store.dart';
 
 void main() {
@@ -39,6 +40,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          ...bundledContentOverrides,
           localStoreServiceProvider.overrideWithValue(store),
           streakClockProvider.overrideWithValue(
             clock ?? () => DateTime(2026, 11, 15, 12),
@@ -52,9 +54,13 @@ void main() {
   }
 
   Future<void> finishStory(WidgetTester tester) async {
-    await tester.drag(find.byType(ListView), const Offset(0, -2000));
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -10000),
+    );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Continue to Summary'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Take the quiz'));
     await tester.pumpAndSettle();
   }
 
