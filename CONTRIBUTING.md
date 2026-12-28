@@ -86,14 +86,18 @@ To turn it back on, an admin runs these in order. The deploy key must exist firs
    rm -P release_key release_key.pub
    ```
 
-2. **Ruleset** requiring the CI job, with deploy keys as the only bypass (`15368` is the GitHub Actions app). One already exists, so update it instead of adding a second: find its id with `gh api repos/philga7/kaiomen/rulesets`, then use `-X PUT` on `rulesets/<id>`. It also has rules this example leaves out (squash only, no deletion, no force-push). A `PUT` replaces the whole list, so keep them:
+2. **Ruleset** requiring the CI job, with deploy keys as the only bypass (`15368` is the GitHub Actions app). One already exists (id `27249921`), so update it instead of adding a second. A `PUT` replaces the whole rule list, so this includes the rules it already had on 2026-12-27 (squash only, no deletion, no force-push). Compare with `gh api repos/philga7/kaiomen/rulesets/27249921` first, in case they changed:
 
    ```bash
-   gh api -X POST repos/philga7/kaiomen/rulesets --input - <<'JSON'
+   gh api -X PUT repos/philga7/kaiomen/rulesets/27249921 --input - <<'JSON'
    {"name":"main requires CI","target":"branch","enforcement":"active",
-    "conditions":{"ref_name":{"include":["refs/heads/main"],"exclude":[]}},
+    "conditions":{"ref_name":{"include":["~DEFAULT_BRANCH"],"exclude":[]}},
     "bypass_actors":[{"actor_id":null,"actor_type":"DeployKey","bypass_mode":"always"}],
-    "rules":[{"type":"required_status_checks","parameters":{"strict_required_status_checks_policy":false,"do_not_enforce_on_create":false,
+    "rules":[{"type":"deletion"},{"type":"non_fast_forward"},
+     {"type":"pull_request","parameters":{"allowed_merge_methods":["squash"],"dismiss_stale_reviews_on_push":true,
+      "require_code_owner_review":false,"require_extra_approval_for_unattributed_changes":true,"require_last_push_approval":false,
+      "required_approving_review_count":0,"required_review_thread_resolution":false,"required_reviewers":[]}},
+     {"type":"required_status_checks","parameters":{"strict_required_status_checks_policy":false,"do_not_enforce_on_create":false,
       "required_status_checks":[{"context":"KIN analyze & test (Flutter)","integration_id":15368}]}}]}
    JSON
    ```
