@@ -48,3 +48,7 @@ flutter run -d chrome
 ## Tracking
 
 Work is tracked in Jira project KIN on [informedcrew.atlassian.net](https://informedcrew.atlassian.net).
+
+## License
+
+© 2026 Sandiebeach LLC. All Rights Reserved. Kaiomen is proprietary software; see [LICENSE](LICENSE) and [COPYRIGHT.md](COPYRIGHT.md).
