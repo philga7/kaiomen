@@ -18,6 +18,7 @@ import 'package:kindling/features/gamification/providers/milestone_card_provider
 import 'package:kindling/features/gamification/providers/streak_provider.dart';
 import 'package:kindling/features/settings/models/user_settings.dart';
 
+import '../../support/file_asset_bundle.dart';
 import '../../support/fake_analytics_backend.dart';
 import '../../support/fake_auth_backend.dart';
 import '../../support/in_memory_local_store.dart';
@@ -64,6 +65,13 @@ class _Bible implements BibleContentService {
       name: '1 John',
       testament: 'new',
       chapterCount: 5,
+    ),
+    // The story reader's book.
+    BibleBookSummary(
+      slug: 'mark',
+      name: 'Mark',
+      testament: 'new',
+      chapterCount: 16,
     ),
   ];
 
@@ -114,6 +122,7 @@ ProviderContainer _container({
   _analytics = FakeAnalyticsBackend(error: analyticsError);
   final container = ProviderContainer(
     overrides: [
+      bundledStoryOverride,
       siteHostProvider.overrideWithValue('kaiomen.informedcrew.com'),
       localStoreServiceProvider.overrideWithValue(store ?? _Store()),
       bibleContentServiceProvider.overrideWithValue(_Bible()),
@@ -179,11 +188,15 @@ Future<void> _tap(WidgetTester tester, String text) async {
 /// The two places a reading is finished.
 const _readers = [
   (name: 'chapter', location: '/chapter/1-john/2', button: 'Mark as Read'),
-  (name: 'story', location: '/story/1', button: 'Continue to Summary'),
+  (name: 'story', location: '/story/1', button: 'Take the quiz'),
 ];
 
 Future<void> _finish(WidgetTester tester, String button) async {
-  await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
+  // Twice: the lazy list only learns its length as it scrolls.
+  for (var i = 0; i < 2; i++) {
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, -10000));
+    await tester.pumpAndSettle();
+  }
   await tester.pumpAndSettle();
   await _tap(tester, button);
 }

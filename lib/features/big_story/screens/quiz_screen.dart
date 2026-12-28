@@ -14,70 +14,16 @@ import '../../../core/widgets/ledger/label_chip.dart';
 import '../../../core/widgets/ledger/ledger_panel.dart';
 import '../../../core/widgets/ledger/ledger_text_helpers.dart';
 import '../../../core/widgets/ledger/now_box.dart';
-import '../data/sample_story.dart';
 import '../models/quiz_result.dart';
+import '../models/story.dart';
 import '../providers/quiz_results_provider.dart';
-
-/// Placeholder questions until a story catalog exists.
-abstract final class _QuizPlaceholder {
-  static const List<_SampleQuestion> questions = [
-    _SampleQuestion(
-      text: AppStrings.quizQuestion1,
-      reference: AppStrings.quizQuestion1Reference,
-      options: [
-        _QuizOption(label: 'A', text: AppStrings.quizOptionDove),
-        _QuizOption(label: 'B', text: AppStrings.quizOptionFire),
-        _QuizOption(label: 'C', text: AppStrings.quizOptionCloud),
-        _QuizOption(label: 'D', text: AppStrings.quizOptionAngel),
-      ],
-      correctIndex: 0,
-      explanation: AppStrings.quizQuestion1Explanation,
-      wrongMessage: AppStrings.quizWrongMessage,
-    ),
-    _SampleQuestion(
-      text: AppStrings.quizQuestion2,
-      reference: AppStrings.quizQuestion2Reference,
-      options: [
-        _QuizOption(label: 'A', text: AppStrings.quizOptionPeter),
-        _QuizOption(label: 'B', text: AppStrings.quizOptionJohn),
-        _QuizOption(label: 'C', text: AppStrings.quizOptionAndrew),
-        _QuizOption(label: 'D', text: AppStrings.quizOptionJames),
-      ],
-      correctIndex: 1,
-      explanation: AppStrings.quizQuestion2Explanation,
-      wrongMessage: AppStrings.quizWrongMessage,
-    ),
-  ];
-}
-
-class _SampleQuestion {
-  const _SampleQuestion({
-    required this.text,
-    required this.reference,
-    required this.options,
-    required this.correctIndex,
-    required this.explanation,
-    required this.wrongMessage,
-  });
-
-  final String text;
-  final String reference;
-  final List<_QuizOption> options;
-  final int correctIndex;
-  final String explanation;
-  final String wrongMessage;
-}
-
-class _QuizOption {
-  const _QuizOption({required this.label, required this.text});
-
-  final String label;
-  final String text;
-}
+import '../providers/story_provider.dart';
+import '../widgets/story_status.dart';
 
 enum _OptionVisualState { normal, selected, correct, wrong }
 
-class QuizScreen extends ConsumerStatefulWidget {
+/// The quiz of a live story. Nothing can be answered until its file loads.
+class QuizScreen extends ConsumerWidget {
   const QuizScreen({super.key});
 
   static const headerRuleKey = Key('quiz-header-rule');
@@ -89,10 +35,28 @@ class QuizScreen extends ConsumerStatefulWidget {
   static Key answerRowKey(String letter) => Key('quiz-answer-$letter');
 
   @override
-  ConsumerState<QuizScreen> createState() => _QuizScreenState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final id = GoRouterState.of(context).pathParameters['id'] ?? '';
+    return ref
+        .watch(storyProvider(id))
+        .when(
+          data: (live) => _QuizBody(key: ValueKey(id), story: live.story),
+          loading: () => StoryStatus.loading(id: id),
+          error: (_, _) => StoryStatus.error(id: id),
+        );
+  }
 }
 
-class _QuizScreenState extends ConsumerState<QuizScreen> {
+class _QuizBody extends ConsumerStatefulWidget {
+  const _QuizBody({required this.story, super.key});
+
+  final Story story;
+
+  @override
+  ConsumerState<_QuizBody> createState() => _QuizBodyState();
+}
+
+class _QuizBodyState extends ConsumerState<_QuizBody> {
   int? _selectedIndex;
   int? _pressedIndex;
 
@@ -105,8 +69,9 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
   bool _finishing = false;
   String? _saveError;
 
-  List<_SampleQuestion> get _questions => _QuizPlaceholder.questions;
-  _SampleQuestion get _question => _questions[_questionIndex];
+  List<StoryQuestion> get _questions => widget.story.questions;
+  StoryQuestion get _question => _questions[_questionIndex];
+  String get _storyId => '${widget.story.id}';
 
   @override
   void dispose() {
@@ -148,7 +113,7 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
       _finishing = true;
       _saveError = null;
     });
-    final storyId = GoRouterState.of(context).pathParameters['id'] ?? '1';
+    final storyId = _storyId;
     try {
       await ref
           .read(quizResultsProvider.notifier)
@@ -211,15 +176,14 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
   Widget build(BuildContext context) {
     final colors = KindlingColors.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final storyId = GoRouterState.of(context).pathParameters['id'] ?? '1';
-    final previous = ref.watch(quizResultsProvider)[storyId];
+    final previous = ref.watch(quizResultsProvider)[_storyId];
 
     return Scaffold(
       backgroundColor: colors.parchment,
       body: Column(
         children: [
           _QuizHeader(
-            storyTitle: storyTitleFor(storyId),
+            storyTitle: widget.story.title,
             current: _questionIndex + 1,
             total: _questions.length,
           ),
@@ -245,7 +209,7 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        _question.text,
+                        _question.question,
                         style: textTheme.headlineSmall?.copyWith(
                           fontSize: 24,
                           height: 31 / 24,
@@ -286,7 +250,10 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
                   const SizedBox(height: AppSpacing.md),
                   NowBox(
                     kicker: AppStrings.quizWhy,
-                    text: _question.explanation,
+                    text: AppStrings.quizWhyQuote(
+                      _question.quote,
+                      _question.reference,
+                    ),
                     textStyle: GoogleFonts.lora(
                       fontSize: 15,
                       height: 22 / 15,
@@ -316,14 +283,15 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
   }
 
   Widget _answerRow(int index) {
-    final option = _question.options[index];
+    final letter = String.fromCharCode('A'.codeUnitAt(0) + index);
     return _AnswerRow(
-      key: QuizScreen.answerRowKey(option.label),
-      option: option,
+      key: QuizScreen.answerRowKey(letter),
+      letter: letter,
+      answer: _question.options[index],
       first: index == 0,
       state: _optionState(index),
       wrongMessage: _optionState(index) == _OptionVisualState.wrong
-          ? _question.wrongMessage
+          ? AppStrings.quizWrongMessage
           : null,
       onTapDown: _hasAnswered
           ? null
@@ -439,7 +407,8 @@ class _ProgressSegments extends StatelessWidget {
 /// CORRECT or NOT QUITE chip. Color always comes with words.
 class _AnswerRow extends StatelessWidget {
   const _AnswerRow({
-    required this.option,
+    required this.letter,
+    required this.answer,
     required this.state,
     required this.first,
     this.wrongMessage,
@@ -456,7 +425,8 @@ class _AnswerRow extends StatelessWidget {
   static const double _minHeight = 52;
   static const double _barWidth = 3;
 
-  final _QuizOption option;
+  final String letter;
+  final String answer;
   final _OptionVisualState state;
 
   /// The first row has no top rule; the panel border is above it.
@@ -520,7 +490,7 @@ class _AnswerRow extends StatelessWidget {
                     children: [
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
-                        child: LabelChip(option.label, variant: letterVariant),
+                        child: LabelChip(letter, variant: letterVariant),
                       ),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
@@ -528,7 +498,7 @@ class _AnswerRow extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              option.text,
+                              answer,
                               style: textTheme.bodyLarge?.copyWith(
                                 fontSize: 15,
                                 height: 22 / 15,

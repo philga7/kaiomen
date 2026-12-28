@@ -12,6 +12,7 @@ import 'package:kindling/features/gamification/screens/home_screen.dart';
 import 'package:kindling/features/settings/models/user_settings.dart';
 import 'package:kindling/features/settings/providers/guest_storage_nudge_provider.dart';
 
+import '../../../support/file_asset_bundle.dart';
 import '../../../support/in_memory_local_store.dart';
 
 class _GenesisBible implements BibleContentService {
@@ -74,6 +75,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            bundledStoryOverride,
             bibleContentServiceProvider.overrideWithValue(_GenesisBible()),
             localStoreServiceProvider.overrideWithValue(
               InMemoryLocalStore(
@@ -93,7 +95,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('The Arrival'), findsOneWidget);
-      expect(find.text('Story 1 of 1 · 1 min'), findsOneWidget);
+      expect(find.text('Story 1 of 1 · 5 min'), findsOneWidget);
       expect(find.textContaining('Story 12'), findsNothing);
       expect(find.textContaining('of 50'), findsNothing);
       // The empty progress bar went with the gradient hero (KIN-173).

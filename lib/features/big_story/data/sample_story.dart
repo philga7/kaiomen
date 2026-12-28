@@ -1,6 +1,7 @@
 import '../../../core/constants/app_strings.dart';
 
-/// The one Big Story sample until a catalog exists.
+/// Home's stand-in for story 1 until it reads the catalog (KIN-199). The
+/// story screens read the story files.
 class SampleStory {
   const SampleStory({
     required this.id,
@@ -8,7 +9,6 @@ class SampleStory {
     required this.number,
     required this.total,
     required this.partLabel,
-    required this.orientation,
   });
 
   final String id;
@@ -16,10 +16,6 @@ class SampleStory {
   final int number;
   final int total;
   final String partLabel;
-
-  /// One to three plain sentences that set up the reading, shown in the
-  /// reader's NOW box (KIN-171). Every Big Story unit carries one.
-  final String orientation;
 }
 
 const sampleStory = SampleStory(
@@ -28,10 +24,7 @@ const sampleStory = SampleStory(
   number: 1,
   total: 1,
   partLabel: AppStrings.sampleStoryPart,
-  orientation: AppStrings.sampleStoryOrientation,
 );
 
-/// Title for the story at route id [storyId], for the reading history.
-String storyTitleFor(String storyId) => storyId == sampleStory.id
-    ? sampleStory.title
-    : AppStrings.ledgerStoryFallbackTitle(storyId);
+/// Story 1's reading minutes, shown on Home's TODAY panel (KIN-173).
+const int sampleStoryMinutes = 5;
