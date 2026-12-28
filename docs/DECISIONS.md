@@ -88,7 +88,7 @@ The app had one story written into the code, and its verses weren't our WEB text
 1. **Launch with 10 stories,** then add more in batches. Readers see "Story 3 of 10", counting what they can open, not "of 50".
 2. **Stories are files.** Each live story is one JSON file in `assets/content/big_story/` plus a line in `index.json`.
 3. **Bible text is by reference.** A story file names its passages and the app reads our bundled WEB text. Only short checked quotes sit in the file.
-4. **Drafts stay out of the app.** They go in `content_drafts/big_story/`, which is not bundled, because anything in the live folder is public.
+4. **Drafts stay out of the app.** They go in `content_drafts/big_story/` (created with the first drafts, [KIN-201](https://informedcrew.atlassian.net/browse/KIN-201)), which is not bundled, because anything in the live folder is public.
 5. **Our own words, checked against public-domain commentators** (Wesley, Clarke, and Whedon for the New Testament) in the Christian Open Library. The framing is that God's invitation is open to everyone.
 6. **Phil reviews every story before it goes live,** about five at a time.
 7. **Story numbers are fixed once readers have progress,** because progress is saved by number.
@@ -230,7 +230,7 @@ What does not change: Phil decides every merge, and the weekday work-hours rule.
 
 ### Consequences
 
-- `AGENTS.md`, `CLAUDE.md` and the `kin-ship-loop` skill still describe the Cursor steps. Changing them is a separate pull request.
+- `AGENTS.md`, `CLAUDE.md` and the `kin-ship-loop` skill still describe the Cursor steps. `AGENTS.md` wins over this log, so until a separate pull request updates those files, items 1, 3 and 4 apply only where Phil has said so for the work at hand.
 
 ---
 
