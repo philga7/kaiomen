@@ -30,7 +30,7 @@ void main() {
     },
   );
 
-  test('the merge gate is process, and workflow edits stay with Cursor', () {
+  test('the merge gate is process, and issue runs never edit workflows', () {
     final decisions = File('docs/DECISIONS.md').readAsStringSync();
     final claudeMd = File('CLAUDE.md').readAsStringSync();
     final roadmap = File('docs/ROADMAP.md').readAsStringSync();
@@ -43,10 +43,8 @@ void main() {
       ),
     );
     expect(
-      '$claudeMd\n$decisions',
-      contains(
-        'Anything under `.github/workflows` goes to Cursor, not Claude.',
-      ),
+      claudeMd,
+      contains('Do not edit anything under `.github/workflows` in a run'),
     );
 
     for (final line in [

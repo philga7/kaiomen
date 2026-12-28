@@ -73,9 +73,9 @@ We stay on **`0.x`** until an intentional `1.0.0` decision. Baseline tag: **`v0.
 
 ## Required CI on `main` (operator steps)
 
-Not enforced yet. The repo is private on a plan without GitHub Pro, so the rulesets and branch-protection APIs return `403 Upgrade to GitHub Pro or make this repository public`. Until then the merge gate is the ship-loop rule above.
+**Off since 2026-12-27.** The ruleset "main requires CI" exists on GitHub and is disabled. While it was on, it refused the version commit that Semantic Release pushes to `main`, which blocked the release and the production deploy. Until it is back on, the merge gate is the ship-loop rule above. See the 2026-12-27 decision in [docs/DECISIONS.md](docs/DECISIONS.md).
 
-When the plan allows it, an admin runs these in order (the deploy key must exist before the ruleset, or the next release can't push its commit):
+To turn it back on, an admin runs these in order. The deploy key must exist first, or the next release can't push its commit:
 
 1. **Release deploy key.** A ruleset blocks direct pushes, and on a personal-account repo the GitHub Actions app can't be a bypass actor, so the Release job pushes over SSH with a write deploy key. The Semantic Release job in `ci.yml` already passes `RELEASE_DEPLOY_KEY` to checkout; while the secret is unset it falls back to `GITHUB_TOKEN`.
 
@@ -86,7 +86,7 @@ When the plan allows it, an admin runs these in order (the deploy key must exist
    rm -P release_key release_key.pub
    ```
 
-2. **Ruleset** requiring the CI job, with deploy keys as the only bypass (`15368` is the GitHub Actions app):
+2. **Ruleset** requiring the CI job, with deploy keys as the only bypass (`15368` is the GitHub Actions app). One already exists, so update it instead of adding a second: find its id with `gh api repos/philga7/kaiomen/rulesets`, then use `-X PUT` on `rulesets/<id>`. It also has rules this example leaves out (squash only, no deletion, no force-push). A `PUT` replaces the whole list, so keep them:
 
    ```bash
    gh api -X POST repos/philga7/kaiomen/rulesets --input - <<'JSON'
@@ -98,7 +98,7 @@ When the plan allows it, an admin runs these in order (the deploy key must exist
    JSON
    ```
 
-3. **Verify:** `gh api repos/philga7/kaiomen/rulesets` lists it; a PR with a failing test can't merge; the next Semantic Release job pushes its `chore(release)` commit.
+3. **Verify:** `gh api repos/philga7/kaiomen/rulesets` lists it as `active`; a PR with a failing test can't merge; the next Semantic Release job pushes its `chore(release)` commit.
 
 After that, land everything (including plan-file cleanups) through a PR. If the CI job is renamed, update the ruleset's required context in the same change, or every merge blocks on a check that never reports.
 

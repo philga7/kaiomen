@@ -54,13 +54,14 @@ flutter run -d chrome
 - Work hours: no agent activity Monday to Friday, 9:00am to 6:00pm America/New_York. See `AGENTS.md` `## Work hours`.
 - Full ritual: `.cursor/skills/kin-ship-loop/SKILL.md`. Repo skills win over `.cursor/rules/`.
 - On the same branch as the code, before push, add a dated entry to `docs/WHATS_NEW.md` for what changed for a Kaiomen reader, or write **No user-visible change.** Leave generated `CHANGELOG.md` to semantic-release.
-- Claude TDD pull requests write that What's New entry themselves. `docs/ROADMAP.md`, `docs/DECISIONS.md`, `docs/VISION.md`, and repo skills wait for a Cursor catch-up pull request, once per wave. Claude does not edit those files. The catch-up does not edit What's New again.
-- When a Claude pull request is behind `origin/main` or conflicts with it, do not ask @claude. Claude cannot fetch, merge, or force-push. The project bot launches a short Cursor cloud agent that rebases the existing branch onto `origin/main`, keeps every `docs/WHATS_NEW.md` entry from both sides, changes no behavior, and pushes with `git push --force-with-lease` (never a bare `--force`; stop if the lease fails). That Cursor push is what starts CI and the Opus review. No workflow edit and no new token (KIN-135).
-- Order comes from `docs/ROADMAP.md`. If it and Jira disagree, **Jira wins** and ROADMAP is fixed in the same change. On a Claude TDD pull request, that fix waits for the Cursor catch-up.
+- Cursor (now Grok Build) is paused, so Claude builds most things for now. Cursor comes back when Phil says so. See the skill, "Builder tag and split".
+- Claude TDD pull requests write that What's New entry themselves. `docs/ROADMAP.md`, `docs/DECISIONS.md`, `docs/VISION.md`, and repo skills wait for a separate docs catch-up pull request, which a Claude session writes when Phil asks. The catch-up does not edit What's New again.
+- When a Claude pull request is behind `origin/main` and needs it, or conflicts with it, a Claude session merges `origin/main` into the branch, keeps every `docs/WHATS_NEW.md` entry from both sides, changes no behavior beyond the conflict, runs the tests, and pushes normally. No rebase and no force-push. Do not ask @claude: the issue builder cannot fetch or merge.
+- Order comes from `docs/ROADMAP.md`. If it and Jira disagree, **Jira wins** and ROADMAP is fixed in the same change. On a Claude TDD pull request, that fix waits for the docs catch-up.
 - Each ticket states an Approach line: `/tdd` when the change touches one module or seam, adds no new public interfaces or dependencies, and is about 3 tasks or fewer; otherwise `/subagent-driven-development` with a plan in `.cursor/plans/`. An explicit `Approach:` line in the ticket or prompt overrides.
 - One Conventional Commit per ticket (`type(KIN-N): …`). A multi-ticket PR carries one commit per ticket, and its title names every KIN key.
 - PR body: Summary, ticked Test plan, CI run link, `Closes KIN-N`.
-- PR flow: open PR → Claude Code reviews → resolve findings (re-review on push) → Phil says "ship it" with required checks green → merge with `gh pr merge <n> --squash --delete-branch` (Cursor and Claude builders) → Jira Done → ROADMAP.
+- PR flow: open PR → Claude Code reviews → resolve findings (re-review on push) → Phil says "ship it" with required checks green → merge with `gh pr merge <n> --squash --delete-branch` → Jira Done → ROADMAP.
 - **Never merge without Phil's ship request.**
 - Never merge PRs or push to main. Open a PR and stop; Phil decides when it merges.
 
@@ -75,15 +76,15 @@ Claude reports findings. It never approves or merges.
 **Pass 2 — repo checklist.** Apply the bullets below.
 
 - Approach fits the ticket: `/tdd` when the change touches one module or seam, adds no new public interfaces or dependencies, and is about 3 tasks or fewer; otherwise SDD with a plan in `.cursor/plans/`. An explicit `Approach:` line in the ticket or prompt overrides.
-- PR title is a Conventional Commit naming every KIN key it ships; the branch has exactly one commit per ticket. A Cursor wave catch-up is one commit whose scope lists those keys. The **PR title** check enforces that shape on open, edit, and reopen (a push never changes the title).
+- PR title is a Conventional Commit naming every KIN key it ships; the branch has exactly one commit per ticket. A docs catch-up is one commit whose scope lists those keys. The **PR title** check enforces that shape on open, edit, and reopen (a push never changes the title).
 - CI **KIN analyze & test (Flutter)** (analyze `--fatal-infos`, tests, web build when present) is green or still running; flag a failed run, or a missing run link once CI has finished.
 - Every test-plan item is ticked and backed by a test or run, except the CI item, which may be pending until CI finishes (then it needs the run link).
 - Hive-first: no UI path awaits Firestore; Firebase calls only in `lib/core/services/` (bootstrap in `lib/main.dart` and `lib/firebase_options.dart` excepted); `AsyncNotifierProvider` for Firebase ops.
 - Web-first: changes compile for Flutter web; no unguarded native-only plugin calls (`dart:io`, platform channels) on web paths.
 - Sabbath: nothing schedules or sends notifications on `settings.sabbath_day`.
 - No hardcoded hex colors in widgets; user-facing strings in constants; no v1 social/leaderboards/hearts.
-- ROADMAP/DECISIONS/VISION/skills are updated when the change touches them. A Claude TDD pull request leaves them for the Cursor catch-up, once per wave. Follow-up KIN tickets are proposed.
-- Every PR updates `docs/WHATS_NEW.md` with a dated entry for the reader-visible change, or states **No user-visible change.** A Cursor wave catch-up leaves it alone. Leave generated `CHANGELOG.md` alone.
+- ROADMAP/DECISIONS/VISION/skills are updated when the change touches them. A Claude TDD pull request leaves them for the docs catch-up. Follow-up KIN tickets are proposed.
+- Every PR updates `docs/WHATS_NEW.md` with a dated entry for the reader-visible change, or states **No user-visible change.** A docs catch-up leaves it alone. Leave generated `CHANGELOG.md` alone.
 - No secrets, `.env`, Firebase private keys or service-account JSON.
 
 ## When building from an issue
@@ -94,12 +95,12 @@ AGENTS.md invariants still win. This section is how Claude builds when an issue 
 
 - Never merge PRs or push to main. Open a PR and stop; Phil decides when it merges.
 - Open the pull request yourself with `gh pr create`. Never merge. Never approve.
-- Anything under `.github/workflows` goes to Cursor, not Claude.
+- Do not edit anything under `.github/workflows` in a run started from an issue. A Claude session does that when Phil asks.
 - Write the failing test first, then make it pass. A docs-only issue may waive the failing test first when it says so.
 - Run `flutter analyze --fatal-infos` and `flutter test`. Paste the pass/fail summary in the PR body.
 - The PR title is a Conventional Commit with the KIN key. The body says `Closes #<issue>`.
-- Update `docs/WHATS_NEW.md` per the ship-loop rule, or write **No user-visible change.** Leave `docs/ROADMAP.md`, `docs/DECISIONS.md`, `docs/VISION.md`, and repo skills for the Cursor catch-up.
-- If the branch is behind `origin/main` or conflicts with it, stop. Do not fetch, merge, rebase, or force-push. Do not ask for another @claude mention. A Cursor cloud agent rebases the existing branch onto `origin/main`, keeps every What's New entry from both sides, changes no behavior, and pushes with `git push --force-with-lease`. Never a bare `--force`. If the lease fails, that agent stops.
+- Update `docs/WHATS_NEW.md` per the ship-loop rule, or write **No user-visible change.** Leave `docs/ROADMAP.md`, `docs/DECISIONS.md`, `docs/VISION.md`, and repo skills for the docs catch-up.
+- If the branch is behind `origin/main` or conflicts with it, stop. Do not fetch, merge, rebase, or force-push. Do not ask for another @claude mention. A Claude session outside this run merges `origin/main` into the branch and keeps every What's New entry from both sides.
 - Never read, print, or send `CLOUDFLARE_API_TOKEN`, `CF_ACCESS_CLIENT_SECRET`, or any secret.
 - No Firebase writes. No network Bible fetch.
 - Stay within the issue's scope. Propose anything else in the PR body.

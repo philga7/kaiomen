@@ -47,28 +47,33 @@ Same spirit as SDD: do **not** push to a shared branch or open a PR unless the u
 
 ## Builder tag and split
 
+**Cursor (now Grok Build) is paused** (Phil, 2026-12-27). Claude builds most things for now. Cursor comes back once a Grok upgrade can develop at Claude's level, and Phil says when. Until then:
+
+- The builder is Claude. A `builder-cursor` label or a "Cursor" line on a ticket does not hold it back.
+- Claude sessions may edit `.github/workflows` when Phil asks or the ticket he approved says so. The `@claude` issue builder and the overnight build may not, unless Phil makes an exception.
+
+When Cursor is back, these apply again:
+
 - Every KIN ticket names one builder before work starts: **Cursor** or **Claude**.
 - A batch includes a split proposal: which keys go to which builder. Wait for Phil before starting another builder's keys.
 - Do not put another builder's ticket in this pull request.
 
 ## Claude branches and the docs catch-up
 
-When a Claude pull request is behind `origin/main` or conflicts with it, do not mention @claude. Claude cannot fetch, merge, or force-push.
+**Stale branch.** When a Claude pull request is behind `origin/main` and needs it, or conflicts with it, a Claude session:
 
-The project bot launches a short Cursor cloud agent. That agent:
-
-1. Rebases the existing branch onto `origin/main`.
+1. Merges `origin/main` into the branch. No rebase and no force-push; the squash merge flattens it.
 2. Keeps every [docs/WHATS_NEW.md](../../../docs/WHATS_NEW.md) entry from both sides.
-3. Changes no behavior.
-4. Pushes with `git push --force-with-lease`. Never a bare `--force`. If the lease fails, it stops.
+3. Changes no behavior beyond what the conflict needs, and runs the tests.
+4. Pushes normally, and points the pull request's CI link at the run on the new head.
 
-That push comes from Cursor, so CI and the Opus review run on the new head. Point the pull request's CI link at that run. This is [KIN-135](https://informedcrew.atlassian.net/browse/KIN-135). It does not change `.github/workflows` and it does not add a token.
+The `@claude` issue builder cannot fetch or merge, so do not mention @claude for this. While Cursor is paused, this replaces its rebase step ([KIN-135](https://informedcrew.atlassian.net/browse/KIN-135), DECISIONS 2026-11-15).
 
-Claude TDD pull requests update [docs/WHATS_NEW.md](../../../docs/WHATS_NEW.md) themselves. [docs/ROADMAP.md](../../../docs/ROADMAP.md), [docs/DECISIONS.md](../../../docs/DECISIONS.md), [docs/VISION.md](../../../docs/VISION.md), and the repo skills are updated in a separate Cursor catch-up pull request, once per wave. That catch-up is one Conventional Commit whose scope lists the keys the wave shipped, and it does not edit What's New again. Claude does not edit the roadmap, the decision log, the vision, or the skills. Repo skills stay the source of truth over `.cursor/rules/`.
+**Docs.** Claude TDD pull requests update [docs/WHATS_NEW.md](../../../docs/WHATS_NEW.md) themselves. They leave [docs/ROADMAP.md](../../../docs/ROADMAP.md), [docs/DECISIONS.md](../../../docs/DECISIONS.md), [docs/VISION.md](../../../docs/VISION.md), and the repo skills for a separate docs catch-up pull request. While Cursor is paused, a Claude session writes the catch-up when Phil asks for it. It is one Conventional Commit whose scope lists the keys that left edits for it, and it does not edit What's New again. Repo skills stay the source of truth over `.cursor/rules/`.
 
 ## Merge gate (KIN-119)
 
-Builders never merge. A builder (Cursor or @claude) opens the pull request and stops. Merge only when Phil says "ship it" and the required checks are green. There is no ruleset and no GitHub Pro requirement. kindling Bot checks CI, the test plan, and the acceptance criteria, and brings Phil the link. Every pull request merges with `gh pr merge <n> --squash --delete-branch`.
+Builders never merge. A builder opens the pull request and stops. Merge only when Phil says "ship it" and the required checks are green. GitHub does not enforce this today: the "main requires CI" ruleset exists but is off until releases have a deploy key ([CONTRIBUTING.md](../../../CONTRIBUTING.md), "Required CI on `main`"). The builder checks CI, the test plan, and the acceptance criteria, and brings Phil the link. Every pull request merges with `gh pr merge <n> --squash --delete-branch`.
 
 ## Atlassian defaults
 
@@ -111,7 +116,7 @@ gate ticket ready
    - An explicit `Approach:` line in the prompt always overrides this rule.
 5. If using SDD: write/commit the SDD plan under `.cursor/plans/`; run `scripts/sdd-workspace` + ledger.
 6. Execute the chosen approach until final review is clean. Obey **no-subagent-timers**.
-7. **What's new** (required, same branch as the code, before push). Add one dated entry to [docs/WHATS_NEW.md](../../../docs/WHATS_NEW.md) for what changed for a Kaiomen reader, or write **No user-visible change.** Plain words: no commit types, ticket jargon, or code names. Newest first. The heading is `## YYYY-MM-DD` (date only, one per PR), then an optional one-line lead and short bullets. Every ship-loop PR that changes the product adds an entry in the file. An internal-only pull request writes **No user-visible change.** in that file. A Claude TDD pull request writes the entry itself. A Cursor wave catch-up does not edit the file. It states **No user-visible change.** in the pull request body, because the Claude pull requests already wrote the reader notes. Leave `CHANGELOG.md` and the release config alone. Do not hand-edit `CHANGELOG.md` to mirror these notes.
+7. **What's new** (required, same branch as the code, before push). Add one dated entry to [docs/WHATS_NEW.md](../../../docs/WHATS_NEW.md) for what changed for a Kaiomen reader, or write **No user-visible change.** Plain words: no commit types, ticket jargon, or code names. Newest first. The heading is `## YYYY-MM-DD` (date only, one per PR), then an optional one-line lead and short bullets. Every ship-loop PR that changes the product adds an entry in the file. An internal-only pull request writes **No user-visible change.** in that file. A Claude TDD pull request writes the entry itself. A docs catch-up does not edit the file. It states **No user-visible change.** in the pull request body, because the Claude pull requests already wrote the reader notes. Leave `CHANGELOG.md` and the release config alone. Do not hand-edit `CHANGELOG.md` to mirror these notes.
 
 ### 2. Follow-up Jira gate (before ship)
 
@@ -124,8 +129,8 @@ After SDD final review is clean (or a focused build is ready to ship), **before*
    - Infra / process / TestFlight-blocking gaps found while shipping
 2. Present a short list: proposed issue type (Bug / Task / Story / Feature), parent epic (stay on the active vertical-slice / phase epic; do not open polish/ship epics KIN-7–9 / KIN-12 until Phases 1–2 are substantially complete unless the user reorders), one-line summary, and why — or explicitly **None**.
 3. **Do not create issues until the user confirms** which items (all / some / none).
-4. After confirmation: create in **KIN** only, link **Relates** to the shipped key with `createJiraIssueLink`, update [docs/ROADMAP.md](../../../docs/ROADMAP.md) (and `AGENTS.md` / kin roadmap pointers when Current next changes). Prefer committing those docs on the feat branch before PR; if discovered after merge, include them in the plan-delete cleanup commit on `main`. On a Claude TDD pull request, leave the roadmap, decisions, vision, and skills for the Cursor catch-up, once per wave.
-5. **Decisions sync:** if the work makes or changes a product or engineering decision (platform, CI policy, review process, scope), add or update the entry in [docs/DECISIONS.md](../../../docs/DECISIONS.md) in the same PR. Update [docs/VISION.md](../../../docs/VISION.md) only when the decision changes product direction. Jira stays the status source of truth; if ROADMAP and Jira disagree, Jira wins and ROADMAP is fixed in the same PR. On a Claude TDD pull request, leave the roadmap, decisions, vision, and skills for the Cursor catch-up, once per wave.
+4. After confirmation: create in **KIN** only, link **Relates** to the shipped key with `createJiraIssueLink`, update [docs/ROADMAP.md](../../../docs/ROADMAP.md) (and `AGENTS.md` / kin roadmap pointers when Current next changes). Prefer committing those docs on the feat branch before PR; if discovered after merge, include them in the plan-delete cleanup commit on `main`. On a Claude TDD pull request, leave the roadmap, decisions, vision, and skills for the docs catch-up, once per wave.
+5. **Decisions sync:** if the work makes or changes a product or engineering decision (platform, CI policy, review process, scope), add or update the entry in [docs/DECISIONS.md](../../../docs/DECISIONS.md) in the same PR. Update [docs/VISION.md](../../../docs/VISION.md) only when the decision changes product direction. Jira stays the status source of truth; if ROADMAP and Jira disagree, Jira wins and ROADMAP is fixed in the same PR. On a Claude TDD pull request, leave the roadmap, decisions, vision, and skills for the docs catch-up, once per wave.
 
 Skipping the *ask* is the defect. “None” after an honest triage is success.
 
@@ -152,7 +157,7 @@ Focus on why/what, not implementation. Do not invent architecture in the ticket 
 ### 3. Ship to GitHub (only when asked)
 
 1. Ensure working tree is clean of secrets (never commit Firebase private keys, `.env`, service-account JSON, or other credentials).
-2. Confirm [docs/WHATS_NEW.md](../../../docs/WHATS_NEW.md) has a new dated entry on this branch for the reader-visible change, or states **No user-visible change.** It is written in step 7, on the same branch as the code, before push. A Cursor catch-up pull request leaves that file as the Claude TDD pull requests wrote it. Leave `CHANGELOG.md` and the release config alone.
+2. Confirm [docs/WHATS_NEW.md](../../../docs/WHATS_NEW.md) has a new dated entry on this branch for the reader-visible change, or states **No user-visible change.** It is written in step 7, on the same branch as the code, before push. A docs catch-up pull request leaves that file as the Claude TDD pull requests wrote it. Leave `CHANGELOG.md` and the release config alone.
 3. `git push -u origin HEAD`.
 4. `gh pr create` with:
    - Title: a Conventional Commit referencing KIN-N (`feat(KIN-N): …`, `fix(KIN-N): …`). The squash title decides the release bump ([CONTRIBUTING.md](../../../CONTRIBUTING.md#squash-merges-and-semantic-release)).
@@ -165,9 +170,9 @@ Focus on why/what, not implementation. Do not invent architecture in the ticket 
    1. **CI green** — invoke `/fix-ci` and/or the `ci-watcher` agent (do not improvise a parallel check ritual). Required check: **KIN analyze & test (Flutter)** must be present and passing.
    2. **Link the green run before ticking CI** — from `gh pr checks` / `gh run view`, record the passing GitHub Actions run URL in the ship notes (and the PR body test-plan CI item). Do **not** mark the CI test-plan box until that green run link is present.
    3. Red, pending, or missing CI: **do not merge**, not even when asked. Report the failing step, fix via `/fix-ci`, and re-run. No `--admin`, no override.
-   4. Only when green and linked: merge with `gh pr merge <n> --squash --delete-branch` (Cursor and Claude builders). Multi-ticket branches still use one commit per ticket on the branch; the squash title names every KIN key.
+   4. Only when green and linked: merge with `gh pr merge <n> --squash --delete-branch`. Multi-ticket branches still use one commit per ticket on the branch; the squash title names every KIN key.
 8. `git checkout main && git pull --ff-only origin main`
-9. The Release workflow tags and publishes a GitHub Release if a commit subject landing on `main` is `feat`/`fix`/`perf`. A release is not a store build or a Firebase deploy (see CONTRIBUTING.md § Release ≠ deploy).
+9. The **Semantic Release** job in `.github/workflows/ci.yml` tags and publishes a GitHub Release if a commit subject landing on `main` is `feat`/`fix`/`perf`. While `PRODUCTION_DEPLOY` is `true`, that also deploys the web app to production. A release is not a store build or a Firebase deploy (see CONTRIBUTING.md § Release ≠ deploy).
 
 ### Multi-ticket PRs
 
@@ -191,7 +196,7 @@ When one PR ships several KIN tickets (a batch the user named together):
 |------|--------|
 | In Progress at start of build | No |
 | Follow-up Jira gate ask (propose or None) | No |
-| `docs/WHATS_NEW.md` entry on the same branch before push, or **No user-visible change.** A Cursor wave catch-up does not edit it again | No |
+| `docs/WHATS_NEW.md` entry on the same branch before push, or **No user-visible change.** A docs catch-up does not edit it again | No |
 | Hand-edit CHANGELOG.md for the reader-facing note | Yes — leave it to semantic-release |
 | Create follow-ups without user confirm | Yes — stop and ask |
 | Done after the merge Phil requested | No |
@@ -199,7 +204,7 @@ When one PR ships several KIN tickets (a batch the user named together):
 | Push/PR without user ask | Yes — stop and ask |
 | Merge without Phil's ship request | Yes — builders never merge |
 | Merge without Phil's "ship it" and green checks | Yes — builders never merge |
-| Start another builder's keys without a split Phil accepted | Yes — stop |
+| Start another builder's keys without a split Phil accepted (when Cursor is back) | Yes — stop |
 | CI green via `/fix-ci` / `ci-watcher`; green run linked before ticking CI; merge with red/pending/missing | Yes — never merge |
 | Plan delete after merge | No (unless user says keep it) |
 

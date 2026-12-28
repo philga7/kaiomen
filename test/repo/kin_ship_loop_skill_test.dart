@@ -52,6 +52,23 @@ void main() {
       expect(text, contains('required checks are green'));
     });
 
+    test('Cursor is paused, in the skill and the agent docs', () {
+      const paused = '**Cursor (now Grok Build) is paused**';
+      expect(text, contains(paused));
+      expect(text, contains('When Cursor is back, these apply again'));
+      expect(File('AGENTS.md').readAsStringSync(), contains(paused));
+      final claude = File('CLAUDE.md').readAsStringSync();
+      expect(claude, contains('Cursor (now Grok Build) is paused'));
+
+      for (final doc in [text, File('AGENTS.md').readAsStringSync(), claude]) {
+        expect(doc, isNot(contains('Cursor cloud agent')));
+        expect(doc, isNot(contains('--force-with-lease')));
+        expect(doc, isNot(contains('Cursor catch-up')));
+      }
+      expect(text, isNot(contains('The Release workflow')));
+      expect(text, isNot(contains('There is no ruleset')));
+    });
+
     test('waits for Claude Code review and never merges on its own', () {
       final block = loopBlock();
       const steps = [
