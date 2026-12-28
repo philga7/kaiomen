@@ -361,12 +361,12 @@ async function finishQuizForXp(browser, base) {
     await expectVisible(page, '0 XP');
     await expectVisible(page, 'Start');
 
-    await openFresh(page, base, '/quiz/1', /A dove/);
+    await openFresh(page, base, '/quiz/1', /like a dove/);
     await page.waitForURL(/\/quiz\/1\/?$/, { timeout: 30000 });
 
-    await page.getByRole('button', { name: /A dove/ }).click();
+    await page.getByRole('button', { name: /like a dove/ }).click();
     await page.getByRole('button', { name: 'Next question' }).click();
-    await page.getByRole('button', { name: /John/ }).click();
+    await page.getByRole('button', { name: /Left their nets/ }).click();
     await page.getByRole('button', { name: 'Finish quiz' }).click();
     await page.waitForURL(/\/completion\/1\/?$/, { timeout: 30000 });
     if (new URL(page.url()).searchParams.has('perfect')) {

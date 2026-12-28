@@ -26,6 +26,7 @@ import 'package:kindling/features/settings/screens/privacy_screen.dart';
 import 'package:kindling/features/settings/screens/settings_screen.dart';
 import 'package:kindling/shared/widgets/app_shell.dart';
 
+import '../../support/file_asset_bundle.dart';
 import '../../support/in_memory_local_store.dart';
 
 const _narrow = Size(390, 844);
@@ -65,6 +66,17 @@ class _FakeBibleContentService implements BibleContentService {
   Future<BibleChapter> loadChapter(String bookSlug, int chapter) async {
     if (bookSlug == 'mark' && chapter == 5) return _mark5;
     if (bookSlug == 'mark' && chapter == 6) return _mark6;
+    // The story reader's chapter.
+    if (bookSlug == 'mark' && chapter == 1) {
+      return const BibleChapter(
+        bookSlug: 'mark',
+        bookName: 'Mark',
+        number: 1,
+        verses: [
+          BibleVerse(number: 1, text: 'The beginning of the Good News.'),
+        ],
+      );
+    }
     throw BibleContentNotFoundException(bookSlug, chapter);
   }
 }
@@ -114,6 +126,7 @@ Future<void> _pumpApp(
   // refresh does; the key forces the previous tree to unmount.
   _container = ProviderContainer(
     overrides: [
+      bundledStoryOverride,
       signInEnabledProvider.overrideWithValue(signInEnabled),
       bibleContentServiceProvider.overrideWithValue(_FakeBibleContentService()),
       localStoreServiceProvider.overrideWithValue(store ?? _onboardedStore()),

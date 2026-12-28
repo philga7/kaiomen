@@ -128,6 +128,7 @@ class ReaderProgressFooter extends StatelessWidget {
   const ReaderProgressFooter({
     required this.progress,
     required this.verseCount,
+    this.verseProgress,
     this.label = AppStrings.chapterProgress,
     super.key,
   });
@@ -138,6 +139,10 @@ class ReaderProgressFooter extends StatelessWidget {
   /// Scroll progress, 0 to 1.
   final double progress;
   final int verseCount;
+
+  /// Progress through the verses alone, 0 to 1, when other text follows them.
+  /// Defaults to [progress].
+  final double? verseProgress;
 
   /// Approximately the verse the reader has reached: scroll fraction times
   /// [verseCount], 1 to [verseCount]. Verse lengths vary, so it can drift a
@@ -170,7 +175,7 @@ class ReaderProgressFooter extends StatelessWidget {
             value: p,
             label: label,
             trailingLabel: AppStrings.verseProgress(
-              currentVerse(p, verseCount),
+              currentVerse(verseProgress ?? p, verseCount),
               verseCount,
               (p * 100).round(),
             ),

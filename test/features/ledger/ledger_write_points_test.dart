@@ -13,6 +13,7 @@ import 'package:kindling/features/ledger/models/ledger_entry.dart';
 import 'package:kindling/features/ledger/providers/ledger_provider.dart';
 import 'package:kindling/features/settings/models/user_settings.dart';
 
+import '../../support/file_asset_bundle.dart';
 import '../../support/in_memory_local_store.dart';
 
 class _Bible implements BibleContentService {
@@ -48,6 +49,7 @@ void main() {
   ProviderContainer make(InMemoryLocalStore store) {
     final container = ProviderContainer(
       overrides: [
+        bundledStoryOverride,
         bibleContentServiceProvider.overrideWithValue(_Bible()),
         localStoreServiceProvider.overrideWithValue(store),
         streakClockProvider.overrideWithValue(() => now),

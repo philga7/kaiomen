@@ -15,6 +15,7 @@ import 'package:kindling/features/big_story/screens/completion_screen.dart';
 import 'package:kindling/features/big_story/screens/quiz_screen.dart';
 import 'package:kindling/features/settings/models/user_settings.dart';
 
+import '../../../support/file_asset_bundle.dart';
 import '../../../support/in_memory_local_store.dart';
 
 const _bonus = '+25 bonus for perfect score';
@@ -78,21 +79,24 @@ void main() {
       find.ancestor(of: find.text(text), matching: find.byType(AnimatedScale)),
     );
 
-    expect(scaleOf('A dove').scale, 1.0);
-    expect(scaleOf('A dove').duration, const Duration(milliseconds: 150));
-    expect(scaleOf('A dove').curve, Curves.easeOut);
+    expect(scaleOf('The Spirit, like a dove').scale, 1.0);
+    expect(
+      scaleOf('The Spirit, like a dove').duration,
+      const Duration(milliseconds: 150),
+    );
+    expect(scaleOf('The Spirit, like a dove').curve, Curves.easeOut);
 
     final gesture = await tester.startGesture(
-      tester.getCenter(find.text('A dove')),
+      tester.getCenter(find.text('The Spirit, like a dove')),
     );
     // The quiz list scrolls, so tap-down lands after the press timeout.
     await tester.pump(kPressTimeout);
-    expect(scaleOf('A dove').scale, 0.97);
+    expect(scaleOf('The Spirit, like a dove').scale, 0.97);
     expect(scaleOf('Fire').scale, 1.0);
 
     await gesture.up();
     await tester.pumpAndSettle();
-    expect(scaleOf('A dove').scale, 1.0);
+    expect(scaleOf('The Spirit, like a dove').scale, 1.0);
     expect(find.text('Next question'), findsOneWidget);
   });
 
@@ -107,12 +111,12 @@ void main() {
       find.ancestor(of: find.text(text), matching: find.byType(AnimatedScale)),
     );
 
-    await tester.tap(find.text('A dove'));
+    await tester.tap(find.text('The Spirit, like a dove'));
     await tester.pump();
-    expect(scaleOf('A dove').scale, 0.97);
+    expect(scaleOf('The Spirit, like a dove').scale, 0.97);
 
     await tester.pumpAndSettle();
-    expect(scaleOf('A dove').scale, 1.0);
+    expect(scaleOf('The Spirit, like a dove').scale, 1.0);
   });
 
   testWidgets('answer card border animates over 150ms easeOut (KIN-42)', (
@@ -124,7 +128,7 @@ void main() {
 
     final card = tester.widget<AnimatedContainer>(
       find.ancestor(
-        of: find.text('A dove'),
+        of: find.text('The Spirit, like a dove'),
         matching: find.byType(AnimatedContainer),
       ),
     );
@@ -139,7 +143,7 @@ void main() {
     addTearDown(router.dispose);
     await _pump(tester, router, _store());
 
-    await tester.tap(find.text('A dove'));
+    await tester.tap(find.text('The Spirit, like a dove'));
     await tester.pumpAndSettle();
 
     final gesture = await tester.startGesture(
@@ -165,7 +169,7 @@ void main() {
     await _pump(tester, router, _store());
 
     expect(find.text('1 of 2'), findsOneWidget);
-    await tester.tap(find.text('A dove'));
+    await tester.tap(find.text('The Spirit, like a dove'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Next question'));
     await tester.pumpAndSettle();
@@ -184,7 +188,7 @@ void main() {
     final store = _store();
     await _pump(tester, router, store);
 
-    await _answerAndNext(tester, 'A dove');
+    await _answerAndNext(tester, 'The Spirit, like a dove');
     await _answerCorrectlyAndFinish(tester);
 
     expect(find.text('Story Complete!'), findsOneWidget);
@@ -224,7 +228,7 @@ void main() {
     final store = _FailQuizWrite();
     await _pump(tester, router, store);
 
-    await _answerAndNext(tester, 'A dove');
+    await _answerAndNext(tester, 'The Spirit, like a dove');
     await _answerCorrectlyAndFinish(tester);
 
     expect(find.text('2 of 2'), findsOneWidget);
@@ -248,7 +252,7 @@ void main() {
     final store = _FailProgressWrite();
     await _pump(tester, router, store);
 
-    await _answerAndNext(tester, 'A dove');
+    await _answerAndNext(tester, 'The Spirit, like a dove');
     await _answerCorrectlyAndFinish(tester);
 
     expect(find.text('Story Complete!'), findsOneWidget);
@@ -264,8 +268,8 @@ void main() {
     final store = _SlowQuizWrite();
     await _pump(tester, router, store);
 
-    await _answerAndNext(tester, 'A dove');
-    await tester.tap(find.text('B').first);
+    await _answerAndNext(tester, 'The Spirit, like a dove');
+    await tester.tap(find.text('C').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Finish quiz'));
     await tester.tap(find.text('Finish quiz'));
@@ -296,7 +300,7 @@ void main() {
 
     router.go('/quiz/1');
     await tester.pumpAndSettle();
-    await _answerAndNext(tester, 'A dove');
+    await _answerAndNext(tester, 'The Spirit, like a dove');
     await _answerCorrectlyAndFinish(tester);
 
     expect(find.text('+25 XP'), findsOneWidget);
@@ -314,7 +318,7 @@ void main() {
     final store = _store();
     await _pump(tester, router, store);
 
-    await _answerAndNext(tester, 'A dove');
+    await _answerAndNext(tester, 'The Spirit, like a dove');
     await _answerCorrectlyAndFinish(tester);
     expect(store.readStats().totalXp, 75);
 
@@ -340,9 +344,9 @@ Future<void> _answerAndNext(WidgetTester tester, String answer) async {
   await tester.pumpAndSettle();
 }
 
-/// Question 2's correct option is "B" (see the sample questions).
+/// Question 2's correct option is "C" (see 001.json).
 Future<void> _answerCorrectlyAndFinish(WidgetTester tester) async {
-  await tester.tap(find.text('B').first);
+  await tester.tap(find.text('C').first);
   await tester.pumpAndSettle();
   await tester.tap(find.text('Finish quiz'));
   await tester.pumpAndSettle();
@@ -375,7 +379,10 @@ Future<void> _pump(
 ) async {
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [localStoreServiceProvider.overrideWithValue(store)],
+      overrides: [
+        ...bundledContentOverrides,
+        localStoreServiceProvider.overrideWithValue(store),
+      ],
       child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
     ),
   );

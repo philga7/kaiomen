@@ -9,11 +9,12 @@ import 'package:kindling/core/theme/app_theme.dart';
 import 'package:kindling/core/widgets/ledger/hairline_progress.dart';
 import 'package:kindling/core/widgets/ledger/label_chip.dart';
 import 'package:kindling/core/widgets/ledger/now_box.dart';
-import 'package:kindling/features/big_story/data/sample_story.dart';
+import 'package:kindling/core/services/story_service.dart';
 import 'package:kindling/features/big_story/screens/story_reader_screen.dart';
 import 'package:kindling/shared/widgets/passage_text.dart';
 import 'package:kindling/shared/widgets/reader_chrome.dart';
 
+import '../../../support/file_asset_bundle.dart';
 import '../../../support/in_memory_local_store.dart';
 
 Future<void> _pump(
@@ -40,6 +41,7 @@ Future<void> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        ...bundledContentOverrides,
         localStoreServiceProvider.overrideWithValue(
           store ?? InMemoryLocalStore(),
         ),
@@ -63,19 +65,19 @@ void main() {
 
       expect(find.byType(ReaderHeader), findsOneWidget);
       expect(find.text('THE BIG STORY'), findsOneWidget);
-      final title = tester.widget<Text>(find.text(sampleStory.title));
+      final title = tester.widget<Text>(find.text('The Arrival'));
       expect(title.style?.fontFamily, contains('Lora'));
       expect(find.widgetWithText(LabelChip, AppStrings.webChip), findsOne);
 
       expect(
-        find.textContaining(RegExp(r'^5 VERSES · ~1 MIN · STORY 1 OF 1')),
+        find.textContaining(RegExp(r'^20 VERSES · ~5 MIN · STORY 1 OF 1')),
         findsOneWidget,
       );
 
-      // The orientation text from the story's content, in a NOW box.
-      expect(sampleStory.orientation, isNotEmpty);
+      // The context card from the story file, in a NOW box.
+      final story = await StoryService(bundle: FileAssetBundle()).loadStory(1);
       final now = tester.widget<NowBox>(find.byType(NowBox));
-      expect(now.text, sampleStory.orientation);
+      expect(now.text, story.contextCard);
 
       // Lora scripture through the shared passage widget.
       expect(find.byType(PassageText), findsWidgets);
@@ -85,7 +87,10 @@ void main() {
 
       expect(find.text(AppStrings.storyProgress), findsOneWidget);
       expect(find.text(AppStrings.chapterProgress), findsNothing);
-      expect(find.textContaining(RegExp(r'^verse \d of 5 · \d+%$')), findsOne);
+      expect(
+        find.textContaining(RegExp(r'^verse \d+ of 20 · \d+%$')),
+        findsOne,
+      );
       expect(find.byType(HairlineProgress), findsOneWidget);
       expect(find.byType(LinearProgressIndicator), findsNothing);
     });
@@ -95,16 +100,23 @@ void main() {
     tester,
   ) async {
     await _pump(tester, AppTheme.light);
-    await tester.drag(find.byType(ListView), const Offset(0, -3000));
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -10000),
+    );
+    await tester.pumpAndSettle();
     await tester.pumpAndSettle();
 
     final button = find.byType(ReaderPrimaryButton);
     expect(button, findsOneWidget);
     expect(
       tester.getRect(button).width,
-      closeTo(tester.getRect(find.byType(ListView)).width - 48, 0.5),
+      closeTo(
+        tester.getRect(find.byType(SingleChildScrollView)).width - 48,
+        0.5,
+      ),
     );
-    expect(find.text('verse 5 of 5 · 100%'), findsOneWidget);
+    expect(find.text('verse 20 of 20 · 100%'), findsOneWidget);
   });
 
   double continueOpacity(WidgetTester tester) => tester
@@ -119,10 +131,10 @@ void main() {
   testWidgets('a story that fits on screen can be finished without scrolling', (
     tester,
   ) async {
-    await _pump(tester, AppTheme.light, size: const Size(1440, 900));
+    await _pump(tester, AppTheme.light, size: const Size(1440, 2400));
 
     expect(continueOpacity(tester), 1);
-    expect(find.text('verse 5 of 5 · 100%'), findsOneWidget);
+    expect(find.text('verse 20 of 20 · 100%'), findsOneWidget);
 
     await tester.tap(find.byType(ReaderPrimaryButton));
     await tester.pumpAndSettle();
@@ -133,10 +145,10 @@ void main() {
     tester,
   ) async {
     // Short enough to scroll, tall enough that the list builds the button.
-    await _pump(tester, AppTheme.light, size: const Size(1440, 480));
+    await _pump(tester, AppTheme.light, size: const Size(1440, 1850));
     expect(continueOpacity(tester), 0);
 
-    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.physicalSize = const Size(1440, 2400);
     await tester.pumpAndSettle();
     expect(continueOpacity(tester), 1);
   });
@@ -145,25 +157,33 @@ void main() {
     tester,
   ) async {
     await _pump(tester, AppTheme.light);
-    expect(find.textContaining('verse 1 of 5 · 0%'), findsOneWidget);
+    expect(find.textContaining('verse 1 of 20 · 0%'), findsOneWidget);
 
     final position = tester
-        .widget<ListView>(find.byType(ListView))
+        .widget<SingleChildScrollView>(find.byType(SingleChildScrollView))
         .controller!
         .position;
-    position.jumpTo(position.maxScrollExtent * 0.7);
+    position.jumpTo(position.maxScrollExtent * 0.79);
     await tester.pumpAndSettle();
     expect(continueOpacity(tester), 0);
-    await tester.tap(
-      find.byType(ReaderPrimaryButton, skipOffstage: false),
-      warnIfMissed: false,
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('quiz'), findsNothing);
+    expect(find.byType(ReaderPrimaryButton).hitTestable(), findsNothing);
 
     position.jumpTo(position.maxScrollExtent);
     await tester.pumpAndSettle();
     expect(continueOpacity(tester), 1);
+  });
+
+  testWidgets('the footer reaches the last verse when it is on screen, before '
+      'the summary is read', (tester) async {
+    await _pump(tester, AppTheme.light);
+
+    await tester.ensureVisible(
+      find.text(AppStrings.storySummaryHeading.toUpperCase()),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('verse 20 of 20'), findsOneWidget);
+    expect(find.text('verse 20 of 20 · 100%'), findsNothing);
   });
 
   testWidgets('back from a deep-linked story lands on home', (tester) async {
@@ -178,7 +198,11 @@ void main() {
       'quiz once', (tester) async {
     final store = InMemoryLocalStore();
     await _pump(tester, AppTheme.light, store: store);
-    await tester.drag(find.byType(ListView), const Offset(0, -3000));
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -10000),
+    );
+    await tester.pumpAndSettle();
     await tester.pumpAndSettle();
 
     final button = find.byType(ReaderPrimaryButton);

@@ -8,6 +8,7 @@ import 'package:kindling/features/gamification/providers/streak_provider.dart';
 import 'package:kindling/features/ledger/models/ledger_entry.dart';
 import 'package:kindling/features/ledger/providers/ledger_provider.dart';
 
+import '../../../support/file_asset_bundle.dart';
 import '../../../support/in_memory_local_store.dart';
 
 class _FailLedgerWrite extends InMemoryLocalStore {
@@ -33,6 +34,7 @@ void main() {
   ProviderContainer make(LocalStoreService store) {
     final container = ProviderContainer(
       overrides: [
+        ...bundledContentOverrides,
         localStoreServiceProvider.overrideWithValue(store),
         streakClockProvider.overrideWithValue(() => now),
       ],

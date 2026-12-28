@@ -6,6 +6,15 @@ Each [`/kin-ship-loop`](../.cursor/skills/kin-ship-loop/SKILL.md) pull request a
 
 This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic-release. Nobody hand-edits `CHANGELOG.md` to mirror these notes.
 
+## 2026-12-28
+
+The Arrival is now the whole story, not a short sample.
+
+- You read Mark 1:1–20 from the same World English Bible as the chapters, with a few sentences before it to set the scene and a short "What just happened?" after it. The button at the end now says "Take the quiz".
+- The quiz has two new questions from the story. "Why" shows the words from the verse that answer it, and where they are.
+- A link to a quiz or result for a story that isn't there now says "Couldn't open this story." Before, such a quiz could still add XP.
+- If you already finished The Arrival, it stays finished, and taking the quiz again pays no XP you've already earned.
+
 ## 2026-12-27
 
 **No user-visible change.**

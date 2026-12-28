@@ -6,6 +6,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:kindling/core/constants/app_strings.dart';
 import 'package:kindling/features/big_story/screens/story_reader_screen.dart';
 
+import '../../../support/file_asset_bundle.dart';
+
 void main() {
   setUpAll(() {
     GoogleFonts.config.allowRuntimeFetching = false;
@@ -28,7 +30,10 @@ void main() {
     addTearDown(router.dispose);
 
     await tester.pumpWidget(
-      ProviderScope(child: MaterialApp.router(routerConfig: router)),
+      ProviderScope(
+        overrides: bundledContentOverrides,
+        child: MaterialApp.router(routerConfig: router),
+      ),
     );
     await tester.pumpAndSettle();
 

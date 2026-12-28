@@ -11,6 +11,7 @@ import 'package:kindling/features/gamification/models/user_stats.dart';
 import 'package:kindling/features/gamification/providers/streak_provider.dart';
 import 'package:kindling/features/settings/models/user_settings.dart';
 
+import '../../../support/file_asset_bundle.dart';
 import '../../../support/in_memory_local_store.dart';
 
 void main() {
@@ -250,6 +251,7 @@ Future<void> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        ...bundledContentOverrides,
         localStoreServiceProvider.overrideWithValue(
           store ??
               InMemoryLocalStore(

@@ -19,10 +19,16 @@ abstract final class AppStrings {
   static const String sampleStoryTitle = 'The Arrival';
   static const String sampleStoryPart = 'Part 1: The Protagonist';
 
-  /// NOW box copy for the sample story, Mark 1:1-5 (KIN-171; Phil to review).
-  static const String sampleStoryOrientation =
-      'Mark skips the birth story and starts in the desert. A man named John '
-      'is getting crowds ready for someone bigger who is on the way.';
+  static const List<String> _storyPartNames = [
+    'The Protagonist',
+    'The Beginning',
+    'The Long Wait',
+    'The Rescue',
+  ];
+
+  /// Such as "Part 1: The Protagonist", for parts 1 to 4.
+  static String storyPart(int part) =>
+      'Part $part: ${_storyPartNames[part - 1]}';
 
   static String storyPosition(int number, int total) =>
       'Story $number of $total';
@@ -32,7 +38,8 @@ abstract final class AppStrings {
 
   /// Translation chip in the reader header: the World English Bible.
   static const String webChip = 'WEB';
-  static const String continueToSummary = 'Continue to Summary';
+  static const String takeQuiz = 'Take the quiz';
+  static const String storySummaryHeading = 'What just happened?';
 
   static String storyMetaPosition(int number, int total, String part) =>
       '${storyPosition(number, total)} · $part';
@@ -122,24 +129,9 @@ abstract final class AppStrings {
   static String questionProgress(int current, int total) =>
       'Question $current of $total';
 
-  static const String quizQuestion1 =
-      'What came down on Jesus when he was baptized?';
-  static const String quizQuestion1Reference = 'Mark 1:10';
-  static const String quizQuestion1Explanation =
-      '"the Spirit descending on him like a dove"';
-  static const String quizOptionDove = 'A dove';
-  static const String quizOptionFire = 'Fire';
-  static const String quizOptionCloud = 'A cloud';
-  static const String quizOptionAngel = 'An angel';
-
-  static const String quizQuestion2 = 'Who baptized Jesus in the Jordan River?';
-  static const String quizQuestion2Reference = 'Mark 1:9';
-  static const String quizQuestion2Explanation =
-      '"was baptized by John in the Jordan"';
-  static const String quizOptionPeter = 'Peter';
-  static const String quizOptionJohn = 'John';
-  static const String quizOptionAndrew = 'Andrew';
-  static const String quizOptionJames = 'James';
+  /// The verse words behind an answer, and where they are.
+  static String quizWhyQuote(String quote, String reference) =>
+      '“$quote” ($reference)';
 
   // Reading history (KIN-170)
   static const String ledgerRestDayTitle = 'Sabbath rest';

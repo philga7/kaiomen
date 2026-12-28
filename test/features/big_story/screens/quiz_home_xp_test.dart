@@ -16,6 +16,7 @@ import 'package:kindling/features/gamification/screens/home_screen.dart';
 import 'package:kindling/features/gamification/screens/profile_screen.dart';
 import 'package:kindling/features/settings/models/user_settings.dart';
 
+import '../../../support/file_asset_bundle.dart';
 import '../../../support/in_memory_local_store.dart';
 
 class _GenesisBible implements BibleContentService {
@@ -29,6 +30,13 @@ class _GenesisBible implements BibleContentService {
       name: 'Genesis',
       testament: 'old',
       chapterCount: 50,
+    ),
+    // For the story's reference on the completion page.
+    BibleBookSummary(
+      slug: 'mark',
+      name: 'Mark',
+      testament: 'new',
+      chapterCount: 16,
     ),
   ];
 
@@ -77,6 +85,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          bundledStoryOverride,
           bibleContentServiceProvider.overrideWithValue(_GenesisBible()),
           localStoreServiceProvider.overrideWithValue(store),
           streakClockProvider.overrideWithValue(() => DateTime(2026, 11, 14)),
@@ -86,11 +95,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('A dove'));
+    await tester.tap(find.text('The Spirit, like a dove'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Next question'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('B').first);
+    await tester.tap(find.text('C').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Finish quiz'));
     await tester.pumpAndSettle();
