@@ -1,6 +1,6 @@
 {
   "name": "kindling",
-  "version": "0.31.0",
+  "version": "0.32.0",
   "private": true,
   "license": "UNLICENSED",
   "description": "Release tooling only (semantic-release). The app is the Flutter project in pubspec.yaml.",

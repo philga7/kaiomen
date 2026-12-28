@@ -16,6 +16,7 @@ import 'package:kindling/features/big_story/screens/completion_screen.dart';
 import 'package:kindling/features/big_story/screens/quiz_screen.dart';
 import 'package:kindling/features/settings/models/user_settings.dart';
 
+import '../../../support/file_asset_bundle.dart';
 import '../../../support/in_memory_local_store.dart';
 
 const _kindMessage =
@@ -57,7 +58,7 @@ void main() {
         expect(_segmentColor(tester, 1), colors.rule);
         expect(tester.getSize(find.byKey(QuizScreen.segmentKey(0))).height, 3);
 
-        await _answer(tester, 'A dove');
+        await _answer(tester, 'The Spirit, like a dove');
         await _next(tester);
         expect(find.text('2 of 2'), findsOneWidget);
         expect(_segmentColor(tester, 0), AppColors.amber);
@@ -70,7 +71,7 @@ void main() {
         await _pump(tester, dark: dark);
 
         final question = tester.widget<Text>(
-          find.text('What came down on Jesus when he was baptized?'),
+          find.text('What came down on Jesus after he was baptized?'),
         );
         expect(question.style?.fontFamily, contains('Lora'));
 
@@ -84,9 +85,9 @@ void main() {
 
         expect(find.byType(LedgerPanel), findsOneWidget);
         for (final (letter, text) in [
-          ('A', 'A dove'),
+          ('A', 'The Spirit, like a dove'),
           ('B', 'Fire'),
-          ('C', 'A cloud'),
+          ('C', 'Rain'),
           ('D', 'An angel'),
         ]) {
           final row = find.byKey(QuizScreen.answerRowKey(letter));
@@ -107,7 +108,7 @@ void main() {
         await _pump(tester, dark: dark);
         final colors = _colors(tester);
 
-        await _answer(tester, 'A dove');
+        await _answer(tester, 'The Spirit, like a dove');
 
         final row = find.byKey(QuizScreen.answerRowKey('A'));
         expect(_rowColor(tester, 'A'), colors.amberWash);
@@ -122,7 +123,11 @@ void main() {
 
         final why = tester.widget<NowBox>(find.byType(NowBox));
         expect(why.kicker, 'Why');
-        expect(why.text, '"the Spirit descending on him like a dove"');
+        expect(
+          why.text,
+          '“he saw the heavens parting and the Spirit descending on '
+          'him like a dove” (Mark 1:10)',
+        );
         expect(why.textStyle?.fontStyle, FontStyle.italic);
         expect(why.textStyle?.fontFamily, contains('Lora'));
 
@@ -162,16 +167,16 @@ void main() {
         final store = _store();
         final router = await _pump(tester, dark: dark, store: store);
 
-        await _answer(tester, 'A dove');
+        await _answer(tester, 'The Spirit, like a dove');
         await _next(tester);
         expect(find.text('2 of 2'), findsOneWidget);
         expect(
-          find.text('Who baptized Jesus in the Jordan River?'),
+          find.text('What did Simon and Andrew do when Jesus called them?'),
           findsOneWidget,
         );
         expect(find.text('Finish quiz'), findsNothing);
 
-        await _answer(tester, 'John');
+        await _answer(tester, 'Left their nets and followed him');
         expect(find.text('+75 XP · first try'), findsOneWidget);
         expect(find.text('Next question'), findsNothing);
         await tester.tap(find.text('Finish quiz'));
@@ -197,7 +202,7 @@ void main() {
         );
         await _pump(tester, dark: dark, store: store);
 
-        await _answer(tester, 'A dove');
+        await _answer(tester, 'The Spirit, like a dove');
         expect(find.text(_alreadyEarned), findsOneWidget);
         expect(find.textContaining('first try'), findsNothing);
       });
@@ -219,7 +224,7 @@ void main() {
         );
         await _pump(tester, dark: dark, store: store);
 
-        await _answer(tester, 'A dove');
+        await _answer(tester, 'The Spirit, like a dove');
         expect(find.text('Up to +25 XP · retake'), findsOneWidget);
       });
     });
@@ -235,11 +240,11 @@ void main() {
     );
 
     final gesture = await tester.startGesture(
-      tester.getCenter(find.text('A dove')),
+      tester.getCenter(find.text('The Spirit, like a dove')),
     );
     await tester.pump(kPressTimeout);
-    expect(scaleOf('A dove').scale, 1.0);
-    expect(scaleOf('A dove').duration, Duration.zero);
+    expect(scaleOf('The Spirit, like a dove').scale, 1.0);
+    expect(scaleOf('The Spirit, like a dove').duration, Duration.zero);
     await gesture.up();
     await tester.pumpAndSettle();
   });
@@ -324,6 +329,7 @@ Future<GoRouter> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        ...bundledContentOverrides,
         localStoreServiceProvider.overrideWithValue(store ?? _store()),
       ],
       child: MaterialApp.router(

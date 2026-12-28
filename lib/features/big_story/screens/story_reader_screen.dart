@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -8,7 +9,6 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/services/analytics_service.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/kindling_colors.dart';
-import '../../../core/utils/reading_time.dart';
 import '../../../core/widgets/ledger/ledger_text_helpers.dart';
 import '../../../core/widgets/ledger/now_box.dart';
 import '../../../shared/widgets/passage_text.dart';
@@ -16,110 +16,78 @@ import '../../../shared/widgets/reader_chrome.dart';
 import '../../gamification/providers/streak_provider.dart';
 import '../../gamification/widgets/grace_reset_offer.dart';
 import '../../ledger/providers/ledger_provider.dart';
-import '../data/sample_story.dart';
-
-/// Passage copy for [sampleStory] until a catalog exists.
-abstract final class _StoryReaderPlaceholder {
-  static const String endLabel = 'End of Part 1';
-
-  static const List<_Verse> verses = [
-    _Verse(
-      number: 1,
-      text: 'The beginning of the Good News of Jesus Christ, the Son of God.',
-    ),
-    _Verse(
-      number: 2,
-      text:
-          'As it is written in the prophets, “Behold, I send my messenger '
-          'before your face, who will prepare your way before you:',
-    ),
-    _Verse(
-      number: 3,
-      text:
-          'the voice of one crying in the wilderness, ‘Make ready the way of '
-          'the Lord! Make his paths straight!’”',
-    ),
-    _Verse(
-      number: 4,
-      text:
-          'John came baptizing in the wilderness and preaching the baptism of '
-          'repentance for forgiveness of sins.',
-    ),
-    _Verse(
-      number: 5,
-      text:
-          'All the country of Judea and all those of Jerusalem went out to '
-          'him. They were baptized by him in the Jordan river, confessing '
-          'their sins.',
-    ),
-  ];
-}
-
-/// Reading minutes for [sampleStory], shown on Home's TODAY panel (KIN-173).
-final int sampleStoryMinutes = readingMinutes(
-  _StoryReaderPlaceholder.verses.map((verse) => verse.text),
-);
-
-class _Verse {
-  const _Verse({required this.number, required this.text});
-
-  final int number;
-  final String text;
-}
+import '../models/story.dart';
+import '../providers/story_provider.dart';
+import '../widgets/story_status.dart';
 
 class StoryReaderScreen extends StatelessWidget {
   const StoryReaderScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final id = GoRouterState.of(context).pathParameters['id'];
-    if (id != sampleStory.id) return const _StoryNotFound();
-    return const _StoryReaderBody();
+    final id = GoRouterState.of(context).pathParameters['id'] ?? '';
+    return _StoryPage(key: ValueKey(id), id: id);
   }
 }
 
-class _StoryNotFound extends StatelessWidget {
-  const _StoryNotFound();
+/// The page for one story, from opening it, through loading, to reading.
+class _StoryPage extends ConsumerStatefulWidget {
+  const _StoryPage({required this.id, super.key});
+
+  final String id;
+
+  @override
+  ConsumerState<_StoryPage> createState() => _StoryPageState();
+}
+
+class _StoryPageState extends ConsumerState<_StoryPage> {
+  @override
+  void initState() {
+    super.initState();
+    // This state lasts as long as the story page, so this counts one opening.
+    // The route is checked after the first frame: a page built underneath the
+    // quiz, as when a browser restores its history, was not opened.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
+      unawaited(_countOpening());
+    });
+  }
+
+  /// Counted once the story is on screen, and not at all if it can't be.
+  Future<void> _countOpening() async {
+    final Story story;
+    try {
+      await ref.read(storyTextProvider(widget.id).future);
+      if (!mounted) return;
+      story = (await ref.read(storyProvider(widget.id).future)).story;
+    } catch (_) {
+      return;
+    }
+    if (!mounted) return;
+    ref
+        .read(analyticsServiceProvider)
+        .storyStarted(storyId: story.id, storyTitle: story.title);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
-    return Scaffold(
-      backgroundColor: KindlingColors.of(context).parchment,
-      body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  AppStrings.storyLoadError,
-                  textAlign: TextAlign.center,
-                  style: textTheme.bodyLarge?.copyWith(
-                    color: KindlingColors.of(context).textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                TextButton(
-                  style: TextButton.styleFrom(
-                    foregroundColor: KindlingColors.of(context).amberInk,
-                  ),
-                  onPressed: () => context.go('/home'),
-                  child: const Text(AppStrings.backToHome),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
+    final live = ref.watch(storyProvider(widget.id));
+    final text = ref.watch(storyTextProvider(widget.id));
+    if (live.hasError || text.hasError) return StoryStatus.error(id: widget.id);
+    final story = live.value;
+    final sections = text.value;
+    if (story == null || sections == null) {
+      return StoryStatus.loading(id: widget.id);
+    }
+    return _StoryReaderBody(live: story, sections: sections);
   }
 }
 
 class _StoryReaderBody extends ConsumerStatefulWidget {
-  const _StoryReaderBody();
+  const _StoryReaderBody({required this.live, required this.sections});
+
+  final LiveStory live;
+  final List<StorySection> sections;
 
   @override
   ConsumerState<_StoryReaderBody> createState() => _StoryReaderBodyState();
@@ -127,30 +95,17 @@ class _StoryReaderBody extends ConsumerStatefulWidget {
 
 class _StoryReaderBodyState extends ConsumerState<_StoryReaderBody> {
   final ScrollController _scrollController = ScrollController();
+  final GlobalKey _versesEndKey = GlobalKey();
   double _scrollProgress = 0;
+  double _verseProgress = 0;
   bool _showContinueButton = false;
 
   static const double _continueThreshold = 0.8;
-  static const _verses = _StoryReaderPlaceholder.verses;
-
-  late final int _minutes = readingMinutes(_verses.map((verse) => verse.text));
 
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
-    // This state lasts as long as the story page, so this counts one opening.
-    // The route is checked after the first frame: a page built underneath the
-    // quiz, as when a browser restores its history, was not opened.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
-      ref
-          .read(analyticsServiceProvider)
-          .storyStarted(
-            storyId: int.parse(sampleStory.id),
-            storyTitle: storyTitleFor(sampleStory.id),
-          );
-    });
   }
 
   @override
@@ -171,26 +126,52 @@ class _StoryReaderBodyState extends ConsumerState<_StoryReaderBody> {
         : (position.pixels / maxScroll).clamp(0.0, 1.0);
 
     final showButton = progress >= _continueThreshold;
+    final verseProgress = _versesRead(position);
 
-    if (progress == _scrollProgress && showButton == _showContinueButton) {
+    if (progress == _scrollProgress &&
+        verseProgress == _verseProgress &&
+        showButton == _showContinueButton) {
       return;
     }
 
     setState(() {
       _scrollProgress = progress;
+      _verseProgress = verseProgress;
       _showContinueButton = showButton;
     });
   }
 
+  /// How far the verses have been read: 1 once the last one is on screen,
+  /// though the summary after it is still to come.
+  double _versesRead(ScrollPosition position) {
+    final end = _versesEndKey.currentContext?.findRenderObject();
+    if (end == null) return 0;
+    final lastVerseShown = RenderAbstractViewport.of(
+      end,
+    ).getOffsetToReveal(end, 1).offset;
+    if (lastVerseShown <= 0) return 1;
+    return (position.pixels / lastVerseShown).clamp(0.0, 1.0);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final colors = KindlingColors.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final story = widget.live.story;
+    final sections = widget.sections;
+    final verseCount = sections.fold<int>(
+      0,
+      (count, section) => count + section.verses.length,
+    );
+    final prose = textTheme.bodyLarge?.copyWith(color: colors.textPrimary);
+
     return Scaffold(
-      backgroundColor: KindlingColors.of(context).parchment,
+      backgroundColor: colors.parchment,
       body: Column(
         children: [
           ReaderHeader(
             kicker: AppStrings.bigStoryLabel,
-            title: sampleStory.title,
+            title: story.title,
             onBack: () =>
                 context.canPop() ? context.pop() : context.go('/home'),
           ),
@@ -202,7 +183,9 @@ class _StoryReaderBodyState extends ConsumerState<_StoryReaderBody> {
                 _onScroll();
                 return false;
               },
-              child: ListView(
+              // Not a lazy list: that only guesses its length, so the progress
+              // would jump about. A story is one short passage or two.
+              child: SingleChildScrollView(
                 controller: _scrollController,
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.xl,
@@ -210,46 +193,94 @@ class _StoryReaderBodyState extends ConsumerState<_StoryReaderBody> {
                   AppSpacing.xl,
                   AppSpacing.xl,
                 ),
-                children: [
-                  ReaderMetaLine(
-                    verseCount: _verses.length,
-                    minutes: _minutes,
-                    position: AppStrings.storyMetaPosition(
-                      sampleStory.number,
-                      sampleStory.total,
-                      sampleStory.partLabel,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  NowBox(text: sampleStory.orientation),
-                  const SizedBox(height: AppSpacing.xl),
-                  for (final verse in _verses)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                      child: PassageText(
-                        verseNumber: verse.number,
-                        text: verse.text,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ReaderMetaLine(
+                      verseCount: verseCount,
+                      minutes: story.estimatedMinutes,
+                      position: AppStrings.storyMetaPosition(
+                        story.id,
+                        widget.live.total,
+                        AppStrings.storyPart(story.part),
                       ),
                     ),
-                  const SizedBox(height: AppSpacing.lg),
-                  AnimatedOpacity(
-                    opacity: _showContinueButton ? 1 : 0,
-                    duration: const Duration(milliseconds: 300),
-                    child: IgnorePointer(
-                      ignoring: !_showContinueButton,
-                      child: const _ContinueSection(),
+                    const SizedBox(height: AppSpacing.sm),
+                    MetaText(
+                      sections
+                          .map((section) => section.reference)
+                          .join('; ')
+                          .toUpperCase(),
+                      color: colors.amberInk,
                     ),
-                  ),
-                ],
+                    const SizedBox(height: AppSpacing.lg),
+                    NowBox(text: story.contextCard),
+                    const SizedBox(height: AppSpacing.xl),
+                    for (final (index, section) in sections.indexed) ...[
+                      if (index > 0) _SectionHeading(section.reference),
+                      for (final verse in section.verses)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                          child: PassageText(
+                            verseNumber: verse.number,
+                            text: verse.text,
+                          ),
+                        ),
+                    ],
+                    SizedBox(key: _versesEndKey),
+                    const _SectionHeading(AppStrings.storySummaryHeading),
+                    Text(story.summary, style: prose),
+                    const SizedBox(height: AppSpacing.lg),
+                    Text(story.bridge, style: prose),
+                    const SizedBox(height: AppSpacing.lg),
+                    AnimatedOpacity(
+                      opacity: _showContinueButton ? 1 : 0,
+                      duration: const Duration(milliseconds: 300),
+                      child: IgnorePointer(
+                        ignoring: !_showContinueButton,
+                        child: const _ContinueSection(),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
           ReaderProgressFooter(
             progress: _scrollProgress,
-            verseCount: _verses.length,
+            verseProgress: _verseProgress,
+            verseCount: verseCount,
             label: AppStrings.storyProgress,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// A rule and a kicker between the parts of a story.
+class _SectionHeading extends StatelessWidget {
+  const _SectionHeading(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = KindlingColors.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: colors.rule)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.lg),
+          child: Semantics(
+            header: true,
+            child: SizedBox(width: double.infinity, child: Kicker(text)),
+          ),
+        ),
       ),
     );
   }
@@ -313,17 +344,11 @@ class _ContinueSectionState extends ConsumerState<_ContinueSection> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        ReaderPrimaryButton(
-          label: AppStrings.continueToSummary,
-          icon: Icons.arrow_forward,
-          isLoading: _busy,
-          onPressed: _continue,
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        const Kicker(_StoryReaderPlaceholder.endLabel),
-      ],
+    return ReaderPrimaryButton(
+      label: AppStrings.takeQuiz,
+      icon: Icons.arrow_forward,
+      isLoading: _busy,
+      onPressed: _continue,
     );
   }
 }

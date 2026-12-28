@@ -14,6 +14,7 @@ import 'package:kindling/features/ledger/models/ledger_entry.dart';
 import 'package:kindling/features/settings/models/user_settings.dart';
 import 'package:kindling/features/settings/providers/guest_storage_nudge_provider.dart';
 
+import '../../../support/file_asset_bundle.dart';
 import '../../../support/in_memory_local_store.dart';
 
 /// KIN-180: the QA run that filled Home's ledger with repeated story rows.
@@ -50,6 +51,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          ...bundledContentOverrides,
           localStoreServiceProvider.overrideWithValue(store),
           isGuestUserProvider.overrideWithValue(false),
           showHomeGuestNudgeProvider.overrideWithValue(false),
@@ -68,9 +70,13 @@ void main() {
     }
 
     Future<void> continueToQuiz() async {
-      await tester.drag(find.byType(ListView), const Offset(0, -3000));
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -10000),
+      );
       await tester.pumpAndSettle();
-      await tap(find.text('Continue to Summary'));
+      await tester.pumpAndSettle();
+      await tap(find.text('Take the quiz'));
     }
 
     Future<void> takeQuiz(String first, String second) async {
@@ -84,11 +90,14 @@ void main() {
     // First finish (1 of 2), then two retakes with both answers right.
     await tap(find.text('Start'));
     await continueToQuiz();
-    await takeQuiz('A dove', 'Peter');
+    await takeQuiz('The Spirit, like a dove', 'Asked for proof');
     for (var retake = 0; retake < 2; retake++) {
       await tap(find.text('Continue'));
       await continueToQuiz();
-      await takeQuiz('A dove', 'John');
+      await takeQuiz(
+        'The Spirit, like a dove',
+        'Left their nets and followed him',
+      );
     }
     // Open the quiz and close it before answering, more than once, then
     // go back to Home.

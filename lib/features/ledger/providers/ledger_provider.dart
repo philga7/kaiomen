@@ -5,7 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/services/local_store_service.dart';
 import '../../../core/utils/date_utils.dart';
-import '../../big_story/data/sample_story.dart';
+import '../../big_story/models/story.dart';
+import '../../big_story/providers/story_provider.dart';
 import '../../gamification/providers/streak_provider.dart';
 import '../models/ledger_entry.dart';
 
@@ -74,7 +75,7 @@ class LedgerNotifier extends Notifier<LedgerLog> {
     int xp = 0,
   }) async {
     final date = DateUtils.isoDay(_now());
-    final title = storyTitleFor(storyId);
+    final title = await _storyTitle(storyId);
     final logged = state.entries.any(
       (entry) =>
           entry.kind == LedgerEntryKind.storyCompleted &&
@@ -96,12 +97,24 @@ class LedgerNotifier extends Notifier<LedgerLog> {
     required int correctCount,
     required int questionCount,
     required int xp,
-  }) => _record(
+  }) async => _record(
     kind: LedgerEntryKind.quizScored,
-    title: storyTitleFor(storyId),
+    title: await _storyTitle(storyId),
     detail: AppStrings.ledgerQuizDetail(correctCount, questionCount),
     xp: xp,
   );
+
+  /// The catalog's title. The story screens have loaded it by the time they
+  /// log; if it can't be read, the row still saves as "Story N".
+  Future<String> _storyTitle(String storyId) async {
+    List<StorySummary> catalog;
+    try {
+      catalog = await ref.read(storyServiceProvider).loadCatalog();
+    } catch (_) {
+      catalog = const [];
+    }
+    return storyTitleFor(storyId, catalog);
+  }
 
   /// Logs [sabbath] as a rest day, once per calendar day.
   Future<void> recordRestDay(DateTime sabbath) async {
