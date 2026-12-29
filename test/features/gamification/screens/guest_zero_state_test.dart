@@ -13,6 +13,7 @@ import 'package:kindling/features/gamification/screens/home_screen.dart';
 import 'package:kindling/features/gamification/screens/profile_screen.dart';
 import 'package:kindling/features/settings/models/user_settings.dart';
 
+import '../../../support/file_asset_bundle.dart';
 import '../../../support/in_memory_local_store.dart';
 
 class _GenesisBible implements BibleContentService {
@@ -60,6 +61,7 @@ Future<void> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        bundledStoryOverride,
         bibleContentServiceProvider.overrideWithValue(_GenesisBible()),
         localStoreServiceProvider.overrideWithValue(
           InMemoryLocalStore(
@@ -95,7 +97,7 @@ void main() {
     expect(find.text('days in a row'), findsOneWidget);
     expect(find.textContaining('best'), findsNothing);
     expect(find.textContaining('Lvl'), findsNothing);
-    expect(find.textContaining('Story 1 of 1'), findsOneWidget);
+    expect(find.textContaining('Story 1 of $liveStoryCount ·'), findsOneWidget);
     expect(
       find.text('Your reading history starts with your first chapter.'),
       findsOneWidget,

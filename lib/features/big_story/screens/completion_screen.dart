@@ -6,21 +6,39 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/kindling_colors.dart';
 import '../../../core/utils/xp_calculator.dart';
+import '../../../shared/widgets/reader_chrome.dart';
 import '../../gamification/providers/stats_provider.dart';
 import '../../gamification/providers/streak_provider.dart';
+import '../providers/big_story_provider.dart';
 import '../providers/quiz_results_provider.dart';
 import '../providers/story_provider.dart';
+import '../widgets/story_gate.dart';
 import '../widgets/story_status.dart';
 
-class CompletionScreen extends ConsumerWidget {
+class CompletionScreen extends StatelessWidget {
   const CompletionScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final id = GoRouterState.of(context).pathParameters['id'] ?? '';
+    return StoryGate(
+      id: id,
+      needsFinish: true,
+      child: _CompletionPage(storyId: id),
+    );
+  }
+}
+
+class _CompletionPage extends ConsumerWidget {
+  const _CompletionPage({required this.storyId});
+
+  final String storyId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
     final size = MediaQuery.sizeOf(context);
     final stats = ref.watch(statsProvider);
-    final storyId = GoRouterState.of(context).pathParameters['id'] ?? '';
     final live = ref.watch(storyProvider(storyId));
     final reference = ref.watch(storyReferenceProvider(storyId));
     if (live.hasError) return StoryStatus.error(id: storyId);
@@ -32,6 +50,13 @@ class CompletionScreen extends ConsumerWidget {
     // must not turn this page into an error.
     final passage = reference.value;
     final result = ref.watch(quizResultsProvider)[storyId];
+    // Both loaded, or the gate would not show this page.
+    final progress = ref.watch(bigStoryProvider).requireValue;
+    final liveCount = ref.watch(storyCatalogProvider).requireValue.length;
+    final number = live.requireValue.story.id;
+    final next = progress.canOpen(number + 1, liveCount) ? number + 1 : null;
+    final caughtUp =
+        number == liveCount && progress.currentStory(liveCount) == null;
     final streak =
         ref.watch(streakProvider).value?.streakCount ?? stats.streakCount;
 
@@ -112,7 +137,7 @@ class CompletionScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
-                const _BottomActions(),
+                _BottomActions(nextStory: next, caughtUp: caughtUp),
               ],
             ),
           ),
@@ -225,7 +250,11 @@ class _StreakBadge extends StatelessWidget {
 }
 
 class _BottomActions extends StatelessWidget {
-  const _BottomActions();
+  const _BottomActions({required this.nextStory, required this.caughtUp});
+
+  /// The story the Next story button opens; null for no button.
+  final int? nextStory;
+  final bool caughtUp;
 
   @override
   Widget build(BuildContext context) {
@@ -239,23 +268,46 @@ class _BottomActions extends StatelessWidget {
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-          child: OutlinedButton(
-            onPressed: () => context.go('/home'),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: KindlingColors.of(context).amberInk,
-              side: BorderSide.none,
-              minimumSize: const Size.fromHeight(48),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (caughtUp) ...[
+                Text(
+                  AppStrings.caughtUp,
+                  textAlign: TextAlign.center,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: KindlingColors.of(context).textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+              if (nextStory != null) ...[
+                ReaderPrimaryButton(
+                  label: AppStrings.nextStory,
+                  icon: Icons.arrow_forward,
+                  onPressed: () => context.go('/story/$nextStory'),
+                ),
+                const SizedBox(height: 8),
+              ],
+              OutlinedButton(
+                onPressed: () => context.go('/home'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: KindlingColors.of(context).amberInk,
+                  side: BorderSide.none,
+                  minimumSize: const Size.fromHeight(48),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: Text(
+                  AppStrings.returnHome,
+                  style: textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.5,
+                  ),
+                ),
               ),
-            ),
-            child: Text(
-              AppStrings.returnHome,
-              style: textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                letterSpacing: 1.5,
-              ),
-            ),
+            ],
           ),
         ),
       ),

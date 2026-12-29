@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_strings.dart';
@@ -5,8 +7,25 @@ import '../../../core/services/story_service.dart';
 import '../../discipline/models/bible_text.dart';
 import '../../discipline/providers/bible_content_provider.dart';
 import '../models/story.dart';
+import 'big_story_provider.dart';
 
 final storyServiceProvider = Provider<StoryService>((ref) => StoryService());
+
+/// The live stories in reading order: the catalog's, never above
+/// [bigStoryLength].
+final storyCatalogProvider = FutureProvider.autoDispose<List<StorySummary>>((
+  ref,
+) async {
+  final catalog = await ref.watch(storyServiceProvider).loadCatalog();
+  return List.unmodifiable(catalog.take(bigStoryLength));
+}, retry: (_, _) => null);
+
+/// The story number a route id spells, or null. Only the plain spelling
+/// counts: results and XP are saved under the route id.
+int? storyNumber(String routeId) {
+  final number = int.tryParse(routeId);
+  return number == null || '$number' != routeId ? null : number;
+}
 
 /// A live story and how many are live.
 typedef LiveStory = ({Story story, int total});
@@ -17,15 +36,15 @@ final storyProvider = FutureProvider.autoDispose.family<LiveStory, String>((
   ref,
   routeId,
 ) async {
-  final id = int.tryParse(routeId);
-  // Only the plain spelling: results and XP are saved under the route id.
-  if (id == null || '$id' != routeId) {
-    throw FormatException('Not a story id', routeId);
-  }
+  final id = storyNumber(routeId);
+  if (id == null) throw FormatException('Not a story id', routeId);
   final service = ref.watch(storyServiceProvider);
   // The service keeps a catalog it has read, and reads again after a failure.
   final catalog = await service.loadCatalog();
-  return (story: await service.loadStory(id), total: catalog.length);
+  return (
+    story: await service.loadStory(id),
+    total: min(catalog.length, bigStoryLength),
+  );
   // Bundled asset: retrying a missing or broken file on a timer never helps.
 }, retry: (_, _) => null);
 

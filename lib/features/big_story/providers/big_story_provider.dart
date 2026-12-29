@@ -7,8 +7,9 @@ import '../../../core/services/local_store_service.dart';
 import '../../../core/services/pending_saves.dart';
 import '../models/big_story_progress.dart';
 
-/// Story units in The Big Story (Tech Spec §5.2); indexes run 0–49.
-const _storyCount = 50;
+/// Story units in The Big Story (Tech Spec §5.2); indexes run 0–49. No more
+/// than this are ever live.
+const bigStoryLength = 50;
 
 /// Questions per story quiz, so the highest score.
 const _maxQuizScore = 2;
@@ -22,8 +23,29 @@ extension BigStoryUnlock on BigStoryProgress {
   /// any other once the one before it is completed.
   bool isUnlocked(int storyIndex) =>
       storyIndex >= 0 &&
-      storyIndex < _storyCount &&
+      storyIndex < bigStoryLength &&
       (storyIndex == 0 || completedStories.contains(storyIndex - 1));
+}
+
+/// Where the reader stands among the [liveCount] live stories, by story
+/// number: 1 for the first, as in its address.
+extension LiveStories on BigStoryProgress {
+  bool isFinished(int story) => completedStories.contains(story - 1);
+
+  /// Whether [story] is live and either finished or unlocked.
+  bool canOpen(int story, int liveCount) =>
+      story >= 1 &&
+      story <= liveCount &&
+      (isFinished(story) || isUnlocked(story - 1));
+
+  /// The first live story not yet finished; null when the reader has finished
+  /// them all.
+  int? currentStory(int liveCount) {
+    for (var story = 1; story <= liveCount; story++) {
+      if (!isFinished(story)) return story;
+    }
+    return null;
+  }
 }
 
 /// Saved Big Story progress. Hive only.
@@ -104,7 +126,7 @@ class BigStoryNotifier extends AsyncNotifier<BigStoryProgress> {
     RangeError.checkValueInInterval(
       storyIndex,
       0,
-      _storyCount - 1,
+      bigStoryLength - 1,
       'storyIndex',
     );
     RangeError.checkValueInInterval(quizScore, 0, _maxQuizScore, 'quizScore');

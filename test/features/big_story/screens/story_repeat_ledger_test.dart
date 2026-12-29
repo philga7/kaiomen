@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -92,7 +94,9 @@ void main() {
     await continueToQuiz();
     await takeQuiz('The Spirit, like a dove', 'Asked for proof');
     for (var retake = 0; retake < 2; retake++) {
-      await tap(find.text('Continue'));
+      // Home has moved on to story 2, so story 1 is reopened by its address.
+      unawaited(router.push('/story/1'));
+      await tester.pumpAndSettle();
       await continueToQuiz();
       await takeQuiz(
         'The Spirit, like a dove',
@@ -101,7 +105,8 @@ void main() {
     }
     // Open the quiz and close it before answering, more than once, then
     // go back to Home.
-    await tap(find.text('Continue'));
+    unawaited(router.push('/story/1'));
+    await tester.pumpAndSettle();
     for (var open = 0; open < 3; open++) {
       await continueToQuiz();
       await tap(find.byTooltip('Close'));

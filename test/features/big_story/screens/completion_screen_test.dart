@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:kindling/core/constants/app_strings.dart';
 import 'package:kindling/core/services/local_store_service.dart';
 import 'package:kindling/core/theme/app_theme.dart';
+import 'package:kindling/features/big_story/models/big_story_progress.dart';
 import 'package:kindling/features/big_story/models/quiz_result.dart';
 import 'package:kindling/features/big_story/screens/completion_screen.dart';
 import 'package:kindling/features/gamification/models/user_stats.dart';
@@ -19,41 +21,41 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  testWidgets(
-    'completion goes home and does not offer Story 2 or a 47-day streak',
-    (tester) async {
-      final router = _router();
-      addTearDown(router.dispose);
+  testWidgets('completion goes home and offers no 47-day streak', (
+    tester,
+  ) async {
+    final router = _router();
+    addTearDown(router.dispose);
 
-      await _pump(
-        tester,
-        router,
-        quizResults: const QuizResultRecord(
-          byStory: {
-            '1': StoryQuizResult(
-              correctCount: 2,
-              questionCount: 2,
-              xpAwarded: 75,
-            ),
-          },
-        ),
-      );
+    await _pump(
+      tester,
+      router,
+      quizResults: const QuizResultRecord(
+        byStory: {
+          '1': StoryQuizResult(
+            correctCount: 2,
+            questionCount: 2,
+            xpAwarded: 75,
+          ),
+        },
+      ),
+    );
 
-      expect(find.textContaining('47'), findsNothing);
-      expect(find.textContaining('Story 2'), findsNothing);
-      expect(find.text('Continue to Story 2'), findsNothing);
-      expect(find.textContaining('The Arrival'), findsOneWidget);
-      expect(find.text('+50 XP'), findsOneWidget);
-      expect(find.text('+25 bonus for perfect score'), findsOneWidget);
-      expect(find.text('Return Home'), findsOneWidget);
+    expect(find.textContaining('47'), findsNothing);
+    expect(find.textContaining('Story 2'), findsNothing);
+    expect(find.text('Continue to Story 2'), findsNothing);
+    expect(find.textContaining('The Arrival'), findsOneWidget);
+    expect(find.text('+50 XP'), findsOneWidget);
+    expect(find.text('+25 bonus for perfect score'), findsOneWidget);
+    expect(find.text('Return Home'), findsOneWidget);
+    expect(find.text(AppStrings.nextStory), findsOneWidget);
 
-      await tester.tap(find.text('Return Home'));
-      await tester.pumpAndSettle();
+    await tester.tap(find.text('Return Home'));
+    await tester.pumpAndSettle();
 
-      expect(find.text('home'), findsOneWidget);
-      expect(find.textContaining('opened /story/'), findsNothing);
-    },
-  );
+    expect(find.text('home'), findsOneWidget);
+    expect(find.textContaining('opened /story/'), findsNothing);
+  });
 
   testWidgets('a hand-typed perfect flag shows no XP lines and pays nothing', (
     tester,
@@ -62,6 +64,7 @@ void main() {
     addTearDown(router.dispose);
     final store = InMemoryLocalStore(
       settings: const UserSettings(onboardingComplete: true),
+      bigStoryProgress: const BigStoryProgress(completedStories: [0]),
     );
 
     await _pump(tester, router, store: store);
@@ -258,6 +261,7 @@ Future<void> _pump(
                 settings: const UserSettings(onboardingComplete: true),
                 stats: stats,
                 quizResults: quizResults,
+                bigStoryProgress: const BigStoryProgress(completedStories: [0]),
               ),
         ),
         streakClockProvider.overrideWithValue(() => DateTime(2026, 11, 4)),
