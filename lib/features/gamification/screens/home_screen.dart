@@ -327,25 +327,22 @@ class _StoryRow extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          Row(
+          _node(Text(story.title, style: _lora(context, 19, 25))),
+          _node(
+            Text(
+              current == null
+                  ? AppStrings.caughtUp
+                  : AppStrings.storyPart(story.part),
+              style: small,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          // Under the title, so a long one or large text gets the full width.
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _node(Text(story.title, style: _lora(context, 19, 25))),
-                    _node(
-                      Text(
-                        current == null
-                            ? AppStrings.caughtUp
-                            : AppStrings.storyPart(story.part),
-                        style: small,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
               FilledButton(
                 onPressed: () => context.push('/story/$number'),
                 style: _actionShape(
@@ -362,6 +359,27 @@ class _StoryRow extends ConsumerWidget {
                       : saved.completedStories.isEmpty
                       ? AppStrings.startLabel
                       : AppStrings.continueLabel,
+                ),
+              ),
+              TextButton(
+                onPressed: () => context.push('/stories'),
+                style: TextButton.styleFrom(
+                  foregroundColor: colors.amberInk,
+                  minimumSize: const Size(48, 44),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm + 2,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.control),
+                  ),
+                ),
+                child: Semantics(
+                  label: AppStrings.allStories,
+                  excludeSemantics: true,
+                  child: MetaText(
+                    AppStrings.homeAllStories,
+                    color: colors.amberInk,
+                  ),
                 ),
               ),
             ],

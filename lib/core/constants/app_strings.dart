@@ -36,6 +36,35 @@ abstract final class AppStrings {
   static String storyPosition(int number, int total) =>
       'Story $number of $total';
 
+  // List of stories (KIN-200)
+  static const String storiesTitle = 'The Big Story';
+  static const String storiesLoadError = "Couldn't open the stories.";
+  static const String storyFinished = 'finished';
+  static const String storyUpNext = 'up next';
+  static const String storyLocked = 'locked';
+
+  /// Under a title in the list: "Story 1 · 5 min · Quiz 2 of 2".
+  static String storyRowMeta(int number, int minutes, String? quiz) => [
+    ledgerStoryFallbackTitle('$number'),
+    homeMinutes(minutes),
+    ?quiz,
+  ].join(' · ');
+
+  /// The same row read aloud: "Story 3, The Storm, locked, 6 min".
+  static String storyRowLabel(
+    int number,
+    String title, {
+    required String? status,
+    required int minutes,
+    required String? quiz,
+  }) => [
+    ledgerStoryFallbackTitle('$number'),
+    title,
+    ?status,
+    homeMinutes(minutes),
+    ?quiz,
+  ].join(', ');
+
   // Readers (KIN-171)
   static const String bigStoryLabel = 'THE BIG STORY';
 
@@ -189,7 +218,11 @@ abstract final class AppStrings {
   /// The last story's button on Home once every live story is finished.
   static const String homeReadAgain = 'Read again';
 
-  /// Loads Home's Big Story row again after it failed.
+  /// Opens the list of stories (KIN-200). [allStories] is read out for it.
+  static const String homeAllStories = '$allStories ›';
+  static const String allStories = 'All stories';
+
+  /// Loads Home's Big Story row, or the list of stories, again after it failed.
   static const String tryAgain = 'Try again';
   static const String homeRestCell = 'REST';
 
