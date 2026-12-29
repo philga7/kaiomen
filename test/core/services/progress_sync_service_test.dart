@@ -372,14 +372,16 @@ void main() {
     Future<List<String>?> syncHistory(
       List<LedgerEntry> local, {
       Set<String>? months,
+      DateTime? readTo,
       ProgressSyncService? using,
     }) async {
-      final found = await (using ?? service()).syncHistory(
+      final synced = await (using ?? service()).syncHistory(
         uid: _uid,
         local: local,
         months: months,
+        readTo: readTo,
       );
-      return found?.map((entry) => entry.id).toList();
+      return synced?.found.map((entry) => entry.id).toList();
     }
 
     test('two devices combine, with no duplicates', () async {
@@ -403,13 +405,15 @@ void main() {
         '2026-12': monthOf([there]),
       };
 
-      final found = await service().syncHistory(
+      final synced = await service().syncHistory(
         uid: _uid,
         local: const [],
         months: null,
+        readTo: null,
       );
 
-      expect(found!.single.toMap(), there.toMap());
+      expect(synced!.found.single.toMap(), there.toMap());
+      expect(synced.readTo, _today);
     });
 
     test('a repeat sync writes nothing', () async {
@@ -418,21 +422,68 @@ void main() {
 
       expect(await syncHistory([here, older]), isEmpty);
       expect(
-        await syncHistory([here, older], months: {'2026-10', '2026-12'}),
+        await syncHistory(
+          [here, older],
+          months: {'2026-10', '2026-12'},
+          readTo: _today.add(const Duration(days: 1)),
+        ),
         isEmpty,
       );
       expect(backend.historyWrites, 2);
     });
 
-    test('looks only at the months asked for', () async {
-      backend.months[_uid] = {
-        '2026-10': monthOf([older]),
-      };
+    test(
+      'after that, reads what changed and sends the months asked for',
+      () async {
+        backend.months[_uid] = {
+          '2026-10': monthOf([older]),
+        };
+        final unsent = entry('unsent', '2026-08-01');
 
-      expect(await syncHistory([here], months: {'2026-12'}), isEmpty);
+        expect(
+          await syncHistory(
+            [here, unsent],
+            months: {'2026-12'},
+            readTo: _today.add(const Duration(days: 1)),
+          ),
+          isEmpty,
+        );
 
-      expect(backend.historyCalls, ['2026-12']);
-      expect(backend.months[_uid]!['2026-12'], monthOf([here]));
+        expect(backend.historyCalls, ['changed', '2026-12']);
+        expect(backend.months[_uid], {
+          '2026-10': monthOf([older]),
+          '2026-12': monthOf([here]),
+        });
+      },
+    );
+
+    test('finds an old month another device sent late', () async {
+      final first = await service().syncHistory(
+        uid: _uid,
+        local: [here],
+        months: null,
+        readTo: null,
+      );
+      expect(first!.readTo, isNull, reason: 'nothing was there to read');
+      final second = await service().syncHistory(
+        uid: _uid,
+        local: [here],
+        months: {'2026-12'},
+        readTo: first.readTo,
+      );
+      expect(second!.readTo, _today);
+
+      backend.serverTime = _today.add(const Duration(days: 5));
+      await syncHistory([older]);
+      final third = await service().syncHistory(
+        uid: _uid,
+        local: [here],
+        months: {'2026-12'},
+        readTo: second.readTo,
+      );
+
+      expect(third!.found.single.id, 'older');
+      expect(third.readTo, backend.serverTime);
     });
 
     test('a damaged entry is skipped, not deleted', () async {
@@ -491,7 +542,9 @@ void main() {
         return retried = true;
       };
 
-      expect(await syncHistory([here], months: {'2026-12'}), ['there']);
+      expect(await syncHistory([here], months: {'2026-12'}, readTo: _today), [
+        'there',
+      ]);
       expect(backend.months[_uid]!['2026-12'], monthOf([there, here]));
     });
 
@@ -522,6 +575,7 @@ void main() {
           await syncHistory(
             [here],
             months: months,
+            readTo: months == null ? null : _today,
             using: service(timeout: const Duration(milliseconds: 20)),
           ),
           isNull,

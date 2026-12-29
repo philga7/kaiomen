@@ -146,12 +146,16 @@ void main() {
 
     test('keeps when the reading history synced', () async {
       final at = DateTime(2026, 12, 29, 9);
-      await store.writeSyncState(SyncState(uid: 'reader', historySyncedAt: at));
+      final readTo = DateTime(2026, 12, 28, 9);
+      await store.writeSyncState(
+        SyncState(uid: 'reader', historySyncedAt: at, historyReadTo: readTo),
+      );
       await Hive.close();
 
       await LocalStoreService.init();
 
       expect(store.readSyncState()?.historySyncedAt, at);
+      expect(store.readSyncState()?.historyReadTo, readTo);
     });
 
     test('a wrong-typed history time counts as never synced', () async {

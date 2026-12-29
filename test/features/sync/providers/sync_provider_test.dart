@@ -987,6 +987,7 @@ void main() {
       for (final entry in entries) {
         final month = (backend.months[uid] ??= {})[entry.month] ??= {
           'entries': <String, dynamic>{},
+          'updated_at': Timestamp.fromDate(backend.serverTime),
         };
         (month['entries'] as Map)[entry.id] = entry.toMap();
       }
@@ -1026,13 +1027,15 @@ void main() {
     ) async {
       store.ledger.add(here);
       final container = await launch(tester);
+      hideAndShow(tester);
+      await flush(tester);
       backend.historyCalls.clear();
       final before = backend.historyWrites;
 
       await read(container, 5);
       await settle(tester);
 
-      expect(backend.historyCalls.toSet(), {'2026-12', '2026-11'});
+      expect(backend.historyCalls.toSet(), {'changed', '2026-12', '2026-11'});
       expect(backend.historyWrites, before + 1);
       expect(accountIds('a'), idsHere());
       expect(idsHere(), hasLength(2));
@@ -1050,6 +1053,7 @@ void main() {
           uid: 'a',
           base: store.progress,
           historySyncedAt: DateTime(2026, 12, 28),
+          historyReadTo: DateTime(2026, 12, 28),
         )
         ..ledger.addAll([
           entry('known', '2026-08-01'),
@@ -1058,29 +1062,49 @@ void main() {
 
       await launch(tester);
 
-      expect(backend.historyCalls.toSet(), {'2026-12', '2026-11', '2026-09'});
+      expect(backend.historyCalls.toSet(), {
+        'changed',
+        '2026-12',
+        '2026-11',
+        '2026-09',
+      });
       expect(accountIds('a'), {'late'});
     });
 
-    for (final (name, since) in [
-      ('so long ago that a month was missed', DateTime(2026, 10, 31)),
-      ('in the future', DateTime(2027, 3)),
-    ]) {
-      testWidgets('a last sync $name reads every month', (tester) async {
-        store.syncState = SyncState(
+    testWidgets('an old month another device sent late arrives', (
+      tester,
+    ) async {
+      store
+        ..ledger.add(here)
+        ..syncState = SyncState(
           uid: 'a',
           base: store.progress,
-          historySyncedAt: since,
+          historySyncedAt: DateTime(2026, 12, 28),
+          historyReadTo: DateTime(2026, 12, 28),
         );
-        accountHas('a', [there]);
+      accountHas('a', [there]);
 
-        await launch(tester);
+      await launch(tester);
 
-        expect(backend.historyCalls, ['all']);
-        expect(idsHere(), {'there'});
-        expect(store.syncState?.historySyncedAt, _today);
-      });
-    }
+      expect(idsHere(), {'here', 'there'});
+      expect(store.syncState?.historyReadTo, _today);
+    });
+
+    testWidgets('a last sync in the future sends every month', (tester) async {
+      store
+        ..ledger.add(here)
+        ..syncState = SyncState(
+          uid: 'a',
+          base: store.progress,
+          historySyncedAt: DateTime(2027, 3),
+          historyReadTo: DateTime(2026, 12, 28),
+        );
+
+      await launch(tester);
+
+      expect(accountIds('a'), {'here'});
+      expect(store.syncState?.historySyncedAt, _today);
+    });
 
     testWidgets('failing does not fail the progress sync', (tester) async {
       store.ledger.add(here);
@@ -1163,6 +1187,7 @@ void main() {
           uid: 'a',
           base: store.progress,
           historySyncedAt: DateTime(2026, 12, 28),
+          historyReadTo: DateTime(2026, 12, 28),
         );
       backend.onUpdate = () => throw StateError('refused');
       auth = FakeAuthBackend(currentUser: _readerB);
@@ -1178,6 +1203,7 @@ void main() {
         isNull,
         reason: 'all of it is read again if A comes back',
       );
+      expect(store.syncState?.historyReadTo, isNull);
     });
 
     testWidgets('signing out during it saves nothing here', (tester) async {

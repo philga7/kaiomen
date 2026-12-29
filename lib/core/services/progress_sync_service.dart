@@ -27,8 +27,12 @@ abstract interface class ProgressBackend {
     Map<String, dynamic>? Function(Map<String, dynamic>? remote) change,
   );
 
-  /// Every month of the account's reading history, by its `YYYY-MM` name.
-  Future<Map<String, Map<String, dynamic>>> readMonths(String uid);
+  /// The months of the account's reading history, by their `YYYY-MM` names:
+  /// those saved at or after [changedSince] in server time, or all of them.
+  Future<Map<String, Map<String, dynamic>>> readMonths(
+    String uid, {
+    DateTime? changedSince,
+  });
 
   /// [update] for one [month] of the reading history.
   Future<void> updateMonth(
@@ -50,11 +54,19 @@ class FirestoreProgressBackend implements ProgressBackend {
   ) => _update(_account(uid), change);
 
   @override
-  Future<Map<String, Map<String, dynamic>>> readMonths(String uid) async {
+  Future<Map<String, Map<String, dynamic>>> readMonths(
+    String uid, {
+    DateTime? changedSince,
+  }) async {
+    Query<Map<String, dynamic>> query = _history(uid);
+    if (changedSince != null) {
+      query = query.where(
+        'updated_at',
+        isGreaterThanOrEqualTo: Timestamp.fromDate(changedSince),
+      );
+    }
     // From the server: without a connection the default is an empty answer.
-    final months = await _history(
-      uid,
-    ).get(const GetOptions(source: Source.server));
+    final months = await query.get(const GetOptions(source: Source.server));
     return {for (final month in months.docs) month.id: month.data()};
   }
 
@@ -80,6 +92,10 @@ class FirestoreProgressBackend implements ProgressBackend {
     if (saved != null) transaction.set(record, saved);
   });
 }
+
+/// What a history sync found in the account and not here, and the server time
+/// it has read the account up to.
+typedef HistorySync = ({List<LedgerEntry> found, DateTime? readTo});
 
 /// Loads and saves the progress an account keeps on the server.
 class ProgressSyncService {
@@ -171,13 +187,16 @@ class ProgressSyncService {
   /// account's entries that [local] lacks, or null if it could not sync. Never
   /// throws. Does not touch local history. Entries are only ever added.
   ///
-  /// Looks at [months] (`YYYY-MM`), or at every month when it is null. Call it
-  /// right after [sync] reached the account, which checks that the account
-  /// still exists.
-  Future<List<LedgerEntry>?> syncHistory({
+  /// Reads the months any device changed since [readTo], the value from the
+  /// last history sync, or all of them when it is null. Sends the entries of
+  /// [months] (`YYYY-MM`), or of every month when it is null. Call it right
+  /// after [sync] reached the account, which checks that the account still
+  /// exists.
+  Future<HistorySync?> syncHistory({
     required String uid,
     required List<LedgerEntry> local,
     required Set<String>? months,
+    required DateTime? readTo,
   }) async {
     var expired = false;
     final localIds = {for (final entry in local) entry.id};
@@ -210,18 +229,29 @@ class ProgressSyncService {
       };
     }
 
+    var newReadTo = readTo;
+
     Future<void> attempt() async {
       await _ready;
       if (expired) return;
-      var toUpdate = months;
-      if (toUpdate == null) {
-        final account = await _backend.readMonths(uid);
-        if (expired) return;
-        toUpdate = {
-          for (final month in {...account.keys, ...localByMonth.keys})
-            if (merge(month, account[month]) != null) month,
-        };
+      final account = await _backend.readMonths(
+        uid,
+        changedSince: readTo?.subtract(_readOverlap),
+      );
+      if (expired) return;
+      for (final month in account.values) {
+        final changed = month['updated_at'];
+        if (changed is! Timestamp) continue;
+        final at = changed.toDate();
+        if (newReadTo?.isBefore(at) ?? true) newReadTo = at;
       }
+      final toUpdate = {
+        for (final month in {...account.keys, ...months ?? localByMonth.keys})
+          // A month that wasn't read has to be, unless all of them were.
+          if (merge(month, account[month]) != null ||
+              readTo != null && !account.containsKey(month))
+            month,
+      };
       await Future.wait([
         for (final month in toUpdate)
           _backend.updateMonth(
@@ -235,13 +265,20 @@ class ProgressSyncService {
 
     try {
       await attempt().timeout(_timeout);
-      return [for (final entries in found.values) ...entries];
+      return (
+        found: [for (final entries in found.values) ...entries],
+        readTo: newReadTo,
+      );
     } on Object catch (error) {
       expired = true;
       debugPrint('History sync failed: ${firebaseErrorCode(error)}');
       return null;
     }
   }
+
+  /// Two devices saving at once can finish in either order, so each read goes
+  /// back a little further than the last one reached.
+  static const _readOverlap = Duration(minutes: 1);
 
   /// Whether [entry] has the id and month to save it under.
   static bool _canSync(LedgerEntry entry) =>

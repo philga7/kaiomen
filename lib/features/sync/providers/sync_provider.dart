@@ -125,7 +125,8 @@ class SyncNotifier extends Notifier<void> {
     final owner = store.readSyncState();
     if (owner == null) {
       await store.writeSyncState(SyncState(uid: uid));
-    } else if (owner.uid != uid && owner.historySyncedAt != null) {
+    } else if (owner.uid != uid &&
+        (owner.historySyncedAt ?? owner.historyReadTo) != null) {
       // Their history is about to be cleared. If only that much is saved and
       // they come back, all of it has to be read again.
       await store.writeSyncState(SyncState(uid: owner.uid, base: owner.base));
@@ -175,6 +176,7 @@ class SyncNotifier extends Notifier<void> {
         uid: uid,
         base: synced,
         historySyncedAt: isTheirs ? saved?.historySyncedAt : null,
+        historyReadTo: isTheirs ? saved?.historyReadTo : null,
       );
       await store.writeSyncState(state);
       _sent = null;
@@ -194,18 +196,20 @@ class SyncNotifier extends Notifier<void> {
     final now = ref.read(streakClockProvider)();
     try {
       final local = store.readLedgerEntries();
-      final found = await ref
+      final synced = await ref
           .read(progressSyncServiceProvider)
           .syncHistory(
             uid: state.uid,
             local: local,
-            months: _monthsToSync(
+            readTo: state.historyReadTo,
+            months: _monthsToSend(
               local,
               since: state.historySyncedAt,
               now: now,
             ),
           );
-      if (found == null || !signedIn()) return;
+      if (synced == null || !signedIn()) return;
+      final found = synced.found;
       if (found.isNotEmpty) {
         // In memory at once, so the provider reads them with any row recorded
         // meanwhile.
@@ -223,7 +227,12 @@ class SyncNotifier extends Notifier<void> {
         if (!signedIn()) return;
       }
       await store.writeSyncState(
-        SyncState(uid: state.uid, base: state.base, historySyncedAt: now),
+        SyncState(
+          uid: state.uid,
+          base: state.base,
+          historySyncedAt: now,
+          historyReadTo: synced.readTo,
+        ),
       );
     } on Object catch (error, stackTrace) {
       FlutterError.reportError(
@@ -233,18 +242,15 @@ class SyncNotifier extends Notifier<void> {
   }
 
   /// This month, last month, and those with a row recorded [since] the last
-  /// history sync. Null for all of them: on a first sync, when that sync was so
-  /// long ago that a month between could be missed, or when its time can't be
-  /// right.
-  static Set<String>? _monthsToSync(
+  /// history sync. Null for all of them: on a first sync, or when the time of
+  /// the last one can't be right.
+  static Set<String>? _monthsToSend(
     List<LedgerEntry> local, {
     required DateTime? since,
     required DateTime now,
   }) {
+    if (since == null || since.isAfter(now)) return null;
     final lastMonth = DateTime(now.year, now.month - 1);
-    if (since == null || since.isBefore(lastMonth) || since.isAfter(now)) {
-      return null;
-    }
     return {
       for (final day in [now, lastMonth]) DateUtils.isoDay(day).substring(0, 7),
       for (final entry in local)

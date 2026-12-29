@@ -4,7 +4,12 @@ import 'synced_progress.dart';
 /// Whose progress is on this device, and what the device and that account both
 /// held after their last sync. One per browser.
 class SyncState {
-  const SyncState({required this.uid, this.base, this.historySyncedAt});
+  const SyncState({
+    required this.uid,
+    this.base,
+    this.historySyncedAt,
+    this.historyReadTo,
+  });
 
   /// Null when [value] is missing or damaged, which counts as never synced.
   static SyncState? fromSaved(Object? value) {
@@ -12,13 +17,16 @@ class SyncState {
     final uid = savedString(map['uid']);
     final base = map['base'];
     if (uid == null || uid.isEmpty || base is! Map?) return null;
-    final historySyncedAt = map['history_synced_at'];
     return SyncState(
       uid: uid,
       base: base == null ? null : SyncedProgress.fromMap(savedFields(base)),
-      historySyncedAt: historySyncedAt is DateTime ? historySyncedAt : null,
+      historySyncedAt: _savedTime(map['history_synced_at']),
+      historyReadTo: _savedTime(map['history_read_to']),
     );
   }
+
+  static DateTime? _savedTime(Object? value) =>
+      value is DateTime ? value : null;
 
   final String uid;
 
@@ -30,9 +38,14 @@ class SyncState {
   /// all of it has.
   final DateTime? historySyncedAt;
 
+  /// The server time their account's reading history has been read up to. Null
+  /// until any of it has.
+  final DateTime? historyReadTo;
+
   Map<String, dynamic> toMap() => {
     'uid': uid,
     if (base case final base?) 'base': base.toMap(),
     'history_synced_at': ?historySyncedAt,
+    'history_read_to': ?historyReadTo,
   };
 }

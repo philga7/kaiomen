@@ -25,15 +25,29 @@ class FakeProgressBackend implements ProgressBackend {
   /// Runs before each reading-history call. Throw or hang here to fail one.
   Future<void> Function()? onHistory;
 
-  /// Reading-history calls: `all`, or the month updated.
+  /// Reading-history calls: `all` or `changed` for a read, or the month
+  /// updated.
   final historyCalls = <String>[];
   int historyWrites = 0;
 
   @override
-  Future<Map<String, Map<String, dynamic>>> readMonths(String uid) async {
-    historyCalls.add('all');
+  Future<Map<String, Map<String, dynamic>>> readMonths(
+    String uid, {
+    DateTime? changedSince,
+  }) async {
+    historyCalls.add(changedSince == null ? 'all' : 'changed');
     await onHistory?.call();
-    return {...?months[uid]};
+    return {
+      for (final MapEntry(key: month, value: saved) in {
+        ...?months[uid],
+      }.entries)
+        if (changedSince == null ||
+            !((saved['updated_at'] as Timestamp?)?.toDate().isBefore(
+                  changedSince,
+                ) ??
+                true))
+          month: saved,
+    };
   }
 
   @override
