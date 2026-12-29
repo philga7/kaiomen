@@ -10,6 +10,8 @@ import 'package:kindling/core/theme/app_theme.dart';
 import 'package:kindling/core/widgets/ledger/label_chip.dart';
 import 'package:kindling/shared/widgets/reader_chrome.dart';
 
+import '../../support/file_asset_bundle.dart';
+
 const _longTitle = 'Who Do You Say I Am?';
 const _shortTitle = 'Mark 4';
 
@@ -107,6 +109,7 @@ void main() {
         final stories = _storyTitles();
         final chapters = _chapterTitles();
         expect(stories, contains(_longTitle));
+        expect(stories, hasLength(liveStoryCount));
         expect(chapters, hasLength(66));
 
         for (final title in stories) {
