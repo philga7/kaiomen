@@ -13,6 +13,7 @@ import 'package:kindling/features/auth/screens/sign_in_screen.dart';
 import 'package:kindling/features/big_story/models/big_story_progress.dart';
 import 'package:kindling/features/big_story/screens/completion_screen.dart';
 import 'package:kindling/features/big_story/screens/quiz_screen.dart';
+import 'package:kindling/features/big_story/screens/stories_screen.dart';
 import 'package:kindling/features/big_story/screens/story_reader_screen.dart';
 import 'package:kindling/features/discipline/models/bible_text.dart';
 import 'package:kindling/features/discipline/providers/bible_content_provider.dart';
@@ -206,6 +207,7 @@ void main() {
       ('/story/1', StoryReaderScreen),
       ('/quiz/1', QuizScreen),
       ('/completion/1', CompletionScreen),
+      ('/stories', StoriesScreen),
       ('/sign-in', SignInScreen),
       ('/privacy', PrivacyScreen),
       ('/onboarding/welcome', WelcomeOnboardingScreen),

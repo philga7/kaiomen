@@ -8,6 +8,14 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-12-29
 
+You can now see every Big Story story in one list.
+
+- On Home, tap "All stories" in the Big Story row.
+- Stories are grouped by part. Finished ones have a check mark and your best quiz score, and you can open them again. The one you're on is highlighted, and the ones still to come have a padlock.
+- On Home, the Start or Continue button now sits under the story's title, so long titles and larger text have more room.
+
+## 2026-12-29
+
 Long titles no longer get cut off at the top of the page on small phones.
 
 - "Who Do You Say I Am?" now shows in full, on two lines if it needs them. So do long chapter names such as "1 Thessalonians 5".
