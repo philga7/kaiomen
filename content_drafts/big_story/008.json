@@ -1,0 +1,46 @@
+{
+  "id": 8,
+  "title": "Two Brothers",
+  "part": 2,
+  "passages": [
+    {
+      "book": "genesis",
+      "start": "4:1",
+      "end": "4:16"
+    }
+  ],
+  "context_card": "Cain and Abel are sons of Adam and Eve, the couple from the garden. Each brings God an offering, a gift. The passage doesn't say why God accepts only Abel's, but the New Testament, the later part of the Bible, says Abel gave in faith.",
+  "summary": "Two brothers bring God gifts, Cain from his crops and Abel from his flock, but God accepts only Abel's. Cain is furious, and God warns him that sin is crouching at the door and wants him, but he can still do well and rule over it. Instead, Cain leads his brother into a field and kills him. When God asks where Abel is, Cain lies and adds, “Am I my brother’s keeper?” God tells him the ground won't give him good crops and he will wander. But when Cain fears being killed, God gives him a sign to protect him.",
+  "bridge": "Cain walks away alive, but the violence doesn't end with him. By the next story, the whole earth is “filled with violence.”",
+  "questions": [
+    {
+      "question": "God warned Cain that something was crouching at the door. What was it?",
+      "options": [
+        "Sin",
+        "A lion",
+        "A thief",
+        "A serpent"
+      ],
+      "correct_index": 0,
+      "quote": "sin crouches at the door",
+      "reference": "Genesis 4:7"
+    },
+    {
+      "question": "Why did God give Cain a sign?",
+      "options": [
+        "To help him find his way home",
+        "To make him a leader",
+        "To show where Abel was",
+        "To keep people from killing him"
+      ],
+      "correct_index": 3,
+      "quote": "The LORD appointed a sign for Cain, so that anyone finding him would not strike him.",
+      "reference": "Genesis 4:15"
+    }
+  ],
+  "estimated_minutes": 5,
+  "sources": [
+    "John Wesley, Explanatory Notes upon the Bible: Genesis 4:4, 4:7, 4:9, 4:11, 4:15",
+    "Adam Clarke, Commentary on the Bible: Genesis 4:4, 4:6, 4:7, 4:12, 4:15"
+  ]
+}
