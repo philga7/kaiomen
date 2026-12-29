@@ -8,6 +8,13 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-12-28
 
+Four more Big Story stories are in the app: Power to Forgive, The Storm, Who Do You Say I Am? and In the Beginning.
+
+- Home doesn't lead to them yet. For now they open only by their address, such as `/story/2`. A later update will open them in order from Home.
+- The Arrival now says "Story 1 of 5" at the top. Home still says "Story 1 of 1" until that update.
+
+## 2026-12-28
+
 **No user-visible change.**
 
 ## 2026-12-28

@@ -9,6 +9,7 @@ library;
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kindling/features/big_story/models/story.dart';
@@ -315,6 +316,32 @@ List<String> storyFileErrors(Directory live, Directory drafts) {
   return errors;
 }
 
+/// How many right answers sit in each of the four places, over every story file
+/// in [dirs].
+List<int> rightAnswerPlaces(List<Directory> dirs) {
+  final places = List.filled(4, 0);
+  for (final dir in dirs.where((dir) => dir.existsSync())) {
+    for (final file in dir.listSync().whereType<File>()) {
+      if (!RegExp(r'^\d{3}\.json$').hasMatch(file.uri.pathSegments.last)) {
+        continue;
+      }
+      final story = Story.fromJson(
+        jsonDecode(file.readAsStringSync()) as Map<String, dynamic>,
+      );
+      for (final question in story.questions) {
+        // An impossible index is reported by storyFileErrors, not here.
+        final place = question.correctIndex;
+        if (place >= 0 && place < places.length) places[place]++;
+      }
+    }
+  }
+  return places;
+}
+
+/// Whether no place holds the right answer much more often than another, so a
+/// reader can't score by always tapping the same one.
+bool isSpread(List<int> places) => places.reduce(max) - places.reduce(min) <= 2;
+
 /// Lines of [pubspec] that would put drafts into the web build.
 List<String> draftAssetLines(String pubspec) => [
   for (final line in const LineSplitter().convert(pubspec))
@@ -364,6 +391,14 @@ void main() {
       isEmpty,
     );
     expect(File('$_liveDir/001.json').existsSync(), isTrue);
+  });
+
+  test('the right answers are spread over the four places', () {
+    final places = rightAnswerPlaces([
+      Directory(_liveDir),
+      Directory(_draftsDir),
+    ]);
+    expect(isSpread(places), isTrue, reason: 'right answers by place: $places');
   });
 
   test('drafts are not in the web build', () {
@@ -442,6 +477,21 @@ void main() {
         }),
         isEmpty,
       );
+    });
+
+    test('right answers are counted by place in both folders', () {
+      write(live, _story(1));
+      writeIndex([_story(1)]);
+      final draft = _story(2);
+      question(draft, 1)['correct_index'] = 3;
+      write(drafts, draft);
+      expect(rightAnswerPlaces([live, drafts]), [3, 0, 0, 1]);
+    });
+
+    test('right answers that favor one place are not spread', () {
+      expect(isSpread([3, 0, 0, 1]), isFalse);
+      expect(isSpread([3, 2, 3, 2]), isTrue);
+      expect(isSpread([3, 1, 3, 1]), isTrue);
     });
 
     final broken = <String, (String, void Function(Map<String, dynamic>))>{
