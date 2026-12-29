@@ -16,6 +16,10 @@ You can now see every Big Story story in one list.
 
 ## 2026-12-29
 
+**No user-visible change.** Groundwork for keeping your reading history with your account (KIN-192).
+
+## 2026-12-29
+
 Long titles no longer get cut off at the top of the page on small phones.
 
 - "Who Do You Say I Am?" now shows in full, on two lines if it needs them. So do long chapter names such as "1 Thessalonians 5".

@@ -13,10 +13,12 @@ import '../models/ledger_entry.dart';
 /// The reader's history, newest first (KIN-170).
 class LedgerLog {
   LedgerLog(Iterable<LedgerEntry> entries)
-    : entries = List.unmodifiable(entries.toList()..sort(_newestFirst));
+    : entries = List.unmodifiable(
+        _storiesOncePerDay(entries.toList()..sort(_newestFirst)),
+      );
 
   /// Every entry, newest first: by [LedgerEntry.date], then by when it was
-  /// recorded.
+  /// recorded. A story finished on two devices on one day shows once.
   final List<LedgerEntry> entries;
 
   /// The [count] newest entries.
@@ -37,6 +39,17 @@ class LedgerLog {
   }
 
   bool containsId(String id) => entries.any((entry) => entry.id == id);
+
+  /// Keeps the first finish of each day, as one device does (KIN-180).
+  static List<LedgerEntry> _storiesOncePerDay(List<LedgerEntry> newestFirst) {
+    final seen = <(String, String)>{};
+    return [
+      for (final entry in newestFirst.reversed)
+        if (entry.kind != LedgerEntryKind.storyCompleted ||
+            seen.add((entry.date, entry.title)))
+          entry,
+    ].reversed.toList();
+  }
 
   static int _newestFirst(LedgerEntry a, LedgerEntry b) {
     final byDate = b.date.compareTo(a.date);

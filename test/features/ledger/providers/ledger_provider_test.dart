@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
 import 'package:kindling/core/services/local_store_service.dart';
+import 'package:kindling/core/storage/hive_registry.dart';
 import 'package:kindling/features/gamification/providers/streak_provider.dart';
 import 'package:kindling/features/ledger/models/ledger_entry.dart';
 import 'package:kindling/features/ledger/providers/ledger_provider.dart';
@@ -227,6 +228,26 @@ void main() {
     });
   });
 
+  test('a story finished on two devices on one day shows once', () {
+    LedgerEntry finished(String id, int day, int hour, {String? title}) =>
+        LedgerEntry(
+          id: id,
+          date: '2026-12-$day',
+          kind: LedgerEntryKind.storyCompleted,
+          title: title ?? 'The Arrival',
+          xp: 0,
+          recordedAt: DateTime(2026, 12, day, hour),
+        );
+    final log = LedgerLog([
+      finished('later', 19, 12),
+      finished('first', 19, 8),
+      finished('other', 19, 9, title: 'The Garden'),
+      finished('next-day', 20, 8),
+    ]);
+
+    expect(log.entries.map((e) => e.id), ['next-day', 'other', 'first']);
+  });
+
   group('with real Hive', () {
     late Directory tempDir;
 
@@ -239,6 +260,21 @@ void main() {
     tearDown(() async {
       await Hive.deleteFromDisk();
       await tempDir.delete(recursive: true);
+    });
+
+    test('clearLedger deletes every entry, damaged ones too', () async {
+      const store = LocalStoreService();
+      final box = Hive.box<LedgerEntry>(HiveBoxNames.ledger);
+      await make(
+        store,
+      ).read(ledgerProvider.notifier).recordRestDay(DateTime(2026, 12, 13));
+      await box.put('damaged', LedgerEntry.fromMap(const {}));
+
+      final cleared = store.clearLedger();
+      expect(store.readLedgerEntries(), isEmpty, reason: 'at once');
+      await cleared;
+
+      expect(box.isEmpty, isTrue);
     });
 
     test('entries persist and load back newest first', () async {
