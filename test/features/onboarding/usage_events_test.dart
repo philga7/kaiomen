@@ -333,6 +333,8 @@ void main() {
         'sign_in',
         'onboarding_complete',
       ]);
+      // The rest day waits this long to sync.
+      await tester.pump(const Duration(seconds: 5));
     });
   });
 }
