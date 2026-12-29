@@ -1,9 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/kindling_colors.dart';
+import '../../core/theme/ledger_text.dart';
 import '../../core/widgets/ledger/hairline_progress.dart';
 import '../../core/widgets/ledger/label_chip.dart';
 import '../../core/widgets/ledger/ledger_text_helpers.dart';
@@ -12,6 +15,9 @@ import '../../core/widgets/ledger/ledger_text_helpers.dart';
 
 /// Reader header: back button, mono track kicker, Lora title, WEB chip and a
 /// 1px `rule` underneath.
+///
+/// A long title wraps and is never cut off (KIN-206). The header grows
+/// downwards for it; the buttons and the chip stay level with the first line.
 class ReaderHeader extends StatelessWidget {
   const ReaderHeader({
     required this.kicker,
@@ -23,6 +29,10 @@ class ReaderHeader extends StatelessWidget {
 
   static const ruleKey = Key('reader-header-rule');
 
+  static const _titleSize = 22.0;
+  static const _titleLineHeight = 28.0;
+  static const _kickerGap = 2.0;
+
   /// Sentence or upper case; drawn uppercase.
   final String kicker;
   final String title;
@@ -33,10 +43,28 @@ class ReaderHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = KindlingColors.of(context);
     final titleStyle = Theme.of(context).textTheme.headlineSmall?.copyWith(
-      fontSize: 22,
-      height: 28 / 22,
+      fontSize: _titleSize,
+      height: _titleLineHeight / _titleSize,
       fontWeight: FontWeight.w500,
       color: colors.textPrimary,
+    );
+
+    // The height of the row with a one-line title. Everything centers on it,
+    // so a wrapped title only adds height below.
+    final kickerStyle = LedgerText.of(context).kicker;
+    double lineHeight(TextStyle? style) =>
+        MediaQuery.textScalerOf(context).scale(style?.fontSize ?? 0) *
+        (style?.height ?? 1);
+    final oneLineText =
+        lineHeight(kickerStyle) + _kickerGap + lineHeight(titleStyle);
+    final buttonHeight =
+        kMinInteractiveDimension +
+        Theme.of(context).visualDensity.baseSizeAdjustment.dy;
+    final rowHeight = math.max(oneLineText, buttonHeight);
+
+    Widget level(Widget child) => SizedBox(
+      height: rowHeight,
+      child: Center(widthFactor: 1, child: child),
     );
 
     return Material(
@@ -56,37 +84,40 @@ class ReaderHeader extends StatelessWidget {
               AppSpacing.sm,
             ),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                IconButton(
-                  tooltip: AppStrings.backTooltip,
-                  icon: Icon(
-                    Icons.arrow_back_ios_new,
-                    size: 18,
-                    color: colors.amberInk,
+                level(
+                  IconButton(
+                    tooltip: AppStrings.backTooltip,
+                    icon: Icon(
+                      Icons.arrow_back_ios_new,
+                      size: 18,
+                      color: colors.amberInk,
+                    ),
+                    onPressed: onBack,
                   ),
-                  onPressed: onBack,
                 ),
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Kicker(kicker, color: colors.amberInk),
-                      const SizedBox(height: 2),
-                      Text(
-                        title,
-                        style: titleStyle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      vertical: (rowHeight - oneLineText) / 2,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Kicker(kicker, color: colors.amberInk),
+                        const SizedBox(height: _kickerGap),
+                        Text(title, style: titleStyle),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                const LabelChip(AppStrings.webChip),
+                level(const LabelChip(AppStrings.webChip)),
                 if (actions.isNotEmpty) const SizedBox(width: AppSpacing.xs),
-                ...actions,
+                for (final action in actions) level(action),
               ],
             ),
           ),
