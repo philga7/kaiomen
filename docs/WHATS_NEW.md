@@ -12,6 +12,10 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-12-28
 
+**No user-visible change.**
+
+## 2026-12-28
+
 The Arrival is now the whole story, not a short sample.
 
 - You read Mark 1:1–20 from the same World English Bible as the chapters, with a few sentences before it to set the scene and a short "What just happened?" after it. The button at the end now says "Take the quiz".
