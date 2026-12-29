@@ -8,7 +8,10 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-12-29
 
-**No user-visible change.**
+Five more Big Story stories: The Garden, The Break, Two Brothers, The Flood and The Rainbow. That makes ten.
+
+- They come after In the Beginning and carry on through Genesis, from the first garden to the rainbow after the flood.
+- If you were caught up, the next one is waiting on Home.
 
 ## 2026-12-28
 

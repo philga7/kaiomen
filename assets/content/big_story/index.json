@@ -34,6 +34,44 @@
       "part": 2,
       "passages": [{ "book": "genesis", "start": "1:1", "end": "2:3" }],
       "minutes": 7
+    },
+    {
+      "id": 6,
+      "title": "The Garden",
+      "part": 2,
+      "passages": [{ "book": "genesis", "start": "2:4", "end": "2:25" }],
+      "minutes": 6
+    },
+    {
+      "id": 7,
+      "title": "The Break",
+      "part": 2,
+      "passages": [{ "book": "genesis", "start": "3:1", "end": "3:24" }],
+      "minutes": 6
+    },
+    {
+      "id": 8,
+      "title": "Two Brothers",
+      "part": 2,
+      "passages": [{ "book": "genesis", "start": "4:1", "end": "4:16" }],
+      "minutes": 5
+    },
+    {
+      "id": 9,
+      "title": "The Flood",
+      "part": 2,
+      "passages": [{ "book": "genesis", "start": "6:9", "end": "7:24" }],
+      "minutes": 7
+    },
+    {
+      "id": 10,
+      "title": "The Rainbow",
+      "part": 2,
+      "passages": [
+        { "book": "genesis", "start": "8:1", "end": "8:22" },
+        { "book": "genesis", "start": "9:8", "end": "9:17" }
+      ],
+      "minutes": 7
     }
   ]
 }
