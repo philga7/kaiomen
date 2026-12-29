@@ -27,7 +27,10 @@ class AccountCard extends StatelessWidget {
       SignedInAccount(:final email) => _SignedIn(email: email),
       GuestAccount() => const _SignedOut(line: AppStrings.accountGuest),
       HalfClearedAccount() => const _HalfCleared(),
-      DroppedAccount() => const _SignedOut(line: AppStrings.accountDropped),
+      DroppedAccount() => const _SignedOut(
+        line: AppStrings.accountDropped,
+        canSignOut: true,
+      ),
     },
   );
 }
@@ -90,10 +93,16 @@ class _HalfCleared extends StatelessWidget {
 }
 
 class _SignOutButton extends ConsumerWidget {
-  const _SignOutButton({this.loseUnsaved = false});
+  const _SignOutButton({
+    this.loseUnsaved = false,
+    this.keepLabel = AppStrings.staySignedIn,
+  });
 
   /// Skips the last sync and the question.
   final bool loseUnsaved;
+
+  /// The answer that loses nothing.
+  final String keepLabel;
 
   Future<void> _signOut(BuildContext context) async {
     // Taken before the wait: the reader can leave Settings meanwhile, and must
@@ -108,7 +117,7 @@ class _SignOutButton extends ConsumerWidget {
     if (outcome == SignOutOutcome.notSaved && navigator.mounted) {
       final loseUnsaved = await showDialog<bool>(
         context: navigator.context,
-        builder: (_) => const _UnsavedDialog(),
+        builder: (_) => _UnsavedDialog(keepLabel: keepLabel),
       );
       if (loseUnsaved != true) return;
       outcome = await container
@@ -135,9 +144,13 @@ class _SignOutButton extends ConsumerWidget {
 
 /// A guest, or a reader Firebase dropped.
 class _SignedOut extends ConsumerWidget {
-  const _SignedOut({required this.line});
+  const _SignedOut({required this.line, this.canSignOut = false});
 
   final String line;
+
+  /// Whether this browser holds an account's progress, which the next person
+  /// on it must be able to clear.
+  final bool canSignOut;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -172,6 +185,12 @@ class _SignedOut extends ConsumerWidget {
           ),
         ),
         if (errorLine != null) _ErrorLine(errorLine),
+        if (canSignOut) ...[
+          const SizedBox(height: AppSpacing.sm),
+          const _SignOutButton(keepLabel: AppStrings.keepUnsaved),
+          if (ref.watch(signOutProvider) == SignOutProgress.failed)
+            const _ErrorLine(AppStrings.signOutFailed),
+        ],
       ],
     );
   }
@@ -206,10 +225,12 @@ class _ErrorLine extends StatelessWidget {
   );
 }
 
-/// Pops true to sign out and lose what isn't saved. Every other way out stays
-/// signed in, Enter included.
+/// Pops true to sign out and lose what isn't saved. Every other way out keeps
+/// it, Enter included.
 class _UnsavedDialog extends StatelessWidget {
-  const _UnsavedDialog();
+  const _UnsavedDialog({required this.keepLabel});
+
+  final String keepLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -242,10 +263,7 @@ class _UnsavedDialog extends StatelessWidget {
                 autofocus: true,
                 style: _filledStyle,
                 onPressed: () => Navigator.of(context).pop(false),
-                child: const Text(
-                  AppStrings.staySignedIn,
-                  textAlign: TextAlign.center,
-                ),
+                child: Text(keepLabel, textAlign: TextAlign.center),
               ),
               const SizedBox(height: AppSpacing.sm),
               OutlinedButton(

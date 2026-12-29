@@ -117,6 +117,9 @@ abstract final class AppStrings {
       'and lose it?';
   static const String staySignedIn = 'Stay signed in';
 
+  /// Instead of [staySignedIn], for a reader who is already signed out.
+  static const String keepUnsaved = 'Keep it';
+
   static const String guestStorageNudgeTitle = 'Keep your progress';
   static const String guestStorageNudgeBody =
       'Right now your streak and reading live only on this device. Some '

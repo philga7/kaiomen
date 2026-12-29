@@ -507,6 +507,45 @@ void main() {
       });
     });
 
+    group('for a dropped reader', () {
+      testWidgets('asks before losing what never reached the account', (
+        tester,
+      ) async {
+        auth = FakeAuthBackend();
+        store.syncState = const SyncState(uid: 'a');
+        final container = await pump(tester);
+
+        await tap(tester, _signOut);
+        expect(find.text(_ask), findsOneWidget);
+        expect(find.text(_stay), findsNothing);
+        await tap(tester, 'Keep it');
+        expect(find.text(_droppedLine), findsOneWidget);
+        expect(store.stats.totalXp, 75);
+
+        await tap(tester, _signOut);
+        await tester.tap(find.text(_signOut).last);
+        await tester.pumpAndSettle();
+        expect(find.byType(WelcomeOnboardingScreen), findsOneWidget);
+        expect(backend.updates, 0);
+        expectCleared(container);
+      });
+
+      testWidgets('clears at once when the account has everything', (
+        tester,
+      ) async {
+        final container = await pump(tester);
+        auth.currentUser = null;
+        await tester.pumpAndSettle();
+        expect(find.text(_droppedLine), findsOneWidget);
+
+        await tap(tester, _signOut);
+
+        expect(find.text(_ask), findsNothing);
+        expect(find.byType(WelcomeOnboardingScreen), findsOneWidget);
+        expectCleared(container);
+      });
+    });
+
     testWidgets('a refused sign-out changes nothing and says so', (
       tester,
     ) async {

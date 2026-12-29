@@ -85,12 +85,16 @@ class SyncNotifier extends Notifier<bool> {
   }
 
   /// Sends what the account doesn't have yet, without the usual delay. Returns
-  /// whether it now has everything on this device. Never throws.
+  /// whether it now has everything on this device. For a reader Firebase
+  /// dropped, that is whether their last sync covered it. Never throws.
   Future<bool> saveToAccount() async {
     _changeTimer?.cancel();
     await _sync(onlyIfChanged: true);
     if (!ref.mounted || ref.read(pendingSavesProvider).any) return false;
-    return _allSaved();
+    return _hasAll(
+      ref.read(_accountProvider) ??
+          ref.read(localStoreServiceProvider).readSyncState()?.uid,
+    );
   }
 
   /// Call when a sign-out clears this browser.
@@ -107,8 +111,9 @@ class SyncNotifier extends Notifier<bool> {
     return saved?.uid == uid ? saved?.base : null;
   }
 
-  bool _allSaved() {
-    final uid = ref.read(_accountProvider);
+  bool _allSaved() => _hasAll(ref.read(_accountProvider));
+
+  bool _hasAll(String? uid) {
     final last = uid == null ? null : _lastSynced(uid);
     return last != null && savedProgress().sameAs(last);
   }
