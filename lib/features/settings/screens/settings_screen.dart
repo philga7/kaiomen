@@ -5,8 +5,10 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/models/sabbath_day.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/kindling_colors.dart';
+import '../../auth/providers/account_status_provider.dart';
 import '../models/user_settings.dart';
 import '../providers/settings_provider.dart';
+import '../widgets/account_card.dart';
 import '../widgets/privacy_settings_card.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -41,6 +43,13 @@ class SettingsScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(24, 24, 24, 48),
         children: [
+          if (ref.watch(accountStatusProvider) case final account?) ...[
+            _SettingsSection(
+              title: AppStrings.accountHeading,
+              child: AccountCard(account),
+            ),
+            const SizedBox(height: 32),
+          ],
           _SettingsSection(
             title: 'Your Rhythm',
             child: _RhythmCard(

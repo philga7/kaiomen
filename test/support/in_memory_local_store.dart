@@ -100,5 +100,14 @@ class InMemoryLocalStore implements LocalStoreService {
   }
 
   @override
+  Future<void> clearProgress() async {
+    stats = const UserStats();
+    quizResults = const QuizResultRecord();
+    bigStoryProgress = const BigStoryProgress();
+    _discipline = const DisciplineProgress();
+    ledger.clear();
+  }
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

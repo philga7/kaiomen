@@ -125,6 +125,30 @@ abstract final class AppStrings {
       'You already have an account. Tap again to open it.';
   static const String signInOneMoment = 'One moment';
 
+  // Account section in Settings (KIN-194). The three states and the question
+  // are the KIN-27 plan's copy, approved by Phil on 2026-12-26.
+  static const String accountHeading = 'Account';
+  static String accountSignedInAs(String email) => 'Signed in as $email';
+
+  /// When Google gives no email.
+  static const String accountSignedIn = 'Signed in with Google';
+  static const String accountSaved = 'Saved to your account';
+  static const String accountWaiting = 'Waiting to save';
+  static const String accountGuest =
+      'Your progress lives only in this browser.';
+  static const String accountDropped =
+      "You've been signed out. Sign in again to keep your progress saved.";
+  static const String accountSignIn = 'Sign in with Google';
+  static const String signOut = 'Sign out';
+  static const String signOutFailed = "Couldn't sign out. Try again.";
+  static const String signOutUnsaved =
+      "Some reading hasn't been saved to your account yet. Sign out anyway "
+      'and lose it?';
+  static const String staySignedIn = 'Stay signed in';
+
+  /// Instead of [staySignedIn], for a reader who is already signed out.
+  static const String keepUnsaved = 'Keep it';
+
   static const String guestStorageNudgeTitle = 'Keep your progress';
   static const String guestStorageNudgeBody =
       'Right now your streak and reading live only on this device. Some '

@@ -81,6 +81,16 @@ class LocalStoreService {
   Future<void> writeLedgerEntry(LedgerEntry entry) =>
       _ledger.put(entry.id, entry);
 
+  /// Forgets everything the reader did, history included. Settings and the sync
+  /// state stay.
+  Future<void> clearProgress() => Future.wait([
+    _stats.clear(),
+    _bigStory.clear(),
+    _discipline.clear(),
+    _quizResults.clear(),
+    clearLedger(),
+  ]);
+
   /// Deletes the whole reading history, damaged entries too. For when another
   /// reader takes over this browser.
   Future<void> clearLedger() => _ledger.deleteAll(_ledger.keys.toList());

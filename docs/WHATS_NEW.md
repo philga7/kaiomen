@@ -8,6 +8,10 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-12-29
 
+**No user-visible change.** Settings has an account section, with a way to sign out, behind the scenes. It stays hidden until sign-in is turned on.
+
+## 2026-12-29
+
 You can now see every Big Story story in one list.
 
 - On Home, tap "All stories" in the Big Story row.

@@ -12,6 +12,7 @@ import 'package:kindling/features/onboarding/providers/onboarding_provider.dart'
 import 'package:kindling/features/onboarding/screens/sabbath_onboarding_screen.dart';
 import 'package:kindling/features/settings/models/user_settings.dart';
 import 'package:kindling/features/settings/providers/settings_provider.dart';
+import 'package:kindling/features/sync/models/sync_state.dart';
 
 import '../../../support/fake_auth_backend.dart';
 import '../../../support/in_memory_local_store.dart';
@@ -28,6 +29,9 @@ class _CountingAuthService implements AuthService {
   @override
   Future<SignInOutcome> signInWithGoogle({bool openExisting = false}) =>
       throw UnimplementedError();
+
+  @override
+  Future<bool> signOut() => throw UnimplementedError();
 
   @override
   final guestSigningIn = ValueNotifier(false);
@@ -101,6 +105,19 @@ void main() {
       await _pumpApp(tester, container: container(onboarded: true));
 
       expect(auth.calls, 1);
+    });
+
+    testWidgets('never when the browser holds an account\'s progress', (
+      tester,
+    ) async {
+      final app = container(onboarded: true);
+      await app
+          .read(localStoreServiceProvider)
+          .writeSyncState(const SyncState(uid: 'a'));
+
+      await _pumpApp(tester, container: app);
+
+      expect(auth.calls, 0);
     });
 
     testWidgets('not again when the app rebuilds', (tester) async {

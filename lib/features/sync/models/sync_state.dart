@@ -11,6 +11,14 @@ class SyncState {
     this.historyReadTo,
   });
 
+  /// This device may hold parts of two readers' progress, because one's is
+  /// replacing the other's. It matches no account, so whoever signs in next
+  /// gets their own progress and nothing here is merged into it.
+  static const mixed = SyncState(uid: '-');
+
+  /// Like [mixed], while a sign-out clears this device.
+  static const clearing = SyncState(uid: '--');
+
   /// Null when [value] is missing or damaged, which counts as never synced.
   static SyncState? fromSaved(Object? value) {
     final map = savedMap(value);

@@ -664,6 +664,188 @@ void main() {
     });
   });
 
+  group('whether everything is in the account', () {
+    testWidgets('follows changes and syncs', (tester) async {
+      final container = await launch(tester);
+      expect(container.read(syncProvider), isTrue);
+
+      await read(container, 5);
+      await flush(tester);
+      expect(container.read(syncProvider), isFalse);
+
+      backend.onUpdate = () => throw StateError('refused');
+      await settle(tester);
+      expect(container.read(syncProvider), isFalse);
+
+      backend.onUpdate = null;
+      hideAndShow(tester);
+      await flush(tester);
+      expect(container.read(syncProvider), isTrue);
+    });
+
+    testWidgets('sees a setting that is still being saved', (tester) async {
+      final container = await launch(tester);
+      final disk = Completer<void>();
+      store.onSettingsWrite = () => disk.future;
+
+      container.read(settingsProvider.notifier).setThemeMode(ThemeMode.dark);
+      disk.complete();
+      await flush(tester);
+
+      expect(container.read(syncProvider), isFalse);
+    });
+
+    testWidgets('is false for a guest', (tester) async {
+      auth = FakeAuthBackend(
+        currentUser: const AuthUser(uid: 'g', isGuest: true),
+      );
+      final container = await launch(tester);
+
+      expect(container.read(syncProvider), isFalse);
+      expect(
+        await container.read(syncProvider.notifier).saveToAccount(),
+        isFalse,
+      );
+      expect(backend.updates, 0);
+    });
+  });
+
+  group('saveToAccount', () {
+    testWidgets('sends a change at once', (tester) async {
+      final container = await launch(tester);
+      await read(container, 5);
+
+      bool? saved;
+      unawaited(
+        container
+            .read(syncProvider.notifier)
+            .saveToAccount()
+            .then((value) => saved = value),
+      );
+      await flush(tester);
+
+      expect(saved, isTrue);
+      expect(sent('a', 'stats')['streak_count'], 1);
+    });
+
+    testWidgets('needs no connection when all is saved', (tester) async {
+      final container = await launch(tester);
+      backend.onUpdate = () => throw StateError('offline');
+
+      expect(
+        await container.read(syncProvider.notifier).saveToAccount(),
+        isTrue,
+      );
+      expect(backend.updates, 1);
+    });
+
+    testWidgets('waits for a running sync, then sends what it missed', (
+      tester,
+    ) async {
+      final reply = Completer<void>();
+      backend.onUpdate = () => reply.future;
+      final container = await launch(tester);
+      await read(container, 5);
+
+      bool? saved;
+      unawaited(
+        container
+            .read(syncProvider.notifier)
+            .saveToAccount()
+            .then((value) => saved = value),
+      );
+      await flush(tester);
+      expect(saved, isNull);
+
+      reply.complete();
+      await flush(tester);
+      expect(saved, isTrue);
+      expect(sent('a', 'stats')['streak_count'], 1);
+    });
+
+    testWidgets('is false when it can\'t be sent', (tester) async {
+      final container = await launch(tester);
+      await read(container, 5);
+      backend.onUpdate = () => throw StateError('offline');
+
+      expect(
+        await container.read(syncProvider.notifier).saveToAccount(),
+        isFalse,
+      );
+    });
+  });
+
+  group('unsent reading history', () {
+    LedgerEntry row(String id, DateTime recordedAt) => LedgerEntry(
+      id: id,
+      date: '2026-11-02',
+      kind: LedgerEntryKind.chapterRead,
+      title: id,
+      recordedAt: recordedAt,
+    );
+
+    Set<String> sentRows() => {
+      for (final month in [...?backend.months['a']?.values])
+        ...(month['entries'] as Map).keys.cast<String>(),
+    };
+
+    Future<bool?> save(WidgetTester tester, ProviderContainer container) async {
+      bool? saved;
+      unawaited(
+        container
+            .read(syncProvider.notifier)
+            .saveToAccount()
+            .then((value) => saved = value),
+      );
+      await settle(tester);
+      return saved;
+    }
+
+    testWidgets('is not everything saved, and is tried again', (tester) async {
+      store.ledger.add(row('here', DateTime(2026, 11, 2)));
+      backend.onHistory = () => throw StateError('refused');
+      final container = await launch(tester);
+      expect(store.syncState?.base, isNotNull);
+      expect(container.read(syncProvider), isFalse);
+      expect(await save(tester, container), isFalse);
+
+      backend.onHistory = null;
+      expect(await save(tester, container), isTrue);
+      expect(sentRows(), {'here'});
+      expect(container.read(syncProvider), isTrue);
+    });
+
+    testWidgets('that came without other progress goes up too', (tester) async {
+      final container = await launch(tester);
+      expect(container.read(syncProvider), isTrue);
+
+      await container
+          .read(ledgerProvider.notifier)
+          .recordRestDay(DateTime(2026, 11, 1));
+      await flush(tester);
+      expect(container.read(syncProvider), isFalse);
+
+      expect(await save(tester, container), isTrue);
+      expect(sentRows(), {'rest-2026-11-01'});
+    });
+
+    testWidgets('does not count a row from a device whose clock is ahead', (
+      tester,
+    ) async {
+      final ahead = row('ahead', DateTime(2030));
+      backend.months['a'] = {
+        ahead.month: {
+          'entries': {ahead.id: ahead.toMap()},
+          'updated_at': Timestamp.fromDate(backend.serverTime),
+        },
+      };
+      final container = await launch(tester);
+
+      expect(store.ledger.map((entry) => entry.id), ['ahead']);
+      expect(container.read(syncProvider), isTrue);
+    });
+  });
+
   group('doing it again as a sync ends', () {
     testWidgets('a quiz pays nothing twice', (tester) async {
       store
@@ -950,6 +1132,44 @@ void main() {
       expect(sent('b', 'stats')['total_xp'], 0);
       expect(store.stats.totalXp, 0);
       expect(store.syncState?.uid, 'b');
+    });
+
+    testWidgets('gets nothing of what a failed clear left behind', (
+      tester,
+    ) async {
+      store
+        ..stats = const UserStats(totalXp: 900)
+        ..syncState = SyncState.clearing;
+      backend.records['a'] = _record(_accountProgress);
+
+      await launch(tester);
+
+      expect(sent('a', 'stats')['total_xp'], 300);
+      expect(store.progress.sameAs(_accountProgress), isTrue);
+      expect(store.syncState?.uid, 'a');
+    });
+
+    testWidgets('a switch that is only partly saved merges into neither', (
+      tester,
+    ) async {
+      belongsToA();
+      const aAccount = SyncedProgress(stats: UserStats(totalXp: 900));
+      backend.records['a'] = _record(aAccount);
+      backend.records['b'] = _record(_accountProgress);
+      store.full = {_Part.stats};
+      auth = FakeAuthBackend(currentUser: _readerB);
+      await launch(tester);
+      expect(tester.takeException(), isStateError);
+      expect(store.readDisciplineProgress().currentBook, 'Luke');
+
+      store.full = {};
+      auth.currentUser = _readerA;
+      await settle(tester);
+
+      expect(sent('a', 'discipline_progress')['completed_chapters'], isEmpty);
+      expect(store.progress.sameAs(aAccount), isTrue);
+      expect(store.syncState?.uid, 'a');
+      expect(sent('b', 'stats')['total_xp'], 300);
     });
 
     testWidgets('signing out during a sync saves nothing here', (tester) async {

@@ -29,6 +29,12 @@ class _FakeFirebaseAuth extends Fake implements FirebaseAuth {
     return _signedInAs(_FakeUser(this, 'google'));
   }
 
+  @override
+  Future<void> signOut() async {
+    calls.add('signOut');
+    currentUser = null;
+  }
+
   UserCredential _signedInAs(_FakeUser user) {
     currentUser = user;
     return _FakeUserCredential(user);
@@ -36,7 +42,19 @@ class _FakeFirebaseAuth extends Fake implements FirebaseAuth {
 }
 
 class _FakeUser extends Fake implements User {
-  _FakeUser(this._auth, this.uid, {this.isAnonymous = false});
+  _FakeUser(
+    this._auth,
+    this.uid, {
+    this.isAnonymous = false,
+    this.email,
+    this.providerData = const [],
+  });
+
+  @override
+  final String? email;
+
+  @override
+  final List<UserInfo> providerData;
 
   final _FakeFirebaseAuth _auth;
 
@@ -188,6 +206,47 @@ void main() {
       await expectLater(backend.refreshSignIn('other'), throwsStateError);
       expect(auth.calls, isEmpty);
     });
+  });
+
+  group('email', () {
+    test('is the user\'s own', () {
+      auth.currentUser = _FakeUser(auth, 'google', email: 'r@example.com');
+
+      expect(backend.currentUser?.email, 'r@example.com');
+    });
+
+    test('comes from Google when a linked guest has none', () {
+      auth.currentUser = _FakeUser(
+        auth,
+        'google',
+        providerData: [
+          UserInfo.fromJson({
+            'uid': '1',
+            'providerId': 'google.com',
+            'email': 'r@example.com',
+            'isAnonymous': false,
+            'isEmailVerified': true,
+          }),
+        ],
+      );
+
+      expect(backend.currentUser?.email, 'r@example.com');
+    });
+
+    test('is null for a guest', () {
+      beGuest();
+
+      expect(backend.currentUser?.email, isNull);
+    });
+  });
+
+  test('signOut signs out', () async {
+    beGuest();
+
+    await backend.signOut();
+
+    expect(auth.calls, ['signOut']);
+    expect(backend.currentUser, isNull);
   });
 
   test('another linking error does not sign in, credential or not', () async {

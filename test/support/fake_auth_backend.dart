@@ -50,6 +50,17 @@ class FakeAuthBackend implements AuthBackend {
   @override
   Future<void> refreshSignIn(String uid) async => onRefreshSignIn?.call(uid);
 
+  /// Runs before a sign-out. Throw or hang here to fail one.
+  Future<void> Function()? onSignOut;
+  int signOuts = 0;
+
+  @override
+  Future<void> signOut() async {
+    signOuts++;
+    await onSignOut?.call();
+    currentUser = null;
+  }
+
   @override
   Future<AuthUser> signInWithGoogle({bool openExisting = false}) async {
     googleSignIns++;
