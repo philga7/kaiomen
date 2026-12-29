@@ -12,7 +12,7 @@ import '../models/big_story_progress.dart';
 const bigStoryLength = 50;
 
 /// Questions per story quiz, so the highest score.
-const _maxQuizScore = 2;
+const maxQuizScore = 2;
 
 /// Route id of the first story in the saved quiz results; its index is 0.
 const _firstStoryId = '1';
@@ -80,7 +80,7 @@ class BigStoryNotifier extends AsyncNotifier<BigStoryProgress> {
     if (saved.completedStories.contains(0)) return null;
     final result = store.readQuizResults()[_firstStoryId];
     if (result == null) return null;
-    return _completed(saved, 0, result.correctCount.clamp(0, _maxQuizScore));
+    return _completed(saved, 0, result.correctCount.clamp(0, maxQuizScore));
   }
 
   /// [progress] with [storyIndex] completed; nothing in it is lowered.
@@ -129,7 +129,7 @@ class BigStoryNotifier extends AsyncNotifier<BigStoryProgress> {
       bigStoryLength - 1,
       'storyIndex',
     );
-    RangeError.checkValueInInterval(quizScore, 0, _maxQuizScore, 'quizScore');
+    RangeError.checkValueInInterval(quizScore, 0, maxQuizScore, 'quizScore');
     final progress = await future;
     if (!progress.isUnlocked(storyIndex)) {
       throw StateError('Big Story $storyIndex is locked');

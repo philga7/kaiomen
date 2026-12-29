@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/auth/screens/sign_in_screen.dart';
 import '../../features/big_story/screens/completion_screen.dart';
 import '../../features/big_story/screens/quiz_screen.dart';
+import '../../features/big_story/screens/stories_screen.dart';
 import '../../features/big_story/screens/story_reader_screen.dart';
 import '../../features/discipline/providers/discipline_provider.dart';
 import '../../features/discipline/screens/chapter_reader_screen.dart';
@@ -63,6 +64,7 @@ String? appRedirect(
 /// Navigation flow (Big Story):
 /// home --push--> story/:id --push--> quiz/:id --go--> completion/:id
 ///   completion --go--> home
+/// home --push--> stories --push--> story/:id
 ///
 /// Onboarding:
 /// welcome --push--> commitment --push--> sabbath --go--> home
@@ -150,6 +152,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: '/stories',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const StoriesScreen(),
       ),
       GoRoute(
         path: '/story/:id',
