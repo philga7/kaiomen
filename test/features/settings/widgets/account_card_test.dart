@@ -562,6 +562,44 @@ void main() {
       });
     });
 
+    testWidgets('sends reading history first, or asks', (tester) async {
+      backend.onHistory = () => throw StateError('refused');
+      final container = await pump(tester);
+      expect(find.text(_waiting), findsOneWidget);
+
+      await tap(tester, _signOut);
+      expect(find.text(_ask), findsOneWidget);
+      expect(auth.signOuts, 0);
+      await tap(tester, _stay);
+      expect(store.ledger, hasLength(1));
+
+      backend.onHistory = null;
+      await tap(tester, _signOut);
+      expect(find.byType(WelcomeOnboardingScreen), findsOneWidget);
+      final month = backend.months['a']!['2026-12']!;
+      expect((month['entries'] as Map).keys, ['x']);
+      expectCleared(container);
+    });
+
+    testWidgets('a history row recorded as the sign-out ends is kept', (
+      tester,
+    ) async {
+      final reply = Completer<void>();
+      auth.onSignOut = () => reply.future;
+      final container = await pump(tester);
+      await tester.tap(find.text(_signOut));
+      await tester.pump();
+      expect(auth.signOuts, 1);
+
+      await container.read(ledgerProvider.notifier).recordRestDay(_today);
+      reply.complete();
+      await tester.pumpAndSettle();
+
+      expect(store.ledger, hasLength(2));
+      expect(store.syncState?.uid, 'a');
+      expect(find.text(_droppedLine), findsOneWidget);
+    });
+
     testWidgets('a refused sign-out changes nothing and says so', (
       tester,
     ) async {

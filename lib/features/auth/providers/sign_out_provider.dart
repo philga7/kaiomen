@@ -66,7 +66,6 @@ class SignOutNotifier extends Notifier<SignOutProgress> {
     if (!loseUnsaved && !await sync.saveToAccount()) {
       return SignOutOutcome.notSaved;
     }
-    final saved = sync.savedProgress();
     // Before clearing: a sync must not see an empty browser and an account.
     if (!await ref.read(authServiceProvider).signOut()) {
       return SignOutOutcome.failed;
@@ -77,7 +76,7 @@ class SignOutNotifier extends Notifier<SignOutProgress> {
     }
     // Something was read while Google's side signed out. It stays, and Settings
     // asks the reader to sign in again to save it.
-    if (!loseUnsaved && !sync.savedProgress().sameAs(saved)) {
+    if (!loseUnsaved && !sync.everythingSaved) {
       return SignOutOutcome.failed;
     }
     sync.forget();

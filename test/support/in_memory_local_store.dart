@@ -81,6 +81,9 @@ class InMemoryLocalStore implements LocalStoreService {
       ..add(entry);
   }
 
+  @override
+  Future<void> clearLedger() async => ledger.clear();
+
   SyncState? syncState;
 
   @override

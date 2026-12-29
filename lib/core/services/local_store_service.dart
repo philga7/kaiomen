@@ -88,8 +88,12 @@ class LocalStoreService {
     _bigStory.clear(),
     _discipline.clear(),
     _quizResults.clear(),
-    _ledger.clear(),
+    clearLedger(),
   ]);
+
+  /// Deletes the whole reading history, damaged entries too. For when another
+  /// reader takes over this browser.
+  Future<void> clearLedger() => _ledger.deleteAll(_ledger.keys.toList());
 
   /// Null before the first sync, and when the saved value is damaged.
   SyncState? readSyncState() => SyncState.fromSaved(_sync.get(recordKey));

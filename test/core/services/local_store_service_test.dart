@@ -145,6 +145,30 @@ void main() {
       expect(read?.base, isNull);
     });
 
+    test('keeps when the reading history synced', () async {
+      final at = DateTime(2026, 12, 29, 9);
+      final readTo = DateTime(2026, 12, 28, 9);
+      await store.writeSyncState(
+        SyncState(uid: 'reader', historySyncedAt: at, historyReadTo: readTo),
+      );
+      await Hive.close();
+
+      await LocalStoreService.init();
+
+      expect(store.readSyncState()?.historySyncedAt, at);
+      expect(store.readSyncState()?.historyReadTo, readTo);
+    });
+
+    test('a wrong-typed history time counts as never synced', () async {
+      await Hive.box<Object?>(HiveBoxNames.sync).put(
+        LocalStoreService.recordKey,
+        {'uid': 'reader', 'history_synced_at': 'x'},
+      );
+
+      expect(store.readSyncState()?.uid, 'reader');
+      expect(store.readSyncState()?.historySyncedAt, isNull);
+    });
+
     test('clear forgets it', () async {
       await store.writeSyncState(state);
 

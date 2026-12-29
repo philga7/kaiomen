@@ -64,7 +64,9 @@ class LedgerEntry {
   final DateTime recordedAt;
 
   /// False for a damaged record. The reading history leaves those out.
-  bool get isReadable => date.isNotEmpty;
+  bool get isReadable => _isoDay.hasMatch(date);
+
+  static final _isoDay = RegExp(r'^\d{4}-\d{2}-\d{2}$');
 
   /// Local month, `YYYY-MM`.
   String get month => date.substring(0, 7);
