@@ -7,6 +7,7 @@ import 'package:kindling/core/services/progress_sync_service.dart';
 import 'package:kindling/features/big_story/models/big_story_progress.dart';
 import 'package:kindling/features/discipline/models/discipline_progress.dart';
 import 'package:kindling/features/gamification/models/user_stats.dart';
+import 'package:kindling/features/ledger/models/ledger_entry.dart';
 import 'package:kindling/features/sync/models/synced_progress.dart';
 
 import '../../support/fake_progress_backend.dart';
@@ -345,9 +346,250 @@ void main() {
       expect(result?.stats.lastReadDate, '2026-12-28');
     });
   });
+
+  group('reading history', () {
+    LedgerEntry entry(String id, String date) => LedgerEntry(
+      id: id,
+      date: date,
+      kind: LedgerEntryKind.chapterRead,
+      title: 'Mark 1',
+      xp: 0,
+      recordedAt: DateTime.parse(date),
+    );
+
+    Map<String, dynamic> month(Map<String, Object?> entries) => {
+      'entries': entries,
+      'updated_at': Timestamp.fromDate(_today),
+    };
+
+    Map<String, dynamic> monthOf(List<LedgerEntry> entries) =>
+        month({for (final entry in entries) entry.id: entry.toMap()});
+
+    final here = entry('here', '2026-12-28');
+    final there = entry('there', '2026-12-27');
+    final older = entry('older', '2026-10-02');
+
+    Future<List<String>?> syncHistory(
+      List<LedgerEntry> local, {
+      Set<String>? months,
+      DateTime? readTo,
+      ProgressSyncService? using,
+    }) async {
+      final synced = await (using ?? service()).syncHistory(
+        uid: _uid,
+        local: local,
+        months: months,
+        readTo: readTo,
+      );
+      return synced?.found.map((entry) => entry.id).toList();
+    }
+
+    test('two devices combine, with no duplicates', () async {
+      final both = entry('rest-2026-12-20', '2026-12-20');
+      backend.months[_uid] = {
+        '2026-10': monthOf([older]),
+        '2026-12': monthOf([there, both]),
+      };
+
+      final found = await syncHistory([here, both]);
+
+      expect(found, unorderedEquals(['there', 'older']));
+      expect(backend.months[_uid], {
+        '2026-10': monthOf([older]),
+        '2026-12': monthOf([there, both, here]),
+      });
+    });
+
+    test('entries come back as they were saved', () async {
+      backend.months[_uid] = {
+        '2026-12': monthOf([there]),
+      };
+
+      final synced = await service().syncHistory(
+        uid: _uid,
+        local: const [],
+        months: null,
+        readTo: null,
+      );
+
+      expect(synced!.found.single.toMap(), there.toMap());
+      expect(synced.readTo, _today);
+    });
+
+    test('a repeat sync writes nothing', () async {
+      await syncHistory([here, older]);
+      expect(backend.historyWrites, 2);
+
+      expect(await syncHistory([here, older]), isEmpty);
+      expect(
+        await syncHistory(
+          [here, older],
+          months: {'2026-10', '2026-12'},
+          readTo: _today.add(const Duration(days: 1)),
+        ),
+        isEmpty,
+      );
+      expect(backend.historyWrites, 2);
+    });
+
+    test(
+      'after that, reads what changed and sends the months asked for',
+      () async {
+        backend.months[_uid] = {
+          '2026-10': monthOf([older]),
+        };
+        final unsent = entry('unsent', '2026-08-01');
+
+        expect(
+          await syncHistory(
+            [here, unsent],
+            months: {'2026-12'},
+            readTo: _today.add(const Duration(days: 1)),
+          ),
+          isEmpty,
+        );
+
+        expect(backend.historyCalls, ['changed', '2026-12']);
+        expect(backend.months[_uid], {
+          '2026-10': monthOf([older]),
+          '2026-12': monthOf([here]),
+        });
+      },
+    );
+
+    test('finds an old month another device sent late', () async {
+      final first = await service().syncHistory(
+        uid: _uid,
+        local: [here],
+        months: null,
+        readTo: null,
+      );
+      expect(first!.readTo, isNull, reason: 'nothing was there to read');
+      final second = await service().syncHistory(
+        uid: _uid,
+        local: [here],
+        months: {'2026-12'},
+        readTo: first.readTo,
+      );
+      expect(second!.readTo, _today);
+
+      backend.serverTime = _today.add(const Duration(days: 5));
+      await syncHistory([older]);
+      final third = await service().syncHistory(
+        uid: _uid,
+        local: [here],
+        months: {'2026-12'},
+        readTo: second.readTo,
+      );
+
+      expect(third!.found.single.id, 'older');
+      expect(third.readTo, backend.serverTime);
+    });
+
+    test('a damaged entry is skipped, not deleted', () async {
+      final damaged = <String, Object?>{
+        'text': 'x',
+        'no-date': {...there.toMap(), 'id': 'no-date', 'date': null},
+        'short-date': {...there.toMap(), 'id': 'short-date', 'date': '2026'},
+        'new-kind': {...there.toMap(), 'id': 'new-kind', 'kind': 'prayer'},
+        'other-id': there.toMap(),
+        'other-month': {...older.toMap(), 'id': 'other-month'},
+      };
+      backend.months[_uid] = {
+        '2026-12': month({...damaged, 'there': there.toMap()}),
+      };
+
+      expect(await syncHistory([here]), ['there']);
+
+      expect(
+        backend.months[_uid]!['2026-12'],
+        month({...damaged, 'there': there.toMap(), 'here': here.toMap()}),
+      );
+    });
+
+    test('an entry the account has is never changed', () async {
+      backend.months[_uid] = {
+        '2026-12': month({'here': 'damaged'}),
+      };
+
+      expect(await syncHistory([here]), isEmpty);
+      expect(backend.historyWrites, 0);
+    });
+
+    test('a month that can\'t be read is left alone', () async {
+      backend.months[_uid] = {
+        '2026-12': {'entries': 'x'},
+      };
+
+      expect(await syncHistory([here]), isEmpty);
+      expect(backend.historyWrites, 0);
+    });
+
+    test('an entry here without an id or a real date is not sent', () async {
+      expect(await syncHistory([entry('', '2026-12-28'), here]), isEmpty);
+      expect(backend.months[_uid], {
+        '2026-12': monthOf([here]),
+      });
+    });
+
+    test('a retried transaction keeps what the other device added', () async {
+      var retried = false;
+      backend.onConflict = () {
+        if (retried) return false;
+        backend.months[_uid] = {
+          '2026-12': monthOf([there]),
+        };
+        return retried = true;
+      };
+
+      expect(await syncHistory([here], months: {'2026-12'}, readTo: _today), [
+        'there',
+      ]);
+      expect(backend.months[_uid]!['2026-12'], monthOf([there, here]));
+    });
+
+    test('an error gives null and logs only its code', () async {
+      final logs = <String?>[];
+      final original = debugPrint;
+      debugPrint = (message, {wrapWidth}) => logs.add(message);
+      addTearDown(() => debugPrint = original);
+      backend.onHistory = () => throw FirebaseException(
+        plugin: 'cloud_firestore',
+        code: 'permission-denied',
+        message: 'users/reader',
+      );
+
+      expect(await syncHistory([here]), isNull);
+      expect(logs, ['History sync failed: permission-denied']);
+    });
+
+    test('a server that answers too late saves nothing', () async {
+      for (final months in [
+        null,
+        {'2026-12'},
+      ]) {
+        final answer = Completer<void>();
+        backend.onHistory = () => answer.future;
+
+        expect(
+          await syncHistory(
+            [here],
+            months: months,
+            readTo: months == null ? null : _today,
+            using: service(timeout: const Duration(milliseconds: 20)),
+          ),
+          isNull,
+        );
+        answer.complete();
+        await pumpEventQueue();
+
+        expect(backend.months, isEmpty);
+      }
+    });
+  });
 }
 
-class _CapturingBackend implements ProgressBackend {
+class _CapturingBackend extends Fake implements ProgressBackend {
   _CapturingBackend(this._onSave);
 
   final void Function(Map<String, dynamic>? saved) _onSave;
