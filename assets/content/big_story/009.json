@@ -1,0 +1,47 @@
+{
+  "id": 9,
+  "title": "The Flood",
+  "part": 2,
+  "passages": [
+    {
+      "book": "genesis",
+      "start": "6:9",
+      "end": "7:24"
+    }
+  ],
+  "context_card": "Just before this passage, Genesis says God was sorry he had made people, “and it grieved him in his heart.” The “ship” is what many people call Noah's ark. “Clean” animals were kinds that could be eaten or offered to God.",
+  "summary": "The earth is so full of violence that God says he will destroy it, and the life on it, with a flood. Noah is different: he does what is right and stays close to God. God tells him to build a huge ship, about 450 feet long, and bring in his family and pairs of every animal, to keep them alive. Noah does all of it, and God shuts them in. Water bursts up from below, rain falls for forty days, and even the mountains are covered. Every person and animal on dry land dies, except those in the ship.",
+  "bridge": "The rain has stopped, but the water stays, and the ship floats with no land in sight. Next, God remembers Noah.",
+  "questions": [
+    {
+      "question": "Why did God say he would bring the flood?",
+      "options": [
+        "Noah had asked him to",
+        "The earth was filled with violence",
+        "The rivers had dried up",
+        "There were too many animals"
+      ],
+      "correct_index": 1,
+      "quote": "the earth is filled with violence through them",
+      "reference": "Genesis 6:13"
+    },
+    {
+      "question": "Once everyone was in the ship, who shut Noah in?",
+      "options": [
+        "His wife",
+        "His sons",
+        "God",
+        "Noah himself"
+      ],
+      "correct_index": 2,
+      "quote": "then the LORD shut him in",
+      "reference": "Genesis 7:16"
+    }
+  ],
+  "estimated_minutes": 7,
+  "sources": [
+    "John Wesley, Explanatory Notes upon the Bible: Genesis 6:6, 6:9, 6:11, 7:11, 7:16",
+    "Adam Clarke, Commentary on the Bible: Genesis 6:9, 6:15, 6:19, 7:2, 7:11, 7:16",
+    "Easton's Bible Dictionary: Cubit"
+  ]
+}
