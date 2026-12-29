@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/models/sabbath_day.dart';
 import '../../../core/services/local_store_service.dart';
+import '../../../core/services/pending_saves.dart';
 import '../../../core/services/settings_write_queue.dart';
 import '../models/user_settings.dart';
 
@@ -68,7 +69,7 @@ class SettingsNotifier extends Notifier<SettingsState> {
   void setSabbathDay(SabbathDay? day) {
     state = state.copyWith(sabbathDay: day, clearSabbathDay: day == null);
     _queueWrite(
-      _Field.sabbathDay,
+      {_Field.sabbathDay},
       (latest) => day == null
           ? latest.copyWith(clearSabbathDay: true)
           : latest.copyWith(sabbathDay: day),
@@ -78,34 +79,60 @@ class SettingsNotifier extends Notifier<SettingsState> {
   void setNotificationTime(TimeOfDay time) {
     state = state.copyWith(notificationTime: time);
     final formatted = _formatTime(time);
-    _queueWrite(
+    _queueWrite({
       _Field.notificationTime,
-      (latest) => latest.copyWith(notificationTime: formatted),
-    );
+    }, (latest) => latest.copyWith(notificationTime: formatted));
   }
 
   void setThemeMode(ThemeMode mode) {
     state = state.copyWith(themeMode: mode);
     final preference = _preferenceFrom(mode);
-    _queueWrite(
+    _queueWrite({
       _Field.themeMode,
-      (latest) => latest.copyWith(theme: preference),
-    );
+    }, (latest) => latest.copyWith(theme: preference));
   }
 
   void setReadingPlan(ReadingPlan plan) {
     state = state.copyWith(readingPlan: plan);
-    _queueWrite(
+    _queueWrite({
       _Field.readingPlan,
-      (latest) => latest.copyWith(readingPlan: plan),
-    );
+    }, (latest) => latest.copyWith(readingPlan: plan));
   }
 
   void setAnalyticsEnabled(bool enabled) {
     state = state.copyWith(analyticsEnabled: enabled);
-    _queueWrite(
+    _queueWrite({
       _Field.analyticsEnabled,
-      (latest) => latest.copyWith(analyticsEnabled: enabled),
+    }, (latest) => latest.copyWith(analyticsEnabled: enabled));
+  }
+
+  /// Shows and saves the settings an account keeps, like the reader's own
+  /// changes: a later change wins, and a failed write rolls back. Returns
+  /// whether they were saved.
+  Future<bool> applySynced(UserSettings synced) {
+    final next = _stateFrom(synced);
+    final sabbathDay = next.sabbathDay;
+    if (state.sabbathDay == sabbathDay &&
+        state.notificationTime == next.notificationTime &&
+        state.themeMode == next.themeMode &&
+        state.readingPlan == next.readingPlan) {
+      return Future.value(true);
+    }
+    state = next.copyWith(analyticsEnabled: state.analyticsEnabled);
+    return _queueWrite(
+      {
+        _Field.sabbathDay,
+        _Field.notificationTime,
+        _Field.themeMode,
+        _Field.readingPlan,
+      },
+      (latest) => latest.copyWith(
+        sabbathDay: sabbathDay,
+        clearSabbathDay: sabbathDay == null,
+        notificationTime: _formatTime(next.notificationTime),
+        theme: synced.theme,
+        readingPlan: synced.readingPlan,
+      ),
     );
   }
 
@@ -115,23 +142,34 @@ class SettingsNotifier extends Notifier<SettingsState> {
   Future<void> queueWrite(UserSettings Function(UserSettings latest) change) =>
       ref.read(settingsWriteQueueProvider).write(change);
 
-  /// Setter writes are fire-and-forget. An error is reported, and [field]
-  /// goes back to its stored value.
-  void _queueWrite(
-    _Field field,
+  /// Setter writes are fire-and-forget. An error is reported, and [fields]
+  /// go back to their stored values. Returns whether it was saved.
+  Future<bool> _queueWrite(
+    Set<_Field> fields,
     UserSettings Function(UserSettings latest) change,
   ) {
-    final changeNumber = _changes[field] = (_changes[field] ?? 0) + 1;
-    unawaited(
-      queueWrite(change).then<void>(
-        (_) {},
-        onError: (Object error, StackTrace stackTrace) {
-          _report(error, stackTrace);
-          // A newer change to this field has its own write to settle it.
-          if (ref.mounted && _changes[field] == changeNumber) _rollBack(field);
-        },
-      ),
-    );
+    final changeNumbers = {
+      for (final field in fields)
+        field: _changes[field] = (_changes[field] ?? 0) + 1,
+    };
+    return ref
+        .read(pendingSavesProvider)
+        .track(
+          () => queueWrite(change).then(
+            (_) => true,
+            onError: (Object error, StackTrace stackTrace) {
+              _report(error, stackTrace);
+              for (final MapEntry(key: field, value: changeNumber)
+                  in changeNumbers.entries) {
+                // A newer change to this field has its own write to settle it.
+                if (ref.mounted && _changes[field] == changeNumber) {
+                  _rollBack(field);
+                }
+              }
+              return false;
+            },
+          ),
+        );
   }
 
   /// Reads the store now rather than remembering the old value: an earlier

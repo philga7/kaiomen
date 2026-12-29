@@ -13,6 +13,10 @@ Five more Big Story stories: The Garden, The Break, Two Brothers, The Flood and 
 - They come after In the Beginning and carry on through Genesis, from the first garden to the rainbow after the flood.
 - If you were caught up, the next one is waiting on Home.
 
+## 2026-12-29
+
+**No user-visible change.**
+
 ## 2026-12-28
 
 Four more Big Story stories are in the app: Power to Forgive, The Storm, Who Do You Say I Am? and In the Beginning.
