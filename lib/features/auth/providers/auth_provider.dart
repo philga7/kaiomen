@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/app_strings.dart';
 import '../../../core/services/auth_service.dart';
 
 /// What the sign-in screen shows: whether a sign-in is running, and how the
@@ -9,6 +10,15 @@ class AuthState {
 
   final bool isLoading;
   final SignInOutcome? outcome;
+
+  /// What to tell the reader about how it ended, if anything.
+  String? get errorLine => switch (outcome) {
+    SignInOutcome.popupBlocked => AppStrings.signInPopupBlocked,
+    SignInOutcome.unavailable => AppStrings.signInUnavailable,
+    SignInOutcome.failed => AppStrings.signInFailed,
+    SignInOutcome.tapAgain => AppStrings.signInTapAgain,
+    SignInOutcome.signedIn || SignInOutcome.cancelled || null => null,
+  };
 }
 
 class AuthNotifier extends Notifier<AuthState> {

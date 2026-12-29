@@ -1,0 +1,631 @@
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:kindling/app.dart';
+import 'package:kindling/core/constants/app_flags.dart';
+import 'package:kindling/core/constants/app_strings.dart';
+import 'package:kindling/core/models/sabbath_day.dart';
+import 'package:kindling/core/router/app_router.dart';
+import 'package:kindling/core/services/analytics_service.dart';
+import 'package:kindling/core/services/auth_service.dart';
+import 'package:kindling/core/services/firebase_ready.dart';
+import 'package:kindling/core/services/local_store_service.dart';
+import 'package:kindling/core/services/progress_sync_service.dart';
+import 'package:kindling/features/big_story/models/big_story_progress.dart';
+import 'package:kindling/features/big_story/models/quiz_result.dart';
+import 'package:kindling/features/discipline/models/discipline_progress.dart';
+import 'package:kindling/features/gamification/models/user_stats.dart';
+import 'package:kindling/features/gamification/providers/stats_provider.dart';
+import 'package:kindling/features/gamification/providers/streak_provider.dart';
+import 'package:kindling/features/ledger/models/ledger_entry.dart';
+import 'package:kindling/features/ledger/providers/ledger_provider.dart';
+import 'package:kindling/features/onboarding/providers/onboarding_provider.dart';
+import 'package:kindling/features/onboarding/screens/welcome_onboarding_screen.dart';
+import 'package:kindling/features/settings/models/user_settings.dart';
+import 'package:kindling/features/settings/providers/settings_provider.dart';
+import 'package:kindling/features/settings/screens/settings_screen.dart';
+import 'package:kindling/features/settings/widgets/account_card.dart';
+import 'package:kindling/features/sync/models/sync_state.dart';
+import 'package:kindling/features/sync/models/synced_progress.dart';
+import 'package:kindling/features/sync/providers/sync_provider.dart';
+
+import '../../../support/fake_analytics_backend.dart';
+import '../../../support/fake_auth_backend.dart';
+import '../../../support/fake_progress_backend.dart';
+import '../../../support/file_asset_bundle.dart';
+import '../../../support/in_memory_local_store.dart';
+
+final _today = DateTime(2026, 12, 29, 9);
+const _guest = AuthUser(uid: 'g', isGuest: true);
+const _reader = AuthUser(uid: 'a', isGuest: false, email: 'ruth@example.com');
+
+// The plan's copy, word for word.
+const _signedInAs = 'Signed in as ruth@example.com';
+const _saved = 'Saved to your account';
+const _waiting = 'Waiting to save';
+const _guestLine = 'Your progress lives only in this browser.';
+const _droppedLine =
+    "You've been signed out. Sign in again to keep your progress saved.";
+const _google = 'Sign in with Google';
+const _signOut = 'Sign out';
+const _ask =
+    "Some reading hasn't been saved to your account yet. Sign out anyway and "
+    'lose it?';
+const _stay = 'Stay signed in';
+
+class _Store extends InMemoryLocalStore {
+  _Store({super.settings, super.stats, super.quizResults});
+
+  bool failClear = false;
+  Duration clearTakes = Duration.zero;
+
+  @override
+  Future<void> clearProgress() async {
+    if (failClear) throw StateError('disk full');
+    if (clearTakes > Duration.zero) await Future<void>.delayed(clearTakes);
+    await super.clearProgress();
+  }
+}
+
+void main() {
+  late _Store store;
+  late FakeAuthBackend auth;
+  late FakeProgressBackend backend;
+  late FakeAnalyticsBackend analytics;
+
+  setUp(() {
+    store =
+        _Store(
+            settings: const UserSettings(
+              onboardingComplete: true,
+              privacyNoticeSeen: true,
+              analyticsEnabled: false,
+              theme: ThemePreference.dark,
+              sabbathDay: SabbathDay.friday,
+            ),
+            stats: const UserStats(
+              streakCount: 3,
+              longestStreak: 3,
+              totalXp: 75,
+              lastReadDate: '2026-12-28',
+            ),
+            quizResults: const QuizResultRecord(
+              byStory: {
+                '1': StoryQuizResult(
+                  correctCount: 2,
+                  questionCount: 2,
+                  xpAwarded: 75,
+                ),
+              },
+            ),
+          )
+          ..bigStoryProgress = const BigStoryProgress(
+            currentStoryIndex: 1,
+            completedStories: [0],
+            quizScores: {0: 2},
+          );
+    store.ledger.add(
+      LedgerEntry(
+        id: 'x',
+        date: '2026-12-28',
+        kind: LedgerEntryKind.chapterRead,
+        title: 'Mark 4',
+        recordedAt: _today,
+      ),
+    );
+    auth = FakeAuthBackend(currentUser: _reader);
+    backend = FakeProgressBackend(serverTime: _today);
+    analytics = FakeAnalyticsBackend();
+  });
+
+  /// Opens Settings in the whole app.
+  Future<ProviderContainer> pump(
+    WidgetTester tester, {
+    bool enabled = true,
+    Future<void>? ready,
+    Size size = const Size(390, 1600),
+    String host = '',
+  }) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    // The default test font is far wider than the app's.
+    final originalOnError = FlutterError.onError;
+    FlutterError.onError = (details) {
+      if (details.exception.toString().contains('overflowed')) return;
+      originalOnError?.call(details);
+    };
+    addTearDown(() => FlutterError.onError = originalOnError);
+    tester.platformDispatcher.defaultRouteNameTestValue = '/profile/settings';
+    addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          localStoreServiceProvider.overrideWithValue(store),
+          signInEnabledProvider.overrideWithValue(enabled),
+          firebaseReadyProvider.overrideWithValue(ready ?? Future.value()),
+          authBackendProvider.overrideWithValue(auth),
+          progressBackendProvider.overrideWithValue(backend),
+          analyticsBackendProvider.overrideWithValue(analytics),
+          siteHostProvider.overrideWithValue(host),
+          streakClockProvider.overrideWithValue(() => _today),
+          ...bundledContentOverrides,
+        ],
+        child: const App(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return ProviderScope.containerOf(tester.element(find.byType(App)));
+  }
+
+  Future<void> tap(WidgetTester tester, String label) async {
+    await tester.tap(find.text(label));
+    await tester.pumpAndSettle();
+  }
+
+  Object? sentSetting(String key) =>
+      (backend.records['a']!['settings'] as Map)[key];
+
+  void expectCleared(ProviderContainer container) {
+    expect(store.stats.toMap(), const UserStats().toMap());
+    expect(store.bigStoryProgress.completedStories, isEmpty);
+    expect(store.quizResults.byStory, isEmpty);
+    expect(store.readDisciplineProgress().completedChapters, isEmpty);
+    expect(store.ledger, isEmpty);
+    expect(store.syncState, isNull);
+    expect(
+      store.settings.toMap(),
+      const UserSettings(
+        theme: ThemePreference.dark,
+        analyticsEnabled: false,
+      ).toMap(),
+    );
+    expect(container.read(statsProvider).totalXp, 0);
+    expect(container.read(ledgerProvider).entries, isEmpty);
+    expect(container.read(onboardingProvider), isFalse);
+    final settings = container.read(settingsProvider);
+    expect(settings.themeMode, ThemeMode.dark);
+    expect(settings.analyticsEnabled, isFalse);
+    expect(settings.sabbathDay, SabbathDay.sunday);
+  }
+
+  group('shows', () {
+    testWidgets('a Google reader, saved, above Your Rhythm', (tester) async {
+      await pump(tester);
+
+      expect(find.text(_signedInAs), findsOneWidget);
+      expect(find.text(_saved), findsOneWidget);
+      expect(find.text(_signOut), findsOneWidget);
+      expect(find.text(_google), findsNothing);
+      expect(
+        tester.getBottomLeft(find.byType(AccountCard)).dy,
+        lessThan(tester.getTopLeft(find.text('YOUR RHYTHM')).dy),
+      );
+    });
+
+    testWidgets('a Google reader with something left to save', (tester) async {
+      backend.onUpdate = () => throw StateError('offline');
+      await pump(tester);
+
+      expect(find.text(_waiting), findsOneWidget);
+      expect(find.text(_saved), findsNothing);
+    });
+
+    testWidgets('a Google reader whose email is not known', (tester) async {
+      auth = FakeAuthBackend(
+        currentUser: const AuthUser(uid: 'a', isGuest: false),
+      );
+      await pump(tester);
+
+      expect(find.text(AppStrings.accountSignedIn), findsOneWidget);
+      expect(find.textContaining('null'), findsNothing);
+    });
+
+    testWidgets('a guest', (tester) async {
+      auth = FakeAuthBackend(currentUser: _guest);
+      await pump(tester);
+
+      expect(find.text(_guestLine), findsOneWidget);
+      expect(find.text(_google), findsOneWidget);
+      expect(find.text(_signOut), findsNothing);
+    });
+
+    testWidgets('a dropped reader, who does not become a guest', (
+      tester,
+    ) async {
+      auth = FakeAuthBackend();
+      store.syncState = const SyncState(uid: 'a');
+      final container = await pump(tester);
+
+      expect(find.text(_droppedLine), findsOneWidget);
+      expect(find.text(_google), findsOneWidget);
+      expect(auth.signIns, 0);
+      expect(container.read(statsProvider).streakCount, 3);
+    });
+
+    testWidgets('a reader dropped while the app is open', (tester) async {
+      await pump(tester);
+
+      auth.currentUser = null;
+      await tester.pumpAndSettle();
+
+      expect(find.text(_droppedLine), findsOneWidget);
+      expect(auth.signIns, 0);
+    });
+
+    testWidgets('nothing about an account until Firebase answers', (
+      tester,
+    ) async {
+      store.syncState = const SyncState(uid: 'a');
+      await pump(tester, ready: Completer<void>().future);
+
+      expect(find.byType(SettingsScreen), findsOneWidget);
+      expect(find.text(_droppedLine), findsNothing);
+      expect(find.text(_guestLine), findsNothing);
+      expect(find.text(AppStrings.accountHeading.toUpperCase()), findsNothing);
+    });
+
+    for (final (name, user) in [
+      ('a reader', _reader),
+      ('a guest', _guest),
+      ('nobody', null),
+    ]) {
+      testWidgets('nothing while the flag is off: $name', (tester) async {
+        auth = FakeAuthBackend(currentUser: user);
+        store.syncState = const SyncState(uid: 'a');
+        await pump(tester, enabled: false);
+
+        expect(find.byType(SettingsScreen), findsOneWidget);
+        expect(find.byType(AccountCard), findsNothing);
+        expect(find.text(_google), findsNothing);
+        expect(find.text(_signOut), findsNothing);
+      });
+    }
+
+    for (final dark in [false, true]) {
+      testWidgets('everything at 320 px with double-size text, dark: $dark', (
+        tester,
+      ) async {
+        store.settings = store.settings.copyWith(
+          theme: dark ? ThemePreference.dark : ThemePreference.light,
+        );
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pump(tester, size: const Size(320, 2600));
+
+        final card = tester.getRect(find.byType(AccountCard));
+        for (final text in [_signedInAs, _saved, _signOut]) {
+          final rect = tester.getRect(find.text(text));
+          expect(card.contains(rect.topLeft), isTrue, reason: text);
+          expect(card.contains(rect.bottomRight), isTrue, reason: text);
+        }
+      });
+    }
+  });
+
+  group('Sign in with Google', () {
+    testWidgets('links a guest, counts it and shows the account', (
+      tester,
+    ) async {
+      auth = FakeAuthBackend(currentUser: _guest)
+        ..onGoogleSignIn = () async =>
+            const AuthUser(uid: 'g', isGuest: false, email: 'ruth@example.com');
+      store.settings = store.settings.copyWith(analyticsEnabled: true);
+      await pump(tester, host: 'kaiomen.informedcrew.com');
+
+      await tap(tester, _google);
+
+      expect(find.byType(SettingsScreen), findsOneWidget);
+      expect(find.text(_signedInAs), findsOneWidget);
+      expect(find.text(_saved), findsOneWidget);
+      expect(backend.records['g'], isNotNull);
+      expect(analytics.events.map((event) => event.$1), ['sign_in']);
+    });
+
+    testWidgets('signs a dropped reader back in and merges', (tester) async {
+      auth = FakeAuthBackend()..onGoogleSignIn = () async => _reader;
+      const base = SyncedProgress(
+        discipline: DisciplineProgress(currentBook: 'Mark', currentChapter: 5),
+      );
+      store.syncState = const SyncState(uid: 'a', base: base);
+      backend.records['a'] = {
+        'schema': 1,
+        'updated_at': Timestamp.fromDate(_today),
+        ...base.toMap(),
+      };
+      await pump(tester);
+
+      await tap(tester, _google);
+
+      expect(find.text(_signedInAs), findsOneWidget);
+      expect((backend.records['a']!['stats'] as Map)['total_xp'], 75);
+      expect(store.stats.streakCount, 3);
+    });
+
+    testWidgets('says why it failed, then lets the reader tap again', (
+      tester,
+    ) async {
+      auth = FakeAuthBackend(currentUser: _guest)
+        ..onGoogleSignIn = () async =>
+            throw FirebaseAuthException(code: 'credential-already-in-use');
+      await pump(tester);
+
+      await tap(tester, _google);
+      expect(find.text(AppStrings.signInTapAgain), findsOneWidget);
+
+      auth.onGoogleSignIn = () async => _reader;
+      await tap(tester, _google);
+      expect(auth.openExistingCalls, [false, true]);
+      expect(find.text(_signedInAs), findsOneWidget);
+    });
+
+    testWidgets('waits for a guest sign-in', (tester) async {
+      final guest = Completer<AuthUser>();
+      auth = FakeAuthBackend(onSignIn: () => guest.future);
+      await pump(tester);
+
+      expect(find.text(_google), findsNothing);
+      await tap(tester, AppStrings.signInOneMoment);
+      expect(auth.googleSignIns, 0);
+
+      guest.complete(_guest);
+      await tester.pumpAndSettle();
+      expect(find.text(_google), findsOneWidget);
+    });
+  });
+
+  group('Sign out', () {
+    testWidgets('clears this browser and goes to Welcome', (tester) async {
+      final container = await pump(tester);
+
+      await tap(tester, _signOut);
+
+      expect(find.byType(WelcomeOnboardingScreen), findsOneWidget);
+      expect(find.text(_ask), findsNothing);
+      expect(auth.currentUser, isNull);
+      expect(auth.signIns, 0);
+      expectCleared(container);
+      expect((backend.records['a']!['stats'] as Map)['total_xp'], 75);
+
+      // Nothing is sent or written again later.
+      await tester.pump(const Duration(minutes: 1));
+      expect((backend.records['a']!['stats'] as Map)['total_xp'], 75);
+      expect(store.syncState, isNull);
+    });
+
+    testWidgets('saves what was waiting first', (tester) async {
+      backend.onUpdate = () => throw StateError('offline');
+      final container = await pump(tester);
+      expect(backend.records, isEmpty);
+
+      backend.onUpdate = null;
+      await tap(tester, _signOut);
+
+      expect((backend.records['a']!['stats'] as Map)['total_xp'], 75);
+      expectCleared(container);
+    });
+
+    testWidgets('can\'t be tapped twice', (tester) async {
+      backend.onUpdate = () => throw StateError('offline');
+      await pump(tester);
+      final reply = Completer<void>();
+      backend.onUpdate = () => reply.future;
+      final button = tester.widget<OutlinedButton>(
+        find.widgetWithText(OutlinedButton, _signOut),
+      );
+
+      button.onPressed!();
+      button.onPressed!();
+      await tester.pump();
+      expect(find.text(AppStrings.signInOneMoment), findsOneWidget);
+      reply.complete();
+      await tester.pumpAndSettle();
+
+      expect(auth.signOuts, 1);
+      expect(find.byType(WelcomeOnboardingScreen), findsOneWidget);
+    });
+
+    group('when the last save fails', () {
+      Future<ProviderContainer> askFirst(WidgetTester tester) async {
+        backend.onUpdate = () => throw StateError('offline');
+        final container = await pump(tester);
+        await tap(tester, _signOut);
+        expect(find.text(_ask), findsOneWidget);
+        expect(auth.signOuts, 0);
+        expect(store.stats.totalXp, 75);
+        return container;
+      }
+
+      void expectStayed() {
+        expect(find.text(_ask), findsNothing);
+        expect(find.text(_signedInAs), findsOneWidget);
+        expect(find.text(_signOut), findsOneWidget);
+        expect(auth.signOuts, 0);
+        expect(store.stats.totalXp, 75);
+        expect(store.ledger, hasLength(1));
+      }
+
+      testWidgets('Stay signed in keeps everything', (tester) async {
+        await askFirst(tester);
+
+        await tap(tester, _stay);
+
+        expectStayed();
+      });
+
+      testWidgets('Enter and Escape stay signed in', (tester) async {
+        for (final key in [
+          LogicalKeyboardKey.enter,
+          LogicalKeyboardKey.escape,
+        ]) {
+          await askFirst(tester);
+          await tester.sendKeyEvent(key);
+          await tester.pumpAndSettle();
+          expectStayed();
+          await tester.pumpWidget(const SizedBox());
+        }
+      });
+
+      testWidgets('Sign out loses it', (tester) async {
+        final container = await askFirst(tester);
+
+        await tester.tap(find.text(_signOut).last);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(WelcomeOnboardingScreen), findsOneWidget);
+        expect(auth.currentUser, isNull);
+        expectCleared(container);
+      });
+
+      testWidgets('it asks even after the reader left Settings', (
+        tester,
+      ) async {
+        final reply = Completer<void>();
+        backend.onUpdate = () => throw StateError('offline');
+        final container = await pump(tester);
+        backend.onUpdate = () => reply.future;
+        await tester.tap(find.text(_signOut));
+        await tester.pump();
+
+        container.read(routerProvider).go('/chapter/mark/5');
+        await tester.pumpAndSettle();
+        expect(find.byType(SettingsScreen), findsNothing);
+        reply.completeError(StateError('offline'));
+        await tester.pumpAndSettle();
+        expect(find.text(_ask), findsOneWidget);
+
+        await tap(tester, _signOut);
+        expect(find.byType(WelcomeOnboardingScreen), findsOneWidget);
+        expectCleared(container);
+      });
+    });
+
+    testWidgets('a refused sign-out changes nothing and says so', (
+      tester,
+    ) async {
+      auth.onSignOut = () async => throw StateError('refused');
+      await pump(tester);
+
+      await tap(tester, _signOut);
+
+      expect(find.text(AppStrings.signOutFailed), findsOneWidget);
+      expect(find.text(_signedInAs), findsOneWidget);
+      expect(store.stats.totalXp, 75);
+
+      auth.onSignOut = null;
+      await tap(tester, _signOut);
+      expect(find.byType(WelcomeOnboardingScreen), findsOneWidget);
+    });
+
+    testWidgets('a clear that fails marks what is left as nobody\'s', (
+      tester,
+    ) async {
+      store.failClear = true;
+      final container = await pump(tester);
+
+      await tap(tester, _signOut);
+      expect(tester.takeException(), isStateError);
+      expect(store.syncState?.uid, SyncState.mixed.uid);
+      // Not "sign in again to keep your progress": it can't be kept.
+      expect(find.text(_droppedLine), findsNothing);
+      expect(find.text(AppStrings.signOutFailed), findsOneWidget);
+
+      store.failClear = false;
+      await tap(tester, _signOut);
+      expect(find.byType(WelcomeOnboardingScreen), findsOneWidget);
+      expectCleared(container);
+    });
+
+    testWidgets('a slow clear does not leave the dropped line behind', (
+      tester,
+    ) async {
+      store.clearTakes = const Duration(seconds: 1);
+      final container = await pump(tester);
+      await tap(tester, _signOut);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(find.byType(WelcomeOnboardingScreen), findsOneWidget);
+
+      // The next person's guest sign-in never answers.
+      auth.onSignIn = () => Completer<AuthUser>().future;
+      await container.read(onboardingProvider.notifier).complete();
+      container.read(routerProvider).go('/profile/settings');
+      await tester.pumpAndSettle();
+      expect(find.text(_droppedLine), findsNothing);
+      expect(find.text(_guestLine), findsOneWidget);
+      await tester.pump(const Duration(seconds: 15));
+    });
+
+    testWidgets('progress made as the sign-out ends is kept', (tester) async {
+      final reply = Completer<void>();
+      auth.onSignOut = () => reply.future;
+      final container = await pump(tester);
+      await tester.tap(find.text(_signOut));
+      await tester.pump();
+      expect(auth.signOuts, 1);
+
+      await container
+          .read(statsProvider.notifier)
+          .update((stats) => stats.copyWith(totalXp: 500));
+      reply.complete();
+      await tester.pumpAndSettle();
+
+      expect(store.stats.totalXp, 500);
+      expect(store.syncState?.uid, 'a');
+      expect(find.text(_droppedLine), findsOneWidget);
+    });
+
+    testWidgets(
+      'a reply that arrives after it can\'t reset the account later',
+      (tester) async {
+        backend.onUpdate = () => throw StateError('offline');
+        final container = await pump(tester);
+        await tap(tester, _signOut);
+        expect(find.text(_ask), findsOneWidget);
+        final reply = Completer<void>();
+        backend.onUpdate = () => reply.future;
+        unawaited(container.read(syncProvider.notifier).saveToAccount());
+        await tester.pump();
+
+        await tester.tap(find.text(_signOut).last);
+        await tester.pumpAndSettle();
+        expect(find.byType(WelcomeOnboardingScreen), findsOneWidget);
+        reply.complete();
+        await tester.pumpAndSettle();
+        expect(sentSetting('sabbath_day'), 5);
+        expect(store.syncState, isNull);
+
+        backend.onUpdate = null;
+        auth.currentUser = _reader;
+        await tester.pumpAndSettle();
+        expect(sentSetting('sabbath_day'), 5);
+        expect(store.settings.sabbathDay, SabbathDay.friday);
+        expect(store.stats.totalXp, 75);
+      },
+    );
+
+    testWidgets('the next reader becomes a new guest after onboarding', (
+      tester,
+    ) async {
+      final container = await pump(tester);
+      await tap(tester, _signOut);
+
+      await container.read(onboardingProvider.notifier).complete();
+      GoRouter.of(
+        tester.element(find.byType(WelcomeOnboardingScreen)),
+      ).go('/home');
+      await tester.pumpAndSettle();
+
+      expect(auth.signIns, 1);
+      expect(store.syncState, isNull);
+      expect(store.stats.totalXp, 0);
+    });
+  });
+}

@@ -6,6 +6,11 @@ import 'synced_progress.dart';
 class SyncState {
   const SyncState({required this.uid, this.base});
 
+  /// This device holds parts of two readers' progress, or part of one's. It
+  /// matches no account, so whoever signs in next gets their own progress and
+  /// nothing here is merged into it.
+  static const mixed = SyncState(uid: '-');
+
   /// Null when [value] is missing or damaged, which counts as never synced.
   static SyncState? fromSaved(Object? value) {
     final map = savedMap(value);

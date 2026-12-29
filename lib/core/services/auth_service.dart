@@ -7,10 +7,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'firebase_ready.dart';
 
 class AuthUser {
-  const AuthUser({required this.uid, required this.isGuest});
+  const AuthUser({required this.uid, required this.isGuest, this.email});
 
   final String uid;
   final bool isGuest;
+
+  /// Null for a guest.
+  final String? email;
 }
 
 /// How a sign-in the reader asked for ended.
@@ -49,6 +52,8 @@ abstract interface class AuthBackend {
   /// as it does for a deleted account, when it can't be reached, and when
   /// [uid] is no longer the current user.
   Future<void> refreshSignIn(String uid);
+
+  Future<void> signOut();
 }
 
 /// The Google account already has a Kaiomen account.
@@ -96,6 +101,9 @@ class FirebaseAuthBackend implements AuthBackend {
     await user.getIdToken(true);
   }
 
+  @override
+  Future<void> signOut() => _auth.signOut();
+
   Future<UserCredential> _linkGuest(User guest) async {
     try {
       return await guest.linkWithPopup(GoogleAuthProvider());
@@ -115,8 +123,14 @@ class FirebaseAuthBackend implements AuthBackend {
   static AuthUser? _toAuthUserOrNull(User? user) =>
       user == null ? null : _toAuthUser(user);
 
-  static AuthUser _toAuthUser(User user) =>
-      AuthUser(uid: user.uid, isGuest: user.isAnonymous);
+  static AuthUser _toAuthUser(User user) => AuthUser(
+    uid: user.uid,
+    isGuest: user.isAnonymous,
+    // Firebase leaves the user's own email empty when a guest adds Google.
+    email:
+        user.email ??
+        user.providerData.map((info) => info.email).nonNulls.firstOrNull,
+  );
 }
 
 class AuthService {
@@ -192,6 +206,18 @@ class AuthService {
         'network-request-failed' => SignInOutcome.unavailable,
         _ => SignInOutcome.failed,
       };
+    }
+  }
+
+  /// Whether the reader is now signed out. Never throws.
+  Future<bool> signOut() async {
+    try {
+      await _ready;
+      await _backend.signOut();
+      return true;
+    } on Object catch (error) {
+      debugPrint('Sign-out failed: ${firebaseErrorCode(error)}');
+      return false;
     }
   }
 

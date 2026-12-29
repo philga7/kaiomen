@@ -15,7 +15,8 @@ class App extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(guestSignInProvider);
     ref.watch(analyticsCollectionProvider);
-    ref.watch(syncProvider);
+    // Kept running. Listened to, not watched: its changes redraw nothing here.
+    ref.listen(syncProvider, (_, _) {});
     final themeMode = ref.watch(settingsProvider).themeMode;
 
     return MaterialApp.router(

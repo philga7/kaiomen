@@ -21,15 +21,8 @@ class SignInScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
-    final AuthState(:isLoading, :outcome) = ref.watch(authProvider);
+    final AuthState(:isLoading, :errorLine) = ref.watch(authProvider);
     final guestSigningIn = ref.watch(guestSigningInProvider);
-    final errorLine = switch (outcome) {
-      SignInOutcome.popupBlocked => AppStrings.signInPopupBlocked,
-      SignInOutcome.unavailable => AppStrings.signInUnavailable,
-      SignInOutcome.failed => AppStrings.signInFailed,
-      SignInOutcome.tapAgain => AppStrings.signInTapAgain,
-      SignInOutcome.signedIn || SignInOutcome.cancelled || null => null,
-    };
 
     final from = GoRouterState.of(context).uri.queryParameters['from'];
     final onboarding = ref.read(onboardingProvider.notifier);

@@ -39,8 +39,11 @@ final _accountProvider = Provider<String?>(
 ///
 /// Fire-and-forget: nothing waits for a sync or shows how it ended. A failed
 /// one waits for the next of those moments.
-class SyncNotifier extends Notifier<void> {
-  bool _running = false;
+///
+/// The state is whether the account has everything that is on this device.
+class SyncNotifier extends Notifier<bool> {
+  /// The running sync, until it ends.
+  Future<void>? _running;
 
   /// Asked for while one was running, so one more follows it.
   bool _again = false;
@@ -50,17 +53,21 @@ class SyncNotifier extends Notifier<void> {
   /// before the next sign-in or showing.
   ({String uid, SyncedProgress progress})? _sent;
 
+  /// Counts how often this browser was cleared. A reply to a sync from before
+  /// that must not touch what came after, even for the same reader.
+  int _clears = 0;
+
   Timer? _changeTimer;
   Timer? _shownTimer;
 
   @override
-  void build() {
+  bool build() {
     ref.onDispose(() {
       _changeTimer?.cancel();
       _shownTimer?.cancel();
       _shownTimer = null;
     });
-    if (ref.watch(_accountProvider) == null) return;
+    if (ref.watch(_accountProvider) == null) return false;
     for (final provider in <ProviderListenable<Object?>>[
       statsProvider,
       settingsProvider,
@@ -74,9 +81,51 @@ class SyncNotifier extends Notifier<void> {
     ref.onDispose(lifecycle.dispose);
     // Deferred: a provider can't be changed while another is building.
     scheduleMicrotask(_sync);
+    return _allSaved();
+  }
+
+  /// Sends what the account doesn't have yet, without the usual delay. Returns
+  /// whether it now has everything on this device. Never throws.
+  Future<bool> saveToAccount() async {
+    _changeTimer?.cancel();
+    await _sync(onlyIfChanged: true);
+    if (!ref.mounted || ref.read(pendingSavesProvider).any) return false;
+    return _allSaved();
+  }
+
+  /// Call when a sign-out clears this browser.
+  void forget() {
+    _clears++;
+    _sent = null;
+  }
+
+  /// What this device and [uid]'s account both held after their last sync, or
+  /// null if they never synced.
+  SyncedProgress? _lastSynced(String uid) {
+    if (_sent case final sent? when sent.uid == uid) return sent.progress;
+    final saved = ref.read(localStoreServiceProvider).readSyncState();
+    return saved?.uid == uid ? saved?.base : null;
+  }
+
+  bool _allSaved() {
+    final uid = ref.read(_accountProvider);
+    final last = uid == null ? null : _lastSynced(uid);
+    return last != null && savedProgress().sameAs(last);
+  }
+
+  Future<void> _showChange() async {
+    // A setting changes on screen just before its save starts.
+    await Future<void>.value();
+    if (!ref.mounted) return;
+    final saves = ref.read(pendingSavesProvider);
+    while (saves.any) {
+      await saves.idle;
+    }
+    if (ref.mounted) state = _allSaved();
   }
 
   void _syncSoon() {
+    unawaited(_showChange());
     _changeTimer?.cancel();
     _changeTimer = Timer(_changeDelay, () => _sync(onlyIfChanged: true));
   }
@@ -89,12 +138,17 @@ class SyncNotifier extends Notifier<void> {
 
   /// One at a time, across accounts too: a new reader must not start from
   /// progress that is still being saved for the last one.
-  Future<void> _sync({bool onlyIfChanged = false}) async {
-    if (_running) {
+  ///
+  /// Ends when the running one does.
+  Future<void> _sync({bool onlyIfChanged = false}) {
+    if (_running case final running?) {
       _again = true;
-      return;
+      return running;
     }
-    _running = true;
+    return _running = _syncUntilDone(onlyIfChanged: onlyIfChanged);
+  }
+
+  Future<void> _syncUntilDone({required bool onlyIfChanged}) async {
     try {
       var again = true;
       while (again && ref.mounted) {
@@ -107,7 +161,8 @@ class SyncNotifier extends Notifier<void> {
         FlutterErrorDetails(exception: error, stack: stackTrace),
       );
     } finally {
-      _running = false;
+      _running = null;
+      if (ref.mounted) state = _allSaved();
     }
   }
 
@@ -123,7 +178,9 @@ class SyncNotifier extends Notifier<void> {
       await store.writeSyncState(SyncState(uid: uid));
     }
 
-    bool signedIn() => ref.mounted && ref.read(_accountProvider) == uid;
+    final clears = _clears;
+    bool signedIn() =>
+        ref.mounted && _clears == clears && ref.read(_accountProvider) == uid;
 
     // Never from a half saved change. A quiz result is saved before its XP is
     // paid, and a merge that saw only the result would pay that XP too.
@@ -131,15 +188,9 @@ class SyncNotifier extends Notifier<void> {
       await saves.idle;
     }
     if (!signedIn()) return false;
-    final local = _savedProgress();
-    final saved = store.readSyncState();
-    final isTheirs = saved?.uid == uid;
-    final sent = _sent;
-    final last = sent?.uid == uid
-        ? sent!.progress
-        : isTheirs
-        ? saved?.base
-        : null;
+    final local = savedProgress();
+    final isTheirs = store.readSyncState()?.uid == uid;
+    final last = _lastSynced(uid);
     if (onlyIfChanged && last != null && local.sameAs(last)) return false;
 
     final synced = await ref
@@ -151,7 +202,7 @@ class SyncNotifier extends Notifier<void> {
           base: isTheirs ? last : null,
           today: ref.read(streakClockProvider)(),
         );
-    if (synced == null) return false;
+    if (synced == null || _clears != clears) return false;
     _sent = (uid: uid, progress: local);
 
     // Nothing is awaited between this and the writes in [_save].
@@ -159,17 +210,19 @@ class SyncNotifier extends Notifier<void> {
       await saves.idle;
     }
     if (!signedIn()) return false;
-    if (!_savedProgress().sameAs(local)) return true;
+    if (!savedProgress().sameAs(local)) return true;
 
     // Progress first, state last: a crash in between only repeats the merge.
-    if (await _save(synced, over: local)) {
+    if (await _save(synced, over: local, isTheirs: isTheirs) &&
+        _clears == clears) {
       await store.writeSyncState(SyncState(uid: uid, base: synced));
       _sent = null;
     }
     return false;
   }
 
-  SyncedProgress _savedProgress() {
+  /// The progress saved on this device.
+  SyncedProgress savedProgress() {
     final store = ref.read(localStoreServiceProvider);
     return SyncedProgress(
       stats: store.readStats(),
@@ -181,7 +234,8 @@ class SyncNotifier extends Notifier<void> {
   }
 
   /// Saves and shows what [synced] changes [over] local progress. Returns
-  /// whether all of it is saved.
+  /// whether all of it is saved. [isTheirs] is false when [over] is another
+  /// reader's, so a save that only partly works belongs to neither.
   ///
   /// Nothing is awaited until every write has started and its provider will
   /// read the new value. A chapter or quiz finished during the writes then
@@ -189,9 +243,12 @@ class SyncNotifier extends Notifier<void> {
   Future<bool> _save(
     SyncedProgress synced, {
     required SyncedProgress over,
+    required bool isTheirs,
   }) async {
     final store = ref.read(localStoreServiceProvider);
-    final writes = <Future<void>>[];
+    final writes = <Future<void>>[
+      if (!isTheirs) store.writeSyncState(SyncState.mixed),
+    ];
     final changed = <ProviderOrFamily>[];
     void save(
       Object before,
@@ -244,4 +301,4 @@ class SyncNotifier extends Notifier<void> {
   }
 }
 
-final syncProvider = NotifierProvider<SyncNotifier, void>(SyncNotifier.new);
+final syncProvider = NotifierProvider<SyncNotifier, bool>(SyncNotifier.new);

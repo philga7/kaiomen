@@ -372,4 +372,21 @@ void main() {
       expect(FirebaseAuthBackend.new, returnsNormally);
     });
   });
+
+  group('signOut', () {
+    test('is true once signed out', () async {
+      final backend = FakeAuthBackend(currentUser: _guest);
+
+      expect(await _service(backend).signOut(), isTrue);
+      expect(backend.currentUser, isNull);
+    });
+
+    test('is false when it fails', () async {
+      final backend = FakeAuthBackend(currentUser: _guest)
+        ..onSignOut = () async => throw StateError('refused');
+
+      expect(await _service(backend).signOut(), isFalse);
+      expect(backend.currentUser, same(_guest));
+    });
+  });
 }

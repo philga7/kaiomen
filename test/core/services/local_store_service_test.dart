@@ -8,6 +8,7 @@ import 'package:kindling/features/big_story/models/big_story_progress.dart';
 import 'package:kindling/features/big_story/models/quiz_result.dart';
 import 'package:kindling/features/discipline/models/discipline_progress.dart';
 import 'package:kindling/features/gamification/models/user_stats.dart';
+import 'package:kindling/features/ledger/models/ledger_entry.dart';
 import 'package:kindling/features/settings/models/user_settings.dart';
 import 'package:kindling/features/sync/models/sync_state.dart';
 import 'package:kindling/features/sync/models/synced_progress.dart';
@@ -170,5 +171,37 @@ void main() {
         expect(store.readSyncState(), isNull);
       });
     }
+  });
+
+  test('clearProgress empties everything but settings and sync state', () async {
+    await writeAll();
+    await store.writeLedgerEntry(
+      LedgerEntry(
+        id: 'x',
+        date: '2026-12-29',
+        kind: LedgerEntryKind.chapterRead,
+        title: 'John 1',
+        recordedAt: DateTime(2026, 12, 29),
+      ),
+    );
+    await store.writeSyncState(const SyncState(uid: 'reader'));
+
+    await store.clearProgress();
+    await Hive.close();
+    await LocalStoreService.init();
+
+    expect(store.readStats().toMap(), const UserStats().toMap());
+    expect(
+      store.readBigStoryProgress().toMap(),
+      const BigStoryProgress().toMap(),
+    );
+    expect(
+      store.readDisciplineProgress().toMap(),
+      const DisciplineProgress().toMap(),
+    );
+    expect(store.readQuizResults().byStory, isEmpty);
+    expect(Hive.box<LedgerEntry>(HiveBoxNames.ledger).isEmpty, isTrue);
+    expect(store.readSettings().toMap(), settings.toMap());
+    expect(store.readSyncState()?.uid, 'reader');
   });
 }
