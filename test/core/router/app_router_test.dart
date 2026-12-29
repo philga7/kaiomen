@@ -774,6 +774,33 @@ void main() {
       expect(_selectedIndex(tester), 2);
     });
 
+    testWidgets('from Settings, the reported address follows the screen', (
+      tester,
+    ) async {
+      // As main.dart sets it, so a pushed page reaches the address bar.
+      GoRouter.optionURLReflectsImperativeAPIs = true;
+      addTearDown(() => GoRouter.optionURLReflectsImperativeAPIs = false);
+      String reported() =>
+          _router.routeInformationProvider.value.uri.toString();
+
+      await _pumpApp(tester, location: '/profile');
+      await tester.tap(find.byIcon(Icons.settings));
+      await tester.pumpAndSettle();
+      expect(reported(), '/profile/settings');
+
+      await tester.scrollUntilVisible(
+        find.text(AppStrings.privacyLink),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await _tapText(tester, AppStrings.privacyLink);
+      expect(reported(), '/privacy');
+
+      await back(tester);
+      expect(find.byType(SettingsScreen), findsOneWidget);
+      expect(reported(), '/profile/settings');
+    });
+
     testWidgets('by address before onboarding, back lands on Welcome', (
       tester,
     ) async {
