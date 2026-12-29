@@ -508,6 +508,22 @@ void main() {
     });
 
     group('for a dropped reader', () {
+      testWidgets('whose first save here failed: signs in, or asks', (
+        tester,
+      ) async {
+        auth = FakeAuthBackend();
+        store.syncState = SyncState.mixed;
+        await pump(tester);
+
+        expect(find.text(AppStrings.signOutFailed), findsNothing);
+        expect(find.text(_droppedLine), findsOneWidget);
+        expect(find.text(_google), findsOneWidget);
+
+        await tap(tester, _signOut);
+        expect(find.text(_ask), findsOneWidget);
+        expect(store.stats.totalXp, 75);
+      });
+
       testWidgets('asks before losing what never reached the account', (
         tester,
       ) async {
@@ -571,7 +587,7 @@ void main() {
 
       await tap(tester, _signOut);
       expect(tester.takeException(), isStateError);
-      expect(store.syncState?.uid, SyncState.mixed.uid);
+      expect(store.syncState?.uid, SyncState.clearing.uid);
       // Not "sign in again to keep your progress": it can't be kept.
       expect(find.text(_droppedLine), findsNothing);
       expect(find.text(AppStrings.signOutFailed), findsOneWidget);

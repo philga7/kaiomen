@@ -1056,7 +1056,7 @@ void main() {
     ) async {
       store
         ..stats = const UserStats(totalXp: 900)
-        ..syncState = SyncState.mixed;
+        ..syncState = SyncState.clearing;
       backend.records['a'] = _record(_accountProgress);
 
       await launch(tester);

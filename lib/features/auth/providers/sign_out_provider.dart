@@ -90,7 +90,7 @@ class SignOutNotifier extends Notifier<SignOutProgress> {
     final store = ref.read(localStoreServiceProvider);
     // First and last, so a clear that stops halfway is never merged into the
     // account that signs in next.
-    await store.writeSyncState(SyncState.mixed);
+    await store.writeSyncState(SyncState.clearing);
     try {
       await store.clearProgress();
       await ref

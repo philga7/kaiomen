@@ -45,7 +45,7 @@ final accountStatusProvider = Provider<AccountStatus?>((ref) {
   final owner = ref.watch(localStoreServiceProvider).readSyncState()?.uid;
   if (owner == null) return const GuestAccount();
   if (!auth.hasValue) return null;
-  return owner == SyncState.mixed.uid
+  return owner == SyncState.clearing.uid
       ? const HalfClearedAccount()
       : const DroppedAccount();
 });
