@@ -17,6 +17,7 @@ import 'package:kindling/core/services/auth_service.dart';
 import 'package:kindling/core/services/firebase_ready.dart';
 import 'package:kindling/core/services/local_store_service.dart';
 import 'package:kindling/core/services/progress_sync_service.dart';
+import 'package:kindling/features/auth/providers/sign_out_provider.dart';
 import 'package:kindling/features/big_story/models/big_story_progress.dart';
 import 'package:kindling/features/big_story/models/quiz_result.dart';
 import 'package:kindling/features/discipline/models/discipline_progress.dart';
@@ -634,6 +635,41 @@ void main() {
       await tap(tester, _signOut);
       expect(find.byType(WelcomeOnboardingScreen), findsOneWidget);
       expectCleared(container);
+    });
+
+    testWidgets('one that was cut off is finished at the next launch', (
+      tester,
+    ) async {
+      auth = FakeAuthBackend();
+      store.syncState = SyncState.clearing;
+
+      await finishSignOut(store);
+
+      final container = await pump(tester);
+      expect(find.byType(WelcomeOnboardingScreen), findsOneWidget);
+      expectCleared(container);
+    });
+
+    testWidgets('finishing one at launch never stops the app opening', (
+      tester,
+    ) async {
+      store
+        ..syncState = SyncState.clearing
+        ..failClear = true;
+
+      await finishSignOut(store);
+
+      expect(tester.takeException(), isStateError);
+      expect(store.syncState?.uid, SyncState.clearing.uid);
+    });
+
+    testWidgets('launching clears nothing for anyone else', (tester) async {
+      for (final state in [null, SyncState.mixed, const SyncState(uid: 'a')]) {
+        store.syncState = state;
+        await finishSignOut(store);
+        expect(store.stats.totalXp, 75);
+        expect(store.syncState, state);
+      }
     });
 
     testWidgets('a slow clear does not leave the dropped line behind', (

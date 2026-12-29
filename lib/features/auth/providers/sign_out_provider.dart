@@ -20,6 +20,38 @@ import '../../sync/models/sync_state.dart';
 import '../../sync/providers/sync_provider.dart';
 import 'account_status_provider.dart';
 
+/// Call before the app opens. Finishes a sign-out that was cut off, such as by
+/// closing the tab, before anyone reads on top of what it left. Never throws:
+/// if it can't, Settings still offers to try again.
+Future<void> finishSignOut(LocalStoreService store) async {
+  if (store.readSyncState()?.uid != SyncState.clearing.uid) return;
+  try {
+    await _clearReader(store, SettingsWriteQueue(store));
+  } on Object catch (error, stackTrace) {
+    FlutterError.reportError(
+      FlutterErrorDetails(exception: error, stack: stackTrace),
+    );
+  }
+}
+
+/// Keeps only the theme and the "Share how you use Kaiomen" switch.
+Future<void> _clearReader(
+  LocalStoreService store,
+  SettingsWriteQueue settings,
+) async {
+  // First and last, so a clear that stops halfway is never merged into the
+  // account that signs in next.
+  await store.writeSyncState(SyncState.clearing);
+  await store.clearProgress();
+  await settings.write(
+    (latest) => UserSettings(
+      theme: latest.theme,
+      analyticsEnabled: latest.analyticsEnabled,
+    ),
+  );
+  await store.clearSyncState();
+}
+
 enum SignOutOutcome {
   signedOut,
 
@@ -84,23 +116,12 @@ class SignOutNotifier extends Notifier<SignOutProgress> {
     return SignOutOutcome.signedOut;
   }
 
-  /// Keeps only the theme and the "Share how you use Kaiomen" switch.
   Future<void> _clearBrowser() async {
-    final store = ref.read(localStoreServiceProvider);
-    // First and last, so a clear that stops halfway is never merged into the
-    // account that signs in next.
-    await store.writeSyncState(SyncState.clearing);
     try {
-      await store.clearProgress();
-      await ref
-          .read(settingsWriteQueueProvider)
-          .write(
-            (latest) => UserSettings(
-              theme: latest.theme,
-              analyticsEnabled: latest.analyticsEnabled,
-            ),
-          );
-      await store.clearSyncState();
+      await _clearReader(
+        ref.read(localStoreServiceProvider),
+        ref.read(settingsWriteQueueProvider),
+      );
     } finally {
       for (final provider in <ProviderOrFamily>[
         statsProvider,
