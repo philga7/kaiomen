@@ -1,14 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kindling/app.dart';
-import 'package:kindling/core/constants/app_strings.dart';
 import 'package:kindling/core/router/app_router.dart';
 import 'package:kindling/core/services/analytics_service.dart';
 import 'package:kindling/core/services/auth_service.dart';
 import 'package:kindling/core/services/firebase_ready.dart';
 import 'package:kindling/core/services/local_store_service.dart';
+import 'package:kindling/features/big_story/models/big_story_progress.dart';
 import 'package:kindling/features/big_story/models/quiz_result.dart';
 import 'package:kindling/features/big_story/screens/completion_screen.dart';
 import 'package:kindling/features/big_story/screens/quiz_screen.dart';
@@ -216,7 +218,7 @@ void main() {
 
   group('story_completed', () {
     testWidgets('once per finish, a retake with its own score', (tester) async {
-      await _pump(tester);
+      final app = await _pump(tester);
       await _openFromHome(tester);
       await _continueToQuiz(tester);
       await _takeQuiz(
@@ -228,7 +230,9 @@ void main() {
 
       // A worse retake sends its own score, not the best one.
       await _tap(tester, find.text('Return Home'));
-      await _openFromHome(tester, 'Continue');
+      // Home has moved on to story 2, so story 1 is reopened by its address.
+      unawaited(app.read(routerProvider).push('/story/1'));
+      await tester.pumpAndSettle();
       await _continueToQuiz(tester);
       await _takeQuiz(tester, 'Fire', 'Asked for proof');
 
@@ -250,7 +254,7 @@ void main() {
     ) async {
       await _pump(tester, location: '/quiz/7');
       // There is no quiz to take.
-      expect(find.text(AppStrings.storyLoadError), findsOneWidget);
+      expect(find.byType(QuizScreen), findsNothing);
 
       _expectEvents([]);
     });
@@ -271,7 +275,14 @@ void main() {
 
     testWidgets('the completion page opened by its address, and Back from it, '
         'count nothing', (tester) async {
-      await _pump(tester, location: '/completion/1');
+      await _pump(
+        tester,
+        location: '/completion/1',
+        store: InMemoryLocalStore(
+          settings: _onboarded,
+          bigStoryProgress: const BigStoryProgress(completedStories: [0]),
+        ),
+      );
       expect(find.byType(CompletionScreen), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();

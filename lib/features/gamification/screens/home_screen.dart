@@ -16,8 +16,8 @@ import '../../../core/widgets/ledger/label_chip.dart';
 import '../../../core/widgets/ledger/ledger_panel.dart';
 import '../../../core/widgets/ledger/ledger_row.dart';
 import '../../../core/widgets/ledger/ledger_text_helpers.dart';
-import '../../big_story/data/sample_story.dart';
 import '../../big_story/providers/big_story_provider.dart';
+import '../../big_story/providers/story_provider.dart';
 import '../../discipline/providers/discipline_provider.dart';
 import '../../ledger/models/ledger_entry.dart';
 import '../../ledger/providers/ledger_provider.dart';
@@ -227,28 +227,158 @@ ButtonStyle _actionShape(ButtonStyle style) => style.copyWith(
   ),
 );
 
-class _TodayPanel extends ConsumerWidget {
-  const _TodayPanel();
+ButtonStyle _outlinedAction(BuildContext context) {
+  final colors = KindlingColors.of(context);
+  return _actionShape(
+    OutlinedButton.styleFrom(
+      foregroundColor: colors.textPrimary,
+      side: BorderSide(color: colors.ruleStrong),
+      textStyle: _buttonText(context),
+    ),
+  );
+}
+
+TextStyle? _lora(BuildContext context, double size, double lineHeight) =>
+    Theme.of(context).textTheme.headlineSmall?.copyWith(
+      fontSize: size,
+      height: lineHeight / size,
+      fontWeight: FontWeight.w600,
+      color: KindlingColors.of(context).textPrimary,
+    );
+
+TextStyle _buttonText(BuildContext context) => LedgerText.of(
+  context,
+).meta.copyWith(fontSize: 13, fontWeight: FontWeight.w500);
+
+/// The current Big Story, or once every live one is finished, the last one.
+/// Only the label shows until the story list and saved progress have loaded.
+class _StoryRow extends ConsumerWidget {
+  const _StoryRow();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = KindlingColors.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final buttonText = LedgerText.of(
-      context,
-    ).meta.copyWith(fontSize: 13, fontWeight: FontWeight.w500);
+    final catalog = ref.watch(storyCatalogProvider);
+    final progress = ref.watch(bigStoryProvider);
+    final stories = catalog.value;
+    final saved = progress.value;
+    final failed =
+        catalog.hasError || progress.hasError || (stories?.isEmpty ?? false);
+    final small = textTheme.bodyMedium?.copyWith(
+      fontSize: 13,
+      height: 19 / 13,
+      color: colors.textSecondary,
+    );
+    const label = LabelChip(
+      AppStrings.navBigStory,
+      variant: LabelChipVariant.accent,
+    );
+
+    if (failed || stories == null || saved == null) {
+      return LedgerRow(
+        highlighted: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _node(label),
+            if (failed) ...[
+              const SizedBox(height: AppSpacing.sm),
+              _node(Text(AppStrings.storyLoadError, style: small)),
+              const SizedBox(height: AppSpacing.sm),
+              OutlinedButton(
+                onPressed: () {
+                  ref.invalidate(storyCatalogProvider);
+                  ref.invalidate(bigStoryProvider);
+                },
+                style: _outlinedAction(context),
+                child: const Text(AppStrings.tryAgain),
+              ),
+            ],
+          ],
+        ),
+      );
+    }
+
+    final current = saved.currentStory(stories.length);
+    final number = current ?? stories.length;
+    final story = stories[number - 1];
+
+    return LedgerRow(
+      highlighted: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              _node(label),
+              _node(
+                MetaText(
+                  AppStrings.homeStoryMeta(
+                    number,
+                    stories.length,
+                    story.minutes,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _node(Text(story.title, style: _lora(context, 19, 25))),
+                    _node(
+                      Text(
+                        current == null
+                            ? AppStrings.caughtUp
+                            : AppStrings.storyPart(story.part),
+                        style: small,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              FilledButton(
+                onPressed: () => context.push('/story/$number'),
+                style: _actionShape(
+                  FilledButton.styleFrom(
+                    backgroundColor: AppColors.amber,
+                    // Dark ink on amber in both themes: white is 3.1:1.
+                    foregroundColor: AppColors.textPrimary,
+                    textStyle: _buttonText(context),
+                  ),
+                ),
+                child: Text(
+                  current == null
+                      ? AppStrings.homeReadAgain
+                      : saved.completedStories.isEmpty
+                      ? AppStrings.startLabel
+                      : AppStrings.continueLabel,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TodayPanel extends ConsumerWidget {
+  const _TodayPanel();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     final progress = ref.watch(disciplineProvider);
     final minutes = ref.watch(disciplineChapterMinutesProvider).asData?.value;
-    final hasFinishedStory =
-        ref.watch(bigStoryProvider).value?.completedStories.isNotEmpty ?? false;
-
-    TextStyle? lora(double size, double lineHeight) =>
-        textTheme.headlineSmall?.copyWith(
-          fontSize: size,
-          height: lineHeight / size,
-          fontWeight: FontWeight.w600,
-          color: colors.textPrimary,
-        );
 
     return LedgerPanel(
       key: HomeScreen.todayPanelKey,
@@ -257,76 +387,7 @@ class _TodayPanel extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const _PanelHeading(AppStrings.homeToday),
-          LedgerRow(
-            highlighted: true,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.xs,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    _node(
-                      const LabelChip(
-                        AppStrings.navBigStory,
-                        variant: LabelChipVariant.accent,
-                      ),
-                    ),
-                    _node(
-                      MetaText(
-                        AppStrings.homeStoryMeta(
-                          sampleStory.number,
-                          sampleStory.total,
-                          sampleStoryMinutes,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _node(Text(sampleStory.title, style: lora(19, 25))),
-                          _node(
-                            Text(
-                              sampleStory.partLabel,
-                              style: textTheme.bodyMedium?.copyWith(
-                                fontSize: 13,
-                                height: 19 / 13,
-                                color: colors.textSecondary,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    FilledButton(
-                      onPressed: () => context.push('/story/${sampleStory.id}'),
-                      style: _actionShape(
-                        FilledButton.styleFrom(
-                          backgroundColor: AppColors.amber,
-                          // Dark ink on amber in both themes: white is 3.1:1.
-                          foregroundColor: AppColors.textPrimary,
-                          textStyle: buttonText,
-                        ),
-                      ),
-                      child: Text(
-                        hasFinishedStory
-                            ? AppStrings.continueLabel
-                            : AppStrings.startLabel,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
+          const _StoryRow(),
           LedgerRow(
             child: Row(
               children: [
@@ -348,7 +409,7 @@ class _TodayPanel extends ConsumerWidget {
                       _node(
                         Text(
                           '${progress.currentBook} ${progress.currentChapter}',
-                          style: lora(17, 23),
+                          style: _lora(context, 17, 23),
                         ),
                       ),
                     ],
@@ -362,13 +423,7 @@ class _TodayPanel extends ConsumerWidget {
                       ref.read(disciplineCurrentChapterProvider).asData?.value,
                     ),
                   ),
-                  style: _actionShape(
-                    OutlinedButton.styleFrom(
-                      foregroundColor: colors.textPrimary,
-                      side: BorderSide(color: colors.ruleStrong),
-                      textStyle: buttonText,
-                    ),
-                  ),
+                  style: _outlinedAction(context),
                   child: const Text(AppStrings.homeRead),
                 ),
               ],

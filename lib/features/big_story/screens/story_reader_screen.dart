@@ -18,6 +18,7 @@ import '../../gamification/widgets/grace_reset_offer.dart';
 import '../../ledger/providers/ledger_provider.dart';
 import '../models/story.dart';
 import '../providers/story_provider.dart';
+import '../widgets/story_gate.dart';
 import '../widgets/story_status.dart';
 
 class StoryReaderScreen extends StatelessWidget {
@@ -26,7 +27,10 @@ class StoryReaderScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final id = GoRouterState.of(context).pathParameters['id'] ?? '';
-    return _StoryPage(key: ValueKey(id), id: id);
+    return StoryGate(
+      id: id,
+      child: _StoryPage(key: ValueKey(id), id: id),
+    );
   }
 }
 

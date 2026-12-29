@@ -220,7 +220,7 @@ void main() {
       expect(
         find.descendant(
           of: storyRow,
-          matching: find.text('Story 1 of 1 · 5 min'),
+          matching: find.text('Story 1 of $liveStoryCount · 5 min'),
         ),
         findsOneWidget,
       );
@@ -256,7 +256,7 @@ void main() {
 
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
-      expect(router.state.uri.path, '/story/1');
+      expect(router.state.uri.path, '/story/2');
     });
 
     testWidgets('Continue for a quiz finished before progress was saved '
@@ -491,7 +491,7 @@ void main() {
     for (final label in [
       'FRI DEC 18 · DAY 4 · REST DAY SUN',
       'TODAY',
-      'Story 1 of 1 · 5 min',
+      'Story 1 of $liveStoryCount · 5 min',
       'The Arrival',
       'Genesis 2',
       '120 XP · Seeker',

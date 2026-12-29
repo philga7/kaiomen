@@ -53,60 +53,56 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  testWidgets(
-    'the Big Story row shows The Arrival as Story 1 of 1 and Start opens it',
-    (tester) async {
-      tester.view.physicalSize = const Size(390, 900);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+  testWidgets('the Big Story row shows The Arrival first and Start opens it', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
 
-      final router = GoRouter(
-        initialLocation: '/home',
-        routes: [
-          GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
-          GoRoute(
-            path: '/story/:id',
-            builder: (_, state) => Text('opened ${state.uri.path}'),
-          ),
-        ],
-      );
-      addTearDown(router.dispose);
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            bundledStoryOverride,
-            bibleContentServiceProvider.overrideWithValue(_GenesisBible()),
-            localStoreServiceProvider.overrideWithValue(
-              InMemoryLocalStore(
-                settings: const UserSettings(onboardingComplete: true),
-                currentBook: 'Genesis',
-                currentChapter: 1,
-              ),
-            ),
-            isGuestUserProvider.overrideWithValue(false),
-          ],
-          child: MaterialApp.router(
-            theme: AppTheme.light,
-            routerConfig: router,
-          ),
+    final router = GoRouter(
+      initialLocation: '/home',
+      routes: [
+        GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
+        GoRoute(
+          path: '/story/:id',
+          builder: (_, state) => Text('opened ${state.uri.path}'),
         ),
-      );
-      await tester.pumpAndSettle();
+      ],
+    );
+    addTearDown(router.dispose);
 
-      expect(find.text('The Arrival'), findsOneWidget);
-      expect(find.text('Story 1 of 1 · 5 min'), findsOneWidget);
-      expect(find.textContaining('Story 12'), findsNothing);
-      expect(find.textContaining('of 50'), findsNothing);
-      // The empty progress bar went with the gradient hero (KIN-173).
-      expect(find.byType(LinearProgressIndicator), findsNothing);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          bundledStoryOverride,
+          bibleContentServiceProvider.overrideWithValue(_GenesisBible()),
+          localStoreServiceProvider.overrideWithValue(
+            InMemoryLocalStore(
+              settings: const UserSettings(onboardingComplete: true),
+              currentBook: 'Genesis',
+              currentChapter: 1,
+            ),
+          ),
+          isGuestUserProvider.overrideWithValue(false),
+        ],
+        child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
 
-      expect(find.text('Continue'), findsNothing);
-      await tester.ensureVisible(find.text('Start'));
-      await tester.tap(find.text('Start'));
-      await tester.pumpAndSettle();
+    expect(find.text('The Arrival'), findsOneWidget);
+    expect(find.text('Story 1 of $liveStoryCount · 5 min'), findsOneWidget);
+    expect(find.textContaining('Story 12'), findsNothing);
+    expect(find.textContaining('of 50'), findsNothing);
+    // The empty progress bar went with the gradient hero (KIN-173).
+    expect(find.byType(LinearProgressIndicator), findsNothing);
 
-      expect(find.text('opened /story/1'), findsOneWidget);
-    },
-  );
+    expect(find.text('Continue'), findsNothing);
+    await tester.ensureVisible(find.text('Start'));
+    await tester.tap(find.text('Start'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('opened /story/1'), findsOneWidget);
+  });
 }

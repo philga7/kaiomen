@@ -16,8 +16,11 @@ abstract final class AppStrings {
   static const String continueLabel = 'Continue';
   static const String startLabel = 'Start';
   static const String returnHome = 'Return Home';
-  static const String sampleStoryTitle = 'The Arrival';
-  static const String sampleStoryPart = 'Part 1: The Protagonist';
+  static const String nextStory = 'Next story';
+
+  /// After the last live story, on its completion page and on Home.
+  static const String caughtUp =
+      "You're all caught up. More stories are on the way.";
 
   static const List<String> _storyPartNames = [
     'The Protagonist',
@@ -158,6 +161,12 @@ abstract final class AppStrings {
   static const String homeLedgerAll = 'All ›';
   static const String homeLedgerAllLabel = 'All reading history';
   static const String homeRead = 'Read';
+
+  /// The last story's button on Home once every live story is finished.
+  static const String homeReadAgain = 'Read again';
+
+  /// Loads Home's Big Story row again after it failed.
+  static const String tryAgain = 'Try again';
   static const String homeRestCell = 'REST';
 
   /// Shown on the reader's rest day (tech spec §5.5).

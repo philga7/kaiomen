@@ -18,6 +18,7 @@ import '../models/quiz_result.dart';
 import '../models/story.dart';
 import '../providers/quiz_results_provider.dart';
 import '../providers/story_provider.dart';
+import '../widgets/story_gate.dart';
 import '../widgets/story_status.dart';
 
 enum _OptionVisualState { normal, selected, correct, wrong }
@@ -37,6 +38,20 @@ class QuizScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final id = GoRouterState.of(context).pathParameters['id'] ?? '';
+    return StoryGate(
+      id: id,
+      child: _QuizPage(id: id),
+    );
+  }
+}
+
+class _QuizPage extends ConsumerWidget {
+  const _QuizPage({required this.id});
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     return ref
         .watch(storyProvider(id))
         .when(
