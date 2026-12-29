@@ -14,6 +14,10 @@ The Big Story now carries on past The Arrival.
 - Home shows the story you're on, such as "Story 2 of 5", with its minutes and part. Once you've finished them all it says you're caught up, and "Read again" opens the last one. New stories show up there by themselves.
 - Stories open in order. A link to a story, quiz or result you haven't reached yet, or one that isn't there, now takes you Home.
 
+## 2026-12-29
+
+**No user-visible change.**
+
 ## 2026-12-28
 
 Four more Big Story stories are in the app: Power to Forgive, The Storm, Who Do You Say I Am? and In the Beginning.

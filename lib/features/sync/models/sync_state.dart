@@ -4,21 +4,28 @@ import 'synced_progress.dart';
 /// Whose progress is on this device, and what the device and that account both
 /// held after their last sync. One per browser.
 class SyncState {
-  const SyncState({required this.uid, required this.base});
+  const SyncState({required this.uid, this.base});
 
   /// Null when [value] is missing or damaged, which counts as never synced.
   static SyncState? fromSaved(Object? value) {
     final map = savedMap(value);
     final uid = savedString(map['uid']);
     final base = map['base'];
-    if (uid == null || uid.isEmpty || base is! Map) return null;
-    return SyncState(uid: uid, base: SyncedProgress.fromMap(savedFields(base)));
+    if (uid == null || uid.isEmpty || base is! Map?) return null;
+    return SyncState(
+      uid: uid,
+      base: base == null ? null : SyncedProgress.fromMap(savedFields(base)),
+    );
   }
 
   final String uid;
 
-  /// Holds only the settings in [SyncedProgress.settingsKeys] once saved.
-  final SyncedProgress base;
+  /// Null until their first sync is saved here. Holds only the settings in
+  /// [SyncedProgress.settingsKeys] once saved.
+  final SyncedProgress? base;
 
-  Map<String, dynamic> toMap() => {'uid': uid, 'base': base.toMap()};
+  Map<String, dynamic> toMap() => {
+    'uid': uid,
+    if (base case final base?) 'base': base.toMap(),
+  };
 }

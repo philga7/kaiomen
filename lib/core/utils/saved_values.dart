@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 // Tolerant reads for maps loaded from local storage (KIN-67).
 //
 // Hive decodes every record while the app starts, so a cast that throws keeps
@@ -21,4 +23,14 @@ Map<Object?, Object?> savedMap(Object? value) =>
 Map<String, dynamic> savedFields(Map<Object?, Object?> map) => {
   for (final MapEntry(:key, :value) in map.entries)
     if (key is String) key: value,
+};
+
+/// Deep equality of two saved values. Map keys can come in any order, as they
+/// do from the server.
+bool sameSaved(Object? a, Object? b) => switch ((a, b)) {
+  (final Map<Object?, Object?> a, final Map<Object?, Object?> b) =>
+    a.length == b.length &&
+        a.keys.every((key) => b.containsKey(key) && sameSaved(a[key], b[key])),
+  (final List<Object?> a, final List<Object?> b) => listEquals(a, b),
+  _ => a == b,
 };

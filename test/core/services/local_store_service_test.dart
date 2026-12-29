@@ -130,7 +130,18 @@ void main() {
 
       final read = store.readSyncState();
       expect(read?.uid, 'reader');
-      expect(read?.base.toMap(), state.base.toMap());
+      expect(read?.base?.toMap(), state.base!.toMap());
+    });
+
+    test('keeps whose progress it is before their first sync', () async {
+      await store.writeSyncState(const SyncState(uid: 'reader'));
+      await Hive.close();
+
+      await LocalStoreService.init();
+
+      final read = store.readSyncState();
+      expect(read?.uid, 'reader');
+      expect(read?.base, isNull);
     });
 
     test('clear forgets it', () async {

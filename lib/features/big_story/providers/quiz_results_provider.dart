@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/analytics_service.dart';
 import '../../../core/services/local_store_service.dart';
+import '../../../core/services/pending_saves.dart';
 import '../../../core/utils/xp_calculator.dart';
 import '../../gamification/providers/xp_provider.dart';
 import '../../ledger/providers/ledger_provider.dart';
@@ -31,7 +32,15 @@ class QuizResultsNotifier extends Notifier<QuizResultRecord> {
     required String storyId,
     required int correctCount,
     required int questionCount,
-  }) async {
+  }) => ref
+      .read(pendingSavesProvider)
+      .track(() => _recordFinish(storyId, correctCount, questionCount));
+
+  Future<void> _recordFinish(
+    String storyId,
+    int correctCount,
+    int questionCount,
+  ) async {
     final previous = state[storyId];
     final int bestCorrect;
     final int bestQuestions;

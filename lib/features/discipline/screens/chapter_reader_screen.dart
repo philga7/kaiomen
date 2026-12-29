@@ -199,6 +199,9 @@ class _ChapterReaderBodyState extends ConsumerState<_ChapterReaderBody> {
     try {
       await _finishChapter();
     } finally {
+      // A finished chapter stays on screen until the next frame shows Home. A
+      // second tap before then must not count again.
+      await WidgetsBinding.instance.endOfFrame;
       _finishing = false;
     }
   }
