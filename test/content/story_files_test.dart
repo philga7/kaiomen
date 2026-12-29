@@ -329,7 +329,9 @@ List<int> rightAnswerPlaces(List<Directory> dirs) {
         jsonDecode(file.readAsStringSync()) as Map<String, dynamic>,
       );
       for (final question in story.questions) {
-        places[question.correctIndex]++;
+        // An impossible index is reported by storyFileErrors, not here.
+        final place = question.correctIndex;
+        if (place >= 0 && place < places.length) places[place]++;
       }
     }
   }
