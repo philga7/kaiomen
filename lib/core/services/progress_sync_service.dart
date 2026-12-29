@@ -106,7 +106,7 @@ class ProgressSyncService {
           today: today,
         );
         result = merged;
-        return _same(merged.toMap(), account.toMap()) ? null : _record(merged);
+        return merged.sameAs(account) ? null : _record(merged);
       });
       return missing;
     }
@@ -158,15 +158,6 @@ class ProgressSyncService {
         tooFar(lastRead, from: today) &&
         !tooFar(lastRead, from: stamped);
   }
-
-  /// Deep equality. The server returns map keys in its own order.
-  static bool _same(Object? a, Object? b) => switch ((a, b)) {
-    (final Map<Object?, Object?> a, final Map<Object?, Object?> b) =>
-      a.length == b.length &&
-          a.keys.every((key) => b.containsKey(key) && _same(a[key], b[key])),
-    (final List<Object?> a, final List<Object?> b) => listEquals(a, b),
-    _ => a == b,
-  };
 }
 
 final progressBackendProvider = Provider<ProgressBackend>(

@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/local_store_service.dart';
+import '../../../core/services/pending_saves.dart';
 import '../models/big_story_progress.dart';
 
 /// Story units in The Big Story (Tech Spec §5.2); indexes run 0–49.
@@ -81,7 +82,9 @@ class BigStoryNotifier extends AsyncNotifier<BigStoryProgress> {
 
   /// Runs [save] after every earlier one, whether or not those worked.
   Future<void> _enqueue(Future<void> Function() save) {
-    final result = _pendingSave.then((_) => save());
+    final result = ref
+        .read(pendingSavesProvider)
+        .track(() => _pendingSave.then((_) => save()));
     _pendingSave = result.then((_) {}, onError: (_) {});
     return result;
   }

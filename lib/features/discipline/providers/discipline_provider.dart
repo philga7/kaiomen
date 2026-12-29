@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/bible_content_service.dart';
 import '../../../core/services/local_store_service.dart';
+import '../../../core/services/pending_saves.dart';
 import '../../../core/utils/reading_time.dart';
 import '../../ledger/providers/ledger_provider.dart';
 import '../models/bible_text.dart';
@@ -18,7 +19,11 @@ class DisciplineNotifier extends Notifier<DisciplineProgress> {
   /// Marks run one at a time so each builds on the previous saved state.
   /// Returns the book name the chapter was saved under.
   Future<String> markChapterRead(String bookSlug, int chapter) {
-    final mark = _pendingMark.then((_) => _markChapterRead(bookSlug, chapter));
+    final mark = ref
+        .read(pendingSavesProvider)
+        .track(
+          () => _pendingMark.then((_) => _markChapterRead(bookSlug, chapter)),
+        );
     _pendingMark = mark.then((_) {}, onError: (_) {});
     return mark;
   }

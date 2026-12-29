@@ -54,4 +54,7 @@ class SyncedProgress {
     'discipline_progress': discipline.toMap(),
     'quiz_results': quizResults.toMap(),
   };
+
+  /// Whether both would be saved to the account as the same record.
+  bool sameAs(SyncedProgress other) => sameSaved(toMap(), other.toMap());
 }

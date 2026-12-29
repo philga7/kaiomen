@@ -6,6 +6,10 @@ Each [`/kin-ship-loop`](../.cursor/skills/kin-ship-loop/SKILL.md) pull request a
 
 This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic-release. Nobody hand-edits `CHANGELOG.md` to mirror these notes.
 
+## 2026-12-29
+
+**No user-visible change.**
+
 ## 2026-12-28
 
 Four more Big Story stories are in the app: Power to Forgive, The Storm, Who Do You Say I Am? and In the Beginning.

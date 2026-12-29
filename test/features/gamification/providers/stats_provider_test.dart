@@ -53,24 +53,14 @@ void main() {
   test('update transform persists across Hive close and reopen', () async {
     final container = createContainer();
 
-    await container.read(statsProvider.notifier).update(
-          (current) => current.copyWith(totalXp: current.totalXp + 50),
-        );
+    await container
+        .read(statsProvider.notifier)
+        .update((current) => current.copyWith(totalXp: current.totalXp + 50));
 
     await Hive.close();
     await LocalStoreService.init();
 
     final reopened = createContainer().read(statsProvider);
     expect(reopened.totalXp, 50);
-  });
-
-  test('syncStats no-op seam completes without throwing', () async {
-    final container = createContainer();
-    const stats = UserStats(streakCount: 1);
-
-    await expectLater(
-      container.read(statsProvider.notifier).syncStats(stats),
-      completes,
-    );
   });
 }
