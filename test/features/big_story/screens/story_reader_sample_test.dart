@@ -4,9 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:kindling/core/constants/app_strings.dart';
+import 'package:kindling/core/services/local_store_service.dart';
 import 'package:kindling/features/big_story/screens/story_reader_screen.dart';
 
 import '../../../support/file_asset_bundle.dart';
+import '../../../support/in_memory_local_store.dart';
 
 void main() {
   setUpAll(() {
@@ -33,7 +35,10 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: bundledContentOverrides,
+        overrides: [
+          ...bundledContentOverrides,
+          localStoreServiceProvider.overrideWithValue(InMemoryLocalStore()),
+        ],
         child: MaterialApp.router(routerConfig: router),
       ),
     );

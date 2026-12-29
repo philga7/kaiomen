@@ -10,6 +10,7 @@ import 'package:kindling/core/router/app_router.dart';
 import 'package:kindling/core/services/bible_content_service.dart';
 import 'package:kindling/core/services/local_store_service.dart';
 import 'package:kindling/features/auth/screens/sign_in_screen.dart';
+import 'package:kindling/features/big_story/models/big_story_progress.dart';
 import 'package:kindling/features/big_story/screens/completion_screen.dart';
 import 'package:kindling/features/big_story/screens/quiz_screen.dart';
 import 'package:kindling/features/big_story/screens/story_reader_screen.dart';
@@ -215,9 +216,10 @@ void main() {
         await _pumpApp(
           tester,
           location: location,
+          // The completion page only opens for a finished story.
           store: _onboardedStore(
             onboarded: !location.startsWith('/onboarding/'),
-          ),
+          )..bigStoryProgress = const BigStoryProgress(completedStories: [0]),
           signInEnabled: true,
         );
 
@@ -902,20 +904,14 @@ void main() {
   });
 
   group('unknown story', () {
-    testWidgets('/story/999 shows not-found, including after a fresh load', (
+    testWidgets('/story/999 goes Home, including after a fresh load', (
       tester,
     ) async {
       await _pumpApp(tester, location: '/story/999');
-      expect(find.text(AppStrings.storyLoadError), findsOneWidget);
-      expect(find.text('The Arrival'), findsNothing);
-      expect(find.text(AppStrings.backToHome), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(_location, '/home');
 
       await _pumpApp(tester, location: '/story/999');
-      expect(find.text(AppStrings.storyLoadError), findsOneWidget);
-
-      await tester.tap(find.text(AppStrings.backToHome));
-      await tester.pumpAndSettle();
-      expect(find.byType(HomeScreen), findsOneWidget);
       expect(_location, '/home');
     });
 
@@ -926,11 +922,10 @@ void main() {
       expect(find.text(AppStrings.storyLoadError), findsNothing);
     });
 
-    testWidgets('/story/12 shows not-found', (tester) async {
+    testWidgets('/story/12 goes Home', (tester) async {
       await _pumpApp(tester, location: '/story/12');
-      expect(find.text(AppStrings.storyLoadError), findsOneWidget);
-      expect(find.text('The Arrival'), findsNothing);
-      expect(find.text(AppStrings.backToHome), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(_location, '/home');
     });
   });
 

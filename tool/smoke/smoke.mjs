@@ -19,6 +19,7 @@ const root = path.resolve(import.meta.dirname, '../..');
 const artifactsDir =
   process.env.SMOKE_ARTIFACT_DIR ?? path.join(root, 'tool/smoke/artifacts');
 const bookPath = '/assets/assets/content/discipline/books/genesis.json';
+const storiesPath = '/assets/assets/content/big_story/index.json';
 const lightParchment = [0xf7, 0xf6, 0xf2];
 const darkParchment = [0x17, 0x16, 0x14];
 
@@ -142,6 +143,24 @@ async function confirmBuild(base) {
       `This URL serves ${sha ?? 'no sha'}, expected ${expected}. Refusing to smoke a different build.`,
     );
   }
+}
+
+// The live Big Stories, as the build under test lists them.
+async function liveStories(base) {
+  const index = await fetchResource(base, storiesPath);
+  if (index.status !== 200) {
+    throw new Error(`${storiesPath} returned ${index.status}`);
+  }
+  let stories;
+  try {
+    stories = JSON.parse(index.body).stories;
+  } catch {
+    throw new Error(`${storiesPath} was not JSON`);
+  }
+  if (!Array.isArray(stories) || stories.length === 0) {
+    throw new Error(`${storiesPath} lists no stories`);
+  }
+  return { first: stories[0].title, count: Math.min(stories.length, 50) };
 }
 
 async function hostChecks(base) {
@@ -307,23 +326,22 @@ async function expectHomeZero(page) {
   await expectAbsent(page, 'Lvl 14');
 }
 
-async function openSampleFromHome(page) {
+async function openFirstStoryFromHome(page, stories) {
   await expectHomeZero(page);
-  await expectVisible(page, 'The Arrival');
-  await expectVisible(page, 'Story 1 of 1');
-  await expectAbsent(page, 'Story 12 of 50');
+  await expectVisible(page, stories.first);
+  await expectVisible(page, `Story 1 of ${stories.count}`);
   const startButton = page.getByRole('button', { name: 'Start', exact: true });
   await startButton.scrollIntoViewIfNeeded();
   await startButton.focus();
   await page.keyboard.press('Enter');
   await page.waitForURL(/\/story\/1\/?$/, { timeout: 30000 });
-  await expectVisible(page, 'THE ARRIVAL');
-  await expectVisible(page, 'Story 1 of ');
+  await expectVisible(page, stories.first.toUpperCase());
+  await expectVisible(page, `Story 1 of ${stories.count}`);
   await page.getByRole('button', { name: 'Back' }).click();
   await page.waitForURL(/\/home\/?$/, { timeout: 30000 });
 }
 
-async function finishQuizForXp(browser, base) {
+async function finishQuizForXp(browser, base, stories) {
   const context = await browser.newContext({
     locale: 'en-US',
     viewport: { width: 390, height: 844 },
@@ -373,11 +391,23 @@ async function finishQuizForXp(browser, base) {
       throw new Error(`completion URL still carries a perfect flag: ${page.url()}`);
     }
     await expectVisible(page, '+25 bonus for perfect score');
+    if (stories.count > 1) {
+      await page
+        .getByRole('button', { name: 'Next story' })
+        .waitFor({ timeout: 30000 });
+    } else {
+      await expectVisible(page, "You're all caught up.");
+    }
     await page.getByRole('button', { name: 'Return Home' }).click();
     await page.waitForURL(/\/home\/?$/, { timeout: 30000 });
     await expectVisible(page, '75 XP');
-    // Finishing the quiz finishes the story (KIN-127).
-    await expectVisible(page, 'Continue');
+    // Finishing the quiz finishes the story (KIN-127), and Home moves on.
+    if (stories.count > 1) {
+      await expectVisible(page, 'Continue');
+      await expectVisible(page, `Story 2 of ${stories.count}`);
+    } else {
+      await expectVisible(page, "You're all caught up.");
+    }
     await guest.expectAfterOnboarding();
     if (violations.length > 0) {
       throw new Error(`Firebase sign-in or write: ${violations.join(', ')}`);
@@ -483,6 +513,7 @@ async function runPass(browser, base, label) {
   });
   try {
     await hostChecks(base);
+    const stories = await liveStories(base);
 
     await openFresh(page, base, '/');
     await page.waitForURL(/\/onboarding\/welcome\/?$/, { timeout: 60000 });
@@ -524,7 +555,7 @@ async function runPass(browser, base, label) {
 
     await page.getByRole('tab', { name: 'Big Story' }).click();
     await page.waitForURL(/\/home\/?$/, { timeout: 30000 });
-    await openSampleFromHome(page);
+    await openFirstStoryFromHome(page, stories);
     await page.getByRole('tab', { name: 'Discipline' }).click();
     await page.waitForURL(/\/chapter\/genesis\/1\/?$/, { timeout: 60000 });
     await page.getByText('In the beginning', { exact: false }).first().waitFor({
@@ -567,17 +598,20 @@ async function runPass(browser, base, label) {
       throw new Error(`keyboard did not reach the rail tabs: ${focused.join(',')}`);
     }
 
-    await openFresh(page, base, '/story/999');
-    await page.getByText("Couldn't open this story.").waitFor({ timeout: 30000 });
-    await page.getByRole('button', { name: 'Back to home' }).click();
-    await page.waitForURL(/\/home\/?$/, { timeout: 30000 });
+    // A story that isn't there, or isn't open yet, goes Home (KIN-199).
+    const closed = ['/story/999'];
+    if (stories.count > 1) closed.push('/quiz/2');
+    for (const pathname of closed) {
+      await openFresh(page, base, pathname, /^Start$/);
+      await page.waitForURL(/\/home\/?$/, { timeout: 30000 });
+    }
     if (label.endsWith('-1')) {
       await page.screenshot({
         path: path.join(artifactsDir, `${label}-gutter-dark.png`),
       });
     }
 
-    await finishQuizForXp(browser, base);
+    await finishQuizForXp(browser, base, stories);
 
     await guest.expectAfterOnboarding();
     if (violations.length > 0) {

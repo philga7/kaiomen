@@ -13,7 +13,6 @@ import 'package:kindling/core/services/bible_content_service.dart';
 import 'package:kindling/core/services/local_store_service.dart';
 import 'package:kindling/core/services/story_service.dart';
 import 'package:kindling/core/widgets/ledger/now_box.dart';
-import 'package:kindling/features/big_story/data/sample_story.dart';
 import 'package:kindling/features/big_story/models/big_story_progress.dart';
 import 'package:kindling/features/big_story/models/quiz_result.dart';
 import 'package:kindling/features/big_story/providers/story_provider.dart';
@@ -22,7 +21,6 @@ import 'package:kindling/features/big_story/screens/quiz_screen.dart';
 import 'package:kindling/features/big_story/screens/story_reader_screen.dart';
 import 'package:kindling/features/discipline/providers/bible_content_provider.dart';
 import 'package:kindling/shared/widgets/passage_text.dart';
-import 'package:kindling/shared/widgets/reader_chrome.dart';
 
 import '../../../support/file_asset_bundle.dart';
 import '../../../support/in_memory_local_store.dart';
@@ -225,7 +223,16 @@ void main() {
     );
   });
 
+  /// Story 1 finished, so its completion page opens.
+  InMemoryLocalStore finishedOne() => InMemoryLocalStore(
+    bigStoryProgress: const BigStoryProgress(
+      currentStoryIndex: 1,
+      completedStories: [0],
+    ),
+  );
+
   testWidgets('completion shows the real reference', (tester) async {
+    store = finishedOne();
     await pump(tester, '/completion/1');
 
     expect(find.text('The Arrival · Mark 1:1–20'), findsOneWidget);
@@ -234,6 +241,7 @@ void main() {
   testWidgets('completion still shows when the reference cannot load', (
     tester,
   ) async {
+    store = finishedOne();
     await pump(
       tester,
       '/completion/1',
@@ -251,24 +259,16 @@ void main() {
     for (final page in ['story', 'quiz', 'completion'])
       for (final id in ['7', '01', 'abc']) '/$page/$id',
   ]) {
-    testWidgets('$location is not a live story: couldn\'t load, and nothing '
-        'is saved or counted', (tester) async {
+    testWidgets('$location is not a live story: Home, and nothing is saved '
+        'or counted', (tester) async {
       await pump(tester, location);
 
-      expect(find.text(AppStrings.storyLoadError), findsOneWidget);
-      expect(find.text(AppStrings.backToHome), findsOneWidget);
-      expect(find.byType(PassageText), findsNothing);
-      expect(find.byKey(QuizScreen.answerRowKey('A')), findsNothing);
-      expect(find.byType(ReaderPrimaryButton), findsNothing);
-      expect(find.textContaining('XP'), findsNothing);
+      expect(find.text('home'), findsOneWidget);
       expect(store.readStats().totalXp, 0);
       expect(store.ledger, isEmpty);
       expect(store.readQuizResults().byStory, isEmpty);
       expect(store.readBigStoryProgress().completedStories, isEmpty);
       expect(analytics.events, isEmpty);
-
-      await tap(tester, AppStrings.backToHome);
-      expect(find.text('home'), findsOneWidget);
     });
   }
 
@@ -276,6 +276,7 @@ void main() {
     testWidgets('a missing story file: /$page/1 says it couldn\'t load', (
       tester,
     ) async {
+      if (page == 'completion') store = finishedOne();
       await pump(
         tester,
         '/$page/1',
@@ -331,13 +332,5 @@ void main() {
     expect(find.text(AppStrings.retakeAlreadyEarned), findsOneWidget);
     expect(store.readStats().totalXp, 0);
     expect(store.readBigStoryProgress().completedStories, [0]);
-  });
-
-  test('Home\'s stand-in for story 1 matches the catalog', () async {
-    final catalog = await StoryService(bundle: FileAssetBundle()).loadCatalog();
-
-    expect(sampleStory.id, '${catalog.first.id}');
-    expect(sampleStory.title, catalog.first.title);
-    expect(sampleStoryMinutes, catalog.first.minutes);
   });
 }
