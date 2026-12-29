@@ -19,6 +19,46 @@ class FakeProgressBackend implements ProgressBackend {
   int updates = 0;
   int writes = 0;
 
+  /// Each account's reading history, by month.
+  final months = <String, Map<String, Map<String, dynamic>>>{};
+
+  /// Runs before each reading-history call. Throw or hang here to fail one.
+  Future<void> Function()? onHistory;
+
+  /// Reading-history calls: `all`, or the month updated.
+  final historyCalls = <String>[];
+  int historyWrites = 0;
+
+  @override
+  Future<Map<String, Map<String, dynamic>>> readMonths(String uid) async {
+    historyCalls.add('all');
+    await onHistory?.call();
+    return {...?months[uid]};
+  }
+
+  @override
+  Future<void> updateMonth(
+    String uid,
+    String month,
+    Map<String, dynamic>? Function(Map<String, dynamic>? remote) change,
+  ) async {
+    historyCalls.add(month);
+    await onHistory?.call();
+    Map<String, dynamic>? saved;
+    do {
+      saved = change(months[uid]?[month]);
+    } while (onConflict?.call() ?? false);
+    if (saved == null) return;
+    historyWrites++;
+    (months[uid] ??= {})[month] = _stamped(saved);
+  }
+
+  Map<String, dynamic> _stamped(Map<String, dynamic> saved) => {
+    ...saved,
+    if (saved['updated_at'] is FieldValue)
+      'updated_at': Timestamp.fromDate(serverTime),
+  };
+
   @override
   Future<void> update(
     String uid,
@@ -32,10 +72,6 @@ class FakeProgressBackend implements ProgressBackend {
     } while (onConflict?.call() ?? false);
     if (saved == null) return;
     writes++;
-    records[uid] = {
-      ...saved,
-      if (saved['updated_at'] is FieldValue)
-        'updated_at': Timestamp.fromDate(serverTime),
-    };
+    records[uid] = _stamped(saved);
   }
 }

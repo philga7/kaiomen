@@ -8,12 +8,15 @@ import '../../../core/services/auth_service.dart';
 import '../../../core/services/local_store_service.dart';
 import '../../../core/services/pending_saves.dart';
 import '../../../core/services/progress_sync_service.dart';
+import '../../../core/utils/date_utils.dart';
 import '../../../core/utils/saved_values.dart';
 import '../../big_story/providers/big_story_provider.dart';
 import '../../big_story/providers/quiz_results_provider.dart';
 import '../../discipline/providers/discipline_provider.dart';
 import '../../gamification/providers/stats_provider.dart';
 import '../../gamification/providers/streak_provider.dart';
+import '../../ledger/models/ledger_entry.dart';
+import '../../ledger/providers/ledger_provider.dart';
 import '../../settings/providers/settings_provider.dart';
 import '../models/sync_state.dart';
 import '../models/synced_progress.dart';
@@ -119,8 +122,13 @@ class SyncNotifier extends Notifier<void> {
     if (uid == null) return false;
     // Whose progress this is, kept before anything is sent: they can sign out
     // before their first sync is saved here.
-    if (store.readSyncState() == null) {
+    final owner = store.readSyncState();
+    if (owner == null) {
       await store.writeSyncState(SyncState(uid: uid));
+    } else if (owner.uid != uid && owner.historySyncedAt != null) {
+      // Their history is about to be cleared. If only that much is saved and
+      // they come back, all of it has to be read again.
+      await store.writeSyncState(SyncState(uid: owner.uid, base: owner.base));
     }
 
     bool signedIn() => ref.mounted && ref.read(_accountProvider) == uid;
@@ -162,11 +170,86 @@ class SyncNotifier extends Notifier<void> {
     if (!_savedProgress().sameAs(local)) return true;
 
     // Progress first, state last: a crash in between only repeats the merge.
-    if (await _save(synced, over: local)) {
-      await store.writeSyncState(SyncState(uid: uid, base: synced));
+    if (await _save(synced, over: local, clearHistory: !isTheirs)) {
+      final state = SyncState(
+        uid: uid,
+        base: synced,
+        historySyncedAt: isTheirs ? saved?.historySyncedAt : null,
+      );
+      await store.writeSyncState(state);
       _sent = null;
+      if (signedIn()) await _syncHistory(state, signedIn: signedIn);
     }
     return false;
+  }
+
+  /// Syncs the reading history of [state]'s reader, whose rows are the only
+  /// ones here by now. Never throws: their progress is already synced.
+  Future<void> _syncHistory(
+    SyncState state, {
+    required bool Function() signedIn,
+  }) async {
+    final store = ref.read(localStoreServiceProvider);
+    // Before the rows are read, so one recorded meanwhile goes next time.
+    final now = ref.read(streakClockProvider)();
+    try {
+      final local = store.readLedgerEntries();
+      final found = await ref
+          .read(progressSyncServiceProvider)
+          .syncHistory(
+            uid: state.uid,
+            local: local,
+            months: _monthsToSync(
+              local,
+              since: state.historySyncedAt,
+              now: now,
+            ),
+          );
+      if (found == null || !signedIn()) return;
+      if (found.isNotEmpty) {
+        // In memory at once, so the provider reads them with any row recorded
+        // meanwhile.
+        final writes = [
+          for (final entry in found) store.writeLedgerEntry(entry),
+        ];
+        ref.invalidate(ledgerProvider);
+        try {
+          await Future.wait(writes);
+        } on Object {
+          // The store has dropped what it couldn't save.
+          if (ref.mounted) ref.invalidate(ledgerProvider);
+          rethrow;
+        }
+        if (!signedIn()) return;
+      }
+      await store.writeSyncState(
+        SyncState(uid: state.uid, base: state.base, historySyncedAt: now),
+      );
+    } on Object catch (error, stackTrace) {
+      FlutterError.reportError(
+        FlutterErrorDetails(exception: error, stack: stackTrace),
+      );
+    }
+  }
+
+  /// This month, last month, and those with a row recorded [since] the last
+  /// history sync. Null for all of them: on a first sync, when that sync was so
+  /// long ago that a month between could be missed, or when its time can't be
+  /// right.
+  static Set<String>? _monthsToSync(
+    List<LedgerEntry> local, {
+    required DateTime? since,
+    required DateTime now,
+  }) {
+    final lastMonth = DateTime(now.year, now.month - 1);
+    if (since == null || since.isBefore(lastMonth) || since.isAfter(now)) {
+      return null;
+    }
+    return {
+      for (final day in [now, lastMonth]) DateUtils.isoDay(day).substring(0, 7),
+      for (final entry in local)
+        if (!entry.recordedAt.isBefore(since)) entry.month,
+    };
   }
 
   SyncedProgress _savedProgress() {
@@ -181,7 +264,8 @@ class SyncNotifier extends Notifier<void> {
   }
 
   /// Saves and shows what [synced] changes [over] local progress. Returns
-  /// whether all of it is saved.
+  /// whether all of it is saved. [clearHistory] when the reading history here
+  /// is another reader's.
   ///
   /// Nothing is awaited until every write has started and its provider will
   /// read the new value. A chapter or quiz finished during the writes then
@@ -189,6 +273,7 @@ class SyncNotifier extends Notifier<void> {
   Future<bool> _save(
     SyncedProgress synced, {
     required SyncedProgress over,
+    required bool clearHistory,
   }) async {
     final store = ref.read(localStoreServiceProvider);
     final writes = <Future<void>>[];
@@ -228,6 +313,10 @@ class SyncNotifier extends Notifier<void> {
       () => store.writeQuizResults(synced.quizResults),
       quizResultsProvider,
     );
+    if (clearHistory) {
+      writes.add(store.clearLedger());
+      changed.add(ledgerProvider);
+    }
     changed.forEach(ref.invalidate);
     final settingsSaved = ref
         .read(settingsProvider.notifier)

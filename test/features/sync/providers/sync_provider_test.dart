@@ -21,6 +21,8 @@ import 'package:kindling/features/gamification/models/user_stats.dart';
 import 'package:kindling/features/gamification/providers/stats_provider.dart';
 import 'package:kindling/features/gamification/providers/streak_provider.dart';
 import 'package:kindling/features/gamification/screens/home_screen.dart';
+import 'package:kindling/features/ledger/models/ledger_entry.dart';
+import 'package:kindling/features/ledger/providers/ledger_provider.dart';
 import 'package:kindling/features/settings/models/user_settings.dart';
 import 'package:kindling/features/settings/providers/settings_provider.dart';
 import 'package:kindling/features/sync/models/sync_state.dart';
@@ -44,6 +46,14 @@ class _Store extends InMemoryLocalStore {
   Future<void> Function()? onStatsWrite;
   Future<void> Function()? onDisciplineWrite;
   Future<void> Function()? onSettingsWrite;
+
+  bool ledgerFull = false;
+
+  @override
+  Future<void> writeLedgerEntry(LedgerEntry entry) async {
+    if (ledgerFull) throw StateError('disk full');
+    return super.writeLedgerEntry(entry);
+  }
 
   /// Records that can't be saved. Each write shows, then is taken back.
   Set<_Part> full = {};
@@ -235,6 +245,8 @@ void main() {
 
         expect(backend.updates, 0);
         expect(store.syncState, isNull);
+        expect(store.ledger, isNotEmpty);
+        expect(backend.historyCalls, isEmpty);
       });
     }
 
@@ -953,6 +965,233 @@ void main() {
       expect(store.stats.streakCount, 0);
       expect(store.syncState?.base, isNull);
       expect(backend.updates, 1);
+    });
+  });
+
+  group('reading history', () {
+    LedgerEntry entry(
+      String id,
+      String date, {
+      LedgerEntryKind kind = LedgerEntryKind.chapterRead,
+      DateTime? recordedAt,
+    }) => LedgerEntry(
+      id: id,
+      date: date,
+      kind: kind,
+      title: id,
+      xp: 0,
+      recordedAt: recordedAt ?? DateTime.parse(date),
+    );
+
+    void accountHas(String uid, List<LedgerEntry> entries) {
+      for (final entry in entries) {
+        final month = (backend.months[uid] ??= {})[entry.month] ??= {
+          'entries': <String, dynamic>{},
+        };
+        (month['entries'] as Map)[entry.id] = entry.toMap();
+      }
+    }
+
+    Set<String> accountIds(String uid) => {
+      for (final month in [...?backend.months[uid]?.values])
+        ...(month['entries'] as Map).keys.cast<String>(),
+    };
+
+    Set<String> idsHere() => {for (final entry in store.ledger) entry.id};
+
+    final here = entry('here', '2026-10-02');
+    final there = entry('there', '2026-09-14');
+
+    testWidgets('a first sync combines every month and shows it', (
+      tester,
+    ) async {
+      store.ledger.add(here);
+      accountHas('a', [there]);
+
+      final container = await launch(tester);
+
+      expect(backend.historyCalls.first, 'all');
+      expect(idsHere(), {'here', 'there'});
+      expect(accountIds('a'), {'here', 'there'});
+      expect(container.read(ledgerProvider).entries.map((entry) => entry.id), [
+        'here',
+        'there',
+      ]);
+      expect(store.syncState?.historySyncedAt, _today);
+      expect(store.syncState?.base, isNotNull);
+    });
+
+    testWidgets('after that, a chapter goes up and older months are left', (
+      tester,
+    ) async {
+      store.ledger.add(here);
+      final container = await launch(tester);
+      backend.historyCalls.clear();
+      final before = backend.historyWrites;
+
+      await read(container, 5);
+      await settle(tester);
+
+      expect(backend.historyCalls.toSet(), {'2026-12', '2026-11'});
+      expect(backend.historyWrites, before + 1);
+      expect(accountIds('a'), idsHere());
+      expect(idsHere(), hasLength(2));
+
+      hideAndShow(tester);
+      await settle(tester);
+      expect(backend.historyWrites, before + 1);
+    });
+
+    testWidgets('a row dated in an older month but recorded since goes up', (
+      tester,
+    ) async {
+      store
+        ..syncState = SyncState(
+          uid: 'a',
+          base: store.progress,
+          historySyncedAt: DateTime(2026, 12, 28),
+        )
+        ..ledger.addAll([
+          entry('known', '2026-08-01'),
+          entry('late', '2026-09-20', recordedAt: DateTime(2026, 12, 28, 9)),
+        ]);
+
+      await launch(tester);
+
+      expect(backend.historyCalls.toSet(), {'2026-12', '2026-11', '2026-09'});
+      expect(accountIds('a'), {'late'});
+    });
+
+    for (final (name, since) in [
+      ('so long ago that a month was missed', DateTime(2026, 10, 31)),
+      ('in the future', DateTime(2027, 3)),
+    ]) {
+      testWidgets('a last sync $name reads every month', (tester) async {
+        store.syncState = SyncState(
+          uid: 'a',
+          base: store.progress,
+          historySyncedAt: since,
+        );
+        accountHas('a', [there]);
+
+        await launch(tester);
+
+        expect(backend.historyCalls, ['all']);
+        expect(idsHere(), {'there'});
+        expect(store.syncState?.historySyncedAt, _today);
+      });
+    }
+
+    testWidgets('failing does not fail the progress sync', (tester) async {
+      store.ledger.add(here);
+      backend
+        ..records['a'] = _record(_accountProgress)
+        ..onHistory = () => throw StateError('refused');
+
+      final container = await launch(tester);
+
+      expect(container.read(statsProvider).streakCount, 12);
+      expect(store.syncState!.base!.sameAs(_accountProgress), isTrue);
+      expect(store.syncState?.historySyncedAt, isNull);
+      expect(idsHere(), {'here'});
+
+      backend.onHistory = null;
+      hideAndShow(tester);
+      await flush(tester);
+      expect(accountIds('a'), {'here'});
+      expect(store.syncState?.historySyncedAt, _today);
+    });
+
+    testWidgets('that can\'t be saved here is read again next time', (
+      tester,
+    ) async {
+      accountHas('a', [there]);
+      store.ledgerFull = true;
+      final container = await launch(tester);
+      expect(tester.takeException(), isStateError);
+      expect(store.syncState?.base, isNotNull);
+      expect(store.syncState?.historySyncedAt, isNull);
+      expect(container.read(ledgerProvider).entries, isEmpty);
+
+      store.ledgerFull = false;
+      hideAndShow(tester);
+      await flush(tester);
+      expect(idsHere(), {'there'});
+    });
+
+    testWidgets('a chapter finished during it is kept and sent', (
+      tester,
+    ) async {
+      accountHas('a', [there]);
+      final reply = Completer<void>();
+      backend.onHistory = () => reply.future;
+      final container = await launch(tester);
+
+      await read(container, 5);
+      backend.onHistory = null;
+      reply.complete();
+      await settle(tester);
+
+      expect(container.read(ledgerProvider).entries, hasLength(2));
+      expect(idsHere(), hasLength(2));
+      expect(accountIds('a'), idsHere());
+    });
+
+    testWidgets('of reader A never reaches reader B', (tester) async {
+      store
+        ..ledger.add(here)
+        ..syncState = SyncState(
+          uid: 'a',
+          base: store.progress,
+          historySyncedAt: DateTime(2026, 12, 28),
+        );
+      accountHas('b', [there]);
+      auth = FakeAuthBackend(currentUser: _readerB);
+
+      final container = await launch(tester);
+      await settle(tester);
+
+      expect(accountIds('b'), {'there'});
+      expect(idsHere(), {'there'});
+      expect(container.read(ledgerProvider).entries.single.id, 'there');
+    });
+
+    testWidgets('of reader A stays until reader B has synced', (tester) async {
+      store
+        ..ledger.add(here)
+        ..syncState = SyncState(
+          uid: 'a',
+          base: store.progress,
+          historySyncedAt: DateTime(2026, 12, 28),
+        );
+      backend.onUpdate = () => throw StateError('refused');
+      auth = FakeAuthBackend(currentUser: _readerB);
+
+      await launch(tester);
+
+      expect(backend.historyCalls, isEmpty);
+      expect(idsHere(), {'here'});
+      expect(store.syncState?.uid, 'a');
+      expect(store.syncState?.base, isNotNull);
+      expect(
+        store.syncState?.historySyncedAt,
+        isNull,
+        reason: 'all of it is read again if A comes back',
+      );
+    });
+
+    testWidgets('signing out during it saves nothing here', (tester) async {
+      accountHas('a', [there]);
+      final reply = Completer<void>();
+      backend.onHistory = () => reply.future;
+      await launch(tester);
+
+      auth.currentUser = null;
+      reply.complete();
+      await settle(tester);
+
+      expect(store.ledger, isEmpty);
+      expect(store.syncState?.historySyncedAt, isNull);
     });
   });
 

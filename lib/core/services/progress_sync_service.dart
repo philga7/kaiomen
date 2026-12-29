@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/ledger/models/ledger_entry.dart';
 import '../../features/sync/models/merge_progress.dart';
 import '../../features/sync/models/synced_progress.dart';
 import '../utils/date_utils.dart';
@@ -25,6 +26,16 @@ abstract interface class ProgressBackend {
     String uid,
     Map<String, dynamic>? Function(Map<String, dynamic>? remote) change,
   );
+
+  /// Every month of the account's reading history, by its `YYYY-MM` name.
+  Future<Map<String, Map<String, dynamic>>> readMonths(String uid);
+
+  /// [update] for one [month] of the reading history.
+  Future<void> updateMonth(
+    String uid,
+    String month,
+    Map<String, dynamic>? Function(Map<String, dynamic>? remote) change,
+  );
 }
 
 /// Firestore's own offline storage stays off, its default on web: Hive is the
@@ -36,15 +47,38 @@ class FirestoreProgressBackend implements ProgressBackend {
   Future<void> update(
     String uid,
     Map<String, dynamic>? Function(Map<String, dynamic>? remote) change,
-  ) {
-    // Looked up on each use: it throws until Firebase has started.
-    final firestore = FirebaseFirestore.instance;
-    final record = firestore.collection('users').doc(uid);
-    return firestore.runTransaction<void>((transaction) async {
-      final saved = change((await transaction.get(record)).data());
-      if (saved != null) transaction.set(record, saved);
-    });
+  ) => _update(_account(uid), change);
+
+  @override
+  Future<Map<String, Map<String, dynamic>>> readMonths(String uid) async {
+    // From the server: without a connection the default is an empty answer.
+    final months = await _history(
+      uid,
+    ).get(const GetOptions(source: Source.server));
+    return {for (final month in months.docs) month.id: month.data()};
   }
+
+  @override
+  Future<void> updateMonth(
+    String uid,
+    String month,
+    Map<String, dynamic>? Function(Map<String, dynamic>? remote) change,
+  ) => _update(_history(uid).doc(month), change);
+
+  // Looked up on each use: it throws until Firebase has started.
+  DocumentReference<Map<String, dynamic>> _account(String uid) =>
+      FirebaseFirestore.instance.collection('users').doc(uid);
+
+  CollectionReference<Map<String, dynamic>> _history(String uid) =>
+      _account(uid).collection('ledger');
+
+  Future<void> _update(
+    DocumentReference<Map<String, dynamic>> record,
+    Map<String, dynamic>? Function(Map<String, dynamic>? remote) change,
+  ) => FirebaseFirestore.instance.runTransaction<void>((transaction) async {
+    final saved = change((await transaction.get(record)).data());
+    if (saved != null) transaction.set(record, saved);
+  });
 }
 
 /// Loads and saves the progress an account keeps on the server.
@@ -131,6 +165,99 @@ class ProgressSyncService {
       debugPrint('Progress sync failed: ${firebaseErrorCode(error)}');
       return null;
     }
+  }
+
+  /// Adds the entries of [local] that the account lacks to it, and returns the
+  /// account's entries that [local] lacks, or null if it could not sync. Never
+  /// throws. Does not touch local history. Entries are only ever added.
+  ///
+  /// Looks at [months] (`YYYY-MM`), or at every month when it is null. Call it
+  /// right after [sync] reached the account, which checks that the account
+  /// still exists.
+  Future<List<LedgerEntry>?> syncHistory({
+    required String uid,
+    required List<LedgerEntry> local,
+    required Set<String>? months,
+  }) async {
+    var expired = false;
+    final localIds = {for (final entry in local) entry.id};
+    final localByMonth = <String, List<LedgerEntry>>{};
+    for (final entry in local) {
+      if (!_canSync(entry)) continue;
+      localByMonth.putIfAbsent(entry.month, () => []).add(entry);
+    }
+    // By month, so a transaction that runs again replaces what it found.
+    final found = <String, List<LedgerEntry>>{};
+
+    /// Notes what the account has, and returns the month with what it lacks,
+    /// or null when it lacks nothing.
+    Map<String, dynamic>? merge(String month, Map<String, dynamic>? remote) {
+      final saved = remote == null ? const {} : remote['entries'];
+      // Unreadable, so it can't be added to without losing what is there.
+      if (saved is! Map) return null;
+      found[month] = [
+        for (final MapEntry(:key, :value) in saved.entries)
+          if (!localIds.contains(key)) ?_entry(value, id: key, month: month),
+      ];
+      final missing = {
+        for (final entry in localByMonth[month] ?? const <LedgerEntry>[])
+          if (!saved.containsKey(entry.id)) entry.id: entry.toMap(),
+      };
+      if (missing.isEmpty) return null;
+      return {
+        'entries': {...savedFields(saved), ...missing},
+        'updated_at': FieldValue.serverTimestamp(),
+      };
+    }
+
+    Future<void> attempt() async {
+      await _ready;
+      if (expired) return;
+      var toUpdate = months;
+      if (toUpdate == null) {
+        final account = await _backend.readMonths(uid);
+        if (expired) return;
+        toUpdate = {
+          for (final month in {...account.keys, ...localByMonth.keys})
+            if (merge(month, account[month]) != null) month,
+        };
+      }
+      await Future.wait([
+        for (final month in toUpdate)
+          _backend.updateMonth(
+            uid,
+            month,
+            // The caller already has its null.
+            (remote) => expired ? null : merge(month, remote),
+          ),
+      ]);
+    }
+
+    try {
+      await attempt().timeout(_timeout);
+      return [for (final entries in found.values) ...entries];
+    } on Object catch (error) {
+      expired = true;
+      debugPrint('History sync failed: ${firebaseErrorCode(error)}');
+      return null;
+    }
+  }
+
+  /// Whether [entry] has the id and month to save it under.
+  static bool _canSync(LedgerEntry entry) =>
+      entry.id.isNotEmpty && entry.isReadable;
+
+  /// Null when [saved] is damaged or a newer app's: it stays in the account and
+  /// is left out here.
+  static LedgerEntry? _entry(
+    Object? saved, {
+    required Object? id,
+    required String month,
+  }) {
+    final entry = LedgerEntry.fromMap(savedFields(savedMap(saved)));
+    return _canSync(entry) && entry.id == id && entry.month == month
+        ? entry
+        : null;
   }
 
   static Map<String, dynamic> _record(SyncedProgress progress) => {

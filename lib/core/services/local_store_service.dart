@@ -81,6 +81,10 @@ class LocalStoreService {
   Future<void> writeLedgerEntry(LedgerEntry entry) =>
       _ledger.put(entry.id, entry);
 
+  /// Deletes the whole reading history, damaged entries too. For when another
+  /// reader takes over this browser.
+  Future<void> clearLedger() => _ledger.deleteAll(_ledger.keys.toList());
+
   /// Null before the first sync, and when the saved value is damaged.
   SyncState? readSyncState() => SyncState.fromSaved(_sync.get(recordKey));
 
