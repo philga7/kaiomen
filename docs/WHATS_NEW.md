@@ -8,6 +8,13 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-12-29
 
+Long titles no longer get cut off at the top of the page on small phones.
+
+- "Who Do You Say I Am?" now shows in full, on two lines if it needs them. So do long chapter names such as "1 Thessalonians 5".
+- If you use larger text, the title takes as many lines as it needs. Short titles look the same as before.
+
+## 2026-12-29
+
 Five more Big Story stories: The Garden, The Break, Two Brothers, The Flood and The Rainbow. That makes ten.
 
 - They come after In the Beginning and carry on through Genesis, from the first garden to the rainbow after the flood.
