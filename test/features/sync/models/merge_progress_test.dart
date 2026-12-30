@@ -236,6 +236,83 @@ void main() {
     });
   });
 
+  group('streak, a slow clock that was corrected', () {
+    // A chapter read while the clock was days behind moves the date back.
+    final base = streak(12, '2026-12-25');
+    final slow = streak(12, '2026-12-16');
+
+    test('only that device changed: the account keeps its streak', () {
+      expectStreak(merge(slow, base, base: base), 12, '2026-12-25');
+    });
+
+    test('several days read on the slow clock change nothing either', () {
+      expectStreak(
+        merge(streak(14, '2026-12-18'), base, base: base),
+        12,
+        '2026-12-25',
+      );
+    });
+
+    test('the other device has read since: its streak, no longer', () {
+      final account = streak(13, '2026-12-26');
+      final merged = merge(slow, account, base: base);
+      expectStreak(merged, 13, '2026-12-26');
+      // The other device then has nothing to change.
+      expect(json(merge(account, merged, base: account)), json(merged));
+    });
+
+    // A clock that was ahead is the other way round: KIN-158 moves the date
+    // back to repair it, and that must not be undone.
+    test('a date the other device repaired is not brought back', () {
+      final ahead = streak(13, '2026-12-28');
+      expectStreak(
+        merge(ahead, streak(15, '2026-12-26'), base: ahead),
+        15,
+        '2026-12-26',
+      );
+      // Also when this device's clock is still ahead.
+      expectStreak(
+        mergeProgress(
+          local: ahead,
+          remote: streak(12, '2026-12-23'),
+          base: ahead,
+          today: DateTime(2026, 12, 28),
+        ),
+        12,
+        '2026-12-23',
+      );
+    });
+
+    test('a date this device repaired is kept', () {
+      expectStreak(
+        merge(
+          streak(13, '2026-12-26'),
+          streak(12, '2026-12-28'),
+          base: streak(12, '2026-12-28'),
+        ),
+        13,
+        '2026-12-26',
+      );
+    });
+
+    test('a synced date too far ahead does not count as the later one', () {
+      final bad = streak(12, '2027-03-01');
+      final fixed = streak(12, '2026-12-26');
+      expectStreak(merge(fixed, bad, base: bad), 12, '2026-12-26');
+      expectStreak(merge(bad, fixed, base: bad), 12, '2026-12-26');
+    });
+
+    test('XP and chapters read on the slow clock are kept', () {
+      final p = merge(
+        streak(12, '2026-12-16', xp: 90),
+        streak(12, '2026-12-25', xp: 40),
+        base: streak(12, '2026-12-25', xp: 40),
+      );
+      expect(p.stats.totalXp, 90);
+      expectStreak(p, 12, '2026-12-25');
+    });
+  });
+
   test('XP from different stories adds up, the same story is paid once', () {
     final a = SyncedProgress(
       stats: const UserStats(totalXp: 125),
