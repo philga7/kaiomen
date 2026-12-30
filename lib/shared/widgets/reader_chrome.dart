@@ -210,6 +210,11 @@ class ReaderProgressFooter extends StatelessWidget {
               verseCount,
               (p * 100).round(),
             ),
+            widestTrailingLabel: AppStrings.verseProgress(
+              verseCount,
+              verseCount,
+              100,
+            ),
           ),
         ),
       ),
