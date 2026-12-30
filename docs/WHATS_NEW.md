@@ -10,6 +10,14 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 **No user-visible change.** Settings has a way to delete your account and everything saved in it, behind the scenes. It stays hidden until sign-in is turned on.
 
+## 2026-12-30
+
+Home no longer cuts off your XP and reading history on small phones or with larger text.
+
+- Your XP and how far you are from the next level always show in full. The second line moves under the first when there isn't room for both.
+- With larger text, each row in "Your ledger" shows the full date and title.
+- "REST" in the week strip stays on one line.
+
 ## 2026-12-29
 
 **No user-visible change.** Settings has an account section, with a way to sign out, behind the scenes. It stays hidden until sign-in is turned on.

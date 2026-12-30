@@ -210,7 +210,7 @@ class DeleteAccountNotifier extends Notifier<DeleteAccountState> {
           saved.uid == uid &&
           saved.recordMayBeGone;
       if (check == GoogleCheck.failed ||
-          check == GoogleCheck.gone && !wasDeletedHere) {
+          (check == GoogleCheck.gone && !wasDeletedHere)) {
         return false;
       }
       return await ref.read(syncProvider.notifier).whileStopped(uid, () async {
