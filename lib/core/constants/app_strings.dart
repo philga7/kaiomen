@@ -126,7 +126,8 @@ abstract final class AppStrings {
   static const String signInOneMoment = 'One moment';
 
   // Account section in Settings (KIN-194). The three states and the question
-  // are the KIN-27 plan's copy, approved by Phil on 2026-12-26.
+  // are the KIN-27 plan's copy, approved by Phil on 2026-12-26. The dropped
+  // line's last sentence was approved on 2026-12-30 (KIN-209).
   static const String accountHeading = 'Account';
   static String accountSignedInAs(String email) => 'Signed in as $email';
 
@@ -137,7 +138,8 @@ abstract final class AppStrings {
   static const String accountGuest =
       'Your progress lives only in this browser.';
   static const String accountDropped =
-      "You've been signed out. Sign in again to keep your progress saved.";
+      "You've been signed out. Sign in again to keep your progress saved. If "
+      'you deleted your account, signing in starts a new one from zero.';
   static const String accountSignIn = 'Sign in with Google';
   static const String signOut = 'Sign out';
   static const String signOutFailed = "Couldn't sign out. Try again.";

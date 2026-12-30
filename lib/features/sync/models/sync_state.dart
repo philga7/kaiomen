@@ -52,8 +52,9 @@ class SyncState {
   /// until any of it has.
   final DateTime? historyReadTo;
 
-  /// Whether a delete that failed may have removed the account's record, so
-  /// [base] may no longer be there. Until the next sync saved here.
+  /// Whether a delete of the account was begun and not finished, so [base] may
+  /// no longer be there. Until the next sync saved here, which never comes once
+  /// the server has the delete's marker.
   final bool recordMayBeGone;
 
   Map<String, dynamic> toMap() => {

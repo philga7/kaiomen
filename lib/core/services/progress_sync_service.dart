@@ -16,6 +16,14 @@ import 'firebase_ready.dart';
 /// an older app could damage the new shape.
 const _schema = 1;
 
+const _deletedAt = 'deleted_at';
+
+/// Whether [record] is what a delete leaves in place of an account's record.
+/// `firestore.rules` never lets it change or go, so no device can save anything
+/// to that account again.
+bool isDeleteMarker(Map<String, dynamic>? record) =>
+    record?.containsKey(_deletedAt) ?? false;
+
 /// The Firestore calls, so tests can replace them. Use only once Firebase is
 /// ready.
 abstract interface class ProgressBackend {
@@ -35,7 +43,7 @@ abstract interface class ProgressBackend {
   });
 
   /// [update] for one [month] of the reading history. Throws, and saves
-  /// nothing, when the account has no record: it may be being deleted.
+  /// nothing, when the account has no record or it [isDeleteMarker].
   Future<void> updateMonth(
     String uid,
     String month,
@@ -50,8 +58,9 @@ abstract interface class ProgressBackend {
     required bool Function() mayDelete,
   });
 
-  /// [deleteMonths] for the account's record.
-  Future<void> deleteRecord(String uid, {required bool Function() mayDelete});
+  /// Replaces the account's record with a marker holding only the time, unless
+  /// one is there. [mayDelete] is asked as in [deleteMonths].
+  Future<void> markDeleted(String uid, {required bool Function() mayDelete});
 }
 
 /// Firestore's own offline storage stays off, its default on web: Hive is the
@@ -92,7 +101,8 @@ class FirestoreProgressBackend implements ProgressBackend {
     await FirebaseFirestore.instance.runTransaction<void>((transaction) async {
       // Read in the same transaction, so this can't be saved once another
       // device has deleted the record.
-      hasRecord = (await transaction.get(_account(uid))).exists;
+      final record = await transaction.get(_account(uid));
+      hasRecord = record.exists && !isDeleteMarker(record.data());
       if (hasRecord) {
         await _change(transaction, _history(uid).doc(month), change);
       }
@@ -105,22 +115,23 @@ class FirestoreProgressBackend implements ProgressBackend {
     String uid,
     Iterable<String> months, {
     required bool Function() mayDelete,
-  }) => _delete([
-    for (final month in months) _history(uid).doc(month),
-  ], mayDelete: mayDelete);
+  }) => FirebaseFirestore.instance.runTransaction<void>((transaction) async {
+    // In a transaction, which fails without a connection. A plain delete would
+    // wait, and then run long after the reader was told that it failed.
+    if (!mayDelete()) return;
+    for (final month in months) {
+      transaction.delete(_history(uid).doc(month));
+    }
+  });
 
   @override
-  Future<void> deleteRecord(String uid, {required bool Function() mayDelete}) =>
-      _delete([_account(uid)], mayDelete: mayDelete);
-
-  /// In a transaction, which fails without a connection. A plain delete would
-  /// wait, and then run long after the reader was told that it failed.
-  Future<void> _delete(
-    List<DocumentReference<Map<String, dynamic>>> records, {
-    required bool Function() mayDelete,
-  }) => FirebaseFirestore.instance.runTransaction<void>((transaction) async {
-    if (mayDelete()) records.forEach(transaction.delete);
-  });
+  Future<void> markDeleted(String uid, {required bool Function() mayDelete}) =>
+      _update(
+        _account(uid),
+        (remote) => isDeleteMarker(remote) || !mayDelete()
+            ? null
+            : {_deletedAt: FieldValue.serverTimestamp()},
+      );
 
   // Looked up on each use: it throws until Firebase has started.
   DocumentReference<Map<String, dynamic>> _account(String uid) =>
@@ -175,14 +186,18 @@ class ProgressSyncService {
   /// sync, or null if they never synced. [today] is this device's date.
   /// [onNoRecord] runs before a missing record is created: the account then
   /// holds nothing this device sent it earlier, reading history included.
+  /// [onDeleteStarted] runs when a delete of the account began and its user is
+  /// still there. Nothing can be saved to it then, only the delete finished.
   Future<SyncedProgress?> sync({
     required String uid,
     required SyncedProgress local,
     required SyncedProgress? base,
     required DateTime today,
     Future<void> Function()? onNoRecord,
+    Future<void> Function()? onDeleteStarted,
   }) async {
     var expired = false;
+    var isMarked = false;
     SyncedProgress? result;
 
     /// Returns whether it stopped because the account's record is gone.
@@ -191,6 +206,7 @@ class ProgressSyncService {
       await _backend.update(uid, (remote) {
         // This can run more than once. Only the last run counts.
         missing = false;
+        isMarked = false;
         result = null;
         // The caller already has its null.
         if (expired) return null;
@@ -201,6 +217,10 @@ class ProgressSyncService {
           }
           result = local;
           return _record(local);
+        }
+        if (isDeleteMarker(remote)) {
+          isMarked = true;
+          return null;
         }
         if ((savedInt(remote['schema']) ?? _schema) > _schema) return null;
         final account = SyncedProgress.fromMap(remote);
@@ -217,10 +237,19 @@ class ProgressSyncService {
       return missing;
     }
 
+    Future<void> reportMarker() async {
+      // Signs this device out if the user is gone too.
+      await _refreshSignIn(uid);
+      if (!expired) await onDeleteStarted?.call();
+    }
+
     Future<void> attempt() async {
       await _ready;
       if (expired) return;
-      if (!await update(mayCreate: false) || expired) return;
+      final missing = await update(mayCreate: false);
+      if (expired) return;
+      if (isMarked) return reportMarker();
+      if (!missing) return;
       // The account is new, or it was deleted on another device. The sign-in
       // here still works for up to an hour after that and would bring the data
       // back. A deleted account can't get a new one.
@@ -229,6 +258,7 @@ class ProgressSyncService {
       await onNoRecord?.call();
       if (expired) return;
       await update(mayCreate: true);
+      if (isMarked && !expired) await reportMarker();
     }
 
     try {
@@ -334,31 +364,23 @@ class ProgressSyncService {
     }
   }
 
-  /// Deletes everything the server keeps for [uid]: their reading history, then
-  /// their record. Returns whether it is all gone. Never throws, and can be run
-  /// again after a failure.
+  /// Deletes everything the server keeps for [uid], and leaves a marker that
+  /// stops every device from saving there again. Returns whether it is all
+  /// gone. Never throws, and can be run again after a failure.
   Future<bool> deleteAccountData(String uid) async {
     var expired = false;
     // The caller already has its false, and may be syncing again.
     bool mayDelete() => !expired;
 
-    Future<void> deleteHistory() async {
-      final months = await _backend.readMonths(uid);
-      if (expired || months.isEmpty) return;
-      await _backend.deleteMonths(uid, months.keys, mayDelete: mayDelete);
-    }
-
     Future<void> attempt() async {
       await _ready;
       if (expired) return;
-      await deleteHistory();
+      // First, so no month can be added after they are read.
+      await _backend.markDeleted(uid, mayDelete: mayDelete);
       if (expired) return;
-      await _backend.deleteRecord(uid, mayDelete: mayDelete);
-      if (expired) return;
-      // Another device can have saved a month after the first read. Without the
-      // record it can't, unless a whole sync of its own puts the record back
-      // before the user is deleted. Only the server could rule that out.
-      await deleteHistory();
+      final months = await _backend.readMonths(uid);
+      if (expired || months.isEmpty) return;
+      await _backend.deleteMonths(uid, months.keys, mayDelete: mayDelete);
     }
 
     try {

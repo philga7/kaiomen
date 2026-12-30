@@ -51,6 +51,10 @@ class _SignedIn extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = KindlingColors.of(context);
     final textTheme = Theme.of(context).textTheme;
+    final deleting = ref.watch(deleteAccountProvider);
+    final deleteFailed =
+        deleting.failedFor == uid ||
+        (!deleting.isRunning && ref.watch(unfinishedDeleteProvider) == uid);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -77,8 +81,7 @@ class _SignedIn extends ConsumerWidget {
           const _ErrorLine(AppStrings.signOutFailed),
         const SizedBox(height: AppSpacing.sm),
         const _DeleteAccountButton(),
-        if (ref.watch(deleteAccountProvider).failedFor == uid)
-          const _ErrorLine(AppStrings.deleteAccountFailed),
+        if (deleteFailed) const _ErrorLine(AppStrings.deleteAccountFailed),
       ],
     );
   }

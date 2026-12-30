@@ -37,6 +37,23 @@ final _accountProvider = Provider<String?>(
   ),
 );
 
+/// The uid of an account whose delete was begun and not finished, here or on
+/// another device. Null if there is none.
+class UnfinishedDeleteNotifier extends Notifier<String?> {
+  @override
+  String? build() {
+    final saved = ref.watch(localStoreServiceProvider).readSyncState();
+    return saved != null && saved.recordMayBeGone ? saved.uid : null;
+  }
+
+  void found(String uid) => state = uid;
+}
+
+final unfinishedDeleteProvider =
+    NotifierProvider<UnfinishedDeleteNotifier, String?>(
+      UnfinishedDeleteNotifier.new,
+    );
+
 /// Keeps a signed-in reader's progress and their account the same: at launch
 /// or sign-in, after a change, and when the app is shown again.
 ///
@@ -130,7 +147,7 @@ class SyncNotifier extends Notifier<bool> {
 
   /// Runs [delete], which deletes [uid]'s account, once no sync is running, and
   /// starts none until it ends. If the reader is still signed in after it, the
-  /// next sync sends everything again.
+  /// next sync finds out whether the account can still be used.
   Future<T> whileStopped<T>(String uid, Future<T> Function() delete) async {
     _stopped = true;
     _skipped = false;
@@ -148,6 +165,7 @@ class SyncNotifier extends Notifier<bool> {
     } finally {
       _stopped = false;
       if (ref.mounted) {
+        ref.invalidate(unfinishedDeleteProvider);
         state = _allSaved();
         // Something read meanwhile, by a reader whose account is still here.
         if (_skipped && ref.read(_accountProvider) == uid) _syncSoon();
@@ -319,6 +337,17 @@ class SyncNotifier extends Notifier<bool> {
               ),
             );
           },
+          onDeleteStarted: () async {
+            if (!signedIn()) return;
+            if (isTheirs) {
+              await store.writeSyncState(
+                SyncState(uid: uid, base: saved?.base, recordMayBeGone: true),
+              );
+            }
+            if (signedIn()) {
+              ref.read(unfinishedDeleteProvider.notifier).found(uid);
+            }
+          },
         );
     if (synced == null || _clears != clears) return false;
     _sent = (uid: uid, progress: local);
@@ -343,6 +372,7 @@ class SyncNotifier extends Notifier<bool> {
       );
       await store.writeSyncState(state);
       _sent = null;
+      if (ref.mounted) ref.invalidate(unfinishedDeleteProvider);
       if (signedIn()) await _syncHistory(state, signedIn: signedIn);
     }
     return false;

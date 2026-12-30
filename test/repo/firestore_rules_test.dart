@@ -29,8 +29,14 @@ void main() {
       ).allMatches(rules).map((m) => m.group(0)!).toList();
       // The exact list, so a dropped check or a new field fails here too.
       expect(allows, [
-        'allow get, delete: if isOwner(uid);',
+        // No delete: a client replaces the record with a marker instead.
+        'allow get: if isOwner(uid);',
         'allow create, update: if isOwner(uid) '
+            '&& (resource == null || !isMarker(resource.data)) '
+            "&& request.resource.data.keys().hasOnly(['deleted_at']) "
+            '&& request.resource.data.deleted_at == request.time;',
+        'allow create, update: if isOwner(uid) '
+            '&& (resource == null || !isMarker(resource.data)) '
             '&& request.resource.data.keys().hasOnly([ '
             "'schema', 'updated_at', 'stats', 'settings', "
             "'big_story_progress', 'discipline_progress', 'quiz_results']) "
@@ -43,6 +49,8 @@ void main() {
             '&& request.resource.data.quiz_results is map;',
         'allow read, delete: if isOwner(uid);',
         'allow create, update: if isOwner(uid) '
+            r'&& !isMarker(get(/databases/$(database)/documents/users/$(uid))'
+            '.data) '
             r"&& month.matches('^[0-9]{4}-[0-9]{2}$') "
             "&& request.resource.data.keys().hasOnly(['entries', 'updated_at']) "
             '&& request.resource.data.entries is map '
@@ -59,6 +67,7 @@ void main() {
             'return request.auth != null '
             '&& request.auth.uid == uid '
             "&& 'google.com' in request.auth.token.firebase.identities; }",
+        "function isMarker(data) { return 'deleted_at' in data; }",
       ]);
     });
 

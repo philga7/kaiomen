@@ -30,6 +30,8 @@ class FakeProgressBackend implements ProgressBackend {
   final historyCalls = <String>[];
   int historyWrites = 0;
 
+  bool isMarked(String uid) => isDeleteMarker(records[uid]);
+
   /// Runs before each delete, with `history` or `record`. Throw or hang here to
   /// fail one.
   Future<void> Function(String what)? onDelete;
@@ -45,12 +47,14 @@ class FakeProgressBackend implements ProgressBackend {
   }
 
   @override
-  Future<void> deleteRecord(
+  Future<void> markDeleted(
     String uid, {
     required bool Function() mayDelete,
   }) async {
     await onDelete?.call('record');
-    if (mayDelete()) records.remove(uid);
+    if (mayDelete() && !isMarked(uid)) {
+      records[uid] = {'deleted_at': Timestamp.fromDate(serverTime)};
+    }
   }
 
   @override
@@ -81,7 +85,9 @@ class FakeProgressBackend implements ProgressBackend {
   ) async {
     historyCalls.add(month);
     await onHistory?.call();
-    if (!records.containsKey(uid)) throw StateError('no record');
+    if (!records.containsKey(uid) || isMarked(uid)) {
+      throw StateError('no record');
+    }
     Map<String, dynamic>? saved;
     do {
       saved = change(months[uid]?[month]);
@@ -109,6 +115,8 @@ class FakeProgressBackend implements ProgressBackend {
       saved = change(records[uid]);
     } while (onConflict?.call() ?? false);
     if (saved == null) return;
+    // As firestore.rules does.
+    if (isMarked(uid)) throw StateError('permission-denied');
     writes++;
     records[uid] = _stamped(saved);
   }

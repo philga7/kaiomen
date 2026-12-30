@@ -162,7 +162,13 @@ UserStats _mergeStats(
   DateTime today,
 ) {
   final paid = quizzes.byStory.values.fold(0, (sum, r) => sum + r.xpAwarded);
-  final streak = _mergeStreak(local, remote, base, restDays, today);
+  final streak = _mergeStreak(
+    _withoutStepBack(local, base, today),
+    remote,
+    base,
+    restDays,
+    today,
+  );
   return UserStats(
     streakCount: streak.count,
     lastReadDate: streak.lastRead,
@@ -174,6 +180,24 @@ UserStats _mergeStats(
     totalXp: [local.totalXp, remote.totalXp, paid].reduce(max),
     graceResetsUsed: max(local.graceResetsUsed, remote.graceResetsUsed),
   );
+}
+
+/// [local], or [base] when the last-read day here is before it: that one was
+/// read while this device's clock was behind.
+///
+/// Not when [base] is after [today]. A clock was ahead then, and going back is
+/// the repair (KIN-158). The account's own day only goes back for that reason,
+/// since each device corrects a slow day here before it saves.
+UserStats _withoutStepBack(UserStats local, UserStats? base, DateTime today) {
+  if (base == null) return local;
+  final day = _usableDay(local, today);
+  final synced = _usableDay(base, today);
+  return day != null &&
+          synced != null &&
+          day.isBefore(synced) &&
+          !synced.isAfter(today)
+      ? base
+      : local;
 }
 
 typedef _Streak = ({int count, String? lastRead});
