@@ -72,6 +72,18 @@ class _FakeUser extends Fake implements User {
   }
 
   @override
+  Future<UserCredential> reauthenticateWithPopup(AuthProvider provider) async {
+    _auth.calls.add('reauthenticateWithPopup ${provider.providerId}');
+    return _FakeUserCredential(this);
+  }
+
+  @override
+  Future<void> delete() async {
+    _auth.calls.add('delete $uid');
+    _auth.currentUser = null;
+  }
+
+  @override
   Future<UserCredential> linkWithPopup(AuthProvider provider) async {
     _auth.calls.add('linkWithPopup ${provider.providerId}');
     if (_auth.linkError case final error?) throw error;
@@ -204,6 +216,41 @@ void main() {
       await expectLater(backend.refreshSignIn('guest'), throwsStateError);
       beGuest();
       await expectLater(backend.refreshSignIn('other'), throwsStateError);
+      expect(auth.calls, isEmpty);
+    });
+  });
+
+  group('confirmWithGoogle', () {
+    test('asks for Google again, in the same turn', () async {
+      auth.currentUser = _FakeUser(auth, 'google');
+
+      final confirmed = backend.confirmWithGoogle('google');
+
+      expect(auth.calls, ['reauthenticateWithPopup google.com']);
+      await confirmed;
+    });
+
+    test('throws when someone else, or nobody, is signed in', () async {
+      await expectLater(backend.confirmWithGoogle('google'), throwsStateError);
+      auth.currentUser = _FakeUser(auth, 'other');
+      await expectLater(backend.confirmWithGoogle('google'), throwsStateError);
+      expect(auth.calls, isEmpty);
+    });
+  });
+
+  group('deleteUser', () {
+    test('deletes the user', () async {
+      auth.currentUser = _FakeUser(auth, 'google');
+
+      await backend.deleteUser('google');
+
+      expect(auth.calls, ['delete google']);
+    });
+
+    test('throws when someone else, or nobody, is signed in', () async {
+      await expectLater(backend.deleteUser('google'), throwsStateError);
+      auth.currentUser = _FakeUser(auth, 'other');
+      await expectLater(backend.deleteUser('google'), throwsStateError);
       expect(auth.calls, isEmpty);
     });
   });

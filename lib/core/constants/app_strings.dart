@@ -149,6 +149,16 @@ abstract final class AppStrings {
   /// Instead of [staySignedIn], for a reader who is already signed out.
   static const String keepUnsaved = 'Keep it';
 
+  // Deleting an account (KIN-195). Also the KIN-27 plan's approved copy.
+  static const String deleteAccount = 'Delete my account';
+  static const String deleteAccountQuestion =
+      'This deletes your Kaiomen account and everything saved in it. It '
+      "can't be undone.";
+  static const String keepAccount = 'Keep my account';
+  static const String deleteAccountConfirm = 'Delete';
+  static const String deleteAccountFailed =
+      "Couldn't finish deleting. Try again.";
+
   static const String guestStorageNudgeTitle = 'Keep your progress';
   static const String guestStorageNudgeBody =
       'Right now your streak and reading live only on this device. Some '

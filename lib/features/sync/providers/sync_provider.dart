@@ -64,6 +64,12 @@ class SyncNotifier extends Notifier<bool> {
   /// that must not touch what came after, even for the same reader.
   int _clears = 0;
 
+  /// While the account is being deleted. Nothing is sent.
+  bool _stopped = false;
+
+  /// Whether a sync was asked for while [_stopped].
+  bool _skipped = false;
+
   Timer? _changeTimer;
   Timer? _shownTimer;
 
@@ -122,6 +128,33 @@ class SyncNotifier extends Notifier<bool> {
     _sentRows = null;
   }
 
+  /// Runs [delete], which deletes [uid]'s account, once no sync is running, and
+  /// starts none until it ends. If the reader is still signed in after it, the
+  /// next sync sends everything again.
+  Future<T> whileStopped<T>(String uid, Future<T> Function() delete) async {
+    _stopped = true;
+    _skipped = false;
+    try {
+      if (_running case final running?) await running;
+      final store = ref.read(localStoreServiceProvider);
+      final saved = store.readSyncState();
+      if (saved != null && saved.uid == uid) {
+        await store.writeSyncState(
+          SyncState(uid: uid, base: saved.base, recordMayBeGone: true),
+        );
+      }
+      _sentRows = null;
+      return await delete();
+    } finally {
+      _stopped = false;
+      if (ref.mounted) {
+        state = _allSaved();
+        // Something read meanwhile, by a reader whose account is still here.
+        if (_skipped && ref.read(_accountProvider) == uid) _syncSoon();
+      }
+    }
+  }
+
   /// What this device and [uid]'s account both held after their last sync, or
   /// null if they never synced.
   SyncedProgress? _lastSynced(String uid) {
@@ -132,7 +165,13 @@ class SyncNotifier extends Notifier<bool> {
 
   bool _allSaved() => _hasAll(ref.read(_accountProvider));
 
+  bool _recordMayBeGone(String uid) {
+    final saved = ref.read(localStoreServiceProvider).readSyncState();
+    return saved != null && saved.uid == uid && saved.recordMayBeGone;
+  }
+
   bool _hasAll(String? uid) {
+    if (uid != null && _recordMayBeGone(uid)) return false;
     final last = uid == null ? null : _lastSynced(uid);
     return last != null && _savedProgress().sameAs(last) && _hasHistory(uid!);
   }
@@ -213,6 +252,10 @@ class SyncNotifier extends Notifier<bool> {
     final saves = ref.read(pendingSavesProvider);
     final uid = ref.read(_accountProvider);
     if (uid == null) return false;
+    if (_stopped) {
+      _skipped = true;
+      return false;
+    }
     // Whose progress this is, kept before anything is sent: they can sign out
     // before their first sync is saved here.
     final owner = store.readSyncState();
@@ -222,12 +265,21 @@ class SyncNotifier extends Notifier<bool> {
         (owner.historySyncedAt ?? owner.historyReadTo) != null) {
       // Their history is about to be cleared. If only that much is saved and
       // they come back, all of it has to be read again.
-      await store.writeSyncState(SyncState(uid: owner.uid, base: owner.base));
+      await store.writeSyncState(
+        SyncState(
+          uid: owner.uid,
+          base: owner.base,
+          recordMayBeGone: owner.recordMayBeGone,
+        ),
+      );
     }
 
     final clears = _clears;
     bool signedIn() =>
-        ref.mounted && _clears == clears && ref.read(_accountProvider) == uid;
+        ref.mounted &&
+        !_stopped &&
+        _clears == clears &&
+        ref.read(_accountProvider) == uid;
 
     // Never from a half saved change. A quiz result is saved before its XP is
     // paid, and a merge that saw only the result would pay that XP too.
@@ -239,7 +291,12 @@ class SyncNotifier extends Notifier<bool> {
     final saved = store.readSyncState();
     final isTheirs = saved?.uid == uid;
     final last = _lastSynced(uid);
-    if (onlyIfChanged && last != null && local.sameAs(last)) return false;
+    if (onlyIfChanged &&
+        last != null &&
+        local.sameAs(last) &&
+        !_recordMayBeGone(uid)) {
+      return false;
+    }
 
     final synced = await ref
         .read(progressSyncServiceProvider)
@@ -249,6 +306,19 @@ class SyncNotifier extends Notifier<bool> {
           local: isTheirs ? local : const SyncedProgress(),
           base: isTheirs ? last : null,
           today: ref.read(streakClockProvider)(),
+          onNoRecord: () async {
+            // Saved before the record is, so a sync that is cut off in between
+            // still sends every month next time.
+            if (!isTheirs || !signedIn()) return;
+            _sentRows = null;
+            await store.writeSyncState(
+              SyncState(
+                uid: uid,
+                base: saved?.base,
+                recordMayBeGone: saved?.recordMayBeGone ?? false,
+              ),
+            );
+          },
         );
     if (synced == null || _clears != clears) return false;
     _sent = (uid: uid, progress: local);
@@ -263,11 +333,13 @@ class SyncNotifier extends Notifier<bool> {
     // Progress first, state last: a crash in between only repeats the merge.
     if (await _save(synced, over: local, isTheirs: isTheirs) &&
         _clears == clears) {
+      // Read again: a new record drops both times.
+      final latest = isTheirs ? store.readSyncState() : null;
       final state = SyncState(
         uid: uid,
         base: synced,
-        historySyncedAt: isTheirs ? saved?.historySyncedAt : null,
-        historyReadTo: isTheirs ? saved?.historyReadTo : null,
+        historySyncedAt: latest?.historySyncedAt,
+        historyReadTo: latest?.historyReadTo,
       );
       await store.writeSyncState(state);
       _sent = null;

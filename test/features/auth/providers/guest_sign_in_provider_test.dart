@@ -34,6 +34,16 @@ class _CountingAuthService implements AuthService {
   Future<bool> signOut() => throw UnimplementedError();
 
   @override
+  Future<void> refreshSignIn(String uid) => throw UnimplementedError();
+
+  @override
+  Future<GoogleCheck> confirmWithGoogle(String uid) =>
+      throw UnimplementedError();
+
+  @override
+  Future<bool> deleteUser(String uid) => throw UnimplementedError();
+
+  @override
   final guestSigningIn = ValueNotifier(false);
 
   @override
