@@ -321,14 +321,18 @@ void main() {
         ..onDelete = (what) async => deleted.add(what);
     });
 
-    test('deletes the history, then the record, of that account', () async {
-      expect(await service().deleteAccountData(_uid), isTrue);
+    test(
+      'leaves a marker, then deletes the history, of that account',
+      () async {
+        expect(await service().deleteAccountData(_uid), isTrue);
 
-      expect(deleted, ['history', 'record']);
-      expect(backend.months[_uid], isEmpty);
-      expect(backend.records.keys, ['other']);
-      expect(backend.months['other'], hasLength(1));
-    });
+        expect(deleted, ['record', 'history']);
+        expect(backend.months[_uid], isEmpty);
+        expect(backend.records[_uid]!.keys, ['deleted_at']);
+        expect(backend.isMarked('other'), isFalse);
+        expect(backend.months['other'], hasLength(1));
+      },
+    );
 
     test('works when nothing is there', () async {
       backend
@@ -336,9 +340,37 @@ void main() {
         ..months.clear();
 
       expect(await service().deleteAccountData(_uid), isTrue);
+      expect(backend.isMarked(_uid), isTrue);
     });
 
-    test('deletes a month another device saved meanwhile', () async {
+    test('nothing another device does afterwards brings data back', () async {
+      expect(await service().deleteAccountData(_uid), isTrue);
+      final marker = backend.records[_uid];
+
+      // Its sign-in still works: the user is deleted after the data.
+      expect(await sync(_progress()), isNull);
+      final entry = LedgerEntry(
+        id: 'x',
+        date: '2026-12-28',
+        kind: LedgerEntryKind.chapterRead,
+        title: 'Mark 1',
+        recordedAt: _today,
+      );
+      expect(
+        await service().syncHistory(
+          uid: _uid,
+          local: [entry],
+          months: null,
+          readTo: null,
+        ),
+        isNull,
+      );
+
+      expect(backend.records[_uid], same(marker));
+      expect(backend.months[_uid], isEmpty);
+    });
+
+    test('deletes a month another device saved just before', () async {
       backend.onDelete = (what) async {
         if (what == 'record') backend.months[_uid]!['2026-10'] = {};
       };
@@ -354,11 +386,13 @@ void main() {
         };
 
         expect(await service().deleteAccountData(_uid), isFalse);
-        expect(backend.records[_uid], isNotNull);
+        expect(backend.isMarked(_uid), failing == 'history');
+        expect(backend.months[_uid], hasLength(2));
 
         backend.onDelete = null;
         expect(await service().deleteAccountData(_uid), isTrue);
-        expect(backend.records[_uid], isNull);
+        expect(backend.isMarked(_uid), isTrue);
+        expect(backend.months[_uid], isEmpty);
       });
     }
 
@@ -374,7 +408,57 @@ void main() {
       await pumpEventQueue();
 
       expect(backend.months[_uid], hasLength(2));
-      expect(backend.records[_uid], isNotNull);
+      expect(backend.isMarked(_uid), isFalse);
+    });
+  });
+
+  group('an account whose delete has started', () {
+    setUp(() {
+      backend.records[_uid] = {'deleted_at': Timestamp.fromDate(_today)};
+    });
+
+    Future<(SyncedProgress?, int)> syncMarked() async {
+      var unfinished = 0;
+      final result = await service().sync(
+        uid: _uid,
+        local: _progress(),
+        base: _progress(),
+        today: _today,
+        onNoRecord: () async => fail('a marker is not a missing record'),
+        onDeleteStarted: () async => unfinished++,
+      );
+      return (result, unfinished);
+    }
+
+    test('is not read as an empty one, and says so', () async {
+      expect(await syncMarked(), (null, 1));
+      expect(refreshed, [_uid]);
+      expect(backend.writes, 0);
+    });
+
+    test('is found when the delete starts during a first sync', () async {
+      final marker = backend.records.remove(_uid)!;
+      var unfinished = 0;
+
+      final result = await service().sync(
+        uid: _uid,
+        local: _progress(),
+        base: null,
+        today: _today,
+        onNoRecord: () async => backend.records[_uid] = marker,
+        onDeleteStarted: () async => unfinished++,
+      );
+
+      expect(result, isNull);
+      expect(unfinished, 1);
+      expect(backend.records[_uid], same(marker));
+    });
+
+    test('says nothing once the user is gone too', () async {
+      onRefresh = () async => throw StateError('user-not-found');
+
+      expect(await syncMarked(), (null, 0));
+      expect(backend.writes, 0);
     });
   });
 

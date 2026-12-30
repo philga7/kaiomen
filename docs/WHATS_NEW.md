@@ -8,6 +8,10 @@ This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic
 
 ## 2026-12-30
 
+**No user-visible change.** Behind the scenes, once an account is deleted, no device can save anything to it again. Sign-in is still off.
+
+## 2026-12-30
+
 The bar at the bottom of a story or chapter now works with large text on a small phone.
 
 - With text set to double size on a narrow screen, it no longer covers the passage.

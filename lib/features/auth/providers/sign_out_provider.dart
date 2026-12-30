@@ -80,6 +80,7 @@ Future<void> _clearBrowser(Ref ref) async {
       guestStorageNudgeProvider,
       onboardingProvider,
       accountStatusProvider,
+      unfinishedDeleteProvider,
     ]) {
       ref.invalidate(provider);
     }
@@ -201,16 +202,9 @@ class DeleteAccountNotifier extends Notifier<DeleteAccountState> {
         ended = const DeleteAccountState();
         return false;
       }
-      // An account that is gone counts as deleted only if this did it, and no
-      // sync has put anything back since.
-      final saved = ref.read(localStoreServiceProvider).readSyncState();
-      final wasDeletedHere =
-          _dataDeletedFor == uid &&
-          saved != null &&
-          saved.uid == uid &&
-          saved.recordMayBeGone;
+      // An account that is gone counts as deleted only if this did it.
       if (check == GoogleCheck.failed ||
-          (check == GoogleCheck.gone && !wasDeletedHere)) {
+          (check == GoogleCheck.gone && _dataDeletedFor != uid)) {
         return false;
       }
       return await ref.read(syncProvider.notifier).whileStopped(uid, () async {
