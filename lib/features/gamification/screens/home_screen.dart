@@ -515,33 +515,34 @@ class _StreakPanel extends ConsumerWidget {
           const SizedBox(height: AppSpacing.md),
           ColoredBox(color: colors.rule, child: const SizedBox(height: 1)),
           const SizedBox(height: AppSpacing.sm + 2),
-          Row(
-            children: [
-              Expanded(
-                child: _node(
-                  MetaText(
-                    AppStrings.homeXpLine(xp.totalXpLabel, xp.tierName),
-                    color: colors.textPrimary,
-                    maxLines: 1,
+          // Side by side, the second from the middle, or stacked when they
+          // don't fit (KIN-208).
+          LayoutBuilder(
+            builder: (context, constraints) => Wrap(
+              spacing: AppSpacing.sm,
+              children: [
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minWidth: (constraints.maxWidth - AppSpacing.sm) / 2,
+                  ),
+                  child: _node(
+                    MetaText(
+                      AppStrings.homeXpLine(xp.totalXpLabel, xp.tierName),
+                      color: colors.textPrimary,
+                    ),
                   ),
                 ),
-              ),
-              if (next != null) ...[
-                const SizedBox(width: AppSpacing.sm),
-                Flexible(
-                  child: _node(
+                if (next != null)
+                  _node(
                     MetaText(
                       AppStrings.homeXpToNext(
                         xp.xpToNextLevel,
                         next.displayName,
                       ),
-                      textAlign: TextAlign.end,
-                      maxLines: 1,
                     ),
                   ),
-                ),
               ],
-            ],
+            ),
           ),
           const SizedBox(height: AppSpacing.xs + 2),
           _node(
@@ -610,13 +611,18 @@ class _WeekStrip extends ConsumerWidget {
                     ),
                   );
                 } else if (isRest) {
-                  final rest = Center(
-                    child: Text(
-                      AppStrings.homeRestCell,
-                      style: meta.copyWith(
-                        fontSize: 9,
-                        height: 1,
-                        color: colors.textSecondary,
+                  // One line, shrunk to the cell when the text is large.
+                  final rest = Padding(
+                    padding: const EdgeInsets.all(2),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        AppStrings.homeRestCell,
+                        style: meta.copyWith(
+                          fontSize: 9,
+                          height: 1,
+                          color: colors.textSecondary,
+                        ),
                       ),
                     ),
                   );
@@ -785,8 +791,6 @@ class _LedgerPanel extends ConsumerWidget {
                   figureColor: colors.amberInk,
                   child: Text(
                     AppStrings.homeLedgerTitle(entry.title, entry.detail),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                     style: textTheme.bodyMedium?.copyWith(
                       fontSize: 14,
                       height: 20 / 14,

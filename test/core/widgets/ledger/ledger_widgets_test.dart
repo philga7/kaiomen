@@ -324,6 +324,65 @@ void main() {
     });
   }
 
+  group('LedgerRow layout (KIN-208)', () {
+    Future<void> pumpRow(
+      WidgetTester tester, {
+      required double width,
+      double textScale = 1,
+    }) => tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: width,
+              child: const LedgerRow(
+                leading: 'Dec 19',
+                leadingWidth: 84,
+                figure: '+20',
+                child: Text('Genesis 1'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    Rect rect(WidgetTester tester, String text) =>
+        tester.getRect(find.text(text));
+
+    testWidgets('one line at normal text, with the date column as given', (
+      tester,
+    ) async {
+      for (final width in [286.0, 356.0, 686.0]) {
+        await pumpRow(tester, width: width);
+        expect(rect(tester, 'Genesis 1').left, 12 + 84);
+        expect(rect(tester, 'Dec 19').left, 12);
+        expect(rect(tester, '+20').right, width - 12);
+      }
+    });
+
+    testWidgets('the date column grows with the text when there is room', (
+      tester,
+    ) async {
+      await pumpRow(tester, width: 686, textScale: 2);
+      expect(rect(tester, 'Genesis 1').left, 12 + 84 * 2);
+    });
+
+    testWidgets('the content moves under the date and figure when large text '
+        'leaves it no room', (tester) async {
+      await pumpRow(tester, width: 286, textScale: 2);
+      final content = rect(tester, 'Genesis 1');
+      expect(content.left, 12);
+      expect(content.top, greaterThanOrEqualTo(rect(tester, 'Dec 19').bottom));
+      expect(content.top, greaterThanOrEqualTo(rect(tester, '+20').bottom));
+      expect(rect(tester, 'Dec 19').top, rect(tester, '+20').top);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   testWidgets('LedgerRow keeps a stateful child mounted when the highlight '
       'flips', (tester) async {
     final controller = TextEditingController();
