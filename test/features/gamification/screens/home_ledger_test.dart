@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -105,12 +106,16 @@ void main() {
     BigStoryProgress bigStory = const BigStoryProgress(),
     QuizResultRecord quizResults = const QuizResultRecord(),
     double width = 390,
+    double height = 1400,
+    double textScale = 1,
     bool guest = false,
     DateTime? now,
   }) async {
-    tester.view.physicalSize = Size(width, 1400);
+    tester.view.physicalSize = Size(width, height);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
     final store = InMemoryLocalStore(
       settings: UserSettings(onboardingComplete: true, sabbathDay: sabbath),
@@ -577,4 +582,155 @@ void main() {
       );
     }
   }
+
+  group('narrow screens and large text (KIN-208)', () {
+    final storyLedger = [
+      _entry(
+        '2026-12-17',
+        LedgerEntryKind.storyCompleted,
+        'Power to Forgive',
+        xp: 0,
+      ),
+      _entry(
+        '2026-12-17',
+        LedgerEntryKind.quizScored,
+        'Power to Forgive',
+        xp: 75,
+        detail: 'Quiz 2 of 2',
+        minute: 10,
+      ),
+      _entry(
+        '2026-12-17',
+        LedgerEntryKind.quizScored,
+        'The Storm',
+        xp: 75,
+        detail: 'Quiz 2 of 2',
+        minute: 20,
+      ),
+    ];
+
+    /// All of the text shows: no ellipsis, and no word split across lines.
+    void expectWhole(
+      WidgetTester tester,
+      Finder finder, {
+      bool checkWords = true,
+    }) {
+      final paragraphs = tester.renderObjectList<RenderParagraph>(finder);
+      expect(paragraphs, isNotEmpty, reason: '$finder');
+      for (final paragraph in paragraphs) {
+        final text = paragraph.text.toPlainText();
+        expect(paragraph.didExceedMaxLines, isFalse, reason: '"$text" is cut');
+        if (!checkWords) continue;
+        expect(
+          paragraph.size.width,
+          greaterThanOrEqualTo(paragraph.getMinIntrinsicWidth(double.infinity)),
+          reason: '"$text" splits a word',
+        );
+      }
+    }
+
+    UserStats withXp(int xp) => UserStats(
+      streakCount: 1,
+      longestStreak: 1,
+      totalXp: xp,
+      lastReadDate: '2026-12-17',
+    );
+
+    for (final scale in [1.0, 2.0]) {
+      for (final dark in [false, true]) {
+        final mode = '${scale}x text, ${dark ? 'dark' : 'light'}';
+
+        testWidgets('320px shows the streak and ledger panels whole ($mode)', (
+          tester,
+        ) async {
+          await pumpHome(
+            tester,
+            width: 320,
+            // The list builds only what is on screen, and the test font is
+            // nearly twice as wide as the app's.
+            height: 4000,
+            textScale: scale,
+            theme: dark ? AppTheme.dark : AppTheme.light,
+            stats: withXp(750),
+            ledger: storyLedger,
+          );
+
+          expectWhole(tester, find.text('750 XP · Sojourner'));
+          expectWhole(tester, find.text('750 to Pilgrim'));
+          // On one line at normal size, the test font is too wide for the date
+          // column (72 of its 84px in Geist Mono) and for some title words.
+          final stacked = scale > 1;
+          if (stacked) expectWhole(tester, find.text('Thu Dec 17'));
+          for (final title in [
+            'The Storm · Quiz 2 of 2',
+            'Power to Forgive · Quiz 2 of 2',
+            'Power to Forgive',
+          ]) {
+            expectWhole(tester, find.text(title), checkWords: stacked);
+          }
+          expectWhole(tester, find.text('+75 XP'));
+          expectWhole(tester, find.text('+0 XP'));
+          expect(tester.takeException(), isNull);
+        });
+      }
+
+      testWidgets('320px shows the XP line whole for every tier (${scale}x)', (
+        tester,
+      ) async {
+        for (final (xp, line, next) in [
+          (120, '120 XP · Seeker', '380 to Sojourner'),
+          (750, '750 XP · Sojourner', '750 to Pilgrim'),
+          (1500, '1,500 XP · Pilgrim', '2500 to Disciple'),
+          (4000, '4,000 XP · Disciple', '6000 to Servant'),
+          (12345, '12,345 XP · Servant', null),
+        ]) {
+          await pumpHome(
+            tester,
+            width: 320,
+            textScale: scale,
+            stats: withXp(xp),
+          );
+          expectWhole(tester, find.text(line));
+          if (next != null) expectWhole(tester, find.text(next));
+          expect(tester.takeException(), isNull);
+          await tester.pumpWidget(const SizedBox());
+        }
+      });
+
+      testWidgets('REST stays on one line inside its cell (${scale}x)', (
+        tester,
+      ) async {
+        await pumpHome(tester, width: 320, textScale: scale);
+        final rest = tester.renderObject<RenderParagraph>(find.text('REST'));
+        expect(
+          rest.getBoxesForSelection(
+            const TextSelection(baseOffset: 0, extentOffset: 4),
+          ),
+          hasLength(1),
+        );
+        // Drawn size, after any shrinking.
+        expect(tester.getRect(find.text('REST')).width, lessThanOrEqualTo(30));
+      });
+    }
+
+    testWidgets('the next-level line moves under the XP line only when it '
+        'does not fit beside it', (tester) async {
+      await pumpHome(tester, width: 600, stats: withXp(750));
+      final xp = find.text('750 XP · Sojourner');
+      final next = find.text('750 to Pilgrim');
+      final rule = tester.getRect(find.byType(HairlineProgress).first);
+      expect(tester.getTopLeft(next).dy, tester.getTopLeft(xp).dy);
+      expect(tester.getRect(xp).left, rule.left);
+      // From the middle, as before.
+      expect(tester.getRect(next).left, rule.center.dx + 4);
+      await tester.pumpWidget(const SizedBox());
+
+      await pumpHome(tester, width: 320, textScale: 2, stats: withXp(750));
+      expect(
+        tester.getTopLeft(next).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(xp).dy),
+      );
+      expect(tester.getRect(next).left, tester.getRect(xp).left);
+    });
+  });
 }
