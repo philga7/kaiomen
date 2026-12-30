@@ -6,6 +6,14 @@ Each [`/kin-ship-loop`](../.cursor/skills/kin-ship-loop/SKILL.md) pull request a
 
 This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic-release. Nobody hand-edits `CHANGELOG.md` to mirror these notes.
 
+## 2026-12-30
+
+The bar at the bottom of a story or chapter now works with large text on a small phone.
+
+- With text set to double size on a narrow screen, it no longer covers the passage.
+- "Story progress" and "Chapter progress" no longer break in the middle of a word. The verse count moves to its own line when there isn't room beside them.
+- The bar stays the same height while you read.
+
 ## 2026-12-29
 
 **No user-visible change.** Settings has an account section, with a way to sign out, behind the scenes. It stays hidden until sign-in is turned on.
