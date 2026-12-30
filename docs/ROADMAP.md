@@ -23,7 +23,7 @@ Waiting on a person: [KIN-92](https://informedcrew.atlassian.net/browse/KIN-92) 
 
 ### Launch list — build order
 
-Launch scope is Phil's, 2026-12-18: accounts and sync, Big Story content and progress, and reliability first; then rest day, Grace Reset, milestones, web polish and analytics. The order below is the one he approved on 2026-12-26, plus [KIN-202](https://informedcrew.atlassian.net/browse/KIN-202). A row can start when everything it waits for is **Done**.
+Launch scope is Phil's, 2026-12-18: accounts and sync, Big Story content and progress, and reliability first; then rest day, Grace Reset, milestones, web polish and analytics. The order below is the one he approved on 2026-12-26, plus [KIN-202](https://informedcrew.atlassian.net/browse/KIN-202) and [KIN-208](https://informedcrew.atlassian.net/browse/KIN-208). A row can start when everything it waits for is **Done**.
 
 | Order | Key | Summary | Waits for |
 |-------|-----|---------|-----------|
@@ -39,6 +39,7 @@ Launch scope is Phil's, 2026-12-18: accounts and sync, Big Story content and pro
 | 10 | [KIN-201](https://informedcrew.atlassian.net/browse/KIN-201) | Story words, batch 1: add story 2, draft 3 to 5 — **To Do** | ready; Phil reviews 3 to 5 |
 | 11 | [KIN-202](https://informedcrew.atlassian.net/browse/KIN-202) | Browser address stays on `/privacy` after going back to Settings — **To Do** | ready, after the ready rows above |
 | 12 | [KIN-196](https://informedcrew.atlassian.net/browse/KIN-196) | Linking 4: turn on the Google button — **To Do** | rows 1 to 5, and Phil's console steps |
+| 13 | [KIN-208](https://informedcrew.atlassian.net/browse/KIN-208) | Keep Home's XP line and ledger rows whole at 320px — **In Progress** | nothing |
 
 Also in launch scope, and needing a person: [KIN-22](https://informedcrew.atlassian.net/browse/KIN-22) and [KIN-63](https://informedcrew.atlassian.net/browse/KIN-63) (story review), [KIN-40](https://informedcrew.atlassian.net/browse/KIN-40) (check the `sign_in` event after KIN-196), [KIN-46](https://informedcrew.atlassian.net/browse/KIN-46) then [KIN-47](https://informedcrew.atlassian.net/browse/KIN-47) (dark mode), [KIN-60](https://informedcrew.atlassian.net/browse/KIN-60) and [KIN-61](https://informedcrew.atlassian.net/browse/KIN-61) (QA passes). [KIN-18](https://informedcrew.atlassian.net/browse/KIN-18), [KIN-20](https://informedcrew.atlassian.net/browse/KIN-20) and [KIN-27](https://informedcrew.atlassian.net/browse/KIN-27) are umbrellas: close each when its parts are Done. [KIN-24](https://informedcrew.atlassian.net/browse/KIN-24) (Apple sign-in) moved to native-later on 2026-12-22.
 

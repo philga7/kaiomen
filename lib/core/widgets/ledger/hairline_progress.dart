@@ -39,6 +39,7 @@ class HairlineProgress extends StatelessWidget {
 
   /// The widest [trailingLabel] can become. Room is kept for it, so the height
   /// stays the same as [trailingLabel] changes.
+  /// The longest text is the widest only because [MetaText] is monospaced.
   final String? widestTrailingLabel;
   final double thickness;
 

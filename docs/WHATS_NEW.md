@@ -14,6 +14,14 @@ The bar at the bottom of a story or chapter now works with large text on a small
 - "Story progress" and "Chapter progress" no longer break in the middle of a word. The verse count moves to its own line when there isn't room beside them.
 - The bar stays the same height while you read.
 
+## 2026-12-30
+
+Home no longer cuts off your XP and reading history on small phones or with larger text.
+
+- Your XP and how far you are from the next level always show in full. The second line moves under the first when there isn't room for both.
+- With larger text, each row in "Your ledger" shows the full date and title.
+- "REST" in the week strip stays on one line.
+
 ## 2026-12-29
 
 **No user-visible change.** Settings has an account section, with a way to sign out, behind the scenes. It stays hidden until sign-in is turned on.
