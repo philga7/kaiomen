@@ -98,7 +98,6 @@ void main() {
 
     expect(result?.toMap(), local.toMap());
     expect(backend.records[_uid], _record(local));
-    expect(refreshed, isEmpty);
   });
 
   test('the server sets the time of the save', () async {
@@ -292,6 +291,93 @@ void main() {
     });
   });
 
+  test('a first sync with no record also checks the account exists', () async {
+    onRefresh = () => throw FirebaseException(
+      plugin: 'firebase_auth',
+      code: 'user-token-expired',
+    );
+
+    expect(await sync(_progress()), isNull);
+    expect(refreshed, [_uid]);
+    expect(backend.records, isEmpty);
+  });
+
+  group('deleteAccountData', () {
+    late List<String> deleted;
+
+    setUp(() {
+      deleted = [];
+      backend
+        ..records[_uid] = _record(_progress())
+        ..records['other'] = _record(_progress())
+        ..months[_uid] = {
+          for (final month in ['2026-11', '2026-12'])
+            month: {
+              'entries': <String, dynamic>{},
+              'updated_at': Timestamp.fromDate(_today),
+            },
+        }
+        ..months['other'] = {'2026-12': {}}
+        ..onDelete = (what) async => deleted.add(what);
+    });
+
+    test('deletes the history, then the record, of that account', () async {
+      expect(await service().deleteAccountData(_uid), isTrue);
+
+      expect(deleted, ['history', 'record']);
+      expect(backend.months[_uid], isEmpty);
+      expect(backend.records.keys, ['other']);
+      expect(backend.months['other'], hasLength(1));
+    });
+
+    test('works when nothing is there', () async {
+      backend
+        ..records.clear()
+        ..months.clear();
+
+      expect(await service().deleteAccountData(_uid), isTrue);
+    });
+
+    test('deletes a month another device saved meanwhile', () async {
+      backend.onDelete = (what) async {
+        if (what == 'record') backend.months[_uid]!['2026-10'] = {};
+      };
+
+      expect(await service().deleteAccountData(_uid), isTrue);
+      expect(backend.months[_uid], isEmpty);
+    });
+
+    for (final failing in ['history', 'record']) {
+      test('stops when $failing can\'t be deleted, then works', () async {
+        backend.onDelete = (what) async {
+          if (what == failing) throw StateError('offline');
+        };
+
+        expect(await service().deleteAccountData(_uid), isFalse);
+        expect(backend.records[_uid], isNotNull);
+
+        backend.onDelete = null;
+        expect(await service().deleteAccountData(_uid), isTrue);
+        expect(backend.records[_uid], isNull);
+      });
+    }
+
+    test('one that answers too late deletes nothing more', () async {
+      final reply = Completer<void>();
+      backend.onDelete = (_) => reply.future;
+
+      expect(
+        await service(timeout: Duration.zero).deleteAccountData(_uid),
+        isFalse,
+      );
+      reply.complete();
+      await pumpEventQueue();
+
+      expect(backend.months[_uid], hasLength(2));
+      expect(backend.records[_uid], isNotNull);
+    });
+  });
+
   group('a device clock that is days behind', () {
     final behind = DateTime(2026, 12, 18, 9);
 
@@ -369,6 +455,9 @@ void main() {
     final there = entry('there', '2026-12-27');
     final older = entry('older', '2026-10-02');
 
+    // Reading history is only ever saved next to a record.
+    setUp(() => backend.records[_uid] = _record(_progress()));
+
     Future<List<String>?> syncHistory(
       List<LedgerEntry> local, {
       Set<String>? months,
@@ -383,6 +472,13 @@ void main() {
       );
       return synced?.found.map((entry) => entry.id).toList();
     }
+
+    test('saves nothing once the account\'s record is deleted', () async {
+      backend.onHistory = () async => backend.records.clear();
+
+      expect(await syncHistory([here]), isNull);
+      expect(backend.months, isEmpty);
+    });
 
     test('two devices combine, with no duplicates', () async {
       final both = entry('rest-2026-12-20', '2026-12-20');

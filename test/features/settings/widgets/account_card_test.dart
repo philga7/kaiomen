@@ -59,11 +59,30 @@ const _ask =
     "Some reading hasn't been saved to your account yet. Sign out anyway and "
     'lose it?';
 const _stay = 'Stay signed in';
+const _delete = 'Delete my account';
+const _askDelete =
+    'This deletes your Kaiomen account and everything saved in it. It can\'t be '
+    'undone.';
+const _keepAccount = 'Keep my account';
+const _confirmDelete = 'Delete';
+const _deleteFailed = "Couldn't finish deleting. Try again.";
 
 class _Store extends InMemoryLocalStore {
   _Store({super.settings, super.stats, super.quizResults});
 
   bool failClear = false;
+
+  /// Whether even noting that a clear has begun fails.
+  bool failClearing = false;
+
+  @override
+  Future<void> writeSyncState(SyncState state) async {
+    if (failClearing && state.uid == SyncState.clearing.uid) {
+      throw StateError('disk full');
+    }
+    await super.writeSyncState(state);
+  }
+
   Duration clearTakes = Duration.zero;
 
   @override
@@ -755,6 +774,424 @@ void main() {
       expect(auth.signIns, 1);
       expect(store.syncState, isNull);
       expect(store.stats.totalXp, 0);
+    });
+  });
+
+  group('Delete my account', () {
+    late List<String> steps;
+
+    /// Which step throws, if any.
+    String? failing;
+
+    setUp(() {
+      steps = [];
+      failing = null;
+    });
+
+    Future<void> step(String name) async {
+      steps.add(name);
+      if (failing == name) throw StateError('$name failed');
+    }
+
+    /// Settings, synced, with each delete call written to [steps].
+    Future<ProviderContainer> pumpToDelete(WidgetTester tester) async {
+      auth
+        ..onConfirmGoogle = (() => step('google'))
+        ..onDeleteUser = () => step('user');
+      backend.onDelete = step;
+      final container = await pump(tester);
+      expect(backend.records['a'], isNotNull);
+      expect(backend.months['a'], hasLength(1));
+      return container;
+    }
+
+    Future<void> delete(WidgetTester tester) async {
+      await tap(tester, _delete);
+      await tap(tester, _confirmDelete);
+    }
+
+    void expectNothingInAccount() {
+      expect(backend.records, isEmpty);
+      expect(backend.months['a'] ?? const {}, isEmpty);
+    }
+
+    testWidgets('is under Sign out, for a Google reader only', (tester) async {
+      await pump(tester);
+      expect(
+        tester.getTopLeft(find.text(_delete)).dy,
+        greaterThan(tester.getBottomLeft(find.text(_signOut)).dy),
+      );
+
+      auth.currentUser = _guest;
+      await tester.pumpAndSettle();
+      expect(find.text(_delete), findsNothing);
+      auth.currentUser = null;
+      await tester.pumpAndSettle();
+      expect(find.text(_droppedLine), findsOneWidget);
+      expect(find.text(_delete), findsNothing);
+    });
+
+    testWidgets('is hidden while sign-in is off', (tester) async {
+      await pump(tester, enabled: false);
+
+      expect(find.text(_delete), findsNothing);
+    });
+
+    testWidgets('keeps the account unless the reader taps Delete', (
+      tester,
+    ) async {
+      await pumpToDelete(tester);
+
+      await tap(tester, _delete);
+      expect(find.text(_askDelete), findsOneWidget);
+      await tap(tester, _keepAccount);
+      for (final key in [LogicalKeyboardKey.enter, LogicalKeyboardKey.escape]) {
+        await tap(tester, _delete);
+        await tester.sendKeyEvent(key);
+        await tester.pumpAndSettle();
+        expect(find.text(_askDelete), findsNothing);
+      }
+
+      expect(steps, isEmpty);
+      expect(find.text(_signedInAs), findsOneWidget);
+    });
+
+    testWidgets('deletes in order, clears this browser, goes to Welcome', (
+      tester,
+    ) async {
+      final container = await pumpToDelete(tester);
+
+      await delete(tester);
+
+      expect(steps, ['google', 'history', 'record', 'user']);
+      expectNothingInAccount();
+      expect(auth.currentUser, isNull);
+      expect(find.byType(WelcomeOnboardingScreen), findsOneWidget);
+      expectCleared(container);
+
+      // Nothing is sent, and no guest made, later.
+      final updates = backend.updates;
+      await tester.pump(const Duration(minutes: 1));
+      expect(backend.updates, updates);
+      expect(auth.signIns, 0);
+      expectNothingInAccount();
+    });
+
+    testWidgets('opens Google\'s window in the same turn as the tap', (
+      tester,
+    ) async {
+      await pumpToDelete(tester);
+      await tap(tester, _delete);
+
+      tester
+          .widget<OutlinedButton>(
+            find.widgetWithText(OutlinedButton, _confirmDelete),
+          )
+          .onPressed!();
+
+      expect(auth.googleConfirms, 1);
+      await tester.pumpAndSettle();
+    });
+
+    for (final code in [
+      'popup-closed-by-user',
+      'user-cancelled',
+      'cancelled-popup-request',
+    ]) {
+      testWidgets('$code deletes nothing and says nothing', (tester) async {
+        await pumpToDelete(tester);
+        auth.onConfirmGoogle = () async =>
+            throw FirebaseAuthException(code: code);
+
+        await delete(tester);
+
+        expect(steps, isEmpty);
+        expect(backend.records['a'], isNotNull);
+        expect(backend.months['a'], hasLength(1));
+        expect(find.text(_signedInAs), findsOneWidget);
+        expect(find.text(_saved), findsOneWidget);
+        expect(find.text(_deleteFailed), findsNothing);
+        expect(store.stats.totalXp, 75);
+      });
+    }
+
+    testWidgets('picking another Google account deletes nothing', (
+      tester,
+    ) async {
+      await pumpToDelete(tester);
+      auth.onConfirmGoogle = () async =>
+          throw FirebaseAuthException(code: 'user-mismatch');
+
+      await delete(tester);
+
+      expect(steps, isEmpty);
+      expect(backend.records['a'], isNotNull);
+      expect(find.text(_signedInAs), findsOneWidget);
+      expect(find.text(_deleteFailed), findsOneWidget);
+    });
+
+    for (final (name, before) in [
+      ('google', <String>[]),
+      ('history', ['google']),
+      ('record', ['google', 'history']),
+      ('user', ['google', 'history', 'record']),
+    ]) {
+      testWidgets('failing at $name keeps the reader, and a retry works', (
+        tester,
+      ) async {
+        final container = await pumpToDelete(tester);
+        failing = name;
+
+        await delete(tester);
+
+        expect(steps, [...before, name]);
+        expect(find.text(_deleteFailed), findsOneWidget);
+        expect(find.text(_signedInAs), findsOneWidget);
+        expect(auth.currentUser, _reader);
+        expect(store.stats.totalXp, 75);
+        expect(store.ledger, hasLength(1));
+        // Never "Saved to your account" once something may be missing from it.
+        expect(find.text(name == 'google' ? _saved : _waiting), findsOneWidget);
+
+        failing = null;
+        await delete(tester);
+
+        expectNothingInAccount();
+        expect(auth.currentUser, isNull);
+        expect(find.byType(WelcomeOnboardingScreen), findsOneWidget);
+        expectCleared(container);
+      });
+    }
+
+    testWidgets('after a failure, signing out saves everything again first', (
+      tester,
+    ) async {
+      final container = await pumpToDelete(tester);
+      failing = 'user';
+      await delete(tester);
+      expectNothingInAccount();
+
+      await tap(tester, _signOut);
+
+      expect(find.byType(WelcomeOnboardingScreen), findsOneWidget);
+      expect((backend.records['a']!['stats'] as Map)['total_xp'], 75);
+      expect((backend.months['a']!['2026-12']!['entries'] as Map).keys, ['x']);
+      expectCleared(container);
+      expect(container.read(deleteAccountProvider).failedFor, isNull);
+    });
+
+    testWidgets('after a failure, the next launch saves everything again', (
+      tester,
+    ) async {
+      await pumpToDelete(tester);
+      failing = 'user';
+      await delete(tester);
+      expectNothingInAccount();
+      await tester.pumpWidget(const SizedBox());
+
+      await pump(tester);
+
+      expect((backend.records['a']!['stats'] as Map)['total_xp'], 75);
+      expect((backend.months['a']!['2026-12']!['entries'] as Map).keys, ['x']);
+      expect(find.text(_saved), findsOneWidget);
+    });
+
+    testWidgets('waits for a running sync, and starts none until it ends', (
+      tester,
+    ) async {
+      final container = await pumpToDelete(tester);
+      final reply = Completer<void>();
+      backend.onUpdate = () => reply.future;
+      await container
+          .read(statsProvider.notifier)
+          .update((stats) => stats.copyWith(totalXp: 100));
+      await tester.pump(const Duration(seconds: 5));
+      final updates = backend.updates;
+
+      await tap(tester, _delete);
+      await tester.tap(find.text(_confirmDelete));
+      await tester.pump(const Duration(seconds: 1));
+      expect(steps, ['google']);
+      expect(find.text(AppStrings.signInOneMoment), findsOneWidget);
+
+      final deletingUser = Completer<void>();
+      auth.onDeleteUser = () => deletingUser.future;
+      reply.complete();
+      await tester.pumpAndSettle();
+      expect(steps, ['google', 'history', 'record']);
+
+      // Reading on another screen while the account goes.
+      await container
+          .read(statsProvider.notifier)
+          .update((stats) => stats.copyWith(totalXp: 125));
+      await tester.pump(const Duration(seconds: 6));
+      expect(backend.updates, updates);
+      expectNothingInAccount();
+
+      deletingUser.complete();
+      await tester.pumpAndSettle();
+      expect(find.byType(WelcomeOnboardingScreen), findsOneWidget);
+      expectNothingInAccount();
+      expectCleared(container);
+    });
+
+    testWidgets('neither button works while it runs', (tester) async {
+      await pumpToDelete(tester);
+      final window = Completer<void>();
+      auth.onConfirmGoogle = () => window.future;
+      await tap(tester, _delete);
+      await tester.tap(find.text(_confirmDelete));
+      await tester.pumpAndSettle();
+
+      await tap(tester, _signOut);
+      await tap(tester, AppStrings.signInOneMoment);
+      expect(auth.signOuts, 0);
+      expect(auth.googleConfirms, 1);
+      expect(find.text(_askDelete), findsNothing);
+
+      window.complete();
+      await tester.pumpAndSettle();
+      expect(find.byType(WelcomeOnboardingScreen), findsOneWidget);
+    });
+
+    testWidgets('a reader who left Settings still ends at Welcome', (
+      tester,
+    ) async {
+      final container = await pumpToDelete(tester);
+      final deletingUser = Completer<void>();
+      auth.onDeleteUser = () => deletingUser.future;
+      await delete(tester);
+
+      container.read(routerProvider).go('/chapter/mark/5');
+      await tester.pumpAndSettle();
+      expect(find.byType(SettingsScreen), findsNothing);
+      deletingUser.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(WelcomeOnboardingScreen), findsOneWidget);
+      expectCleared(container);
+    });
+
+    testWidgets('a reader who left Settings finds the failure there', (
+      tester,
+    ) async {
+      final container = await pumpToDelete(tester);
+      final deletingUser = Completer<void>();
+      auth.onDeleteUser = () => deletingUser.future;
+      await delete(tester);
+      container.read(routerProvider).go('/chapter/mark/5');
+      await tester.pumpAndSettle();
+      deletingUser.completeError(StateError('offline'));
+      await tester.pumpAndSettle();
+
+      container.read(routerProvider).go('/profile/settings');
+      await tester.pumpAndSettle();
+
+      expect(find.text(_deleteFailed), findsOneWidget);
+    });
+
+    for (final code in ['user-not-found', 'user-token-expired']) {
+      testWidgets('$code at the last step means it is already gone', (
+        tester,
+      ) async {
+        final container = await pumpToDelete(tester);
+        auth.onDeleteUser = () async => throw FirebaseAuthException(code: code);
+
+        await delete(tester);
+
+        expect(auth.currentUser, isNull);
+        expect(find.byType(WelcomeOnboardingScreen), findsOneWidget);
+        expectCleared(container);
+      });
+    }
+
+    for (final code in ['user-mismatch', 'user-token-expired']) {
+      testWidgets('a retry finishes when only the reply was lost: $code', (
+        tester,
+      ) async {
+        final container = await pumpToDelete(tester);
+        // Deleted on the server, but this browser never heard.
+        failing = 'user';
+        await delete(tester);
+        expect(find.text(_deleteFailed), findsOneWidget);
+        auth
+          ..onConfirmGoogle = (() async =>
+              throw FirebaseAuthException(code: code))
+          ..onRefreshSignIn = (_) async =>
+              throw FirebaseAuthException(code: 'user-token-expired');
+
+        await delete(tester);
+
+        expect(auth.currentUser, isNull);
+        expect(find.byType(WelcomeOnboardingScreen), findsOneWidget);
+        expectCleared(container);
+      });
+    }
+
+    testWidgets('an account another device deleted shows as signed out', (
+      tester,
+    ) async {
+      await pumpToDelete(tester);
+      auth.onConfirmGoogle = () async =>
+          throw FirebaseAuthException(code: 'user-token-expired');
+
+      await delete(tester);
+
+      expect(steps, isEmpty);
+      expect(find.text(_droppedLine), findsOneWidget);
+      expect(store.stats.totalXp, 75);
+    });
+
+    testWidgets('a clear that fails can be tried again', (tester) async {
+      final container = await pumpToDelete(tester);
+      store.failClear = true;
+
+      await delete(tester);
+      expect(tester.takeException(), isStateError);
+      expect(auth.currentUser, isNull);
+      expect(store.syncState?.uid, SyncState.clearing.uid);
+      expect(find.text(_deleteFailed), findsOneWidget);
+      expect(find.text(_droppedLine), findsNothing);
+
+      store.failClear = false;
+      await tap(tester, _delete);
+      expect(find.byType(WelcomeOnboardingScreen), findsOneWidget);
+      expectCleared(container);
+    });
+
+    testWidgets('a clear that can\'t even begin says so too', (tester) async {
+      final container = await pumpToDelete(tester);
+      store.failClearing = true;
+
+      await delete(tester);
+      expect(tester.takeException(), isStateError);
+      expect(store.syncState?.uid, 'a');
+      expect(find.text(_deleteFailed), findsOneWidget);
+      expect(find.text(_droppedLine), findsNothing);
+
+      store.failClearing = false;
+      await tap(tester, _delete);
+      expect(find.byType(WelcomeOnboardingScreen), findsOneWidget);
+      expectCleared(container);
+    });
+
+    testWidgets('a retry clears nothing when a sync put the data back and the '
+        'sign-in has ended', (tester) async {
+      final container = await pumpToDelete(tester);
+      failing = 'user';
+      await delete(tester);
+      await tester.runAsync(
+        container.read(syncProvider.notifier).saveToAccount,
+      );
+      await tester.pumpAndSettle();
+      expect(backend.records['a'], isNotNull);
+      auth.onConfirmGoogle = () async =>
+          throw FirebaseAuthException(code: 'user-token-expired');
+
+      await delete(tester);
+
+      expect(store.stats.totalXp, 75);
+      expect(find.text(_droppedLine), findsOneWidget);
     });
   });
 }

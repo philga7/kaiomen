@@ -6,6 +6,10 @@ Each [`/kin-ship-loop`](../.cursor/skills/kin-ship-loop/SKILL.md) pull request a
 
 This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic-release. Nobody hand-edits `CHANGELOG.md` to mirror these notes.
 
+## 2026-12-30
+
+**No user-visible change.** Settings has a way to delete your account and everything saved in it, behind the scenes. It stays hidden until sign-in is turned on.
+
 ## 2026-12-29
 
 **No user-visible change.** Settings has an account section, with a way to sign out, behind the scenes. It stays hidden until sign-in is turned on.

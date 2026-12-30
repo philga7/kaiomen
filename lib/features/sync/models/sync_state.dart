@@ -9,6 +9,7 @@ class SyncState {
     this.base,
     this.historySyncedAt,
     this.historyReadTo,
+    this.recordMayBeGone = false,
   });
 
   /// This device may hold parts of two readers' progress, because one's is
@@ -30,6 +31,7 @@ class SyncState {
       base: base == null ? null : SyncedProgress.fromMap(savedFields(base)),
       historySyncedAt: _savedTime(map['history_synced_at']),
       historyReadTo: _savedTime(map['history_read_to']),
+      recordMayBeGone: map['record_may_be_gone'] == true,
     );
   }
 
@@ -50,10 +52,15 @@ class SyncState {
   /// until any of it has.
   final DateTime? historyReadTo;
 
+  /// Whether a delete that failed may have removed the account's record, so
+  /// [base] may no longer be there. Until the next sync saved here.
+  final bool recordMayBeGone;
+
   Map<String, dynamic> toMap() => {
     'uid': uid,
     if (base case final base?) 'base': base.toMap(),
     'history_synced_at': ?historySyncedAt,
     'history_read_to': ?historyReadTo,
+    if (recordMayBeGone) 'record_may_be_gone': true,
   };
 }

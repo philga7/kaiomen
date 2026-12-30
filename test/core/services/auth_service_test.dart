@@ -389,4 +389,49 @@ void main() {
       expect(backend.currentUser, same(_guest));
     });
   });
+
+  group('confirmWithGoogle', () {
+    const reader = AuthUser(uid: 'a', isGuest: false);
+
+    test('is unavailable before Firebase has started', () async {
+      final backend = FakeAuthBackend(currentUser: reader);
+      final service = AuthService(
+        ready: Completer<void>().future,
+        backend: backend,
+      );
+
+      expect(await service.confirmWithGoogle('a'), GoogleCheck.failed);
+      expect(backend.googleConfirms, 0);
+    });
+
+    test('another account, while this one still exists, fails', () async {
+      final backend = FakeAuthBackend(currentUser: reader)
+        ..onConfirmGoogle = () async =>
+            throw FirebaseAuthException(code: 'user-mismatch');
+      final service = _service(backend);
+      await pumpEventQueue();
+
+      expect(await service.confirmWithGoogle('a'), GoogleCheck.failed);
+      expect(backend.currentUser, same(reader));
+    });
+  });
+
+  group('refreshSignIn', () {
+    test('signs nobody else out when the account is gone', () async {
+      const other = AuthUser(uid: 'b', isGuest: false);
+      final backend = FakeAuthBackend(
+        currentUser: const AuthUser(uid: 'a', isGuest: false),
+      );
+      backend.onRefreshSignIn = (_) async {
+        backend.currentUser = other;
+        throw FirebaseAuthException(code: 'user-token-expired');
+      };
+
+      await expectLater(
+        _service(backend).refreshSignIn('a'),
+        throwsA(isA<FirebaseAuthException>()),
+      );
+      expect(backend.currentUser, same(other));
+    });
+  });
 }

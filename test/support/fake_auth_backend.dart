@@ -50,6 +50,27 @@ class FakeAuthBackend implements AuthBackend {
   @override
   Future<void> refreshSignIn(String uid) async => onRefreshSignIn?.call(uid);
 
+  /// Runs when a reader is asked to pick their Google account again. Throw or
+  /// hang here to fail it.
+  Future<void> Function()? onConfirmGoogle;
+  int googleConfirms = 0;
+
+  @override
+  Future<void> confirmWithGoogle(String uid) async {
+    googleConfirms++;
+    await onConfirmGoogle?.call();
+  }
+
+  /// Runs before a user is deleted. Throw or hang here to fail it.
+  Future<void> Function()? onDeleteUser;
+
+  @override
+  Future<void> deleteUser(String uid) async {
+    if (_currentUser?.uid != uid) throw StateError('not signed in');
+    await onDeleteUser?.call();
+    currentUser = null;
+  }
+
   /// Runs before a sign-out. Throw or hang here to fail one.
   Future<void> Function()? onSignOut;
   int signOuts = 0;
