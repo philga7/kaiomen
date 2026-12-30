@@ -16,6 +16,10 @@ The bar at the bottom of a story or chapter now works with large text on a small
 
 ## 2026-12-30
 
+**No user-visible change.** Settings has a way to delete your account and everything saved in it, behind the scenes. It stays hidden until sign-in is turned on.
+
+## 2026-12-30
+
 Home no longer cuts off your XP and reading history on small phones or with larger text.
 
 - Your XP and how far you are from the next level always show in full. The second line moves under the first when there isn't room for both.

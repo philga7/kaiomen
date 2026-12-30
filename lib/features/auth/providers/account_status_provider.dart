@@ -11,8 +11,9 @@ sealed class AccountStatus {
 }
 
 class SignedInAccount extends AccountStatus {
-  const SignedInAccount({this.email});
+  const SignedInAccount({required this.uid, this.email});
 
+  final String uid;
   final String? email;
 }
 
@@ -40,7 +41,7 @@ final accountStatusProvider = Provider<AccountStatus?>((ref) {
   if (user != null) {
     return user.isGuest
         ? const GuestAccount()
-        : SignedInAccount(email: user.email);
+        : SignedInAccount(uid: user.uid, email: user.email);
   }
   final owner = ref.watch(localStoreServiceProvider).readSyncState()?.uid;
   if (owner == null) return const GuestAccount();

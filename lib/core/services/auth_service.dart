@@ -29,6 +29,17 @@ enum SignInOutcome {
   tapAgain,
 }
 
+/// How asking a reader to pick their Google account again ended.
+enum GoogleCheck {
+  confirmed,
+  cancelled,
+
+  /// The Kaiomen account no longer exists, or this sign-in to it was ended. The
+  /// reader is signed out here.
+  gone,
+  failed,
+}
+
 /// The Firebase calls, so tests can replace them. Use only once Firebase is
 /// ready.
 abstract interface class AuthBackend {
@@ -53,11 +64,30 @@ abstract interface class AuthBackend {
   /// [uid] is no longer the current user.
   Future<void> refreshSignIn(String uid);
 
+  /// Opens Google's window for [uid] to sign in again. Web only. Throws when
+  /// another Google account is picked, and when [uid] is no longer the current
+  /// user.
+  Future<void> confirmWithGoogle(String uid);
+
+  /// Deletes [uid] from Firebase's list of users, which signs them out. Refused
+  /// unless they signed in a few minutes ago: call [confirmWithGoogle] first.
+  Future<void> deleteUser(String uid);
+
   Future<void> signOut();
 }
 
 /// The Google account already has a Kaiomen account.
 const _accountInUse = 'credential-already-in-use';
+
+/// The reader closed Google's window or said no in it.
+const _cancelled = {
+  'popup-closed-by-user',
+  'user-cancelled',
+  'cancelled-popup-request',
+};
+
+/// What Firebase answers for an account that was deleted.
+const _accountGone = {'user-not-found', 'user-token-expired'};
 
 class FirebaseAuthBackend implements AuthBackend {
   /// Tests pass their own [auth].
@@ -93,12 +123,23 @@ class FirebaseAuthBackend implements AuthBackend {
   }
 
   @override
-  Future<void> refreshSignIn(String uid) async {
+  Future<void> refreshSignIn(String uid) async =>
+      _current(uid).getIdToken(true);
+
+  // Nothing is awaited before the window opens, or the browser blocks it.
+  @override
+  Future<void> confirmWithGoogle(String uid) async =>
+      _current(uid).reauthenticateWithPopup(GoogleAuthProvider());
+
+  @override
+  Future<void> deleteUser(String uid) async => _current(uid).delete();
+
+  User _current(String uid) {
     final user = _auth.currentUser;
     if (user == null || user.uid != uid) {
       throw StateError('That user is not signed in');
     }
-    await user.getIdToken(true);
+    return user;
   }
 
   @override
@@ -197,9 +238,7 @@ class AuthService {
       final code = firebaseErrorCode(error);
       debugPrint('Google sign-in failed: $code');
       return switch (code) {
-        'popup-closed-by-user' ||
-        'user-cancelled' ||
-        'cancelled-popup-request' => SignInOutcome.cancelled,
+        _ when _cancelled.contains(code) => SignInOutcome.cancelled,
         'provider-already-linked' => SignInOutcome.signedIn,
         _accountInUse => SignInOutcome.tapAgain,
         'popup-blocked' => SignInOutcome.popupBlocked,
@@ -208,6 +247,69 @@ class AuthService {
       };
     }
   }
+
+  /// [AuthBackend.refreshSignIn], which also signs [uid] out here when their
+  /// account is gone. Firebase does that itself for only some of its answers.
+  Future<void> refreshSignIn(String uid) async {
+    try {
+      await _backend.refreshSignIn(uid);
+    } on Object catch (error) {
+      if (_isGone(error)) await _drop(uid);
+      rethrow;
+    }
+  }
+
+  /// Asks the reader to pick their Google account again, which Firebase needs
+  /// before it deletes one. Never throws. Call it straight from the tap, as
+  /// [signInWithGoogle].
+  Future<GoogleCheck> confirmWithGoogle(String uid) async {
+    if (!_started) return GoogleCheck.failed;
+    try {
+      await _backend.confirmWithGoogle(uid);
+      return GoogleCheck.confirmed;
+    } on Object catch (error) {
+      final code = firebaseErrorCode(error);
+      debugPrint('Google check failed: $code');
+      if (_cancelled.contains(code)) return GoogleCheck.cancelled;
+      if (_isGone(error)) {
+        await _drop(uid);
+        return GoogleCheck.gone;
+      }
+      // Another Google account was picked, or this one was deleted: Firebase
+      // gives both the same answer.
+      if (code == 'user-mismatch' && await _isDeleted(uid)) {
+        return GoogleCheck.gone;
+      }
+      return GoogleCheck.failed;
+    }
+  }
+
+  /// Whether [uid] no longer exists and is signed out here. Never throws.
+  Future<bool> deleteUser(String uid) async {
+    try {
+      await _backend.deleteUser(uid);
+      return true;
+    } on Object catch (error) {
+      debugPrint('Deleting the user failed: ${firebaseErrorCode(error)}');
+      return _isGone(error) && await _drop(uid);
+    }
+  }
+
+  static bool _isGone(Object error) =>
+      _accountGone.contains(firebaseErrorCode(error));
+
+  Future<bool> _isDeleted(String uid) async {
+    try {
+      await refreshSignIn(uid);
+      return false;
+    } on Object catch (error) {
+      return _isGone(error);
+    }
+  }
+
+  /// Signs [uid] out here, unless someone else is signed in by now.
+  Future<bool> _drop(String uid) async =>
+      _backend.currentUser?.uid != uid || await signOut();
 
   /// Whether the reader is now signed out. Never throws.
   Future<bool> signOut() async {

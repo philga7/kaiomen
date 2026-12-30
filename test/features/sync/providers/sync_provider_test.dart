@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -228,6 +229,8 @@ void main() {
       .read(quizResultsProvider.notifier)
       .recordFinish(storyId: '1', correctCount: 2, questionCount: 2);
 
+  // A first sync that finds no record looks twice: it checks in between that
+  // the account still exists.
   group('who syncs', () {
     for (final (name, user) in [
       ('a guest', const AuthUser(uid: 'g', isGuest: true)),
@@ -270,14 +273,14 @@ void main() {
       auth.currentUser = const AuthUser(uid: 'a', isGuest: false);
       await settle(tester);
 
-      expect(backend.updates, 1);
+      expect(backend.updates, 2);
     });
   });
 
   group('when', () {
     testWidgets('ten quick changes make one sync', (tester) async {
       final container = await launch(tester);
-      expect(backend.updates, 1);
+      expect(backend.updates, 2);
 
       for (var i = 0; i < 10; i++) {
         await container
@@ -285,14 +288,14 @@ void main() {
             .update((stats) => stats.copyWith(totalXp: stats.totalXp + 1));
         await tester.pump(const Duration(seconds: 1));
       }
-      expect(backend.updates, 1);
+      expect(backend.updates, 2);
       await settle(tester);
 
-      expect(backend.updates, 2);
+      expect(backend.updates, 3);
       expect(sent('a', 'stats')['total_xp'], 10);
 
       await tester.pump(const Duration(minutes: 5));
-      expect(backend.updates, 2);
+      expect(backend.updates, 3);
     });
 
     testWidgets('a change to a setting that stays here starts nothing', (
@@ -303,7 +306,7 @@ void main() {
       container.read(settingsProvider.notifier).setAnalyticsEnabled(false);
       await settle(tester);
 
-      expect(backend.updates, 1);
+      expect(backend.updates, 2);
     });
 
     testWidgets('showing the app again syncs, at most once a minute', (
@@ -313,17 +316,17 @@ void main() {
 
       hideAndShow(tester);
       await flush(tester);
-      expect(backend.updates, 2);
+      expect(backend.updates, 3);
 
       await tester.pump(const Duration(seconds: 59));
       hideAndShow(tester);
       await flush(tester);
-      expect(backend.updates, 2);
+      expect(backend.updates, 3);
 
       await tester.pump(const Duration(seconds: 1));
       hideAndShow(tester);
       await flush(tester);
-      expect(backend.updates, 3);
+      expect(backend.updates, 4);
     });
 
     testWidgets('one at a time, then one more for a change meanwhile', (
@@ -342,7 +345,7 @@ void main() {
       reply.complete();
       await settle(tester);
 
-      expect(backend.updates, 2);
+      expect(backend.updates, 3);
       expect(sent('a', 'discipline_progress')['completed_chapters'], [
         'Mark_5',
         'Mark_6',
@@ -659,7 +662,7 @@ void main() {
       for (var i = 0; i < 12; i++) {
         await settle(tester);
       }
-      expect(backend.updates, 1);
+      expect(backend.updates, 2);
       expect(sent('b', 'stats')['total_xp'], 0);
     });
   });
@@ -736,7 +739,7 @@ void main() {
         await container.read(syncProvider.notifier).saveToAccount(),
         isTrue,
       );
-      expect(backend.updates, 1);
+      expect(backend.updates, 2);
     });
 
     testWidgets('waits for a running sync, then sends what it missed', (
@@ -953,7 +956,7 @@ void main() {
       final finish = finishQuiz(container);
       hideAndShow(tester);
       await settle(tester);
-      expect(backend.updates, 1);
+      expect(backend.updates, 2);
 
       disk.complete();
       await finish;
@@ -1279,6 +1282,7 @@ void main() {
           entry('known', '2026-08-01'),
           entry('late', '2026-09-20', recordedAt: DateTime(2026, 12, 28, 9)),
         ]);
+      backend.records['a'] = _record(store.progress);
 
       await launch(tester);
 
@@ -1289,6 +1293,50 @@ void main() {
         '2026-09',
       });
       expect(accountIds('a'), {'late'});
+    });
+
+    testWidgets('all goes up again when the record is gone', (tester) async {
+      // Another device began to delete the account and couldn't finish.
+      store
+        ..syncState = SyncState(
+          uid: 'a',
+          base: store.progress,
+          historySyncedAt: DateTime(2026, 12, 28),
+          historyReadTo: DateTime(2026, 12, 28),
+        )
+        ..ledger.addAll([
+          entry('old', '2026-08-01'),
+          entry('new', '2026-12-20'),
+        ]);
+
+      final container = await launch(tester);
+
+      expect(accountIds('a'), {'old', 'new'});
+      expect(container.read(syncProvider), isTrue);
+    });
+
+    testWidgets('all goes up after a sync that was cut off once the record was '
+        'back', (tester) async {
+      store
+        ..syncState = SyncState(
+          uid: 'a',
+          base: store.progress,
+          historySyncedAt: DateTime(2026, 12, 28),
+          historyReadTo: DateTime(2026, 12, 28),
+        )
+        ..ledger.add(entry('old', '2026-08-01'));
+      backend.onHistory = () async => throw StateError('offline');
+      final container = await launch(tester);
+      expect(backend.records['a'], isNotNull);
+      expect(container.read(syncProvider), isFalse);
+
+      backend.onHistory = null;
+      hideAndShow(tester);
+      await tester.pump(const Duration(minutes: 1));
+      hideAndShow(tester);
+      await settle(tester);
+
+      expect(accountIds('a'), {'old'});
     });
 
     testWidgets('an old month another device sent late arrives', (
@@ -1438,6 +1486,121 @@ void main() {
 
       expect(store.ledger, isEmpty);
       expect(store.syncState?.historySyncedAt, isNull);
+    });
+  });
+
+  group('an account deleted on another device', () {
+    for (final code in ['user-not-found', 'user-token-expired']) {
+      testWidgets('is not written back, and the reader is dropped: $code', (
+        tester,
+      ) async {
+        store.stats = const UserStats(totalXp: 75);
+        final container = await launch(tester);
+        expect(backend.records['a'], isNotNull);
+        backend.records.clear();
+        backend.months.clear();
+        auth.onRefreshSignIn = (_) async =>
+            throw FirebaseAuthException(code: code);
+
+        await read(container, 1);
+        await settle(tester);
+
+        expect(backend.records, isEmpty);
+        expect(backend.months, isEmpty);
+        expect(auth.currentUser, isNull);
+        expect(auth.signIns, 0);
+        expect(store.syncState?.uid, 'a');
+        expect(store.stats.totalXp, 75);
+        expect(store.readDisciplineProgress().completedChapters, {'Mark_1'});
+
+        // Sync has stopped.
+        final updates = backend.updates;
+        await read(container, 2);
+        await settle(tester);
+        hideAndShow(tester);
+        await flush(tester);
+        expect(backend.updates, updates);
+        await tester.pump(const Duration(minutes: 1));
+      });
+    }
+
+    testWidgets('is not written back by a device that never synced', (
+      tester,
+    ) async {
+      auth.onRefreshSignIn = (_) async =>
+          throw FirebaseAuthException(code: 'user-token-expired');
+      store.stats = const UserStats(totalXp: 75);
+
+      await launch(tester);
+
+      expect(backend.records, isEmpty);
+      expect(auth.currentUser, isNull);
+      expect(store.syncState?.uid, 'a');
+      expect(store.stats.totalXp, 75);
+    });
+
+    testWidgets('a refresh that can\'t reach the server drops nobody', (
+      tester,
+    ) async {
+      auth.onRefreshSignIn = (_) async =>
+          throw FirebaseAuthException(code: 'network-request-failed');
+
+      await launch(tester);
+
+      expect(backend.records, isEmpty);
+      expect(auth.currentUser, _readerA);
+    });
+  });
+
+  group('after a delete that failed', () {
+    test('the state is kept across a relaunch', () {
+      const state = SyncState(uid: 'a', recordMayBeGone: true);
+      expect(SyncState.fromSaved(state.toMap())?.recordMayBeGone, isTrue);
+      expect(
+        SyncState.fromSaved(const SyncState(uid: 'a').toMap())?.recordMayBeGone,
+        isFalse,
+      );
+    });
+
+    testWidgets('a relaunch without a connection counts as not saved', (
+      tester,
+    ) async {
+      store.syncState = SyncState(
+        uid: 'a',
+        base: store.progress,
+        recordMayBeGone: true,
+      );
+      backend.onUpdate = () async => throw StateError('offline');
+      final container = await launch(tester);
+      final sync = container.read(syncProvider.notifier);
+
+      expect(container.read(syncProvider), isFalse);
+      expect(await tester.runAsync(sync.saveToAccount), isFalse);
+
+      backend.onUpdate = null;
+      expect(await tester.runAsync(sync.saveToAccount), isTrue);
+      expect(backend.records['a'], isNotNull);
+      expect(store.syncState?.recordMayBeGone, isFalse);
+    });
+
+    testWidgets('what was read during it is sent', (tester) async {
+      final container = await launch(tester);
+      final deleting = Completer<void>();
+      final done = container
+          .read(syncProvider.notifier)
+          .whileStopped('a', () => deleting.future);
+      await tester.pump();
+      await read(container, 1);
+      await settle(tester);
+      final before = backend.updates;
+      expect(container.read(syncProvider), isFalse);
+
+      deleting.complete();
+      await done;
+      await settle(tester);
+
+      expect(backend.updates, greaterThan(before));
+      expect(container.read(syncProvider), isTrue);
     });
   });
 

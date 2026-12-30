@@ -30,6 +30,29 @@ class FakeProgressBackend implements ProgressBackend {
   final historyCalls = <String>[];
   int historyWrites = 0;
 
+  /// Runs before each delete, with `history` or `record`. Throw or hang here to
+  /// fail one.
+  Future<void> Function(String what)? onDelete;
+
+  @override
+  Future<void> deleteMonths(
+    String uid,
+    Iterable<String> months, {
+    required bool Function() mayDelete,
+  }) async {
+    await onDelete?.call('history');
+    if (mayDelete()) months.toList().forEach(this.months[uid]!.remove);
+  }
+
+  @override
+  Future<void> deleteRecord(
+    String uid, {
+    required bool Function() mayDelete,
+  }) async {
+    await onDelete?.call('record');
+    if (mayDelete()) records.remove(uid);
+  }
+
   @override
   Future<Map<String, Map<String, dynamic>>> readMonths(
     String uid, {
@@ -58,6 +81,7 @@ class FakeProgressBackend implements ProgressBackend {
   ) async {
     historyCalls.add(month);
     await onHistory?.call();
+    if (!records.containsKey(uid)) throw StateError('no record');
     Map<String, dynamic>? saved;
     do {
       saved = change(months[uid]?[month]);

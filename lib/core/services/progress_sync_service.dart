@@ -34,12 +34,24 @@ abstract interface class ProgressBackend {
     DateTime? changedSince,
   });
 
-  /// [update] for one [month] of the reading history.
+  /// [update] for one [month] of the reading history. Throws, and saves
+  /// nothing, when the account has no record: it may be being deleted.
   Future<void> updateMonth(
     String uid,
     String month,
     Map<String, dynamic>? Function(Map<String, dynamic>? remote) change,
   );
+
+  /// Deletes [months] of the reading history together. [mayDelete] is asked
+  /// right before each try, and false deletes nothing.
+  Future<void> deleteMonths(
+    String uid,
+    Iterable<String> months, {
+    required bool Function() mayDelete,
+  });
+
+  /// [deleteMonths] for the account's record.
+  Future<void> deleteRecord(String uid, {required bool Function() mayDelete});
 }
 
 /// Firestore's own offline storage stays off, its default on web: Hive is the
@@ -75,7 +87,40 @@ class FirestoreProgressBackend implements ProgressBackend {
     String uid,
     String month,
     Map<String, dynamic>? Function(Map<String, dynamic>? remote) change,
-  ) => _update(_history(uid).doc(month), change);
+  ) async {
+    var hasRecord = true;
+    await FirebaseFirestore.instance.runTransaction<void>((transaction) async {
+      // Read in the same transaction, so this can't be saved once another
+      // device has deleted the record.
+      hasRecord = (await transaction.get(_account(uid))).exists;
+      if (hasRecord) {
+        await _change(transaction, _history(uid).doc(month), change);
+      }
+    });
+    if (!hasRecord) throw StateError('The account has no record');
+  }
+
+  @override
+  Future<void> deleteMonths(
+    String uid,
+    Iterable<String> months, {
+    required bool Function() mayDelete,
+  }) => _delete([
+    for (final month in months) _history(uid).doc(month),
+  ], mayDelete: mayDelete);
+
+  @override
+  Future<void> deleteRecord(String uid, {required bool Function() mayDelete}) =>
+      _delete([_account(uid)], mayDelete: mayDelete);
+
+  /// In a transaction, which fails without a connection. A plain delete would
+  /// wait, and then run long after the reader was told that it failed.
+  Future<void> _delete(
+    List<DocumentReference<Map<String, dynamic>>> records, {
+    required bool Function() mayDelete,
+  }) => FirebaseFirestore.instance.runTransaction<void>((transaction) async {
+    if (mayDelete()) records.forEach(transaction.delete);
+  });
 
   // Looked up on each use: it throws until Firebase has started.
   DocumentReference<Map<String, dynamic>> _account(String uid) =>
@@ -87,10 +132,18 @@ class FirestoreProgressBackend implements ProgressBackend {
   Future<void> _update(
     DocumentReference<Map<String, dynamic>> record,
     Map<String, dynamic>? Function(Map<String, dynamic>? remote) change,
-  ) => FirebaseFirestore.instance.runTransaction<void>((transaction) async {
+  ) => FirebaseFirestore.instance.runTransaction<void>(
+    (transaction) => _change(transaction, record, change),
+  );
+
+  static Future<void> _change(
+    Transaction transaction,
+    DocumentReference<Map<String, dynamic>> record,
+    Map<String, dynamic>? Function(Map<String, dynamic>? remote) change,
+  ) async {
     final saved = change((await transaction.get(record)).data());
     if (saved != null) transaction.set(record, saved);
-  });
+  }
 }
 
 /// What a history sync found in the account and not here, and the server time
@@ -99,7 +152,7 @@ typedef HistorySync = ({List<LedgerEntry> found, DateTime? readTo});
 
 /// Loads and saves the progress an account keeps on the server.
 class ProgressSyncService {
-  /// [refreshSignIn] is [AuthBackend.refreshSignIn].
+  /// [refreshSignIn] is [AuthService.refreshSignIn].
   ProgressSyncService({
     required Future<void> ready,
     required ProgressBackend backend,
@@ -120,11 +173,14 @@ class ProgressSyncService {
   ///
   /// [base] is what this device and the account both held after their last
   /// sync, or null if they never synced. [today] is this device's date.
+  /// [onNoRecord] runs before a missing record is created: the account then
+  /// holds nothing this device sent it earlier, reading history included.
   Future<SyncedProgress?> sync({
     required String uid,
     required SyncedProgress local,
     required SyncedProgress? base,
     required DateTime today,
+    Future<void> Function()? onNoRecord,
   }) async {
     var expired = false;
     SyncedProgress? result;
@@ -164,11 +220,13 @@ class ProgressSyncService {
     Future<void> attempt() async {
       await _ready;
       if (expired) return;
-      if (!await update(mayCreate: base == null) || expired) return;
-      // It synced before, so the account may have been deleted on another
-      // device. The sign-in here still works for up to an hour after that and
-      // would bring the data back. A deleted account can't get a new one.
+      if (!await update(mayCreate: false) || expired) return;
+      // The account is new, or it was deleted on another device. The sign-in
+      // here still works for up to an hour after that and would bring the data
+      // back. A deleted account can't get a new one.
       await _refreshSignIn(uid);
+      if (expired) return;
+      await onNoRecord?.call();
       if (expired) return;
       await update(mayCreate: true);
     }
@@ -276,6 +334,43 @@ class ProgressSyncService {
     }
   }
 
+  /// Deletes everything the server keeps for [uid]: their reading history, then
+  /// their record. Returns whether it is all gone. Never throws, and can be run
+  /// again after a failure.
+  Future<bool> deleteAccountData(String uid) async {
+    var expired = false;
+    // The caller already has its false, and may be syncing again.
+    bool mayDelete() => !expired;
+
+    Future<void> deleteHistory() async {
+      final months = await _backend.readMonths(uid);
+      if (expired || months.isEmpty) return;
+      await _backend.deleteMonths(uid, months.keys, mayDelete: mayDelete);
+    }
+
+    Future<void> attempt() async {
+      await _ready;
+      if (expired) return;
+      await deleteHistory();
+      if (expired) return;
+      await _backend.deleteRecord(uid, mayDelete: mayDelete);
+      if (expired) return;
+      // Another device can have saved a month after the first read. Without the
+      // record it can't, unless a whole sync of its own puts the record back
+      // before the user is deleted. Only the server could rule that out.
+      await deleteHistory();
+    }
+
+    try {
+      await attempt().timeout(_timeout);
+      return true;
+    } on Object catch (error) {
+      expired = true;
+      debugPrint('Deleting the data failed: ${firebaseErrorCode(error)}');
+      return false;
+    }
+  }
+
   /// Two devices saving at once can finish in either order, so each read goes
   /// back a little further than the last one reached.
   static const _readOverlap = Duration(minutes: 1);
@@ -332,6 +427,6 @@ final progressSyncServiceProvider = Provider<ProgressSyncService>(
   (ref) => ProgressSyncService(
     ready: ref.watch(firebaseReadyProvider),
     backend: ref.watch(progressBackendProvider),
-    refreshSignIn: ref.watch(authBackendProvider).refreshSignIn,
+    refreshSignIn: ref.watch(authServiceProvider).refreshSignIn,
   ),
 );
