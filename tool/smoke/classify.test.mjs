@@ -11,49 +11,58 @@ test('allows Firebase startup and ignores the app origin', () => {
   assert.equal(
     isForbiddenFirebaseRequest(
       'https://firebaseinstallations.googleapis.com/v1/projects/kindling/installations',
-      'POST',
     ),
     false,
   );
   assert.equal(
     isForbiddenFirebaseRequest(
       'https://identitytoolkit.googleapis.com/v2/projects/kindling/identityToolkit:getProjectConfig',
-      'GET',
     ),
     false,
   );
   assert.equal(
-    isForbiddenFirebaseRequest('http://127.0.0.1:9/main.dart.js', 'GET'),
+    isForbiddenFirebaseRequest('http://127.0.0.1:9/main.dart.js'),
     false,
   );
+});
+
+test('rejects every Firestore request, reads too', () => {
+  for (const path of [
+    'v1/projects/p/databases/(default)/documents/users/a',
+    'google.firestore.v1.Firestore/Listen/channel?TYPE=xmlhttp',
+    'google.firestore.v1.Firestore/Listen/channel',
+    'v1/projects/p/databases/(default)/documents:batchGet',
+  ]) {
+    assert.equal(
+      isForbiddenFirebaseRequest(`https://firestore.googleapis.com/${path}`),
+      true,
+      path,
+    );
+  }
 });
 
 test('rejects Auth sign-in and Firestore writes', () => {
   assert.equal(
     isForbiddenFirebaseRequest(
       'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword',
-      'POST',
     ),
     true,
   );
   assert.equal(
     isForbiddenFirebaseRequest(
       'https://securetoken.googleapis.com/v1/token',
-      'POST',
     ),
     true,
   );
   assert.equal(
     isForbiddenFirebaseRequest(
       'https://firestore.googleapis.com/v1/projects/p/databases/(default)/documents:commit',
-      'POST',
     ),
     true,
   );
   assert.equal(
     isForbiddenFirebaseRequest(
       'https://firestore.googleapis.com/v1/projects/p/databases/(default)/documents/users/a',
-      'PATCH',
     ),
     true,
   );
@@ -63,7 +72,7 @@ test('expects the guest sign-up, and only that Auth call', () => {
   const signUp =
     'https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=k';
   assert.equal(isGuestSignUp(signUp), true);
-  assert.equal(isForbiddenFirebaseRequest(signUp, 'POST'), false);
+  assert.equal(isForbiddenFirebaseRequest(signUp), false);
 
   for (const other of [
     'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword',
@@ -81,7 +90,6 @@ test('rejects a sign-up the smoke would not block', () => {
   assert.equal(
     isForbiddenFirebaseRequest(
       'https://staging-identitytoolkit.googleapis.com/v1/accounts:signUp',
-      'POST',
     ),
     true,
   );

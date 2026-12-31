@@ -90,6 +90,73 @@ void main() {
     });
   });
 
+  // A guest reply that arrives after Google finishes replaces the Google user.
+  group('ensureGuest while Google\'s window is open', () {
+    testWidgets('makes no guest when the reader signs in', (tester) async {
+      final window = Completer<AuthUser>();
+      final backend = FakeAuthBackend(onGoogleSignIn: () => window.future);
+      final service = _service(backend);
+      await tester.pump();
+      final signIn = service.signInWithGoogle();
+
+      final result = service.ensureGuest();
+      // As long as the reader likes.
+      await tester.pump(const Duration(minutes: 5));
+      expect(backend.signIns, 0);
+      expect(service.guestSigningIn.value, isFalse);
+
+      const reader = AuthUser(uid: 'google', isGuest: false);
+      window.complete(reader);
+      await tester.pump();
+
+      expect(await signIn, SignInOutcome.signedIn);
+      expect(await result, same(reader));
+      expect(backend.signIns, 0);
+      expect(backend.currentUser, same(reader));
+    });
+
+    testWidgets('makes one when the reader closes it', (tester) async {
+      final window = Completer<AuthUser>();
+      final backend = FakeAuthBackend(onGoogleSignIn: () => window.future);
+      final service = _service(backend);
+      await tester.pump();
+      final signIn = service.signInWithGoogle();
+      final result = service.ensureGuest();
+      await tester.pump(const Duration(minutes: 5));
+
+      window.completeError(FirebaseAuthException(code: 'popup-closed-by-user'));
+      await tester.pump();
+
+      expect(await signIn, SignInOutcome.cancelled);
+      expect((await result)?.uid, 'guest-1');
+      expect(backend.signIns, 1);
+    });
+
+    testWidgets('waits for the last of two windows', (tester) async {
+      final windows = [Completer<AuthUser>(), Completer<AuthUser>()];
+      var opened = 0;
+      final backend = FakeAuthBackend(
+        onGoogleSignIn: () => windows[opened++].future,
+      );
+      final service = _service(backend);
+      await tester.pump();
+      unawaited(service.signInWithGoogle());
+      unawaited(service.signInWithGoogle());
+      unawaited(service.ensureGuest());
+
+      windows[0].completeError(
+        FirebaseAuthException(code: 'cancelled-popup-request'),
+      );
+      await tester.pump();
+      expect(backend.signIns, 0);
+
+      windows[1].complete(const AuthUser(uid: 'google', isGuest: false));
+      await tester.pump();
+      expect(backend.signIns, 0);
+      expect(backend.currentUser?.uid, 'google');
+    });
+  });
+
   // testWidgets runs on a fake clock, so the timeout passes at once.
   group('ensureGuest timeout', () {
     testWidgets('gives null when Firebase never gets ready', (tester) async {

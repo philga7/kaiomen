@@ -193,6 +193,9 @@ class AuthService {
   bool _started = false;
   Future<AuthUser?>? _running;
   Future<AuthUser>? _signingIn;
+
+  /// Google sign-ins whose window is still open. They never fail.
+  final _googleSignIns = <Future<void>>{};
   final _guestSigningIn = ValueNotifier(false);
 
   /// Whether a guest sign-in is on its way. Google must wait for it: a guest
@@ -201,6 +204,9 @@ class AuthService {
 
   /// The saved user, or a new guest. Null when it could not sign in.
   /// Never throws. Calls made while one is running share its result.
+  ///
+  /// Waits for a Google sign-in to end, however long the reader takes, and
+  /// makes no guest if it worked: see [guestSigningIn].
   Future<AuthUser?> ensureGuest() =>
       _running ??= _ensureGuest().whenComplete(() {
         _running = null;
@@ -208,17 +214,23 @@ class AuthService {
 
   Future<AuthUser?> _ensureGuest() async {
     var expired = false;
+    var isGoogleOpen = false;
 
     Future<AuthUser?> attempt() async {
       await _ready;
       // Firebase was ready too late. The caller already has its null, so
       // starting a sign-in now could race a later call and make two guests.
       if (expired) return null;
-      return _backend.currentUser ?? await _signIn();
+      isGoogleOpen = _googleSignIns.isNotEmpty;
+      return _backend.currentUser ?? (isGoogleOpen ? null : await _signIn());
     }
 
     try {
-      return await attempt().timeout(_timeout);
+      while (true) {
+        final user = await attempt().timeout(_timeout);
+        if (user != null || !isGoogleOpen) return user;
+        await Future.wait(_googleSignIns);
+      }
     } on Object catch (error) {
       expired = true;
       debugPrint('Guest sign-in failed: ${firebaseErrorCode(error)}');
@@ -231,6 +243,8 @@ class AuthService {
   /// the backend call. The button must be off while [guestSigningIn] is true.
   Future<SignInOutcome> signInWithGoogle({bool openExisting = false}) async {
     if (!_started) return SignInOutcome.unavailable;
+    final ended = Completer<void>();
+    _googleSignIns.add(ended.future);
     try {
       await _backend.signInWithGoogle(openExisting: openExisting);
       return SignInOutcome.signedIn;
@@ -245,6 +259,9 @@ class AuthService {
         'network-request-failed' => SignInOutcome.unavailable,
         _ => SignInOutcome.failed,
       };
+    } finally {
+      _googleSignIns.remove(ended.future);
+      ended.complete();
     }
   }
 

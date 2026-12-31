@@ -106,6 +106,8 @@ void main() {
             settings: const UserSettings(
               onboardingComplete: true,
               privacyNoticeSeen: true,
+              privacyChangeSeen: true,
+              saveProgressOffered: true,
               analyticsEnabled: false,
               theme: ThemePreference.dark,
               sabbathDay: SabbathDay.friday,

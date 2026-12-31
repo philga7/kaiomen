@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!--
+    The app's privacy page as plain HTML, for anything that can't read the app's
+    canvas, such as Google's check of the app's name (KIN-196). Phil approved
+    these words. They are the same as AppStrings.privacySections, and
+    test/repo/privacy_page_test.dart keeps them that way.
+
+    Cloudflare also serves this file at /privacy, so a reader who reloads the
+    app's privacy page gets it. Hence the link back.
+  -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#C17D3C">
+  <meta name="color-scheme" content="light dark">
+  <title>Your privacy - Kaiomen</title>
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png">
+  <style>
+    body {
+      max-width: 38rem;
+      margin: 0 auto;
+      padding: 1.5rem;
+      background-color: #F7F6F2;
+      color: #1A1714;
+      font: 1rem/1.5 "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 500;
+    }
+    a {
+      display: inline-block;
+      padding: 0.625rem 0;
+      color: inherit;
+    }
+    @media (prefers-color-scheme: dark) {
+      body {
+        background-color: #171614;
+        color: #F7F6F2;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav><a href="/">Kaiomen</a></nav>
+  <main>
+    <h1>Your privacy</h1>
+    <p><strong>If you're a guest.</strong> Your streak, XP, settings and reading history are saved only in this browser. Kaiomen makes an anonymous account for it, with no name or email.</p>
+    <p><strong>If you sign in with Google.</strong> We save your streak, XP, quiz scores, reading history and reading settings to your account, so they follow you to other devices. Google shares your name, email and profile picture with us, and they are kept with your account. We use them only to sign you in.</p>
+    <p><strong>What we count.</strong> We use Google Analytics to see how people use Kaiomen: the daily time you pick, whether you choose a rest day, the chapters and stories you finish, your quiz scores, when you sign in, and how long streaks last. It also gives us basic details such as your browser and rough location. It uses cookies.</p>
+    <p><strong>What we don't do.</strong> We don't show ads, sell your data, or send your name to analytics.</p>
+    <p><strong>Where it's kept.</strong> Accounts and saved progress are stored with Google's Firebase service.</p>
+    <p><strong>Delete your account.</strong> Go to Settings and choose "Delete my account". That removes your account and the progress saved in it. We keep only a random ID and the date, so nothing can be saved to it again.</p>
+    <p><strong>Turn off counting.</strong> Go to Settings and switch off "Share how you use Kaiomen".</p>
+  </main>
+</body>
+</html>

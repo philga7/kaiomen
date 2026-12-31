@@ -1,16 +1,24 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_strings.dart';
 import '../../../core/constants/breakpoints.dart';
+import '../../../core/services/web_page_bridge.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/kindling_colors.dart';
 import '../../../core/widgets/ledger/ledger_panel.dart';
 import '../../onboarding/providers/onboarding_provider.dart';
+import '../widgets/privacy_link.dart';
 
-/// The privacy page, open before and after onboarding.
+/// The privacy page, open before and after onboarding. `web/privacy.html` has
+/// the same words, and a test keeps the two the same.
 class PrivacyScreen extends StatelessWidget {
-  const PrivacyScreen({super.key});
+  const PrivacyScreen({super.key, this.isWeb = kIsWeb});
+
+  /// Only the web app has `privacy.html` beside it. Passed in by tests, where
+  /// [kIsWeb] is false.
+  final bool isWeb;
 
   /// Opened by its address there is nothing to pop, so go to `from` or Home.
   /// Before onboarding the router gate turns either into Welcome.
@@ -98,6 +106,13 @@ class PrivacyScreen extends StatelessWidget {
                         ],
                       ),
                     ),
+                    if (isWeb) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      const PrivacyLink(
+                        label: AppStrings.privacyWebPage,
+                        onTap: openPrivacyWebPage,
+                      ),
+                    ],
                   ],
                 ),
               ),

@@ -357,7 +357,7 @@ async function finishQuizForXp(browser, base, stories) {
     } catch {
       pathname = '';
     }
-    if (isForbiddenFirebaseRequest(request.url(), request.method())) {
+    if (isForbiddenFirebaseRequest(request.url())) {
       let host = 'unknown';
       try {
         host = new URL(request.url()).host;
@@ -410,7 +410,7 @@ async function finishQuizForXp(browser, base, stories) {
     }
     await guest.expectAfterOnboarding();
     if (violations.length > 0) {
-      throw new Error(`Firebase sign-in or write: ${violations.join(', ')}`);
+      throw new Error(`Firebase sign-in or Firestore request: ${violations.join(', ')}`);
     }
   } catch (error) {
     fs.mkdirSync(artifactsDir, { recursive: true });
@@ -484,7 +484,7 @@ async function runPass(browser, base, label) {
     } catch {
       pathname = '';
     }
-    if (isForbiddenFirebaseRequest(request.url(), request.method())) {
+    if (isForbiddenFirebaseRequest(request.url())) {
       let host = 'unknown';
       try {
         host = new URL(request.url()).host;
@@ -616,7 +616,7 @@ async function runPass(browser, base, label) {
     await guest.expectAfterOnboarding();
     if (violations.length > 0) {
       throw new Error(
-        `Firebase sign-in or write: ${violations.join(', ')}`,
+        `Firebase sign-in or Firestore request: ${violations.join(', ')}`,
       );
     }
   } catch (error) {

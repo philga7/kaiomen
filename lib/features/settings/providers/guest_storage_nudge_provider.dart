@@ -6,11 +6,14 @@ import '../../../core/services/settings_write_queue.dart';
 import '../../discipline/providers/discipline_provider.dart';
 import '../models/guest_storage_nudge.dart';
 
-/// True with no user, or while the user is not known yet, so the nudge never
-/// waits for Firebase.
-final isGuestUserProvider = Provider<bool>(
-  (ref) => ref.watch(authUserProvider).value?.isGuest ?? true,
-);
+/// True with no user, so the nudge never waits for Firebase. While the user is
+/// not known yet, false if the progress here belongs to an account.
+final isGuestUserProvider = Provider<bool>((ref) {
+  final auth = ref.watch(authUserProvider);
+  if (auth.value case final user?) return user.isGuest;
+  return auth.hasValue ||
+      ref.watch(localStoreServiceProvider).readSyncState() == null;
+});
 
 final showProfileGuestNudgeProvider = Provider<bool>((ref) {
   return showProfileGuestNudge(isGuest: ref.watch(isGuestUserProvider));

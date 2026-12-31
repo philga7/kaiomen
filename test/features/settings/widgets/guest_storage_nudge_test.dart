@@ -211,7 +211,7 @@ void main() {
     },
   );
 
-  testWidgets('with sign-in enabled the nudge keeps the sign-in sentence', (
+  testWidgets('with sign-in enabled the nudge says what signing in does', (
     tester,
   ) async {
     final store = _SeededDisciplineStore(
@@ -220,8 +220,11 @@ void main() {
     await _pumpHome(tester, store);
 
     expect(
-      find.textContaining(AppStrings.guestStorageNudgeSignInSentence),
+      find.textContaining(
+        'Sign in with Google and it follows you to any device.',
+      ),
       findsOneWidget,
     );
+    expect(find.textContaining('not hooked up'), findsNothing);
   });
 }

@@ -125,6 +125,9 @@ abstract final class AppStrings {
       'You already have an account. Tap again to open it.';
   static const String signInOneMoment = 'One moment';
 
+  /// Links to the privacy page.
+  static const String signInPrivacy = 'Read our Privacy page.';
+
   // Account section in Settings (KIN-194). The three states and the question
   // are the KIN-27 plan's copy, approved by Phil on 2026-12-26. The dropped
   // line's last sentence was approved on 2026-12-30 (KIN-209).
@@ -166,8 +169,7 @@ abstract final class AppStrings {
       'Right now your streak and reading live only on this device. Some '
       'browsers (especially Safari) can clear that after about a week away.';
   static const String guestStorageNudgeSignInSentence =
-      'Sign in when you are ready — accounts are not hooked up yet, so this '
-      'is a reminder, not a promise that anything is saved forever.';
+      'Sign in with Google and it follows you to any device.';
   static const String guestStorageNudgeCta = 'Go to sign in';
   static const String guestStorageNudgeDismiss = 'Not now';
 
@@ -252,6 +254,9 @@ abstract final class AppStrings {
     _ => '',
   };
 
+  /// On the 7-day card, for a guest, once (KIN-196).
+  static const String milestoneSave = 'Save your progress';
+
   /// One plain line in YOUR LEDGER before anything is logged (Phil to review).
   static const String homeLedgerEmpty =
       'Your reading history starts with your first chapter.';
@@ -303,9 +308,9 @@ abstract final class AppStrings {
   static String homeLedgerTitle(String title, String? detail) =>
       detail == null ? title : '$title · $detail';
 
-  // Privacy (KIN-183). Approved word for word by Phil on 2026-12-22, and the
-  // first two paragraphs of the page again on 2026-12-27. Reword only with a
-  // new approval.
+  // Privacy (KIN-183). Approved word for word by Phil: the line on Welcome on
+  // 2026-12-22, and the page from 2026-12-26 to 2026-12-30 (KIN-196). Reword
+  // only with a new approval, and change web/privacy.html with the page.
 
   /// Line above CONTINUE on Welcome; [privacyLink] follows it as the link.
   static const String privacyNotice =
@@ -314,22 +319,39 @@ abstract final class AppStrings {
   static const String shareUsage = 'Share how you use Kaiomen';
   static const String privacyTitle = 'Your privacy';
 
+  /// Opens web/privacy.html from the privacy page (Phil to review).
+  static const String privacyWebPage = 'Open as a web page';
+
+  /// Once on Home, for a reader who saw the page as it was before KIN-196.
+  static const String privacyChanged =
+      'Our privacy page has changed: you can now sign in to save your '
+      'progress.';
+
   /// Paragraphs of the privacy page. Each [lead] is drawn bold.
   static const List<({String lead, String body})> privacySections = [
     (
-      lead: "What's saved on your device.",
+      lead: "If you're a guest.",
       body:
-          ' Your streak, XP, settings and reading history are saved in this '
-          'browser.',
+          ' Your streak, XP, settings and reading history are saved only in '
+          'this browser. Kaiomen makes an anonymous account for it, with no '
+          'name or email.',
+    ),
+    (
+      lead: 'If you sign in with Google.',
+      body:
+          ' We save your streak, XP, quiz scores, reading history and reading '
+          'settings to your account, so they follow you to other devices. '
+          'Google shares your name, email and profile picture with us, and '
+          'they are kept with your account. We use them only to sign you in.',
     ),
     (
       lead: 'What we count.',
       body:
           ' We use Google Analytics to see how people use Kaiomen: the daily '
           'time you pick, whether you choose a rest day, the chapters and '
-          'stories you finish, your quiz scores, and how long streaks last. '
-          'It also gives us basic details such as your browser and rough '
-          'location. It uses cookies.',
+          'stories you finish, your quiz scores, when you sign in, and how '
+          'long streaks last. It also gives us basic details such as your '
+          'browser and rough location. It uses cookies.',
     ),
     (
       lead: "What we don't do.",
@@ -337,13 +359,20 @@ abstract final class AppStrings {
           " We don't show ads, sell your data, or send your name to analytics.",
     ),
     (
-      lead: 'Your guest account.',
+      lead: "Where it's kept.",
       body:
-          ' Kaiomen makes an anonymous account for this browser. It has no '
-          'name or email.',
+          " Accounts and saved progress are stored with Google's Firebase "
+          'service.',
     ),
     (
-      lead: 'Turn it off.',
+      lead: 'Delete your account.',
+      body:
+          ' Go to Settings and choose "$deleteAccount". That removes your '
+          'account and the progress saved in it. We keep only a random ID and '
+          'the date, so nothing can be saved to it again.',
+    ),
+    (
+      lead: 'Turn off counting.',
       body: ' Go to Settings and switch off "$shareUsage".',
     ),
   ];

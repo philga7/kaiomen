@@ -21,7 +21,14 @@ class OnboardingNotifier extends Notifier<bool> {
   void markNoticeSeen() => unawaited(
     ref
         .read(settingsProvider.notifier)
-        .queueWrite((latest) => latest.copyWith(privacyNoticeSeen: true))
+        .queueWrite(
+          (latest) => latest.copyWith(
+            privacyNoticeSeen: true,
+            // Unless they were here before the page behind the notice changed.
+            privacyChangeSeen:
+                latest.privacyChangeSeen || !latest.privacyNoticeSeen,
+          ),
+        )
         .onError<Object>(
           (error, stack) =>
               _reportSaveError(error, stack, 'privacy_notice_seen'),

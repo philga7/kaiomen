@@ -22,10 +22,13 @@ import '../../discipline/providers/discipline_provider.dart';
 import '../../ledger/models/ledger_entry.dart';
 import '../../ledger/providers/ledger_provider.dart';
 import '../../settings/providers/guest_storage_nudge_provider.dart';
+import '../../settings/providers/privacy_change_provider.dart';
 import '../../settings/providers/settings_provider.dart';
 import '../../settings/widgets/guest_storage_nudge_card.dart';
+import '../../settings/widgets/privacy_change_card.dart';
 import '../providers/milestone_card_provider.dart';
 import '../providers/rest_message_provider.dart';
+import '../providers/save_progress_offer_provider.dart';
 import '../providers/stats_provider.dart';
 import '../providers/streak_provider.dart';
 import '../providers/xp_provider.dart';
@@ -44,6 +47,8 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final milestone = ref.watch(milestoneCardProvider);
+    final offersToSave = ref.watch(saveProgressOfferProvider);
+    final showPrivacyChange = ref.watch(showPrivacyChangeProvider);
     final showRestMessage = ref.watch(showRestMessageProvider);
     final showNudge = ref.watch(showHomeGuestNudgeProvider);
 
@@ -64,7 +69,12 @@ class HomeScreen extends ConsumerWidget {
               days: milestone,
               onDismiss: () =>
                   ref.read(milestoneCardProvider.notifier).dismiss(),
+              onSave: offersToSave ? () => context.push('/sign-in') : null,
             ),
+            const SizedBox(height: AppSpacing.md),
+          ],
+          if (showPrivacyChange) ...[
+            const PrivacyChangeCard(),
             const SizedBox(height: AppSpacing.md),
           ],
           if (showRestMessage) ...[

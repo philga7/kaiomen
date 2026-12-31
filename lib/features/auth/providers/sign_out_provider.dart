@@ -16,6 +16,7 @@ import '../../ledger/providers/ledger_provider.dart';
 import '../../onboarding/providers/onboarding_provider.dart';
 import '../../settings/models/user_settings.dart';
 import '../../settings/providers/guest_storage_nudge_provider.dart';
+import '../../settings/providers/privacy_change_provider.dart';
 import '../../settings/providers/settings_provider.dart';
 import '../../sync/models/sync_state.dart';
 import '../../sync/providers/sync_provider.dart';
@@ -78,6 +79,7 @@ Future<void> _clearBrowser(Ref ref) async {
       settingsProvider,
       restMessageProvider,
       guestStorageNudgeProvider,
+      privacyChangeProvider,
       onboardingProvider,
       accountStatusProvider,
       unfinishedDeleteProvider,
