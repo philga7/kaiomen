@@ -19,6 +19,15 @@ You can now sign in with Google to save your progress and pick it up on another 
 
 ## 2026-12-30
 
+Dark mode is easier to see.
+
+- The Profile calendar, Home's week boxes, progress bars, quiz letters and the unselected choices in Settings now stand out from the background.
+- The reminder time picker and the labels that appear when you hover now use Kaiomen's dark colors.
+- If you use a keyboard, a clear outline shows where you are.
+- In Settings, the System appearance choice is now half light and half dark. That one changes in light mode too.
+
+## 2026-12-30
+
 **No user-visible change.** Behind the scenes, once an account is deleted, no device can save anything to it again. Sign-in is still off.
 
 ## 2026-12-30

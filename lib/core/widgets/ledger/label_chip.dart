@@ -37,7 +37,7 @@ class LabelChip extends StatelessWidget {
       LabelChipVariant.caution => colors.cautionInk,
     };
     final border = variant == LabelChipVariant.neutral
-        ? colors.ruleStrong
+        ? colors.control(light: colors.ruleStrong)
         : ink;
 
     return Semantics(

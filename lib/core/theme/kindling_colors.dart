@@ -11,6 +11,9 @@ class KindlingColors {
 
   final bool _dark;
 
+  /// The dark set, for [AppTheme] which has no [BuildContext].
+  static const KindlingColors dark = KindlingColors._(true);
+
   static KindlingColors of(BuildContext context) {
     return KindlingColors._(Theme.of(context).brightness == Brightness.dark);
   }
@@ -38,6 +41,33 @@ class KindlingColors {
   /// Stronger rule for selected or focused outlines.
   Color get ruleStrong =>
       _dark ? AppColors.ruleStrongDark : AppColors.ruleStrong;
+
+  /// Keyboard focus outline of a dark button.
+  static const BorderSide focusSide = BorderSide(
+    color: AppColors.amberLight,
+    width: 2,
+  );
+
+  /// Whether a button with [states] should show [focusSide]. Focus alone is
+  /// not enough: a dialog's autofocused button has it on a phone too.
+  static bool hasKeyboardFocus(Set<WidgetState> states) =>
+      states.contains(WidgetState.focused) &&
+      FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
+
+  /// Control outlines, unfilled controls and progress tracks.
+  /// [AppColors.controlDark] in dark; light keeps each widget's own color,
+  /// passed as [light].
+  Color control({required Color light}) =>
+      _dark ? AppColors.controlDark : light;
+
+  /// Outline of an outlined control. Dark adds a 2px [AppColors.amberLight]
+  /// keyboard focus side; light is 1px [light] in every state.
+  WidgetStateProperty<BorderSide> outlinedSide({required Color light}) =>
+      WidgetStateProperty.resolveWith(
+        (states) => _dark && hasKeyboardFocus(states)
+            ? focusSide
+            : BorderSide(color: control(light: light)),
+      );
 
   /// Small amber text: [AppColors.amberInk] on light surfaces,
   /// [AppColors.amberLight] on dark ones. Use [AppColors.amber] only for

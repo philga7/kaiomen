@@ -6,6 +6,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/constants/breakpoints.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/kindling_colors.dart';
+import '../../../core/widgets/focus_ring.dart';
 import '../../../core/widgets/ledger/ledger_panel.dart';
 import '../../../core/widgets/ledger/ledger_row.dart';
 import '../../../core/widgets/ledger/ledger_text_helpers.dart';
@@ -143,12 +144,11 @@ class _LoadError extends StatelessWidget {
             onPressed: onRetry,
             style: OutlinedButton.styleFrom(
               foregroundColor: colors.textPrimary,
-              side: BorderSide(color: colors.ruleStrong),
               minimumSize: const Size(64, 44),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppRadius.control),
               ),
-            ),
+            ).copyWith(side: colors.outlinedSide(light: colors.ruleStrong)),
             child: const Text(AppStrings.tryAgain),
           ),
         ],
@@ -165,6 +165,9 @@ class _PartPanel extends StatelessWidget {
     required this.liveCount,
   });
 
+  /// Inside the panel's 1px border.
+  static const innerRadius = Radius.circular(AppRadius.panel - 1);
+
   final int part;
   final List<StorySummary> stories;
   final BigStoryProgress saved;
@@ -180,7 +183,7 @@ class _PartPanel extends StatelessWidget {
       // panel's round corners.
       padding: const EdgeInsets.all(1),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppRadius.panel - 1),
+        borderRadius: const BorderRadius.all(innerRadius),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -201,6 +204,7 @@ class _PartPanel extends StatelessWidget {
                 story: story,
                 isFinished: saved.isFinished(story.id),
                 isCurrent: story.id == current,
+                isLast: story == stories.last,
                 isOpen: saved.canOpen(story.id, liveCount),
                 quizScore: saved.quizScores[story.id - 1],
               ),
@@ -216,6 +220,7 @@ class _StoryListRow extends StatelessWidget {
     required this.story,
     required this.isFinished,
     required this.isCurrent,
+    required this.isLast,
     required this.isOpen,
     required this.quizScore,
     super.key,
@@ -224,6 +229,9 @@ class _StoryListRow extends StatelessWidget {
   final StorySummary story;
   final bool isFinished;
   final bool isCurrent;
+
+  /// Last in its panel, so it has the panel's round bottom corners.
+  final bool isLast;
   final bool isOpen;
 
   /// Best score saved for this story, if any.
@@ -308,7 +316,16 @@ class _StoryListRow extends StatelessWidget {
             Positioned.fill(
               child: Material(
                 type: MaterialType.transparency,
-                child: InkWell(onTap: () => context.push('/story/${story.id}')),
+                child: FocusRing(
+                  borderRadius: isLast
+                      ? const BorderRadius.vertical(
+                          bottom: _PartPanel.innerRadius,
+                        )
+                      : BorderRadius.zero,
+                  child: InkWell(
+                    onTap: () => context.push('/story/${story.id}'),
+                  ),
+                ),
               ),
             ),
           ],

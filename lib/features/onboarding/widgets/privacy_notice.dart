@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/kindling_colors.dart';
+import '../../../core/widgets/focus_ring.dart';
 
 /// The privacy line on Welcome. Only "Privacy" is a link.
 ///
@@ -44,25 +45,32 @@ class PrivacyNotice extends StatelessWidget {
             child: Semantics(
               container: true,
               link: true,
-              child: Material(
-                type: MaterialType.transparency,
-                child: InkWell(
-                  key: linkKey,
-                  onTap: onPrivacyTap,
-                  borderRadius: BorderRadius.circular(AppRadius.chip),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minWidth: _minTarget / scale,
-                      minHeight: targetHeight,
-                    ),
-                    child: Text(
-                      AppStrings.privacyLink,
-                      textScaler: TextScaler.noScaling,
-                      style: style?.copyWith(
-                        color: colors.amberInk,
-                        fontWeight: FontWeight.w700,
-                        decoration: TextDecoration.underline,
-                        decorationColor: colors.amberInk,
+              child: FocusRing(
+                borderRadius: BorderRadius.circular(AppRadius.chip),
+                outside: true,
+                // The button below touches the link and would cover the
+                // bottom line.
+                inset: const EdgeInsets.only(bottom: 2 * FocusRing.width),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: InkWell(
+                    key: linkKey,
+                    onTap: onPrivacyTap,
+                    borderRadius: BorderRadius.circular(AppRadius.chip),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minWidth: _minTarget / scale,
+                        minHeight: targetHeight,
+                      ),
+                      child: Text(
+                        AppStrings.privacyLink,
+                        textScaler: TextScaler.noScaling,
+                        style: style?.copyWith(
+                          color: colors.amberInk,
+                          fontWeight: FontWeight.w700,
+                          decoration: TextDecoration.underline,
+                          decorationColor: colors.amberInk,
+                        ),
                       ),
                     ),
                   ),

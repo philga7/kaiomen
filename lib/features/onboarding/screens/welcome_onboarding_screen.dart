@@ -156,7 +156,9 @@ class _StepIndicator extends StatelessWidget {
             decoration: BoxDecoration(
               color: isActive
                   ? AppColors.amber
-                  : KindlingColors.of(context).card,
+                  : KindlingColors.of(
+                      context,
+                    ).control(light: KindlingColors.of(context).card),
               shape: BoxShape.circle,
             ),
           ),

@@ -242,9 +242,8 @@ ButtonStyle _outlinedAction(BuildContext context) {
   return _actionShape(
     OutlinedButton.styleFrom(
       foregroundColor: colors.textPrimary,
-      side: BorderSide(color: colors.ruleStrong),
       textStyle: _buttonText(context),
-    ),
+    ).copyWith(side: colors.outlinedSide(light: colors.ruleStrong)),
   );
 }
 
@@ -645,7 +644,9 @@ class _WeekStrip extends ConsumerWidget {
                         )
                       : DecoratedBox(
                           decoration: BoxDecoration(
-                            border: Border.all(color: colors.ruleStrong),
+                            border: Border.all(
+                              color: colors.control(light: colors.ruleStrong),
+                            ),
                             borderRadius: BorderRadius.circular(
                               AppRadius.control,
                             ),
@@ -659,7 +660,9 @@ class _WeekStrip extends ConsumerWidget {
                 } else {
                   cell = DecoratedBox(
                     decoration: BoxDecoration(
-                      border: Border.all(color: colors.rule),
+                      border: Border.all(
+                        color: colors.control(light: colors.rule),
+                      ),
                       borderRadius: BorderRadius.circular(AppRadius.control),
                     ),
                   );

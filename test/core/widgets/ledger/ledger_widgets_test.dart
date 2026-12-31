@@ -234,7 +234,9 @@ void main() {
           expect(border.top.width, 1);
           expect(
             border.top.color,
-            v == LabelChipVariant.neutral ? c.ruleStrong : ink,
+            v == LabelChipVariant.neutral
+                ? c.control(light: c.ruleStrong)
+                : ink,
           );
         });
       }
@@ -311,10 +313,12 @@ void main() {
         );
         final track = find.byKey(HairlineProgress.trackKey);
         final fill = find.byKey(HairlineProgress.fillKey);
-        expect(tester.getSize(track), const Size(200, 3));
+        // Dark parts the fill from the track with a 2px gap (KIN-47).
+        expect(tester.getSize(track), Size(mode == 'dark' ? 148 : 200, 3));
+        final c = KindlingColors.of(context);
         expect(
           tester.widget<ColoredBox>(track).color,
-          KindlingColors.of(context).rule,
+          c.control(light: c.rule),
         );
         expect(tester.getSize(fill).width, closeTo(50, 0.01));
         expect(tester.widget<ColoredBox>(fill).color, AppColors.amber);
