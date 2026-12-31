@@ -40,6 +40,11 @@ abstract final class AppColors {
   /// Stronger rule for focused or selected outlines (dark).
   static const Color ruleStrongDark = Color(0xFF4A4540);
 
+  /// Control outlines, unfilled controls and progress tracks in dark: the
+  /// midpoint of [ruleStrongDark] and [textSecondaryDark]. At least 3:1 on
+  /// every dark background.
+  static const Color controlDark = Color(0xFF76726B);
+
   /// Darkened [amber] for small amber text on light surfaces.
   /// About 5.3:1 on [parchment], where [amber] is only 3.1:1.
   static const Color amberInk = Color(0xFF8F5A24);

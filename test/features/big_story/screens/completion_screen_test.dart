@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:kindling/core/constants/app_strings.dart';
 import 'package:kindling/core/services/local_store_service.dart';
+import 'package:kindling/core/theme/app_colors.dart';
 import 'package:kindling/core/theme/app_theme.dart';
 import 'package:kindling/features/big_story/models/big_story_progress.dart';
 import 'package:kindling/features/big_story/models/quiz_result.dart';
@@ -15,6 +16,7 @@ import 'package:kindling/features/settings/models/user_settings.dart';
 
 import '../../../support/file_asset_bundle.dart';
 import '../../../support/in_memory_local_store.dart';
+import '../../../support/themed_app.dart';
 
 void main() {
   setUpAll(() {
@@ -56,6 +58,39 @@ void main() {
     expect(find.text('home'), findsOneWidget);
     expect(find.textContaining('opened /story/'), findsNothing);
   });
+
+  for (final dark in [false, true]) {
+    testWidgets('Return Home has an outline only with keyboard focus in dark: '
+        '${dark ? 'dark' : 'light'}', (tester) async {
+      useKeyboard();
+      final router = _router();
+      addTearDown(router.dispose);
+      await _pump(tester, router, theme: dark ? AppTheme.dark : null);
+
+      BorderSide side() {
+        final material = tester.widget<Material>(
+          find
+              .ancestor(
+                of: find.text(AppStrings.returnHome),
+                matching: find.byType(Material),
+              )
+              .first,
+        );
+        return (material.shape! as RoundedRectangleBorder).side;
+      }
+
+      expect(side(), BorderSide.none);
+
+      Focus.of(tester.element(find.text(AppStrings.returnHome))).requestFocus();
+      await tester.pumpAndSettle();
+      expect(
+        side(),
+        dark
+            ? const BorderSide(color: AppColors.amberLight, width: 2)
+            : BorderSide.none,
+      );
+    });
+  }
 
   testWidgets('a hand-typed perfect flag shows no XP lines and pays nothing', (
     tester,
@@ -250,6 +285,7 @@ Future<void> _pump(
   UserStats stats = const UserStats(),
   QuizResultRecord quizResults = const QuizResultRecord(),
   InMemoryLocalStore? store,
+  ThemeData? theme,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -266,7 +302,10 @@ Future<void> _pump(
         ),
         streakClockProvider.overrideWithValue(() => DateTime(2026, 11, 4)),
       ],
-      child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+      child: MaterialApp.router(
+        theme: theme ?? AppTheme.light,
+        routerConfig: router,
+      ),
     ),
   );
   await tester.pumpAndSettle();

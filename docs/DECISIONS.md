@@ -4,6 +4,32 @@ Short record of product/engineering choices that agents and humans should not re
 
 ---
 
+## 2026-12-30 — Dark mode controls, keyboard focus and picker colors
+
+**Status:** Accepted (Phil, 2026-12-30). Updates items 4 and 5 of 2026-10-30 for dark mode.
+**Jira:** [KIN-47](https://informedcrew.atlassian.net/browse/KIN-47) (epic [KIN-8](https://informedcrew.atlassian.net/browse/KIN-8))
+
+### Context
+
+The v0.41.2 dark mode QA pass measured control outlines and progress tracks near 1.2:1, Material's default browns and olive in the time picker, and a focus fill that made text hard to read.
+
+### Decision
+
+1. **New token `AppColors.controlDark` (`#76726B`).** Dark outlines of controls, unfilled controls and progress tracks use it, through `KindlingColors.control`. It is at least 3:1 on every dark background.
+2. **`ruleDark` (`#2E2B27`) stays for divider lines and panel borders only.** It is decorative and has no contrast target. Do not use it to show a control's edge.
+3. **Progress bars have a 2px gap in dark** between the amber and the track, because those two colors are only 1.4:1 apart.
+4. **Keyboard focus in dark is a 2px `amberLight` outline over a faint amber fill.** Amber buttons get a `parchment` outline outside their edge. It shows for keyboard and mouse input, not touch. Use `FocusRing` for a custom control; buttons get theirs from the theme.
+5. **The time picker is Flutter's own, recolored.** So are the tooltip and the rest of the dark color scheme, which now names every role instead of deriving it from a seed.
+6. **The System appearance tile is split light and dark, in both themes.** It is the only light mode change.
+
+### Consequences
+
+- Contrast targets are pinned by `test/core/theme/dark_tokens_test.dart`: 4.5:1 for small text, 3:1 for controls, tracks and focus.
+- [KIN-174](https://informedcrew.atlassian.net/browse/KIN-174) replaces the Profile calendar and must keep these colors.
+- Quiz answers and onboarding choices take no keyboard focus at all, in either theme: [KIN-211](https://informedcrew.atlassian.net/browse/KIN-211).
+
+---
+
 ## 2026-12-27 — Kaiomen is proprietary to Sandiebeach LLC
 
 **Status:** Accepted (Phil, 2026-12-27)
@@ -671,8 +697,8 @@ The wide-screen rail was missing from the web accessibility tree. Flutter web le
 1. **Rail.** The wide screen still shows a side column of Big Story, Discipline, and Profile. Flutter web does not put that column in the accessibility tree, including a `NavigationRail` and hand-authored tab nodes in that column. A normal `NavigationBar` does. On a wide window that bar stays in the page, under the content, so a screen reader gets three tabs. The smoke checks those three tabs at 1440. Since 2026-12-19 (KIN-164) it is a slim bar under the content column.
 2. **Semantics default.** Leave semantics off at boot. Assistive tech and the smoke turn them on. Do not call `SemanticsBinding.ensureSemantics` for every reader.
 3. **Settings highlight.** While `/profile` or `/profile/settings` is the location, the highlighted tab is Profile, including when Settings was opened from the reader. Back still returns to the reader.
-4. **Focus.** Buttons, icon buttons, the rail, and the bar use an amber focus overlay from `AppTheme`. Story map is not a screen, so this pass does not add one. The streak block is the Home section.
-5. **Contrast.** Body pairs that already meet WCAG AA stay. The dark Active chip uses `AppColors.activeChipDark` (`#7A6A5C`): parchment type is about 4.8:1, and the fill is about 3.5:1 against `parchmentDark`. Brand amber, gold, and rose pairs stay the recorded exceptions. [KIN-47](https://informedcrew.atlassian.net/browse/KIN-47) stays open.
+4. **Focus.** Buttons, icon buttons, the rail, and the bar use an amber focus overlay from `AppTheme`. Story map is not a screen, so this pass does not add one. The streak block is the Home section. (Dark mode: see 2026-12-30.)
+5. **Contrast.** Body pairs that already meet WCAG AA stay. The dark Active chip uses `AppColors.activeChipDark` (`#7A6A5C`): parchment type is about 4.8:1, and the fill is about 3.5:1 against `parchmentDark`. Brand amber, gold, and rose pairs stay the recorded exceptions. [KIN-47](https://informedcrew.atlassian.net/browse/KIN-47) covers the rest of dark mode: see 2026-12-30.
 6. **Icon buttons.** Every `IconButton` in `lib/` has a tooltip or a semantics label. A repo test fails when one does not.
 7. **Meta tags.** Title stays Kindling. Description stays "Kindling — a gamified Bible reading app for curious, unchurched Gen Z." Open Graph and Twitter title and description match that. No `og:image`. No canonical URL until [KIN-94](https://informedcrew.atlassian.net/browse/KIN-94). Nothing in `index.html` names a preview host.
 8. **Rest day (KIN-106).** Cap the day circles and center the step at 480px wide so the choice sits above Get Started at 1440x900. Sunday stays the visible initial selection, matching the settings default. This pass does not save the day ([KIN-103](https://informedcrew.atlassian.net/browse/KIN-103)).

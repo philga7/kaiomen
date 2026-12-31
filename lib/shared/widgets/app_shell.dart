@@ -5,6 +5,7 @@ import 'package:kindling/core/theme/app_colors.dart';
 import 'package:kindling/core/theme/app_spacing.dart';
 import 'package:kindling/core/theme/kindling_colors.dart';
 import 'package:kindling/core/theme/ledger_text.dart';
+import 'package:kindling/core/widgets/focus_ring.dart';
 
 class AppShell extends StatelessWidget {
   const AppShell({
@@ -136,6 +137,9 @@ class AppShell extends StatelessWidget {
                 backgroundColor: colors.parchment,
                 surfaceTintColor: Colors.transparent,
                 indicatorColor: Colors.transparent,
+                overlayColor: Theme.of(context).brightness == Brightness.dark
+                    ? WidgetStateProperty.resolveWith(_barOverlay)
+                    : null,
                 labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
               ),
               child: NavigationBar(
@@ -144,14 +148,16 @@ class AppShell extends StatelessWidget {
                 onDestinationSelected: onDestinationSelected,
                 destinations: [
                   for (final d in _destinations)
-                    NavigationDestination(
-                      icon: _NavGlyph(icon: d.icon, label: d.label),
-                      selectedIcon: _NavGlyph(
-                        icon: d.icon,
+                    FocusRing(
+                      child: NavigationDestination(
+                        icon: _NavGlyph(icon: d.icon, label: d.label),
+                        selectedIcon: _NavGlyph(
+                          icon: d.icon,
+                          label: d.label,
+                          selected: true,
+                        ),
                         label: d.label,
-                        selected: true,
                       ),
-                      label: d.label,
                     ),
                 ],
               ),
@@ -194,6 +200,14 @@ class AppShell extends StatelessWidget {
     );
   }
 
+  /// No focus fill: Material's pill would cut through the label, and the
+  /// [FocusRing] marks focus. Null keeps the default.
+  static Color? _barOverlay(Set<WidgetState> states) =>
+      states.contains(WidgetState.focused) &&
+          !states.contains(WidgetState.pressed)
+      ? Colors.transparent
+      : null;
+
   Widget _rail(BuildContext context) {
     return Material(
       key: railKey,
@@ -208,31 +222,33 @@ class AppShell extends StatelessWidget {
                   label: _destinations[i].label,
                   button: true,
                   selected: i == currentIndex,
-                  child: InkResponse(
-                    containedInkWell: true,
-                    highlightShape: BoxShape.rectangle,
-                    onTap: () => onDestinationSelected(i),
-                    child: Stack(
-                      children: [
-                        Center(
-                          child: _NavGlyph(
-                            icon: _destinations[i].icon,
-                            label: _destinations[i].label,
-                            selected: i == currentIndex,
-                          ),
-                        ),
-                        if (i == currentIndex)
-                          const Positioned(
-                            left: 0,
-                            top: AppSpacing.xl,
-                            bottom: AppSpacing.xl,
-                            width: _activeBarThickness,
-                            child: ColoredBox(
-                              key: activeBarKey,
-                              color: AppColors.amber,
+                  child: FocusRing(
+                    child: InkResponse(
+                      containedInkWell: true,
+                      highlightShape: BoxShape.rectangle,
+                      onTap: () => onDestinationSelected(i),
+                      child: Stack(
+                        children: [
+                          Center(
+                            child: _NavGlyph(
+                              icon: _destinations[i].icon,
+                              label: _destinations[i].label,
+                              selected: i == currentIndex,
                             ),
                           ),
-                      ],
+                          if (i == currentIndex)
+                            const Positioned(
+                              left: 0,
+                              top: AppSpacing.xl,
+                              bottom: AppSpacing.xl,
+                              width: _activeBarThickness,
+                              child: ColoredBox(
+                                key: activeBarKey,
+                                color: AppColors.amber,
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

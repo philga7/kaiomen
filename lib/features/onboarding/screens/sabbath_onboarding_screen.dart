@@ -170,7 +170,9 @@ class _StepIndicator extends StatelessWidget {
             decoration: BoxDecoration(
               color: isActive
                   ? AppColors.streakOrange
-                  : KindlingColors.of(context).card,
+                  : KindlingColors.of(
+                      context,
+                    ).control(light: KindlingColors.of(context).card),
               shape: BoxShape.circle,
             ),
           ),
@@ -285,7 +287,12 @@ class _DayChip extends StatelessWidget {
           shape: BoxShape.circle,
           border: isSelected
               ? null
-              : Border.all(color: KindlingColors.of(context).card, width: 2),
+              : Border.all(
+                  color: KindlingColors.of(
+                    context,
+                  ).control(light: KindlingColors.of(context).card),
+                  width: 2,
+                ),
         ),
         alignment: Alignment.center,
         child: Text(

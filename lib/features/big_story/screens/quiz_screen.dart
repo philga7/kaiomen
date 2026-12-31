@@ -406,7 +406,9 @@ class _ProgressSegments extends StatelessWidget {
                   height: 3,
                   child: ColoredBox(
                     key: QuizScreen.segmentKey(index),
-                    color: index < current ? AppColors.amber : colors.rule,
+                    color: index < current
+                        ? AppColors.amber
+                        : colors.control(light: colors.rule),
                   ),
                 ),
               ),

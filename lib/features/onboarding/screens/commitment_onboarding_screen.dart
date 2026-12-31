@@ -227,7 +227,9 @@ class _CommitmentChip extends StatelessWidget {
           border: Border.all(
             color: isSelected
                 ? AppColors.amber
-                : KindlingColors.of(context).card,
+                : KindlingColors.of(
+                    context,
+                  ).control(light: KindlingColors.of(context).card),
             width: isSelected ? 2 : 1,
           ),
           boxShadow: isSelected

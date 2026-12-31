@@ -7,7 +7,7 @@ import 'package:kindling/core/theme/app_theme.dart';
 import 'package:kindling/core/theme/kindling_colors.dart';
 import 'package:kindling/core/theme/ledger_text.dart';
 
-import 'app_colors_contrast_test.dart' show contrast;
+import '../../support/contrast.dart';
 
 Future<KindlingColors> _colorsFor(WidgetTester tester, ThemeData theme) async {
   late KindlingColors colors;
@@ -206,7 +206,7 @@ void main() {
           );
         }
         final side = theme().outlinedButtonTheme.style!.side!.resolve({})!;
-        expect(side.color, rule);
+        expect(side.color, dark ? AppColors.controlDark : rule);
         expect(side.width, 1);
       });
 
