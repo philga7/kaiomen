@@ -259,6 +259,7 @@ class _BottomActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -291,14 +292,22 @@ class _BottomActions extends StatelessWidget {
               ],
               OutlinedButton(
                 onPressed: () => context.go('/home'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: KindlingColors.of(context).amberInk,
-                  side: BorderSide.none,
-                  minimumSize: const Size.fromHeight(48),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
+                style:
+                    OutlinedButton.styleFrom(
+                      foregroundColor: KindlingColors.of(context).amberInk,
+                      minimumSize: const Size.fromHeight(48),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ).copyWith(
+                      // No outline but the dark theme's keyboard focus one.
+                      side: WidgetStateProperty.resolveWith(
+                        (states) =>
+                            dark && KindlingColors.hasKeyboardFocus(states)
+                            ? KindlingColors.focusSide
+                            : BorderSide.none,
+                      ),
+                    ),
                 child: Text(
                   AppStrings.returnHome,
                   style: textTheme.labelLarge?.copyWith(

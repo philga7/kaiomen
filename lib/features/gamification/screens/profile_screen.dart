@@ -183,6 +183,7 @@ class _XpCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
     final xp = ref.watch(xpProvider);
+    final dark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -247,8 +248,17 @@ class _XpCard extends ConsumerWidget {
             child: LinearProgressIndicator(
               value: xp.progressToNextLevel,
               minHeight: 12,
-              backgroundColor: KindlingColors.of(context).card,
+              backgroundColor: KindlingColors.of(
+                context,
+              ).control(light: KindlingColors.of(context).card),
               valueColor: const AlwaysStoppedAnimation<Color>(AppColors.amber),
+              // Dark parts the fill from the track. Only the 2024 bar draws a
+              // gap; its stop dot and rounded ends stay off.
+              // ignore: deprecated_member_use
+              year2023: dark ? false : null,
+              trackGap: dark ? 2 : null,
+              stopIndicatorRadius: dark ? 0 : null,
+              borderRadius: dark ? BorderRadius.zero : null,
             ),
           ),
         ],
@@ -427,10 +437,17 @@ class _CalendarDayCell extends StatelessWidget {
     final background = read ? AppColors.amber : Colors.transparent;
     final foreground = read
         ? AppColors.surfaceLight
+        : Theme.of(context).brightness == Brightness.dark
+        ? KindlingColors.of(context).textSecondary
         : KindlingColors.of(context).card;
     final border = read
         ? null
-        : Border.all(color: KindlingColors.of(context).card, width: 2);
+        : Border.all(
+            color: KindlingColors.of(
+              context,
+            ).control(light: KindlingColors.of(context).card),
+            width: 2,
+          );
 
     return Semantics(
       label: read ? 'Read day $day' : 'Open day $day',
@@ -490,7 +507,12 @@ class _LegendItem extends StatelessWidget {
             color: color,
             shape: BoxShape.circle,
             border: bordered
-                ? Border.all(color: KindlingColors.of(context).card, width: 2)
+                ? Border.all(
+                    color: KindlingColors.of(
+                      context,
+                    ).control(light: KindlingColors.of(context).card),
+                    width: 2,
+                  )
                 : null,
           ),
         ),

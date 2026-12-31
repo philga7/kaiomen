@@ -55,7 +55,11 @@ void main() {
         final colors = _colors(tester);
 
         expect(_segmentColor(tester, 0), AppColors.amber);
-        expect(_segmentColor(tester, 1), colors.rule);
+        // Dark tracks are the control color (KIN-47).
+        expect(
+          _segmentColor(tester, 1),
+          dark ? AppColors.controlDark : colors.rule,
+        );
         expect(tester.getSize(find.byKey(QuizScreen.segmentKey(0))).height, 3);
 
         await _answer(tester, 'The Spirit, like a dove');

@@ -8,9 +8,10 @@ import 'ledger_text_helpers.dart';
 
 enum HairlineTone { amber, gold }
 
-/// A Ledger hairline progress bar: a 3px `rule` track with an amber or gold
-/// fill, and an optional mono label row above it (KIN-169). The row wraps when
-/// its two labels do not fit side by side.
+/// A Ledger hairline progress bar: a 3px `rule` track (the control color in
+/// dark, with a 2px gap after the fill) with an amber or gold fill, and an
+/// optional mono label row above it (KIN-169). The row wraps when its two
+/// labels do not fit side by side.
 ///
 /// Replaces the 8px rounded `LinearProgressIndicator`s. It never animates.
 class HairlineProgress extends StatelessWidget {
@@ -24,6 +25,7 @@ class HairlineProgress extends StatelessWidget {
     super.key,
   }) : assert(thickness >= 3 && thickness <= 4);
 
+  /// The track. In dark, part way along, only the part after the gap.
   static const trackKey = Key('hairline-progress-track');
   static const fillKey = Key('hairline-progress-fill');
 
@@ -43,6 +45,8 @@ class HairlineProgress extends StatelessWidget {
   final String? widestTrailingLabel;
   final double thickness;
 
+  static const double _gap = 2;
+
   @override
   Widget build(BuildContext context) {
     final colors = KindlingColors.of(context);
@@ -50,6 +54,16 @@ class HairlineProgress extends StatelessWidget {
     final fill = tone == HairlineTone.amber
         ? AppColors.amber
         : AppColors.xpGold;
+    final track = colors.control(light: colors.rule);
+    final filled = FractionallySizedBox(
+      widthFactor: v,
+      heightFactor: 1,
+      child: ColoredBox(key: fillKey, color: fill),
+    );
+    // Amber on the dark track is hard to tell apart, so the background shows
+    // between them.
+    final gapped =
+        Theme.of(context).brightness == Brightness.dark && v > 0 && v < 1;
 
     return Semantics(
       label: label,
@@ -70,18 +84,37 @@ class HairlineProgress extends StatelessWidget {
             ),
           SizedBox(
             height: thickness,
-            child: ColoredBox(
-              key: trackKey,
-              color: colors.rule,
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: FractionallySizedBox(
-                  widthFactor: v,
-                  heightFactor: 1,
-                  child: ColoredBox(key: fillKey, color: fill),
-                ),
-              ),
-            ),
+            child: gapped
+                ? Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: filled,
+                      ),
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: FractionallySizedBox(
+                          widthFactor: 1 - v,
+                          heightFactor: 1,
+                          child: Padding(
+                            padding: const EdgeInsetsDirectional.only(
+                              start: _gap,
+                            ),
+                            child: ColoredBox(key: trackKey, color: track),
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                : ColoredBox(
+                    key: trackKey,
+                    color: track,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: filled,
+                    ),
+                  ),
           ),
         ],
       ),

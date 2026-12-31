@@ -5,6 +5,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/models/sabbath_day.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/kindling_colors.dart';
+import '../../../core/widgets/focus_ring.dart';
 import '../../auth/providers/account_status_provider.dart';
 import '../models/user_settings.dart';
 import '../providers/settings_provider.dart';
@@ -62,6 +63,7 @@ class SettingsScreen extends ConsumerWidget {
                 final picked = await showTimePicker(
                   context: context,
                   initialTime: settings.notificationTime,
+                  builder: (_, dialog) => FocusRingLayer(child: dialog!),
                 );
                 if (picked != null) {
                   ref
@@ -290,44 +292,54 @@ class _SabbathDayChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    return Material(
-      color: isSelected ? AppColors.amber : KindlingColors.of(context).surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-        side: BorderSide(
-          color: isSelected ? AppColors.amber : KindlingColors.of(context).card,
+    return FocusRing(
+      borderRadius: BorderRadius.circular(8),
+      outside: true,
+      child: Material(
+        color: isSelected
+            ? AppColors.amber
+            : KindlingColors.of(context).surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: BorderSide(
+            color: isSelected
+                ? AppColors.amber
+                : KindlingColors.of(
+                    context,
+                  ).control(light: KindlingColors.of(context).card),
+          ),
         ),
-      ),
-      elevation: isSelected ? 0 : 0,
-      shadowColor: KindlingColors.of(
-        context,
-      ).textSecondary.withValues(alpha: 0.10),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: isSelected
-              ? null
-              : BoxDecoration(
-                  boxShadow: [
-                    BoxShadow(
-                      color: KindlingColors.of(
-                        context,
-                      ).textSecondary.withValues(alpha: 0.10),
-                      offset: Offset(0, 4),
-                      blurRadius: 0,
-                    ),
-                  ],
-                ),
-          alignment: Alignment.center,
-          child: Text(
-            label,
-            style: textTheme.labelSmall?.copyWith(
-              color: isSelected
-                  ? AppColors.surfaceLight
-                  : KindlingColors.of(context).textSecondary,
-              fontWeight: FontWeight.w600,
+        elevation: isSelected ? 0 : 0,
+        shadowColor: KindlingColors.of(
+          context,
+        ).textSecondary.withValues(alpha: 0.10),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(8),
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            decoration: isSelected
+                ? null
+                : BoxDecoration(
+                    boxShadow: [
+                      BoxShadow(
+                        color: KindlingColors.of(
+                          context,
+                        ).textSecondary.withValues(alpha: 0.10),
+                        offset: Offset(0, 4),
+                        blurRadius: 0,
+                      ),
+                    ],
+                  ),
+            alignment: Alignment.center,
+            child: Text(
+              label,
+              style: textTheme.labelSmall?.copyWith(
+                color: isSelected
+                    ? AppColors.surfaceLight
+                    : KindlingColors.of(context).textSecondary,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ),
@@ -346,34 +358,42 @@ class _TimePickerButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    return Material(
-      color: KindlingColors.of(context).card,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-        side: BorderSide(color: KindlingColors.of(context).card),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          decoration: BoxDecoration(
-            boxShadow: [
-              BoxShadow(
-                color: KindlingColors.of(
-                  context,
-                ).textSecondary.withValues(alpha: 0.10),
-                offset: Offset(0, 4),
-                blurRadius: 0,
-              ),
-            ],
+    return FocusRing(
+      borderRadius: BorderRadius.circular(8),
+      outside: true,
+      child: Material(
+        color: KindlingColors.of(context).card,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: BorderSide(
+            color: KindlingColors.of(
+              context,
+            ).control(light: KindlingColors.of(context).card),
           ),
-          child: Text(
-            label,
-            style: textTheme.labelLarge?.copyWith(
-              color: KindlingColors.of(context).amberInk,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 0.5,
+        ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(8),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              boxShadow: [
+                BoxShadow(
+                  color: KindlingColors.of(
+                    context,
+                  ).textSecondary.withValues(alpha: 0.10),
+                  offset: Offset(0, 4),
+                  blurRadius: 0,
+                ),
+              ],
+            ),
+            child: Text(
+              label,
+              style: textTheme.labelLarge?.copyWith(
+                color: KindlingColors.of(context).amberInk,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 0.5,
+              ),
             ),
           ),
         ),
@@ -435,6 +455,7 @@ class _ThemeSelector extends StatelessWidget {
               label: 'System',
               icon: Icons.settings_suggest,
               isSelected: themeMode == ThemeMode.system,
+              isSplitStyle: true,
               onTap: () => onThemeModeSelected(ThemeMode.system),
             ),
           ),
@@ -451,17 +472,23 @@ class _ThemeOption extends StatelessWidget {
     required this.isSelected,
     required this.onTap,
     this.isDarkStyle = false,
+    this.isSplitStyle = false,
   });
 
   final String label;
   final IconData icon;
   final bool isSelected;
   final bool isDarkStyle;
+
+  /// Unselected, the left half is painted as the Light tile and the right half
+  /// as the Dark one.
+  final bool isSplitStyle;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final split = isSplitStyle && !isSelected;
     final background = isSelected
         ? AppColors.amber
         : isDarkStyle
@@ -473,50 +500,86 @@ class _ThemeOption extends StatelessWidget {
         ? AppColors.surfaceLight
         : AppColors.textSecondary;
 
-    return Material(
-      color: background,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-        side: BorderSide(
-          color: isSelected ? AppColors.amber : KindlingColors.of(context).card,
-        ),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          decoration: isSelected
-              ? null
-              : BoxDecoration(
-                  boxShadow: [
-                    BoxShadow(
-                      color: KindlingColors.of(
-                        context,
-                      ).textSecondary.withValues(alpha: 0.10),
-                      offset: Offset(0, 4),
-                      blurRadius: 0,
-                    ),
-                  ],
-                ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, color: foreground, size: 22),
-              const SizedBox(height: 8),
-              Text(
-                label,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: foreground,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
+    Widget content = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, color: foreground, size: 22),
+        const SizedBox(height: 8),
+        Text(
+          label,
+          style: textTheme.bodyMedium?.copyWith(
+            color: foreground,
+            fontWeight: FontWeight.w500,
           ),
+        ),
+      ],
+    );
+    if (split) {
+      // The mask swaps the light colors for the Dark tile's on the right.
+      content = ShaderMask(
+        blendMode: BlendMode.srcIn,
+        shaderCallback: (bounds) =>
+            _halves(foreground, AppColors.surfaceLight).createShader(bounds),
+        child: content,
+      );
+    }
+    Widget tile = Container(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      decoration: isSelected
+          ? null
+          : BoxDecoration(
+              boxShadow: [
+                BoxShadow(
+                  color: KindlingColors.of(
+                    context,
+                  ).textSecondary.withValues(alpha: 0.10),
+                  offset: Offset(0, 4),
+                  blurRadius: 0,
+                ),
+              ],
+            ),
+      child: content,
+    );
+    if (split) {
+      // Ink paints on the Material, so hover and splash still show over it.
+      tile = Ink(
+        decoration: BoxDecoration(
+          gradient: _halves(background, AppColors.parchmentDark),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: tile,
+      );
+    }
+
+    return FocusRing(
+      borderRadius: BorderRadius.circular(8),
+      outside: true,
+      child: Material(
+        color: background,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: BorderSide(
+            color: isSelected
+                ? AppColors.amber
+                : KindlingColors.of(
+                    context,
+                  ).control(light: KindlingColors.of(context).card),
+          ),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(8),
+          child: tile,
         ),
       ),
     );
   }
+
+  /// [left] up to the middle, then [right].
+  static LinearGradient _halves(Color left, Color right) => LinearGradient(
+    colors: [left, left, right, right],
+    stops: const [0, 0.5, 0.5, 1],
+  );
 }
 
 class _ReadingPlanCard extends StatelessWidget {
@@ -538,92 +601,102 @@ class _ReadingPlanCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    return Material(
-      color: KindlingColors.of(context).surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
-          color: isSelected ? AppColors.amber : KindlingColors.of(context).card,
-          width: isSelected ? 2 : 1,
-        ),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: isSelected
-                ? null
-                : [
-                    BoxShadow(
-                      color: KindlingColors.of(
-                        context,
-                      ).textSecondary.withValues(alpha: 0.10),
-                      offset: Offset(0, 4),
-                      blurRadius: 0,
-                    ),
-                  ],
+    return FocusRing(
+      borderRadius: BorderRadius.circular(12),
+      outside: true,
+      child: Material(
+        color: KindlingColors.of(context).surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(
+            color: isSelected
+                ? AppColors.amber
+                : KindlingColors.of(
+                    context,
+                  ).control(light: KindlingColors.of(context).card),
+            width: isSelected ? 2 : 1,
           ),
-          child: Stack(
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? AppColors.amber.withValues(alpha: 0.1)
-                          : KindlingColors.of(context).card,
-                      borderRadius: BorderRadius.circular(8),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: isSelected
+                  ? null
+                  : [
+                      BoxShadow(
+                        color: KindlingColors.of(
+                          context,
+                        ).textSecondary.withValues(alpha: 0.10),
+                        offset: Offset(0, 4),
+                        blurRadius: 0,
+                      ),
+                    ],
+            ),
+            child: Stack(
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? AppColors.amber.withValues(alpha: 0.1)
+                            : KindlingColors.of(context).card,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Icon(
+                        icon,
+                        color: isSelected
+                            ? AppColors.amber
+                            : KindlingColors.of(context).textSecondary,
+                      ),
                     ),
-                    child: Icon(
-                      icon,
-                      color: isSelected
-                          ? AppColors.amber
-                          : KindlingColors.of(context).textSecondary,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: textTheme.headlineSmall?.copyWith(
-                            color: KindlingColors.of(context).textPrimary,
-                            fontWeight: FontWeight.bold,
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            style: textTheme.headlineSmall?.copyWith(
+                              color: KindlingColors.of(context).textPrimary,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          subtitle,
-                          style: textTheme.bodyMedium?.copyWith(
-                            color: KindlingColors.of(context).textSecondary,
+                          const SizedBox(height: 4),
+                          Text(
+                            subtitle,
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: KindlingColors.of(context).textSecondary,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 32),
-                ],
-              ),
-              Positioned(
-                top: 0,
-                right: 0,
-                child: Icon(
-                  isSelected
-                      ? Icons.radio_button_checked
-                      : Icons.radio_button_unchecked,
-                  color: isSelected
-                      ? AppColors.amber
-                      : KindlingColors.of(context).card,
+                    const SizedBox(width: 32),
+                  ],
                 ),
-              ),
-            ],
+                Positioned(
+                  top: 0,
+                  right: 0,
+                  child: Icon(
+                    isSelected
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
+                    color: isSelected
+                        ? AppColors.amber
+                        : KindlingColors.of(
+                            context,
+                          ).control(light: KindlingColors.of(context).card),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
