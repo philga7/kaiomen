@@ -22,28 +22,42 @@ const _notice =
     'We count things like chapters finished to make Kaiomen better. No ads. ';
 const _page = <(String, String)>[
   (
-    "What's saved on your device.",
-    ' Your streak, XP, settings and reading history are saved in this browser.',
+    "If you're a guest.",
+    ' Your streak, XP, settings and reading history are saved only in this '
+        'browser. Kaiomen makes an anonymous account for it, with no name or '
+        'email.',
+  ),
+  (
+    'If you sign in with Google.',
+    ' We save your streak, XP, quiz scores, reading history and reading '
+        'settings to your account, so they follow you to other devices. '
+        'Google shares your name, email and profile picture with us, and they '
+        'are kept with your account. We use them only to sign you in.',
   ),
   (
     'What we count.',
     ' We use Google Analytics to see how people use Kaiomen: the daily time '
         'you pick, whether you choose a rest day, the chapters and stories '
-        'you finish, your quiz scores, and how long streaks last. It also '
-        'gives us basic details such as your browser and rough location. It '
-        'uses cookies.',
+        'you finish, your quiz scores, when you sign in, and how long streaks '
+        'last. It also gives us basic details such as your browser and rough '
+        'location. It uses cookies.',
   ),
   (
     "What we don't do.",
     " We don't show ads, sell your data, or send your name to analytics.",
   ),
   (
-    'Your guest account.',
-    ' Kaiomen makes an anonymous account for this browser. It has no name or '
-        'email.',
+    "Where it's kept.",
+    " Accounts and saved progress are stored with Google's Firebase service.",
   ),
   (
-    'Turn it off.',
+    'Delete your account.',
+    ' Go to Settings and choose "Delete my account". That removes your '
+        'account and the progress saved in it. We keep only a random ID and '
+        'the date, so nothing can be saved to it again.',
+  ),
+  (
+    'Turn off counting.',
     ' Go to Settings and switch off "Share how you use Kaiomen".',
   ),
 ];
@@ -125,6 +139,20 @@ void main() {
         expect(spans.first.style!.fontWeight, FontWeight.w700);
         expect(spans.last.style?.fontWeight, isNull);
       }
+    });
+
+    testWidgets('links to its plain web page, in the web app only', (
+      tester,
+    ) async {
+      final link = find.text('Open as a web page');
+      await _pump(tester, const PrivacyScreen(isWeb: true));
+      expect(link, findsOneWidget);
+      await tester.ensureVisible(link);
+      await tester.tap(link);
+      expect(tester.takeException(), isNull);
+
+      await _pump(tester, const PrivacyScreen());
+      expect(link, findsNothing);
     });
 
     testWidgets('dark mode draws the panel on the dark surface', (
@@ -307,11 +335,17 @@ void main() {
     expect(notice.top, greaterThanOrEqualTo(0));
     expect(notice.bottom, lessThanOrEqualTo(button.top));
     expect(button.bottom, lessThanOrEqualTo(568));
+
+    // The way to sign in is below them, and can be reached.
+    final signIn = find.text('I already have an account');
+    await tester.ensureVisible(signIn);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(signIn).bottom, lessThanOrEqualTo(568));
   });
 
   for (final dark in [false, true]) {
     final surfaces = <String, Widget>{
-      'the privacy page': const PrivacyScreen(),
+      'the privacy page': const PrivacyScreen(isWeb: true),
       'the Welcome notice': _noticeHost(),
       'the Settings rows': _hosted(const PrivacySettingsCard()),
     };

@@ -27,94 +27,108 @@ class WelcomeOnboardingScreen extends ConsumerWidget {
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-          child: Column(
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 16),
-                      const _StepIndicator(currentStep: 1, totalSteps: 3),
-                      const SizedBox(height: 12),
-                      Text(
-                        'STEP 1 OF 3',
-                        style: textTheme.labelSmall?.copyWith(
-                          color: KindlingColors.of(context).textSecondary,
-                          letterSpacing: 2,
-                          fontWeight: FontWeight.w600,
+          child: LayoutBuilder(
+            builder: (context, constraints) => Column(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        const SizedBox(height: 16),
+                        const _StepIndicator(currentStep: 1, totalSteps: 3),
+                        const SizedBox(height: 12),
+                        Text(
+                          'STEP 1 OF 3',
+                          style: textTheme.labelSmall?.copyWith(
+                            color: KindlingColors.of(context).textSecondary,
+                            letterSpacing: 2,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 48),
-                      const _FlameIllustration(),
-                      const SizedBox(height: 40),
-                      Text(
-                        'A story worth tending.',
-                        textAlign: TextAlign.center,
-                        style: textTheme.headlineMedium?.copyWith(
-                          color: KindlingColors.of(context).textPrimary,
-                          fontWeight: FontWeight.bold,
-                          height: 1.2,
+                        const SizedBox(height: 48),
+                        const _FlameIllustration(),
+                        const SizedBox(height: 40),
+                        Text(
+                          'A story worth tending.',
+                          textAlign: TextAlign.center,
+                          style: textTheme.headlineMedium?.copyWith(
+                            color: KindlingColors.of(context).textPrimary,
+                            fontWeight: FontWeight.bold,
+                            height: 1.2,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        'Read the Big Story at your own pace. No pressure, '
-                        'just a steady rhythm of discovery. We\'re glad '
-                        'you\'re here.',
-                        textAlign: TextAlign.center,
-                        style: textTheme.bodyLarge?.copyWith(
-                          color: KindlingColors.of(context).textSecondary,
-                          height: 1.5,
+                        const SizedBox(height: 16),
+                        Text(
+                          'Read the Big Story at your own pace. No pressure, '
+                          'just a steady rhythm of discovery. We\'re glad '
+                          'you\'re here.',
+                          textAlign: TextAlign.center,
+                          style: textTheme.bodyLarge?.copyWith(
+                            color: KindlingColors.of(context).textSecondary,
+                            height: 1.5,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              PrivacyNotice(
-                onPrivacyTap: () =>
-                    context.push(onboardingStepLocation('/privacy', from)),
-              ),
-              FilledButton(
-                onPressed: () => leaveTo('/onboarding/commitment'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.amber,
-                  foregroundColor: AppColors.surfaceLight,
-                  minimumSize: const Size.fromHeight(56),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'CONTINUE',
-                      style: textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 2,
-                      ),
+                      ],
                     ),
-                    const SizedBox(width: 8),
-                    const Icon(Icons.local_fire_department, size: 20),
-                  ],
+                  ),
                 ),
-              ),
-              if (signInEnabled) ...[
-                const SizedBox(height: 16),
-                TextButton(
-                  onPressed: () => leaveTo('/sign-in'),
-                  child: Text(
-                    'I already have an account',
-                    style: textTheme.labelSmall?.copyWith(
-                      color: KindlingColors.of(context).textSecondary,
-                      fontWeight: FontWeight.w600,
+                // Scrolls too when large text on a small screen needs more than
+                // the whole height. The notice and CONTINUE come first.
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: constraints.maxHeight),
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        const SizedBox(height: 12),
+                        PrivacyNotice(
+                          onPrivacyTap: () => context.push(
+                            onboardingStepLocation('/privacy', from),
+                          ),
+                        ),
+                        FilledButton(
+                          onPressed: () => leaveTo('/onboarding/commitment'),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppColors.amber,
+                            foregroundColor: AppColors.surfaceLight,
+                            minimumSize: const Size.fromHeight(56),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                'CONTINUE',
+                                style: textTheme.labelLarge?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 2,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              const Icon(Icons.local_fire_department, size: 20),
+                            ],
+                          ),
+                        ),
+                        if (signInEnabled) ...[
+                          const SizedBox(height: 16),
+                          TextButton(
+                            onPressed: () => leaveTo('/sign-in'),
+                            child: Text(
+                              'I already have an account',
+                              style: textTheme.labelSmall?.copyWith(
+                                color: KindlingColors.of(context).textSecondary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                 ),
               ],
-            ],
+            ),
           ),
         ),
       ),

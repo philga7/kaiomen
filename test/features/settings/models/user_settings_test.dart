@@ -12,6 +12,8 @@ void main() {
     'notification_tone': 'gentle',
     'onboarding_complete': false,
     'privacy_notice_seen': false,
+    'privacy_change_seen': false,
+    'save_progress_offered': false,
     'analytics_enabled': true,
     'storage_persist_result': 'unknown',
     'guest_nudge_home_dismissed_at': null,
@@ -127,6 +129,27 @@ void main() {
     expect(map['analytics_enabled'], isFalse);
     expect(UserSettings.fromMap(map).toMap(), map);
   });
+
+  for (final key in ['privacy_change_seen', 'save_progress_offered']) {
+    test('$key round-trips and survives an unrelated copyWith', () {
+      final settings = UserSettings.fromMap({
+        key: true,
+      }).copyWith(theme: ThemePreference.dark);
+
+      expect(settings.toMap()[key], isTrue);
+    });
+
+    test('a missing or damaged $key reads as not yet', () {
+      for (final map in [
+        <String, dynamic>{},
+        <String, dynamic>{key: 'true'},
+        <String, dynamic>{key: 1},
+        <String, dynamic>{key: null},
+      ]) {
+        expect(UserSettings.fromMap(map).toMap()[key], isFalse);
+      }
+    });
+  }
 
   test('copyWith(onboardingComplete: true) keeps the other fields', () {
     final settings = const UserSettings(

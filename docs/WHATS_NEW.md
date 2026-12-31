@@ -6,6 +6,17 @@ Each [`/kin-ship-loop`](../.cursor/skills/kin-ship-loop/SKILL.md) pull request a
 
 This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic-release. Nobody hand-edits `CHANGELOG.md` to mirror these notes.
 
+## 2026-12-31
+
+You can now sign in with Google to save your progress and pick it up on another device.
+
+- Go to Settings and tap "Sign in with Google". Your streak, XP, quiz scores, reading history and reading settings are saved to your account. Sign in on another phone or computer and they're there too.
+- You can keep reading as a guest. Your progress then stays only in this browser, as before.
+- The first time you reach a 7-day streak as a guest, the card on Home has a "Save your progress" button.
+- Signing out saves your progress to your account, then clears it from this browser, so the next person on a shared computer starts fresh.
+- "Delete my account" in Settings removes your account and the progress saved in it.
+- The privacy page now says what is saved when you sign in, where it's kept and how to delete it. If you read Kaiomen before today, Home tells you once that the page has changed.
+
 ## 2026-12-30
 
 Dark mode is easier to see.

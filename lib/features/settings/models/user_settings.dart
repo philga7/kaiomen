@@ -22,6 +22,8 @@ class UserSettings {
     this.onboardingComplete = false,
     this.storagePersistResult = StoragePersistResult.unknown,
     this.privacyNoticeSeen = false,
+    this.privacyChangeSeen = false,
+    this.saveProgressOffered = false,
     this.analyticsEnabled = true,
     this.guestNudgeHomeDismissedAt,
     this.readingPlan = ReadingPlan.bigStory,
@@ -47,6 +49,8 @@ class UserSettings {
           StoragePersistResult.values.asNameMap()[map['storage_persist_result']] ??
               StoragePersistResult.unknown,
       privacyNoticeSeen: map['privacy_notice_seen'] == true,
+      privacyChangeSeen: map['privacy_change_seen'] == true,
+      saveProgressOffered: map['save_progress_offered'] == true,
       analyticsEnabled: map['analytics_enabled'] != false,
       guestNudgeHomeDismissedAt:
           dismissedRaw == null ? null : DateTime.tryParse(dismissedRaw),
@@ -72,6 +76,13 @@ class UserSettings {
   /// later onboarding step directly.
   final bool privacyNoticeSeen;
 
+  /// Whether the reader knows the privacy page as KIN-196 changed it: they
+  /// started after that, or closed or followed the line on Home about it.
+  final bool privacyChangeSeen;
+
+  /// Whether the 7-day card has offered this guest to save their progress.
+  final bool saveProgressOffered;
+
   /// The "Share how you use Kaiomen" switch in Settings.
   final bool analyticsEnabled;
 
@@ -93,6 +104,8 @@ class UserSettings {
       'onboarding_complete': onboardingComplete,
       'storage_persist_result': storagePersistResult.name,
       'privacy_notice_seen': privacyNoticeSeen,
+      'privacy_change_seen': privacyChangeSeen,
+      'save_progress_offered': saveProgressOffered,
       'analytics_enabled': analyticsEnabled,
       'guest_nudge_home_dismissed_at':
           guestNudgeHomeDismissedAt?.toUtc().toIso8601String(),
@@ -111,6 +124,8 @@ class UserSettings {
     bool? onboardingComplete,
     StoragePersistResult? storagePersistResult,
     bool? privacyNoticeSeen,
+    bool? privacyChangeSeen,
+    bool? saveProgressOffered,
     bool? analyticsEnabled,
     DateTime? guestNudgeHomeDismissedAt,
     bool clearGuestNudgeHomeDismissedAt = false,
@@ -127,6 +142,8 @@ class UserSettings {
       storagePersistResult:
           storagePersistResult ?? this.storagePersistResult,
       privacyNoticeSeen: privacyNoticeSeen ?? this.privacyNoticeSeen,
+      privacyChangeSeen: privacyChangeSeen ?? this.privacyChangeSeen,
+      saveProgressOffered: saveProgressOffered ?? this.saveProgressOffered,
       analyticsEnabled: analyticsEnabled ?? this.analyticsEnabled,
       guestNudgeHomeDismissedAt: clearGuestNudgeHomeDismissedAt
           ? null

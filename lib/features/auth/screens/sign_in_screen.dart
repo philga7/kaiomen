@@ -9,6 +9,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/kindling_colors.dart';
 import '../../../core/widgets/focus_ring.dart';
 import '../../onboarding/providers/onboarding_provider.dart';
+import '../../settings/widgets/privacy_link.dart';
 import '../providers/auth_provider.dart';
 import '../providers/sign_in_count_provider.dart';
 
@@ -154,14 +155,9 @@ class SignInScreen extends ConsumerWidget {
                       ),
                     ],
                     const SizedBox(height: 32),
-                    Text(
-                      'By continuing you agree to our Terms & Privacy.',
-                      textAlign: TextAlign.center,
-                      style: textTheme.labelSmall?.copyWith(
-                        color: KindlingColors.of(
-                          context,
-                        ).textSecondary.withValues(alpha: 0.7),
-                      ),
+                    PrivacyLink(
+                      label: AppStrings.signInPrivacy,
+                      onTap: () => context.push('/privacy'),
                     ),
                   ],
                 ),
@@ -276,55 +272,60 @@ class _AuthButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
+    // Behind the face: a shadow with nothing drawn over it covers the button.
     return FocusRing(
       borderRadius: BorderRadius.circular(12),
       outside: true,
-      child: Material(
-        color: backgroundColor,
-        elevation: 0,
-        shadowColor: shadowColor,
-        shape: RoundedRectangleBorder(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          side: BorderSide(
-            color: KindlingColors.of(context).control(light: borderColor),
-          ),
+          boxShadow: [
+            BoxShadow(color: shadowColor, offset: const Offset(0, 4)),
+          ],
         ),
-        child: InkWell(
-          onTap: isLoading ? null : onPressed,
-          borderRadius: BorderRadius.circular(12),
-          child: Container(
-            height: 56,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: [
-                BoxShadow(color: shadowColor, offset: const Offset(0, 4)),
-              ],
+        child: Material(
+          color: backgroundColor,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(
+              color: KindlingColors.of(context).control(light: borderColor),
             ),
-            child: isLoading
-                ? SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: foregroundColor,
-                    ),
-                  )
-                : Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      icon,
-                      const SizedBox(width: 12),
-                      Text(
-                        label,
-                        style: textTheme.labelLarge?.copyWith(
-                          color: foregroundColor,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1,
-                        ),
+          ),
+          child: InkWell(
+            onTap: isLoading ? null : onPressed,
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 56),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              alignment: Alignment.center,
+              child: isLoading
+                  ? SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: foregroundColor,
                       ),
-                    ],
-                  ),
+                    )
+                  : Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        icon,
+                        const SizedBox(width: 12),
+                        Flexible(
+                          child: Text(
+                            label,
+                            textAlign: TextAlign.center,
+                            style: textTheme.labelLarge?.copyWith(
+                              color: foregroundColor,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 1,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+            ),
           ),
         ),
       ),

@@ -28,7 +28,7 @@ export function isGuestSignUpBody(body) {
   }
 }
 
-export function isForbiddenFirebaseRequest(rawUrl, method) {
+export function isForbiddenFirebaseRequest(rawUrl) {
   let url;
   try {
     url = new URL(rawUrl);
@@ -36,9 +36,7 @@ export function isForbiddenFirebaseRequest(rawUrl, method) {
     return false;
   }
   if (isGuestSignUp(rawUrl)) return false;
-  const verb = (method || 'GET').toUpperCase();
   if (signIn.test(url.href) || secureToken.test(url.href)) return true;
-  if (!firestoreHost.test(url.hostname)) return false;
-  if (verb !== 'GET' && verb !== 'HEAD') return true;
-  return /:(commit|write|batchWrite)/i.test(url.pathname);
+  // Any at all, reads too: a guest's progress never leaves their browser.
+  return firestoreHost.test(url.hostname);
 }
