@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/kindling_colors.dart';
+import '../../../core/widgets/focus_ring.dart';
+import '../../../core/widgets/keyboard_choice.dart';
 import '../providers/onboarding_provider.dart';
 
 enum CommitmentDuration {
@@ -29,6 +31,8 @@ class CommitmentOnboardingScreen extends StatefulWidget {
 
 class _CommitmentOnboardingScreenState
     extends State<CommitmentOnboardingScreen> {
+  static const _ringRoom = EdgeInsets.symmetric(horizontal: FocusRing.width);
+
   CommitmentDuration _selected = CommitmentDuration.tenMin;
 
   /// [minutes] is not saved. It only goes along to the last step, which reads
@@ -49,31 +53,45 @@ class _CommitmentOnboardingScreenState
       backgroundColor: KindlingColors.of(context).parchment,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+          // The sides give FocusRing.width to the scroll view, which would
+          // otherwise cut off the outline of a focused choice.
+          padding: const EdgeInsets.fromLTRB(
+            24 - FocusRing.width,
+            8,
+            24 - FocusRing.width,
+            24,
+          ),
           child: Column(
             children: [
-              Row(
-                children: [
-                  IconButton(
-                    tooltip: AppStrings.backTooltip,
-                    icon: const Icon(Icons.arrow_back, color: AppColors.amber),
-                    onPressed: () => context.pop(),
-                  ),
-                  Expanded(
-                    child: Text(
-                      'Step 2 of 3',
-                      textAlign: TextAlign.center,
-                      style: textTheme.titleLarge?.copyWith(
-                        color: KindlingColors.of(context).amberInk,
-                        fontWeight: FontWeight.bold,
+              Padding(
+                padding: _ringRoom,
+                child: Row(
+                  children: [
+                    IconButton(
+                      tooltip: AppStrings.backTooltip,
+                      icon: const Icon(
+                        Icons.arrow_back,
+                        color: AppColors.amber,
+                      ),
+                      onPressed: () => context.pop(),
+                    ),
+                    Expanded(
+                      child: Text(
+                        'Step 2 of 3',
+                        textAlign: TextAlign.center,
+                        style: textTheme.titleLarge?.copyWith(
+                          color: KindlingColors.of(context).amberInk,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 48),
-                ],
+                    const SizedBox(width: 48),
+                  ],
+                ),
               ),
               Expanded(
                 child: SingleChildScrollView(
+                  padding: _ringRoom,
                   child: Column(
                     children: [
                       const SizedBox(height: 24),
@@ -115,21 +133,24 @@ class _CommitmentOnboardingScreenState
                   ),
                 ),
               ),
-              FilledButton(
-                onPressed: () => _goToSabbath(minutes: _selected.minutes),
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.amber,
-                  foregroundColor: AppColors.surfaceLight,
-                  minimumSize: const Size.fromHeight(56),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(999),
+              Padding(
+                padding: _ringRoom,
+                child: FilledButton(
+                  onPressed: () => _goToSabbath(minutes: _selected.minutes),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.amber,
+                    foregroundColor: AppColors.surfaceLight,
+                    minimumSize: const Size.fromHeight(56),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(999),
+                    ),
                   ),
-                ),
-                child: Text(
-                  'Continue',
-                  style: textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 2,
+                  child: Text(
+                    'Continue',
+                    style: textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 2,
+                    ),
                   ),
                 ),
               ),
@@ -213,48 +234,60 @@ class _CommitmentChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? AppColors.amber.withValues(alpha: 0.12)
-              : KindlingColors.of(context).surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected
-                ? AppColors.amber
-                : KindlingColors.of(
-                    context,
-                  ).control(light: KindlingColors.of(context).card),
-            width: isSelected ? 2 : 1,
+    return KeyboardChoice(
+      onPick: onTap,
+      borderRadius: BorderRadius.circular(12),
+      ringOutside: true,
+      builder: (context, focusFill) => GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          decoration: BoxDecoration(
+            color: KeyboardChoice.filled(
+              isSelected
+                  ? AppColors.amber.withValues(alpha: 0.12)
+                  : KindlingColors.of(context).surface,
+              focusFill,
+            ),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: isSelected
+                  ? AppColors.amber
+                  : KindlingColors.of(
+                      context,
+                    ).control(light: KindlingColors.of(context).card),
+              width: isSelected ? 2 : 1,
+            ),
+            boxShadow: isSelected
+                ? null
+                : [
+                    BoxShadow(
+                      color: KindlingColors.of(context).card,
+                      offset: Offset(0, 4),
+                    ),
+                  ],
           ),
-          boxShadow: isSelected
-              ? null
-              : [
-                  BoxShadow(
-                    color: KindlingColors.of(context).card,
-                    offset: Offset(0, 4),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  style: textTheme.bodyLarge?.copyWith(
+                    color: KindlingColors.of(context).textPrimary,
+                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
                   ),
-                ],
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: textTheme.bodyLarge?.copyWith(
-                  color: KindlingColors.of(context).textPrimary,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
                 ),
               ),
-            ),
-            if (isSelected)
-              const Icon(Icons.check_circle, color: AppColors.amber, size: 24),
-          ],
+              if (isSelected)
+                const Icon(
+                  Icons.check_circle,
+                  color: AppColors.amber,
+                  size: 24,
+                ),
+            ],
+          ),
         ),
       ),
     );

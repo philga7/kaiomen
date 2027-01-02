@@ -6,6 +6,14 @@ Each [`/kin-ship-loop`](../.cursor/skills/kin-ship-loop/SKILL.md) pull request a
 
 This is not the release log. Releases are recorded in `CHANGELOG.md` by semantic-release. Nobody hand-edits `CHANGELOG.md` to mirror these notes.
 
+## 2027-01-02
+
+You can now use a keyboard to answer the quiz and to make your choices when you first set up Kaiomen.
+
+- Tab moves to each quiz answer, each daily time and each rest day. Enter or Space picks it.
+- The choice you are on is marked: a fill in light mode, and an outline in dark.
+- After you answer, Tab takes you on to Next question. Your next answers are then ready to pick.
+
 ## 2026-12-30
 
 Dark mode is easier to see.
