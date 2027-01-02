@@ -10,6 +10,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/kindling_colors.dart';
 import '../../../core/theme/ledger_text.dart';
+import '../../../core/widgets/keyboard_choice.dart';
 import '../../../core/widgets/ledger/label_chip.dart';
 import '../../../core/widgets/ledger/ledger_panel.dart';
 import '../../../core/widgets/ledger/ledger_text_helpers.dart';
@@ -84,6 +85,11 @@ class _QuizBodyState extends ConsumerState<_QuizBody> {
   bool _finishing = false;
   String? _saveError;
 
+  /// Around the answers. Tab skips it. It holds focus while they are locked,
+  /// so the next Tab reaches the footer button.
+  final _answersFocus = FocusNode(skipTraversal: true);
+  final _nextFocus = FocusNode();
+
   List<StoryQuestion> get _questions => widget.story.questions;
   StoryQuestion get _question => _questions[_questionIndex];
   String get _storyId => '${widget.story.id}';
@@ -91,11 +97,14 @@ class _QuizBodyState extends ConsumerState<_QuizBody> {
   @override
   void dispose() {
     _tapPulseTimer?.cancel();
+    _answersFocus.dispose();
+    _nextFocus.dispose();
     super.dispose();
   }
 
   void _onOptionTap(int index) {
     if (_hasAnswered) return;
+    if (_answersFocus.hasFocus) _answersFocus.requestFocus();
     // A quick tap fires down, up and tap in one frame, so hold the dip
     // for one tap duration to make it visible.
     _tapPulseTimer?.cancel();
@@ -114,6 +123,8 @@ class _QuizBodyState extends ConsumerState<_QuizBody> {
   Future<void> _onNextQuestion() async {
     if (_finishing) return;
     if (_questionIndex < _questions.length - 1) {
+      // The button is about to go. Only a keyboard reader has focus on it.
+      if (_nextFocus.hasPrimaryFocus) _focusFirstAnswer();
       setState(() {
         _questionIndex++;
         _tapPulseTimer?.cancel();
@@ -147,6 +158,17 @@ class _QuizBodyState extends ConsumerState<_QuizBody> {
     }
     if (!mounted) return;
     context.go('/completion/$storyId');
+  }
+
+  /// Once the next question's answers are unlocked.
+  void _focusFirstAnswer() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      FocusTraversalPolicy.defaultTraversalRequestFocusCallback(
+        _answersFocus.traversalDescendants.first,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+      );
+    });
   }
 
   _OptionVisualState _optionState(int index) {
@@ -248,16 +270,20 @@ class _QuizBodyState extends ConsumerState<_QuizBody> {
                   padding: EdgeInsets.zero,
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(AppRadius.panel - 1),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (
-                          var index = 0;
-                          index < _question.options.length;
-                          index++
-                        )
-                          _answerRow(index),
-                      ],
+                    child: Focus(
+                      focusNode: _answersFocus,
+                      includeSemantics: false,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (
+                            var index = 0;
+                            index < _question.options.length;
+                            index++
+                          )
+                            _answerRow(index),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -290,6 +316,7 @@ class _QuizBodyState extends ConsumerState<_QuizBody> {
                   : AppStrings.nextQuestion,
               busy: _finishing,
               onPressed: _onNextQuestion,
+              buttonFocus: _nextFocus,
               errorText: _saveError,
             ),
         ],
@@ -304,6 +331,7 @@ class _QuizBodyState extends ConsumerState<_QuizBody> {
       letter: letter,
       answer: _question.options[index],
       first: index == 0,
+      last: index == _question.options.length - 1,
       state: _optionState(index),
       wrongMessage: _optionState(index) == _OptionVisualState.wrong
           ? AppStrings.quizWrongMessage
@@ -428,6 +456,7 @@ class _AnswerRow extends StatelessWidget {
     required this.answer,
     required this.state,
     required this.first,
+    required this.last,
     this.wrongMessage,
     this.onTap,
     this.onTapDown,
@@ -448,6 +477,9 @@ class _AnswerRow extends StatelessWidget {
 
   /// The first row has no top rule; the panel border is above it.
   final bool first;
+
+  /// The end rows follow the panel's inner corners, so their outline shows.
+  final bool last;
   final String? wrongMessage;
   final bool pressed;
   final VoidCallback? onTap;
@@ -473,95 +505,104 @@ class _AnswerRow extends StatelessWidget {
       _OptionVisualState.normal => LabelChipVariant.neutral,
     };
 
+    const corner = Radius.circular(AppRadius.panel - 1);
+
     return Semantics(
       button: onTap != null,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: onTapDown == null ? null : (_) => onTapDown!(),
-        onTapUp: onTapDown == null ? null : (_) => onTapCancel?.call(),
-        onTapCancel: onTapCancel,
-        onTap: onTap,
-        child: AnimatedScale(
-          scale: pressed && !reduceMotion ? _pressedScale : 1.0,
-          duration: duration,
-          curve: Curves.easeOut,
-          child: AnimatedContainer(
+      child: KeyboardChoice(
+        onPick: onTap,
+        borderRadius: BorderRadius.vertical(
+          top: first ? corner : Radius.zero,
+          bottom: last ? corner : Radius.zero,
+        ),
+        builder: (context, focusFill) => GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: onTapDown == null ? null : (_) => onTapDown!(),
+          onTapUp: onTapDown == null ? null : (_) => onTapCancel?.call(),
+          onTapCancel: onTapCancel,
+          onTap: onTap,
+          child: AnimatedScale(
+            scale: pressed && !reduceMotion ? _pressedScale : 1.0,
             duration: duration,
             curve: Curves.easeOut,
-            constraints: const BoxConstraints(minHeight: _minHeight),
-            decoration: BoxDecoration(
-              color: tint,
-              border: first
-                  ? null
-                  : Border(top: BorderSide(color: colors.rule)),
-            ),
-            child: Stack(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md + 2,
-                    vertical: AppSpacing.md,
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: LabelChip(letter, variant: letterVariant),
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              answer,
-                              style: textTheme.bodyLarge?.copyWith(
-                                fontSize: 15,
-                                height: 22 / 15,
-                                color: colors.textPrimary,
-                              ),
-                            ),
-                            if (wrongMessage != null) ...[
-                              const SizedBox(height: AppSpacing.xs),
-                              Text(
-                                wrongMessage!,
-                                style: textTheme.bodyMedium?.copyWith(
-                                  color: colors.textSecondary,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      if (state == _OptionVisualState.correct ||
-                          state == _OptionVisualState.wrong) ...[
-                        const SizedBox(width: AppSpacing.sm),
+            child: AnimatedContainer(
+              duration: duration,
+              curve: Curves.easeOut,
+              constraints: const BoxConstraints(minHeight: _minHeight),
+              decoration: BoxDecoration(
+                color: KeyboardChoice.filled(tint, focusFill),
+                border: first
+                    ? null
+                    : Border(top: BorderSide(color: colors.rule)),
+              ),
+              child: Stack(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md + 2,
+                      vertical: AppSpacing.md,
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Padding(
                           padding: const EdgeInsets.only(top: 2),
-                          child: state == _OptionVisualState.correct
-                              ? const LabelChip(
-                                  AppStrings.quizCorrect,
-                                  variant: LabelChipVariant.positive,
-                                )
-                              : const LabelChip(
-                                  AppStrings.quizNotQuite,
-                                  variant: LabelChipVariant.caution,
-                                ),
+                          child: LabelChip(letter, variant: letterVariant),
                         ),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                answer,
+                                style: textTheme.bodyLarge?.copyWith(
+                                  fontSize: 15,
+                                  height: 22 / 15,
+                                  color: colors.textPrimary,
+                                ),
+                              ),
+                              if (wrongMessage != null) ...[
+                                const SizedBox(height: AppSpacing.xs),
+                                Text(
+                                  wrongMessage!,
+                                  style: textTheme.bodyMedium?.copyWith(
+                                    color: colors.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        if (state == _OptionVisualState.correct ||
+                            state == _OptionVisualState.wrong) ...[
+                          const SizedBox(width: AppSpacing.sm),
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: state == _OptionVisualState.correct
+                                ? const LabelChip(
+                                    AppStrings.quizCorrect,
+                                    variant: LabelChipVariant.positive,
+                                  )
+                                : const LabelChip(
+                                    AppStrings.quizNotQuite,
+                                    variant: LabelChipVariant.caution,
+                                  ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
-                ),
-                if (state == _OptionVisualState.correct)
-                  PositionedDirectional(
-                    start: 0,
-                    top: 0,
-                    bottom: 0,
-                    width: _barWidth,
-                    child: ColoredBox(color: colors.positiveInk),
-                  ),
-              ],
+                  if (state == _OptionVisualState.correct)
+                    PositionedDirectional(
+                      start: 0,
+                      top: 0,
+                      bottom: 0,
+                      width: _barWidth,
+                      child: ColoredBox(color: colors.positiveInk),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
@@ -580,6 +621,7 @@ class _QuizFooter extends StatelessWidget {
     required this.buttonLabel,
     required this.busy,
     required this.onPressed,
+    required this.buttonFocus,
     this.errorText,
   });
 
@@ -589,6 +631,7 @@ class _QuizFooter extends StatelessWidget {
   final String buttonLabel;
   final bool busy;
   final Future<void> Function() onPressed;
+  final FocusNode buttonFocus;
   final String? errorText;
 
   @override
@@ -645,6 +688,7 @@ class _QuizFooter extends StatelessWidget {
                   Expanded(child: xpLine),
                   const SizedBox(width: AppSpacing.md),
                   FilledButton(
+                    focusNode: buttonFocus,
                     onPressed: busy ? null : () => onPressed(),
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.amber,

@@ -58,6 +58,8 @@ Future<void> pumpThemed(
   BigStoryProgress progress = const BigStoryProgress(),
   bool catalogFails = false,
   Size size = const Size(600, 1600),
+  String route = '/',
+  String? location,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -97,9 +99,10 @@ Future<void> pumpThemed(
         child: MaterialApp.router(
           theme: dark ? AppTheme.dark : AppTheme.light,
           routerConfig: GoRouter(
+            initialLocation: location ?? route,
             routes: [
               GoRoute(
-                path: '/',
+                path: route,
                 builder: (_, _) =>
                     Material(type: MaterialType.transparency, child: home),
               ),

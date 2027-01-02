@@ -7,6 +7,8 @@ import 'package:go_router/go_router.dart';
 import '../../../core/models/sabbath_day.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/kindling_colors.dart';
+import '../../../core/widgets/focus_ring.dart';
+import '../../../core/widgets/keyboard_choice.dart';
 import '../../settings/providers/settings_provider.dart';
 import '../providers/onboarding_provider.dart';
 
@@ -20,6 +22,8 @@ class SabbathOnboardingScreen extends ConsumerStatefulWidget {
 
 class _SabbathOnboardingScreenState
     extends ConsumerState<SabbathOnboardingScreen> {
+  static const _ringRoom = EdgeInsets.symmetric(horizontal: FocusRing.width);
+
   SabbathDay _selectedDay = SabbathDay.sunday;
 
   Future<void> _finish(SabbathDay? day) async {
@@ -50,11 +54,19 @@ class _SabbathOnboardingScreenState
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+              // The sides give FocusRing.width to the scroll view, which would
+              // otherwise cut off the outline of a focused choice.
+              padding: const EdgeInsets.fromLTRB(
+                24 - FocusRing.width,
+                16,
+                24 - FocusRing.width,
+                24,
+              ),
               child: Column(
                 children: [
                   Expanded(
                     child: SingleChildScrollView(
+                      padding: _ringRoom,
                       child: Column(
                         children: [
                           const SizedBox(height: 16),
@@ -114,29 +126,32 @@ class _SabbathOnboardingScreenState
                       ),
                     ),
                   ),
-                  FilledButton(
-                    onPressed: () => _finish(_selectedDay),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.amber,
-                      foregroundColor: AppColors.surfaceLight,
-                      minimumSize: const Size.fromHeight(56),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          'Get Started',
-                          style: textTheme.labelLarge?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 2,
-                          ),
+                  Padding(
+                    padding: _ringRoom,
+                    child: FilledButton(
+                      onPressed: () => _finish(_selectedDay),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.amber,
+                        foregroundColor: AppColors.surfaceLight,
+                        minimumSize: const Size.fromHeight(56),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
                         ),
-                        const SizedBox(width: 8),
-                        const Icon(Icons.local_fire_department, size: 20),
-                      ],
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'Get Started',
+                            style: textTheme.labelLarge?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 2,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          const Icon(Icons.local_fire_department, size: 20),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -276,32 +291,42 @@ class _DayChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? AppColors.streakOrange
-              : KindlingColors.of(context).card,
-          shape: BoxShape.circle,
-          border: isSelected
-              ? null
-              : Border.all(
-                  color: KindlingColors.of(
-                    context,
-                  ).control(light: KindlingColors.of(context).card),
-                  width: 2,
-                ),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: textTheme.labelSmall?.copyWith(
-            color: isSelected
-                ? AppColors.surfaceLight
-                : KindlingColors.of(context).textSecondary,
-            fontWeight: FontWeight.w600,
+    return KeyboardChoice(
+      onPick: onTap,
+      borderRadius: BorderRadius.circular(_DaySelectorRow._maxChip),
+      ringOutside: true,
+      builder: (context, focusFill) => GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          decoration: BoxDecoration(
+            color: KeyboardChoice.filled(
+              isSelected
+                  ? AppColors.streakOrange
+                  : KindlingColors.of(context).card,
+              focusFill,
+            ),
+            shape: BoxShape.circle,
+            border: isSelected
+                ? null
+                : Border.all(
+                    color: KindlingColors.of(
+                      context,
+                    ).control(light: KindlingColors.of(context).card),
+                    width: 2,
+                  ),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            style: textTheme.labelSmall?.copyWith(
+              color: isSelected
+                  ? AppColors.surfaceLight
+                  : focusFill == null
+                  ? KindlingColors.of(context).textSecondary
+                  : KindlingColors.of(context).textPrimary,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ),
